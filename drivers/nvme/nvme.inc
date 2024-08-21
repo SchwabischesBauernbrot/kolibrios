@@ -372,7 +372,7 @@ struct IDENTC
 	vid	   dw ?
 	ssvid      dw ?
 	sn         dt ?, ?
-	mn         dt ?, ?, ?, ?
+	mn         rt 4
 	fr         dq ?
 	rab        db ?
 	ieee       db ?, ?, ?
@@ -445,41 +445,41 @@ struct IDENTC
 	sgls 	   dd ?
 	mnan 	   dd ?
 	    	   rb 224
-	subnqn 	   dq ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+	subnqn 	   rq 32
 	    	   rb 768
 	    	   rb 256
-	psd0 	   dq ?, ?, ?, ?
-	psd1	   dq ?, ?, ?, ?
-	psd2  	   dq ?, ?, ?, ?
-	psd3  	   dq ?, ?, ?, ?
-	psd4 	   dq ?, ?, ?, ?
-	psd5 	   dq ?, ?, ?, ?
-	psd6       dq ?, ?, ?, ? 
-	psd7  	   dq ?, ?, ?, ?
-	psd8  	   dq ?, ?, ?, ?
-	psd9 	   dq ?, ?, ?, ?
-	psd10 	   dq ?, ?, ?, ?
-	psd11 	   dq ?, ?, ?, ?
-	psd12 	   dq ?, ?, ?, ?
-	psd13      dq ?, ?, ?, ?
-	psd14 	   dq ?, ?, ?, ?
-	psd15  	   dq ?, ?, ?, ?
-	psd16 	   dq ?, ?, ?, ?
-	psd17  	   dq ?, ?, ?, ?
-	psd18  	   dq ?, ?, ?, ?
-	psd19  	   dq ?, ?, ?, ?
-	psd20  	   dq ?, ?, ?, ?
-	psd21 	   dq ?, ?, ?, ?
-	psd22 	   dq ?, ?, ?, ?
-	psd23 	   dq ?, ?, ?, ?
-	psd24  	   dq ?, ?, ?, ?
-	psd25 	   dq ?, ?, ?, ?
-	psd26 	   dq ?, ?, ?, ?
-	psd27 	   dq ?, ?, ?, ?
-	psd28 	   dq ?, ?, ?, ?
-	psd29 	   dq ?, ?, ?, ?
-	psd30 	   dq ?, ?, ?, ?
-	psd31 	   dq ?, ?, ?, ?
+	psd0 	   rq 4
+	psd1	   rq 4
+	psd2  	   rq 4
+	psd3  	   rq 4
+	psd4 	   rq 4
+	psd5 	   rq 4
+	psd6       rq 4
+	psd7  	   rq 4
+	psd8  	   rq 4
+	psd9 	   rq 4
+	psd10 	   rq 4
+	psd11 	   rq 4
+	psd12 	   rq 4
+	psd13      rq 4
+	psd14 	   rq 4
+	psd15  	   rq 4
+	psd16 	   rq 4
+	psd17  	   rq 4
+	psd18  	   rq 4
+	psd19  	   rq 4
+	psd20  	   rq 4
+	psd21 	   rq 4
+	psd22 	   rq 4
+	psd23 	   rq 4
+	psd24  	   rq 4
+	psd25 	   rq 4
+	psd26 	   rq 4
+	psd27 	   rq 4
+	psd28 	   rq 4
+	psd29 	   rq 4
+	psd30 	   rq 4
+	psd31 	   rq 4
 	    	   rb 1024
 ends
 

@@ -131,7 +131,6 @@ proc set_features stdcall, pci:dword, prp1:dword, fid:byte, cdw11:dword
 	mov 	eax, [prp1]
 	mov 	dword [esp + SQ_ENTRY.prp1], eax
 	movzx 	eax, [fid]
-	;or 	eax, 1 shl 31 ; CDW10.SV
 	mov 	dword [esp + SQ_ENTRY.cdw10], eax
 	mov 	eax, [cdw11]
 	mov 	dword [esp + SQ_ENTRY.cdw11], eax
