@@ -29,7 +29,6 @@ include "../fdo.inc"
 include "../pci.inc"
 include "../peimport.inc"
 include "nvme.inc"
-include "macros.inc"
 include "lib.inc"
 include "command.inc"
 
@@ -572,7 +571,6 @@ proc detect_nvme
 	jnz 	.err
 
 @@:
-	PDEBUGF DBG_INFO, "PCI(%u.%u.%u): Detected NVMe device...\n", [esi + PCIDEV.bus], [esi + PCIDEV.devfn]
 	cmp 	dword [pcidevs_len], TOTAL_PCIDEVS
 	jne 	@f
 	DEBUGF  DBG_INFO, "Can't add any more NVMe devices...\n"
@@ -644,7 +642,7 @@ proc device_is_compat stdcall, pci:dword
 	ret
 
 .failure:
-	PDEBUGF  DBG_INFO, "PCI(%u.%u.%u): something went wrong checking NVMe device compatibility\n", byte [esi + pcidev.bus], byte [esi + pcidev.devfn]
+	DEBUGF  DBG_INFO, "nvme%u: something went wrong checking NVMe device compatibility\n", [esi + pcidev.num]
 	pop 	 ecx edx esi
 	xor      eax, eax
 	ret
