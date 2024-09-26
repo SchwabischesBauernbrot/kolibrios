@@ -20,7 +20,7 @@ audio_OBJS =	src/audio/SDL_audio.o src/audio/SDL_audiocvt.o \
                 src/audio/SDL_mixer.o src/audio/SDL_wave.o \
                 src/audio/kolibri/SDL_kolibriaudio.o
 
-cpuinfo_OBJS = zsrc/cpuinfo/SDL_cpuinfo.o
+cpuinfo_OBJS = src/cpuinfo/SDL_cpuinfo.o
 
 events_OBJS =	src/events/imKStoUCS.o src/events/SDL_clipboardevents.o \
 				src/events/SDL_displayevents.o src/events/SDL_dropevents.o \
@@ -83,8 +83,9 @@ video_OBJS =	src/video/SDL_blit_0.o src/video/SDL_blit_1.o src/video/SDL_blit_A.
 				src/video/SDL_shape.o src/video/SDL_stretch.o src/video/SDL_surface.o \
 				src/video/SDL_video.o src/video/SDL_yuv.o src/video/yuv2rgb/yuv_rgb_lsx.o \
 				src/video/yuv2rgb/yuv_rgb_sse.o src/video/yuv2rgb/yuv_rgb_std.o \
-				src/video/dummy/SDL_nullevents.o src/video/dummy/SDL_nullframebuffer.o \
-				src/video/dummy/SDL_nullvideo.o
+				src/video/kolibri/SDL_kolibrievents.o src/video/kolibri/SDL_kolibriframebuffer.o \
+				src/video/kolibri/SDL_kolibrivideo.o src/video/kolibri/SDL_kolibriwindow.o \
+				src/video/kolibri/SDL_kolibrimouse.o src/video/kolibri/SDL_kolibriclipboard.o
 
 curr_OBJS =	src/SDL_assert.o src/SDL_dataqueue.o src/SDL_error.o src/SDL_guid.o \
             src/SDL_hints.o src/SDL_list.o src/SDL_log.o src/SDL_utils.o src/SDL.o

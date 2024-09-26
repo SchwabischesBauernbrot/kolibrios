@@ -113,8 +113,8 @@
 /* Enable the Kolibri timer driver (src/timer/kolibri/\*.c) */
 #define SDL_TIMER_KOLIBRI 1
 
-/* Enable the dummy video driver (src/video/dummy/\*.c) */
-#define SDL_VIDEO_DRIVER_DUMMY  1
+/* Enable the Kolibri video driver (src/video/kolibri/\*.c) */
+#define SDL_VIDEO_DRIVER_KOLIBRI 1
 
 /* Enable the Kolibri filesystem driver (src/filesystem/kolibri/\*.c) */
 #define SDL_FILESYSTEM_KOLIBRI 1
