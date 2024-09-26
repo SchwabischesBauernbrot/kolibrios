@@ -89,8 +89,8 @@
 #define HAVE_TRUNCF      1
 #define HAVE_SETJMP      1
 
-/* Enable the dummy audio driver (src/audio/dummy/\*.c) */
-#define SDL_AUDIO_DRIVER_DUMMY  1
+/* Enable the Kolibri audio driver (src/audio/kolibri/\*.c) */
+#define SDL_AUDIO_DRIVER_KOLIBRI  1
 
 /* Enable the stub joystick driver (src/joystick/dummy/\*.c) */
 #define SDL_JOYSTICK_DISABLED   1

@@ -18,7 +18,7 @@ atomic_OBJS = src/atomic/SDL_atomic.o src/atomic/SDL_spinlock.o
 audio_OBJS =	src/audio/SDL_audio.o src/audio/SDL_audiocvt.o \
                 src/audio/SDL_audiodev.o src/audio/SDL_audiotypecvt.o \
                 src/audio/SDL_mixer.o src/audio/SDL_wave.o \
-                src/audio/dummy/SDL_dummyaudio.o
+                src/audio/kolibri/SDL_kolibriaudio.o
 
 cpuinfo_OBJS = zsrc/cpuinfo/SDL_cpuinfo.o
 
