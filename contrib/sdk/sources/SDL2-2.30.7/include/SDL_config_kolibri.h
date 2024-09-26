@@ -116,7 +116,7 @@
 /* Enable the dummy video driver (src/video/dummy/\*.c) */
 #define SDL_VIDEO_DRIVER_DUMMY  1
 
-/* Enable the dummy filesystem driver (src/filesystem/dummy/\*.c) */
-#define SDL_FILESYSTEM_DUMMY  1
+/* Enable the Kolibri filesystem driver (src/filesystem/kolibri/\*.c) */
+#define SDL_FILESYSTEM_KOLIBRI 1
 
 #endif /* SDL_config_minimal_h_ */
