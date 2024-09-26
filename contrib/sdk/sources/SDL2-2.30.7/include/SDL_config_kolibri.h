@@ -119,4 +119,4 @@
 /* Enable the Kolibri filesystem driver (src/filesystem/kolibri/\*.c) */
 #define SDL_FILESYSTEM_KOLIBRI 1
 
-#endif /* SDL_config_minimal_h_ */
+#endif /* SDL_config_kolibri_h_ */
