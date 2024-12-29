@@ -123,7 +123,7 @@ TYPE_230X=7
 
 ;strings
 my_driver       db      'usbother',0
-serial_driver   db      'serial',0
+serial_driver   db      'SERIAL',0
 nomemory_msg    db      'K : no memory',13,10,0
 
 ; Structures
