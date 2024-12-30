@@ -185,6 +185,36 @@ endl
         ret
 endp
 
+proc serial_port_setup stdcall uses ebx, handle:dword, conf:dword
+locals
+        .handler    dd ?
+        .io_code    dd ?
+        .input      dd ?
+        .inp_size   dd ?
+        .output     dd ?
+        .out_size   dd ?
+endl
+        push    [conf]
+        push    [handle]
+        mov     eax, [serial_drv_handle]
+        mov     [.handler], eax
+        mov     dword [.io_code], SERIAL_API_SETUP_PORT
+        mov     [.input], esp
+        mov     dword [.inp_size], 8
+        sub     esp, 4
+        mov     [.output], esp
+        mov     dword [.out_size], 4
+
+        mov     eax, SF_SYS_MISC
+        mov     ebx, SSF_CONTROL_DRIVER
+        lea     ecx, [.handler]
+        int     0x40
+
+        pop     eax
+        add     esp, 8
+        ret
+endp
+
 proc serial_port_read stdcall uses ebx, handle:dword, dest:dword, count_ptr:dword
 locals
         .handler    dd ?

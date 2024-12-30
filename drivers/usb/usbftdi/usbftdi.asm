@@ -1123,10 +1123,11 @@ proc uart_shutdown stdcall uses ebx, data:dword
         ret
 endp
 
-proc uart_reconf stdcall uses ebx esi, data:dword, conf:dword
-        mov     ebx, [data]
+proc uart_reconf stdcall uses ebx esi, dev:dword, conf:dword
+        mov     ebx, [dev]
         mov     esi, [conf]
         stdcall ftdi_set_baudrate, ebx, [esi + SP_CONF.baudrate]
+        ; TODO set word_size, parity, etc.
         ret
 endp
 

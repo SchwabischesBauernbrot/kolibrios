@@ -71,9 +71,10 @@ srv_calls:
         dd      service_proc.drv_handle_event
         dd      service_proc.open
         dd      service_proc.close
-        dd      0 ; service_proc.setup
+        dd      service_proc.setup
         dd      service_proc.read
         dd      service_proc.write
+        ; TODO enumeration
 srv_calls_end:
 
 proc service_proc stdcall uses ebx esi edi, ioctl:dword
@@ -141,8 +142,6 @@ proc service_proc stdcall uses ebx esi edi, ioctl:dword
         jb      .err
         mov     ebx, [edx + IOCTL.input]
         mov     ecx, [edx + IOCTL.output]
-        DEBUGF  L_DBG, "serial.sys: input %x, output %x\n", ebx, ecx
-        DEBUGF  L_DBG, "serial.sys: port_id %x, port_conf %x\n", [ebx], [ebx + 4]
         stdcall sp_open, [ebx], [ebx + 4], ecx
         ret
 
@@ -154,6 +153,26 @@ proc service_proc stdcall uses ebx esi edi, ioctl:dword
         mov     ecx, [edx + IOCTL.input]
         mov     ecx, [ecx]
         call    sp_close
+        ret
+
+  .setup:
+        ; in:
+        ;  +0 port handle
+        ;  +4 addr to SERIAL_CONF
+        ; out:
+        ;  +0 result
+        cmp     [edx + IOCTL.inp_size], 8
+        jb      .err
+        cmp     [edx + IOCTL.out_size], 4
+        jb      .err
+        mov     ebx, [edx + IOCTL.input]
+        push    edx
+        mov     eax, [ebx]
+        mov     esi, [ebx + 4]
+        call    sp_setup
+        pop     edx
+        mov     ebx, [edx + IOCTL.output]
+        mov     [ebx], eax
         ret
 
   .read:
@@ -208,7 +227,7 @@ endp
 ; struct SERIAL_PORT __fastcall *add_port(const struct SP_DRIVER *drv, const void *drv_data);
 align 4
 proc add_port uses edi
-        DEBUGF  L_DBG, "serial.sys: add port driver %x data %x\n", ecx, edx
+        DEBUGF  L_DBG, "serial.sys: add port drv=%x drv_data=%x\n", ecx, edx
 
         mov     eax, [ecx + SP_DRIVER.size]
         cmp     eax, sizeof.SP_DRIVER
@@ -499,8 +518,55 @@ proc sp_close uses ebx esi
         lea     ecx, [ebx + SERIAL_PORT.mtx]
         invoke  MutexUnlock
 
-        DEBUGF  L_DBG, "serial.sys: sp_close ok, return\n"
         xor     eax, eax
+        ret
+endp
+
+align 4
+; @param eax port handle
+; @param esi pointer to SP_CONF
+; @return eax = 0 on success
+proc sp_setup
+        test    esi, esi
+        jz      .fail
+        cmp     [eax + SERIAL_OBJ.magic], 'UART'
+        jne     .fail
+        mov     ebx, eax
+        mov     ecx, esi
+        call    sp_validate_conf
+        test    eax, eax
+        jz      @f
+        DEBUGF  L_DBG, "serial.sys: invalid conf %x\n", ecx
+        mov     eax, SERIAL_API_ERR_CONF
+        ret
+  @@:
+        ; lock mutex
+        mov     edi, [ebx + SERIAL_OBJ.port]
+        lea     ecx, [edi + SERIAL_PORT.mtx]
+        invoke  MutexLock
+        ; reconfigure port
+        mov     eax, [edi + SERIAL_PORT.drv]
+        mov     ecx, [edi + SERIAL_PORT.drv_data]
+        stdcall dword [eax + SP_DRIVER.reconf], ecx, esi
+        xor     eax, eax
+        push    eax
+        test    eax, eax
+        jnz     @f
+        ; copy conf if success
+        mov     eax, [esi + SP_CONF.size]
+        mov     [edi + SERIAL_PORT.conf + SP_CONF.size], eax
+        mov     eax, [esi + SP_CONF.baudrate]
+        mov     [edi + SERIAL_PORT.conf + SP_CONF.baudrate], eax
+        mov     eax, dword [esi + SP_CONF.word_size]
+        mov     dword [edi + SERIAL_PORT.conf + SP_CONF.word_size], eax
+  @@:
+        ; unlock mutex
+        lea     ecx, [edi + SERIAL_PORT.mtx]
+        invoke  MutexUnlock
+        pop     eax
+        ret
+  .fail:
+        or      eax, -1
         ret
 endp
 
