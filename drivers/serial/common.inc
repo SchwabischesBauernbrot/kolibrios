@@ -1,7 +1,3 @@
-SERIAL_DRV_ERR_PORT_COUNT = 1 ; reached maximum ports number in system
-SERIAL_DRV_ERR_PORT_DESC = 2 ; invalid port descriptor
-SERIAL_DRV_ERR_NO_MEM = 3
-
 SERIAL_API_GET_VERSION = 0
 SERIAL_API_SRV_ADD_PORT = 1
 SERIAL_API_SRV_REMOVE_PORT = 2
@@ -15,10 +11,9 @@ SERIAL_API_WRITE = 8
 SERIAL_API_ERR_PORT_INVALID = 1
 SERIAL_API_ERR_PORT_BUSY = 2
 SERIAL_API_ERR_CONF = 3
-SERIAL_API_ERR_ACCESS = 4
 
-SERIAL_EVT_TXE = 1
-SERIAL_EVT_RXNE = 2
+SERIAL_EVT_TXE = 1 ; tx fifo or register is empty, all data has been sent
+SERIAL_EVT_RXNE = 2 ; rx fifo or register is not empty
 
 SERIAL_CONF_PARITY_NONE = 0
 SERIAL_CONF_PARITY_EVEN = 1
@@ -95,6 +90,7 @@ endl
         ret
 endp
 
+; see SERIAL_EVT_*
 proc serial_handle_event stdcall, port:dword, event:dword, count:dword, buff:dword
 locals
         handler    dd ?
@@ -121,10 +117,8 @@ endl
 endp
 
 proc serial_port_init
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_LOAD_DRIVER
         lea     ecx, [serial_drv_name]
-        int     0x40
+        mcall   SF_SYS_MISC, SSF_LOAD_DRIVER
         mov     [serial_drv_handle], eax
         ret
 endp
@@ -149,10 +143,8 @@ endl
         mov     [.output], eax
         mov     dword [.out_size], 4
 
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_CONTROL_DRIVER
         lea     ecx, [.handler]
-        int     0x40
+        mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
 
         add     esp, 8
         ret
@@ -175,11 +167,9 @@ endl
         mov     dword [.inp_size], 4
         mov     dword [.output], 0
         mov     dword [.out_size], 0
-        lea     ecx, [.handler]
 
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_CONTROL_DRIVER
-        int     0x40
+        lea     ecx, [.handler]
+        mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
 
         add     esp, 4
         ret
@@ -205,10 +195,8 @@ endl
         mov     [.output], esp
         mov     dword [.out_size], 4
 
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_CONTROL_DRIVER
         lea     ecx, [.handler]
-        int     0x40
+        mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
 
         pop     eax
         add     esp, 8
@@ -236,11 +224,9 @@ endl
         sub     esp, 4
         mov     [.output], esp
         mov     [.out_size], 4
-        lea     ecx, [.handler]
 
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_CONTROL_DRIVER
-        int     0x40
+        lea     ecx, [.handler]
+        mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
 
         pop     ecx
         mov     edx, [count_ptr]
@@ -270,11 +256,9 @@ endl
         sub     esp, 4
         mov     dword [.output], esp
         mov     dword [.out_size], 4
-        lea     ecx, [.handler]
 
-        mov     eax, SF_SYS_MISC
-        mov     ebx, SSF_CONTROL_DRIVER
-        int     0x40
+        lea     ecx, [.handler]
+        mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
 
         pop     ecx
         mov     edx, [count_ptr]

@@ -4,7 +4,7 @@ entry START
 L_DBG = 1
 L_ERR = 2
 
-__DEBUG__ = 1
+__DEBUG__ = 0
 __DEBUG_LEVEL__ = L_DBG
 
 SERIAL_RING_BUF_SIZE = 32768
@@ -308,6 +308,8 @@ proc remove_port uses esi
 
         mov     ecx, port_list_mutex
         invoke  MutexUnlock
+
+        xor     eax, eax
         ret
 endp
 
@@ -347,16 +349,16 @@ proc sp_validate_conf
         jz      .fail
         mov     al, [ecx + SP_CONF.word_size]
         cmp     al, 8
-        jne     .fail
+        jne     .fail ; TODO implement different word size
         mov     al, [ecx + SP_CONF.stop_bits]
         cmp     al, 1
-        jne     .fail
+        jne     .fail ; TODO implement different stop bits count
         mov     al, [ecx + SP_CONF.parity]
         cmp     al, SERIAL_CONF_PARITY_NONE
-        jne     .fail
+        jne     .fail ; TODO implement parity
         mov     al, [ecx + SP_CONF.flow_ctrl]
         cmp     al, SERIAL_CONF_FLOW_CTRL_NONE
-        jne     .fail
+        jne     .fail ; TODO implement flow control
   .ok:
         xor     eax, eax
         ret
