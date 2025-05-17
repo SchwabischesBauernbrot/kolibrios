@@ -284,7 +284,7 @@ MEM_AMOUNT          = OS_BASE + 0x000FE8C
 SYS_SHUTDOWN        = OS_BASE + 0x000FF00
 
 
-TMP_STACK_TOP       = 0x008CC00
+TMP_STACK_TOP       = 0x0096F00
 
 sys_proc            = OS_BASE + 0x008E000
 

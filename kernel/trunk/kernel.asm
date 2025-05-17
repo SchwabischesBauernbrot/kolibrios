@@ -4430,6 +4430,8 @@ sys_apm:
         ret
 ; -----------------------------------------
 
+include 'qrcode.inc'
+
 align 4
 undefined_syscall:                      ; Undefined system call
         mov     [esp + SYSCALL_STACK.eax], -1
