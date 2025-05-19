@@ -1,15 +1,18 @@
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;   Periodic Table for KolibriOS
-;;
-;;   Периодическая система химических элементов
-;;         Дмитрия Ивановича Менделеева
-;;     Авторы:
-;;       navanax [violetlab+rambler.ru]
-;;      Johnny_B [john+kolibrios.org]
-;;
-;; макрос для создания массива указателей на ASCIIZ-строки
+; SPDX-License-Identifier: NOASSERTION
+;
 
-include '..\..\..\macros.inc'
+; Text encoded as Code Page 866 - Cyrillic
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Periodic Table of Chemical Elements for KolibriOS
+;;              Dmitry Ivanovich Mendeleyev
+;;  Authors:
+;;      navanax [violetlab+rambler.ru]
+;;      Johnny_B [john+kolibrios.org]
+
+;; macro for creating an array of pointers to ASCIIZ strings
+
+include '..\..\macros.inc'
 macro strtbl name,[string]
 {
  common
@@ -24,16 +27,18 @@ macro strtbl name,[string]
 use32
 
  org    0x0
- db     'MENUET01'    ; стандартный 8-байтовый заголовок для исполняемых файлов MeOS
- dd     0x01          ; версия заголовка
- dd     START         ; указатель на начало исполняемого кода
- dd     I_END         ; размер образа
- dd     I_END+0x1000   ; требуемая память для приложения
- dd     I_END+0x1000   ; указатель на начала стека
- dd     0x0 , 0x0     ; I_Param , I_Icon
+ db     'MENUET01'      ; standard 8-byte header for MeOS executables
+ dd     0x01            ; header version
+ dd     START           ; pointer to the start of the executable code
+ dd     I_END           ; image size
+ dd     I_END+0x1000    ; required memory for the application
+ dd     I_END+0x1000    ; pointer to the start of the stack
+ dd     0x0 , 0x0       ; I_Param , I_Icon
 
-;ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И КОНСТАНТЫ
-re_ID  dd  0x00000001   ;для хранения номера текущего выводимого элемента
+
+;GLOBAL VARIABLES AND CONSTANTS
+re_ID dd 0x00000001     ;to store the number of the currently displayed element
+
 
 START:
 
@@ -46,8 +51,8 @@ START:
 red:
       call draw_window
 
-still:                ;основной цикл программы
-      push 10   ;ожидание события
+still:                ;main program loop
+      push 10 ;waiting for event
       pop  eax
       mcall
 
@@ -62,11 +67,11 @@ key:
         jmp  still
 
 button:
-        mov  al,17   ;получаем ID нажатой кнопки
+        mov  al,17   ;get ID of the pressed button
         mcall
-        shr  eax,8    ; eax=24-битный ButtonID
+        shr  eax,8    ; eax=24-bit ButtonID
 
-        cmp  eax,1    ;нажата ли "Закрыть" [x]
+        cmp  eax,1    ; whether they are pressed "close" [x]
         jne  noclose
         or   eax,-1
         mcall
@@ -75,7 +80,7 @@ noclose:
       cmp eax,200
       jne no_H
       mov eax,1
-no_H: 
+no_H:
         mov [re_ID],eax
 ;; <mistifi(ator>
         call draw_text
@@ -83,7 +88,7 @@ no_H:
         jmp still
 
 draw_window:
-        
+
         mov  eax,12   ;begin drawing
         xor  ebx,ebx
         inc  ebx
@@ -98,14 +103,14 @@ draw_window:
         mcall
 
 text_in_window:
-        mov  eax,4           ;вывод текста
-        mov  ecx,0x80000000  ;asciiz, ЦВЕТ !!!
+        mov  eax,4           ;text output
+        mov  ecx,0x80000000  ; asciz, color !!!
 
-        mov  ebx,40*65536+200         ;лантаноиды
+        mov  ebx,40*65536+200         ;lanthanide
         mov  edx,Lantanoid_text
         mcall
 
-        add  ebx,20                    ;актиноиды
+        add  ebx,20                    ;actinide
         mov  edx,Actinoid_text
         mcall
 
@@ -153,7 +158,7 @@ text_in_window:
         mov edx,Otkrytie
         mcall
 
-        ; ВЫВОД НОМЕРОВ ПЕРИОДОВ
+        ; The conclusion of the numbers
         mov ebx,30*65536+43
         mov edx,Period_text  ;1
         mcall
@@ -168,11 +173,11 @@ text_in_window:
 
       @@:
         add ebx,20
-        add edx,4   ;т.к. строка = 4 байтам(с нулём)
+        add edx,4   ;since the string = 4 bytes (with zero)
         mcall
        ret
 
-Table:                 ;Отрисовка таблицы в виде конопочек
+Table:                 ;Drawing a table in the form of buttons
         table_row_1:
                         shl eax,1
                         mov  ebx,50*65536+25
@@ -545,7 +550,7 @@ text_on_buttons:
                         dec edi
                         jns text_row9_loop
 
-;; <mistifi(ator> - короче выносим в отдельную процедуру
+;; <mistifi(ator> - In short, we put it in a separate procedure
         call draw_text
 ;; </mistifi(ator>
 
@@ -556,122 +561,122 @@ text_on_buttons:
 ret
 
 draw_text:
+        ; 1 output serial number [optmzd-mem]
+        ; 2 output Russian name [optmzd-mem]
+        ; 3 output English name [optmzd-spd]
+        ; 4 output atomic mass [optmzd-spd]
+        ; 5 output density [optmzd-mem]
+        ; 6 output oxidation state [optmzd-mem]
+        ; 7 output electronegativity [optmzd-spd]
+        ; 8 output melting point [optmzd-mem]
+        ; 9 output boiling point [optmzd-mem]
+        ;10 output distribution in the Earth's crust [optmzd-mem]
+        ;11 output names of discoverers [optmzd-mem]
 
-   ; 1 вывод порядкового номера [optmzd-mem]
-   ; 2 вывод русского названия [optmzd-mem]
-   ; 3 вывод английского названия [optmzd-spd]
-   ; 4 вывод атомной массы [optmzd-spd]
-   ; 5 вывод плотность [optmzd-mem]
-   ; 6 вывод степень окисления [optmzd-mem]
-   ; 7 вывод электроотрицательности [optmzd-spd]
-   ; 8 вывод температура плавления [optmzd-mem]
-   ; 9 вывод температура кипения [optmzd-mem]
-   ;10 вывод распределение в земной коре [optmzd-mem]
-   ;11 вывод имён первооткрывателей [optmzd-mem]
 
-;; <mistifi(ator> - закраска, что-бы не было наложения при прорисовке текста
+;; <mistifi(ator> - coloring, so that there is no overlap when drawing text
         mov eax,13
         mov ebx,320*65536+210
         mov ecx,255*65536+(15*11)
         mov edx,[sc.work]
         mcall
 ;; </mistifi(ator>
-  
 
-  push edi  ; чтобы оптимизировать изменения ebx
 
-        ; 1 вывод порядкового номера [optmzd-mem]
-        mov ebx,0x30000         ;выводить 3 цифры
+  push edi  ;To optimize EBX changes
+
+        ; 1 output serial number [optmzd-mem]
+        mov ebx,0x30000         ;Display 3 digits
         mov ecx,[re_ID]
         mov edx,320*65536+255
         xor esi,esi
         mov eax,47
         mcall
 
-;ВНИМАНИЕ! ЗДЕСЬ ЗАДАЁТСЯ ЦВЕТ ВСЕГО ОСТАЛЬНОГО ТЕКСТА! [сделано для сокращения кода на 20 байт :)))]
-        mov ecx,[sc.work_text]  ; ЦВЕТ
+;ATTENTION! HERE IS THE COLOR OF ALL THE REST OF THE TEXT! [done to reduce the code by 20 bytes :)]
+        mov ecx,[sc.work_text]  ; Color
       or  ecx,0x80000000      ; asciiz
-        mov eax,4  ; эта функция вызывается 10 раз! так что запишем 1 раз
+        mov eax,4  ; this function is called 10 times! so we will write 1 time
 
-        ; 2 вывод РУССКОЕ НАЗВАНИЕ [optmzd-mem]
-        mov edi,Rus_nazv         ;указатель на начало массива указателей ;)
-        mov ebx,320*65536+255    ;здесь вносятся координаты, дальше будет лишь add ebx,15
+        ; 2 output Russian name [optmzd-mem]
+        mov edi,Rus_nazv         ;pointer to the beginning of an array of signs ;)
+        mov ebx,320*65536+255    ;Coordinates are introduced here, then there will be only Add EBX, 15
         call out_asciiz_item
 
         xor ecx,ecx   ;color
-        ; 3 вывод английского названия [optmzd-spd]
+        ; 3 output English name [optmzd-spd]
         mov edx,Elements
         mov edi,[re_ID]
         dec edi
-        mov esi,12       ;длина строки
-        imul edi,esi     ;считаем указатель на нужную строку
+        mov esi,12       ; The length of the line
+        imul edi,esi     ; we consider the pointer to the desired line
         add edx,edi
-        add ebx,15       ; увеличиваем y-координату текста на 15 пикселей
+        add ebx,15       ; We increase the text of the text by 15 pixels
         mcall
 
-        ; 4 вывод атомной массы [optmzd-spd]
+        ; 4 output atomic mass [optmzd-spd]
         mov edx,MassNo
         mov edi,[re_ID]
         dec edi
-        mov esi,7        ;длина строки
-        imul edi,esi     ;считаем указатель на нужную строку
+        mov esi,7        ; The length of the line
+        imul edi,esi     ; we consider the pointer to the desired line
         add edx,edi
         add ebx,15
         mcall
 
-        mov  ecx,0x80000000  ;asciiz, ЦВЕТ !!!
-        ; 5 вывод ПЛОТНОСТЬ [optmzd-mem]
+        mov  ecx,0x80000000  ; asciz, color !!!
+        ; 5 output density [optmzd-mem]
         mov edi,Plotnost
         call out_asciiz_item
 
-        ; 6 вывод СТЕПЕНЬ ОКИСЛЕНИЯ [optmzd-mem]
+        ; 6 output oxidation state [optmzd-mem]
         mov edi,Step_ok
         call out_asciiz_item
 
         xor ecx,ecx  ;color
-        ; 7 вывод ЭЛЕКТРООТРИЦАТЕЛЬНОСТЬ [optmzd-spd]
+        ; 7 output electronegativity [optmzd-spd]
         mov edx,Electr
         mov edi,[re_ID]
         dec edi
-        mov esi,4        ;длина строки
+        mov esi,4        ;Line length
         shl edi,2
         add edx,edi
         add ebx,15
         mcall
 
-        mov  ecx,0x80000000  ;asciiz, ЦВЕТ !!!
-        ; 8 вывод ТЕМПЕРАТУРА ПЛАВЛЕНИЯ [optmzd-mem]
+        mov  ecx,0x80000000  ;asciz, color !!!
+        ; 8 output melting point [optmzd-mem]
         mov edi,T_plavl
         call out_asciiz_item
 
-        ; 9 вывод ТЕМПЕРАТУРА КИПЕНИЯ [optmzd-mem]
+        ; 9 output boiling point [optmzd-mem]
         mov edi,T_kipen
         call out_asciiz_item
 
-        ;10 вывод РАСПРЕДЕЛЕНИЕ В ЗЕМНОЙ КОРЕ [optmzd-mem]
+        ;10 output distribution in the Earth's crust [optmzd-mem]
         mov edi,Rasprostr
         call out_asciiz_item
 
-        ;11 вывод имён первооткрывателей [optmzd-mem]
+        ;11 output names of discoverers [optmzd-mem]
         mov edi,First_Explore
         call out_asciiz_item
 
-  pop edi   ; он был сохранён в начале :)
+  pop edi   ; He was preserved at the beginning :)
   ret
 
-;функция выполняет набор действий для вывода информации
+; the function performs a set of actions to display information
 out_asciiz_item:
         mov edx,[re_ID]
         dec edx
-        shl edx,2                ;умножить на 4 (размер указателя)
-        mov edx,[edx+edi]        ;указатель на строку в edx
+        shl edx,2                ;multiply by 4 (pointer size)
+        mov edx,[edx+edi]        ;pointer to a string in edx
         add ebx,15
         mcall
 ret
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                                      ;;
-;;          ОБЛАСТЬ ДАННЫХ              ;;
+;;          Data area                   ;;
 ;;                                      ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;---- begin ---- Данные для ГЛАВНОГО окна --------------------------
@@ -1560,9 +1565,9 @@ strtbl Rus_nazv, \
 "Гассий", \
 "Мейтнерий", \
 "Дармштадтий", \ ;110
-"Рентгений", \ 
+"Рентгений", \
 "Коперниций", \
-"Нихоний", \        
+"Нихоний", \
 "Флеровий", \
 "Московий", \
 "Ливерморий", \                ;116
