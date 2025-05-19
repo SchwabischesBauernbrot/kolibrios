@@ -1,8 +1,9 @@
-
+; SPDX-License-Identifier: NOASSERTION
+;
 ;
 ;   Compile with flat assembler
-;   Программка позволяющая проигрывать плейлист
-;   Разработал:   ДедОк  :)
+; A program that allows you to play a playlist
+; Developed by: DedOk :)
 
 use32
 
@@ -16,7 +17,7 @@ use32
 	    dd	   0x20000	     ; esp
 	    dd	   playlist,  0x0
 
-include '../../../macros.inc'
+include '../../macros.inc'
 
 START:			   ; start of execution
 cmp  [playlist],0x00000000
@@ -845,4 +846,3 @@ temp dd ?
 sc system_colors
 pib process_information
 memlist        rb   65536
-

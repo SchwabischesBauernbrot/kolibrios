@@ -1,8 +1,9 @@
-; Text CodePage = cp1251
+; SPDX-License-Identifier: NOASSERTION
+;
 
 ; <--- include all MeOS stuff --->
 
-include "../../../../../macros.inc"
+include "../../../../macros.inc"
 
 
 ; <--- start of MenuetOS application --->
@@ -21,7 +22,7 @@ CODE
 
 	 xor	  ecx, ecx
 	 inc ecx
-	 mcall 66,1		       ; установка режима ввода сканкодов
+	 mcall 66,1		       ; setting scancode input mode
 
 
 
@@ -30,9 +31,9 @@ CODE
 
   wait_event:			   ; main cycle
 
-      mcall   10		   ; ожидать событие
+      mcall   10		   ; expect an event
 
-;    mcall    23, 2                  ; вариант постоянный опрос
+;    mcall    23, 2                  ; option constant poll
 ;    or      eax, eax
 ;    jz     key.1
 
@@ -55,7 +56,7 @@ CODE
   key:				    ; key event handler
 		     ;   get key code
     call      load_keys
-				       ; преобразование
+				       ; transformation
 .1:
     mov     ah, 0xfe
     mov     edx, txt_data.fe
@@ -105,7 +106,7 @@ CODE
     xor       eax, eax			    ; create and draw the window
     mov     ebx, 40*65536+560 ; (window_cx)*65536+(window_sx)
     mov     ecx, 40*65536+240  ; (window_cy)*65536+(window_sy)
-    mov     edx, [sc.work]		; work area color 
+    mov     edx, [sc.work]		; work area color
     or	       edx, 0x33000000	      ; & window type 3
     mov     edi, title			  ; window title
     int        0x40
@@ -127,8 +128,8 @@ CODE
   ret
 
 
-load_ports:			 ; вход  ah - старший байт порта
-					  ;           edx - адрес текста
+load_ports:			 ; input ah - port high byte
+					  ;           edx - text address
      mov     al, 0xFE
      call      load_port_FE
 
