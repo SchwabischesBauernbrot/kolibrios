@@ -65,7 +65,7 @@ fasm system\skincfg\trunk\skincfg.asm %BIN%\skincfg
 fasm system\docpack\docpack.asm %BIN%\docpack
 fasm system\end\trunk\end.asm %BIN%\end
 fasm system\gmon\gmon.asm %BIN%\gmon
-fasm system\icon\trunk\icon.asm %BIN%\icon
+fasm system\icon\icon.asm %BIN%\icon
 fasm system\kbd\trunk\kbd.ASM %BIN%\kbd
 fasm system\launcher\trunk\launcher.asm %BIN%\launcher
 fasm system\menu\trunk\menu.asm %BIN%\@menu
