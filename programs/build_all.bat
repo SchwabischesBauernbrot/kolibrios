@@ -76,7 +76,7 @@ fasm system\pcidev\trunk\pcidev.asm %BIN%\pcidev
 fasm system\RB\trunk\@RB.ASM %BIN%\@RB
 fasm system\rdsave\rdsave.asm %BIN%\rdsave
 fasm system\run\run.asm %BIN%\run
-fasm system\setup\trunk\setup.asm %BIN%\setup
+fasm system\setup\setup.asm %BIN%\setup
 fasm system\skinsel\skinsel.asm %BIN%\skinsel
 fasm system\ss\trunk\@ss.asm %BIN%\@ss
 fasm system\vrr\trunk\vrr.asm %BIN%\vrr
