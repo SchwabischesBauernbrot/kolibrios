@@ -446,7 +446,7 @@ tup.append_table(img_files, {
  {"TINFO", VAR_PROGS .. "/system/tinfo/tinfo"},
  {"TIMER", VAR_PROGS .. "/other/Timer/Timer"},
  {"UNZ", VAR_PROGS .. "/fs/unz/unz"},
- {"ZKEY", VAR_PROGS .. "/system/zkey/trunk/ZKEY"},
+ {"ZKEY", VAR_PROGS .. "/system/zkey/ZKEY"},
  {"3D/3DWAV", VAR_PROGS .. "/demos/3dwav/trunk/3dwav"},
  {"3D/CROWNSCR", VAR_PROGS .. "/demos/crownscr/trunk/crownscr"},
  {"3D/3DCUBE2", VAR_PROGS .. "/demos/3dcube2/trunk/3DCUBE2"},
