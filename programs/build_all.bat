@@ -67,7 +67,7 @@ fasm system\end\trunk\end.asm %BIN%\end
 fasm system\gmon\gmon.asm %BIN%\gmon
 fasm system\icon\icon.asm %BIN%\icon
 fasm system\kbd\trunk\kbd.ASM %BIN%\kbd
-fasm system\launcher\trunk\launcher.asm %BIN%\launcher
+fasm system\launcher\launcher.asm %BIN%\launcher
 fasm system\menu\trunk\menu.asm %BIN%\@menu
 fasm system\mgb\trunk\mgb.asm %BIN%\mgb
 fasm system\mousemul\trunk\mousemul.asm %BIN%\mousemul
