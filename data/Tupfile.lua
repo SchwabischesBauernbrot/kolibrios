@@ -442,7 +442,7 @@ tup.append_table(img_files, {
  {"SEARCHAP", VAR_PROGS .. "/system/searchap/searchap"},
  {"SCRSHOOT", VAR_PROGS .. "/media/scrshoot/scrshoot"},
  {"SETUP", VAR_PROGS .. "/system/setup/setup"},
- {"SKINCFG", VAR_PROGS .. "/system/skincfg/trunk/skincfg"},
+ {"SKINCFG", VAR_PROGS .. "/system/skincfg/skincfg"},
  {"TERMINAL", VAR_PROGS .. "/system/terminal/terminal"},
  {"TEST", VAR_PROGS .. "/testing/protection/trunk/test"},
  {"TINYPAD", VAR_PROGS .. "/develop/tinypad/trunk/tinypad"},
