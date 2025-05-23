@@ -88,7 +88,7 @@ echo Building develop
 echo *
 fasm develop\cmd\trunk\cmd.asm %BIN%\cmd
 fasm develop\fasm\trunk\fasm.asm %BIN%\develop\fasm
-fasm develop\h2d2b\trunk\h2d2b.asm %BIN%\develop\h2d2b
+fasm develop\h2d2b\h2d2b.asm %BIN%\develop\h2d2b
 fasm develop\heed\trunk\heed.asm %BIN%\demos\heed
 rem fasm develop\hexview\trunk\hexview.asm hexview
 fasm develop\keyascii\trunk\keyascii.asm %BIN%\develop\keyascii
