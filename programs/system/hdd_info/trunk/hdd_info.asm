@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 ; v. 0.2
 ; last update:  19/09/2010
 ; written by:   Marat Zakiyanov aka Mario79, aka Mario
@@ -40,7 +46,7 @@ include 'lang.inc'	; language support
 ; Режимы Legacy, Native и пр. меняются через BIOS.
 include '../../../config.inc'		;for nightbuild
 include '../../../macros.inc'
-include '../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../develop/libraries/box_lib/box_lib.mac'
 include '../../../KOSfuncs.inc'
 include '../../../load_lib.mac'
 	@use_library

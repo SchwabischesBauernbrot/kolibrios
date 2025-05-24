@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 ;CNC CONTROL
 ;Igor Afanasyev (aka IgorA) and Sergey Efremenkov (aka theonlymirage), 2020
 
@@ -16,7 +22,7 @@ include '../../KOSfuncs.inc'
 include '../../load_img.inc'
 include '../../load_lib.mac'
 include '../../develop/libraries/libs-dev/libimg/libimg.inc'
-include '../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../develop/libraries/box_lib/box_lib.mac'
 include 'lang.inc'
 include 'cnc_control.inc'
 include '../../develop/info3ds/info_fun_float.inc'
@@ -408,10 +414,10 @@ popad
 align 4
 key:
 	mcall SF_GET_KEY
-	
+
         stdcall [edit_box_key], editFileName
         stdcall [edit_box_key], editCommand
-        
+
 	mov ecx,eax
 	mcall SF_KEYBOARD,SSF_GET_CONTROL_KEYS
 	bt eax,2 ;left Ctrl
@@ -952,10 +958,10 @@ mouse_dd dd 0
 last_time dd 0
 
 align 16
-sc system_colors 
+sc system_colors
 
 align 16
-procinfo process_information 
+procinfo process_information
 
 align 4
 buf_0: dd 0 ;указатель на буфер изображения
@@ -1072,4 +1078,3 @@ stacktop:
 	filename_area rb 256
 	pi rb 1024
 mem:
-

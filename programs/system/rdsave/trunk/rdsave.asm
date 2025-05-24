@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 ;   RDsave для Kolibri (0.6.5.0 и старше)
 ;   Save RAM-disk to hard or floppy drive
 ;---------------------------------------------------------------------
@@ -33,7 +39,7 @@ include '../../../proc32.inc'
 include '../../../dll.inc'
 include '../../../KOSfuncs.inc'
 include '../../../load_lib.mac'
-include '../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../develop/libraries/box_lib/box_lib.mac'
 include 'str.inc'
 
 	@use_library

@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                                                 ;;
 ;;  flat assembler source                          ;;
@@ -41,7 +47,7 @@ include '../../../../macros.inc'
 purge add,sub	 ; macros.inc does incorrect substitution
 include 'fasm.inc'
 
-include '../../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../../develop/libraries/box_lib/box_lib.mac'
 include '../../../../KOSfuncs.inc'
 include '../../../../load_lib.mac'
   @use_library
@@ -61,9 +67,9 @@ START:	    ; Start of execution
 
 	cmp	[params],0
 	jz	start_1
-	
+
 	                                              ;---------GerdtR
-        or      ecx,-1                      
+        or      ecx,-1
         mov     esi,params
         cmp     byte[esi],' '
         jne     @f
@@ -118,7 +124,7 @@ NoOutDebugInfo:
 	pop	ecx
 	mov	edi,path
 	rep	stosd
-	
+
 	mov	 esi,params
 ;	DEBUGF	"params: %s\n",esi
 	mov	edi,infile
@@ -164,17 +170,17 @@ init_checkboxes2 ch1_dbg,ch1_dbg+ch_struc_size
 red:	; Redraw
 	call	draw_window
 
-still:	
+still:
 	mcall	10	; Wait here for event
 	cmp	al,6
 	je	call_mouse
-	dec	eax 
+	dec	eax
 	je	red	     ; Redraw request
-	dec	eax 
+	dec	eax
 	jne	button	     ; Button in buffer
 key:		     ; Key
 	mcall	2	; Read it and ignore
-	
+
 	push	dword edit1
 	call	[edit_box_key]
 	push	dword edit2
@@ -194,7 +200,7 @@ button:    ; Button in Window
 	or	eax,-1
 	mcall
 ;---------------------------------------------------------------------
-noclose:    
+noclose:
 	cmp	ah,5 ;press button for OpenDialog
 	jne	@f
 	call	fun_opn_dlg
@@ -203,7 +209,7 @@ noclose:
 	je	start
 	cmp	ah,3	      ; Start compiled file
 	jnz	norunout
-	
+
 	mov	edx,outfile
 	call	make_fullpaths
 	mcall	70,file_info_start
@@ -213,7 +219,7 @@ noclose:
 norunout:
 	cmp	ah,4
 	jnz	norundebug
-	
+
 	mov	edx,outfile
 	call	make_fullpaths
 	mcall	70,file_info_debug
@@ -236,7 +242,7 @@ mouse:
 draw_window:
 	pusha
 	mcall	12,1 ; Start of draw
-	
+
 	get_sys_colors 1,0
 	edit_boxes_set_sys_color edit1,editboxes_end,sc
 	;check_boxes_set_sys_color2 ch1_dbg,ch1_dbg+ch_struc_size,sc
@@ -275,7 +281,7 @@ draw_window:
 	mcall	8,ebx,<LINE_H*0+3,LINE_H-4>,ID_COMPILE_BTN,[sc.work_button]
 	mcall	 ,ebx,<LINE_H*1+3,LINE_H-4>,ID_EXECUTE_BTN
 	mcall	 ,ebx,<LINE_H*2+3,LINE_H-4>,ID_EXECDBG_BTN
-		
+
 	mcall	 ,<5,62>,<LINE_H*2+3,LINE_H-5>,ID_OPENDLG_BTN
 
 	mov	ecx, [sc.work_text]
@@ -297,10 +303,10 @@ draw_window:
 	mcall	 ,ebx,ecx,s_run
 	add	ebx,LINE_H
 	mcall	 ,ebx,ecx,s_debug
-	
+
 	mpack	ebx,MAGIC1+6,1+ 14/2-3+ 14*0
 	mov	esi,[pinfo.client_box.width]
-	sub	esi,MAGIC1*2+6+3	
+	sub	esi,MAGIC1*2+6+3
 	mov	eax,esi
 	mov	cl,6
 	div	cl
@@ -311,14 +317,14 @@ draw_window:
 	movzx	esi,al
 
 	call	draw_messages
-	
+
 	mov	eax,dword [pinfo.client_box.width]
 	sub	eax,[edit1.left]
 	sub	eax,RIGHT_BTN_W+6
 	mov	dword[edit1.width],eax ; єёЄрэртыштрхь °шЁшэє ЄхъёЄют√ї яюыхщ
 	mov	dword[edit2.width],eax
 	mov	dword[edit3.width],eax
-	
+
 	push	dword edit1
 	call	[edit_box_draw]
 	push	dword edit2
@@ -327,7 +333,7 @@ draw_window:
 	call	[edit_box_draw]
 	push	dword ch1_dbg
 	call	[check_box_draw]
-.end:	
+.end:
 	mcall	12,2 ; End of Draw
 	popa
 	ret
@@ -362,7 +368,7 @@ fun_opn_dlg: ;функция для вызова OpenFile диалога
 	repne	scasb
 	cmp	byte[edi-2],'/'
 	jne	.no_slash
-	
+
 	dec	edi ;если в конце пути есть слеш, то путь укорачиваем на 1 символ
 .no_slash:
 	mov	byte[edi-1],'/' ;ставим в конце пути слеш
@@ -390,7 +396,7 @@ fun_opn_dlg: ;функция для вызова OpenFile диалога
 	sub	esi,5
 	cmp	esi,[edit2.text]
 	jle	.short_fn
-	
+
 	mov	byte[esi],0
 	sub	dword [edit2.size],4
 	sub	dword [edit2.pos],4
@@ -416,20 +422,20 @@ draw_messages:
 	msub	[bottom_right],7,11
 	add	[bottom_right],7 shl 16 + 53
 	mcall	13,,,0xFeFefe	; clear work area
-	
+
 	; draw top shadow
 	push ecx
 	mov cx,1
 	mov edx,0xDADEDA
 	mcall
-	
+
 	; draw left shadow
 	pop  ecx
 	push ebx
 	mov bx,1
 	mcall
 	pop  ebx
-	
+
 _cy = 0
 _sy = 2
 _cx = 4
@@ -621,12 +627,12 @@ start:
 ;---------------------------------------------------------------------
 	mov	[input_file],infile
 	mov	[output_file],outfile
-	
+
 	call	init_memory
-	
+
 	call	make_timestamp
 	mov	[start_time],eax
-	
+
 	call	preprocessor
 	call	parser
 	call	assembler
@@ -635,7 +641,7 @@ start:
 	call	symbol_dump
 @@:
 	call	formatter
-	
+
 	call	display_user_messages
 	movzx	eax,[current_pass]
 	inc	eax
@@ -666,7 +672,7 @@ display_bytes_count:
 	mov	esi,_bytes_suffix
 	call	display_string
 	xor	al,al
-	
+
 	cmp	[_run_outfile],0
 	je	@f
 	mov	edx,outfile

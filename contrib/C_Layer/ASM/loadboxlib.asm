@@ -1,3 +1,7 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+
 format coff
 use32                                   ; Tell compiler to use 32 bit instructions
 
@@ -7,7 +11,7 @@ include '../../../programs/proc32.inc'
 include '../../../programs/macros.inc'
 purge section,mov,add,sub
 
-include '../../../programs/develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../programs/develop/libraries/box_lib/box_lib.mac'
 include '../../../programs/system/run/trunk/txtbut.inc'
 include '../../../programs/dll.inc'
 

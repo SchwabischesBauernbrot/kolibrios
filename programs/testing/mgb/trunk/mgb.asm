@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 ;=============================================================================
 ; Kolibri Graphics Benchmark 0.9
 ;--------------------------------------
@@ -84,7 +90,7 @@ include '../../../config.inc'		;for nightbuild
 include '../../../macros.inc'
 include '../../../proc32.inc'
 ;include '../../../debug.inc'
-include '../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../develop/libraries/box_lib/box_lib.mac'
 include '../../../develop/libraries/box_lib/load_lib.mac'
 include 'lang.inc'	;language support
 	@use_library
@@ -97,7 +103,7 @@ start:
 
 	mcall	68,12,8+9*6*38*4	; 8216
 	mov	[text_scren_buffer2],eax
-	
+
 load_libraries l_libs_start,end_l_libs
 
 	cmp	eax,-1
@@ -385,7 +391,7 @@ testGetScreen_GS:
 	mcall	61,2
 	cmp	eax,24
 	je	get_area_with_GS_24
-	
+
 	cmp	eax,16
 	je	get_area_with_GS_16
 ;-----------------------------------------------------------------------------
@@ -635,12 +641,12 @@ DrawBars:
 	;mov	esi,1
 	;add ecx,0x10000000 ;big font
 	;mcall
-	
-	
+
+
 	; draw difference
 	pop ecx
 	add ecx,0x10000000 ;big font
-	
+
 	pusha
 	mov esi,ecx
 	mov eax,[edi+0]
@@ -653,16 +659,16 @@ DrawBars:
 	mov ecx, eax
 	sub ecx,100
 	mov	[sign],'+'
-	cmp ecx,0 
-	jge @f             ; no need to invert positive rumber 
+	cmp ecx,0
+	jge @f             ; no need to invert positive rumber
 	neg ecx
 	mov	[sign],'-'
-	@@:	
+	@@:
 	cmp ecx,1          ; do not show <=1% results
 	jle .difference_end
 	cmp ecx,100        ; do not show >=100% results
 	je .difference_end
-	
+
 	push ecx esi
 	add	ebx,(10*8)*65536
 	mov ecx,esi
@@ -670,14 +676,14 @@ DrawBars:
 	mov	esi,1
 	mcall	4
 	pop esi ecx
-	
+
 	add	ebx,(1*8)*65536
 	mov edx,ebx
 	mcall	47, 10000000000001000000000000000000b
-		
+
   .difference_end:
 	popa
-	
+
 	add	esp,4
 
 	add	edi,TEST_REC_SIZE
@@ -736,7 +742,7 @@ thread_comment:
 	mov	edi, edit1
 	mov	[edi+48], eax	;ed_size
 	mov	[edi+52], eax	;ed_pos
-	
+
 	mov	esi,comment_string_2
 	cld
 @@:

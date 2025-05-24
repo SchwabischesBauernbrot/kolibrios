@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ;---------------------------------------------------------------------
 ; Kpack - Kolibri Packer
 ; Kolibri version
@@ -26,7 +29,7 @@ include '../../../config.inc'		;for nightbuild
 include '../../../KOSfuncs.inc'
 include '../../../macros.inc'
 include '../../../gui_patterns.inc'
-include '../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../develop/libraries/box_lib/box_lib.mac'
 include '../../../load_lib.mac'
   @use_library
 
@@ -52,7 +55,7 @@ START:
 	mov	esi,kernel_name
 	mov	edi,outname
 	call	copy_1
-	
+
 	mov	esi,defpath
 	mov	edi,path
 	call	copy_1
@@ -71,7 +74,7 @@ START:
 	xor	eax,eax
 	cmp	[params],al
 	je	default
-	
+
 	mov	edi,path
 	mov	esi,params
 	call	copy_1
@@ -83,7 +86,7 @@ START:
 	dec	edi
 	cmp	al,byte '/'
 	jnz	@r
-	
+
 	mov	[edi-1],byte 0
 	mov	edi,inname
 	add	esi,2
@@ -152,7 +155,7 @@ still:
 
 	push	dword check1
 	call	[check_box_mouse]
-	
+
 	jmp	still
 ;*********************************************************************
 tell_compress_mess:
@@ -203,18 +206,18 @@ button:
 
 	call	pack
 	jmp	still
-;---------------------------------------------------------------------	
+;---------------------------------------------------------------------
 @@:
 	call	kerpack
-	jmp	still	
+	jmp	still
 ;---------------------------------------------------------------------
 nopack:
 	dec	eax
 	jnz	nounpack
-	
+
 	call	unpack
 	jmp	still
-;---------------------------------------------------------------------	
+;---------------------------------------------------------------------
 but7:
 	call	clear_messages
 ; display logo
@@ -238,7 +241,7 @@ nounpack:
 OpenDialog_start:
 	mov	esi,path
 	mov	edi,temp_dir_pach
-	call	copy_1	
+	call	copy_1
 
 	push    dword OpenDialog_data
 	call    [OpenDialog_Start]
@@ -252,11 +255,11 @@ OpenDialog_start:
 	mov	esi,filename_area
 	mov	edi,outname
 	call	copy_1
-	
+
 	mov	esi,temp_dir_pach
 	mov	edi,path
 	call	copy_1
-	
+
 	call	refresh_editbox_data
 
 	call	set_editbox_position_all
@@ -267,7 +270,7 @@ OpenDialog_start:
 ;*********************************************************************
 copy_1:
 	xor	eax,eax
-	cld	
+	cld
 @@:
 	lodsb
 	stosb
@@ -293,7 +296,7 @@ refresh_editbox_data:
 refresh_data:
 	push	esi
 	xor	eax,eax
-	cld	
+	cld
 @@:
 	lodsb
 	test	eax,eax
@@ -420,12 +423,12 @@ draw_messages:
 draw_log_area:
 	DrawRectangle 5, LOG_Y, WIN_W-12, LOG_H, [sc.work_graph]
 	mcall	SF_DRAW_RECT, <6,WIN_W-13>, <LOG_Y+1,LOG_H-1>, 0xFFFfff
-	DrawRectangle3D 6, LOG_Y+1, WIN_W-13, LOG_H-1, 0xDEDEDE, [sc.work_graph] 
+	DrawRectangle3D 6, LOG_Y+1, WIN_W-13, LOG_H-1, 0xDEDEDE, [sc.work_graph]
 	ret
 ;*********************************************************************
 draw_window:
 ; start redraw
-	mcall	SF_REDRAW,SSF_BEGIN_DRAW	
+	mcall	SF_REDRAW,SSF_BEGIN_DRAW
 	mcall	SF_STYLE_SETTINGS,SSF_GET_COLORS,sc,40
 	;--------------------------------------
 	edit_boxes_set_sys_color edit1,editboxes_end,sc
@@ -436,17 +439,17 @@ draw_window:
 
 	mov	ecx,100 shl 16 + WIN_H
 	add ecx, eax
-	
+
 	mov	edx,[sc.work]
 	add	edx,34000000h
 	xor	esi,esi
 	xor	edi,edi
 	mcall	SF_CREATE_WINDOW,<250,WIN_W+10>,,,,caption_str
 	mcall	SF_THREAD_INFO,procinfo,-1
-	
+
 	mov	eax,[procinfo+70] ;status of window
 	test	eax,100b
-	jne	.end	
+	jne	.end
 ;--------------------------------------
 ; draw lines and frame
 	call    draw_log_area
@@ -464,13 +467,13 @@ draw_window:
 draw_editbox:
 	push	dword edit1
 	call	[edit_box_draw]
-	
+
 	push	dword edit2
 	call	[edit_box_draw]
-	
+
 	push	dword edit3
 	call	[edit_box_draw]
-	
+
 	mov eax,[sc.work_text]
 	or eax, 0x90000000
 	mov	[check1.text_color], eax

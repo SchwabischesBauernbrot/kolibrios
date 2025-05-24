@@ -1,3 +1,9 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
+
 use32
 	org 0
 	db 'MENUET01' ;идентиф. исполняемого файла всегда 8 байт
@@ -43,7 +49,7 @@ include '../../../proc32.inc'
 include '../../../KOSfuncs.inc'
 include '../../../load_img.inc'
 include '../../../load_lib.mac'
-include '../../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../../develop/libraries/box_lib/box_lib.mac'
 include 'le_pole.inc'
 include 'le_signal.inc'
 
@@ -418,7 +424,7 @@ mouse:
 				pop eax
 				cmp eax,ebx
 				je .end_buf_wnd ;если уже курсор стоит там где нужно
-				
+
 				stdcall [tl_cur_beg], tree1
 				.cycle0:
 				push eax
@@ -1147,7 +1153,7 @@ but_open_file:
 				stdcall conv_str_to_int,edi
 				mov dword[txt_buf+4],eax ;координата y
 				call str_next_val
-				mov al,byte[edi] 
+				mov al,byte[edi]
 				mov byte[txt_buf+8],al ;вид подписи ('z' - сигнал с 0, 'o' - сигнал с 1, 'n' - нет сигнала)
 				call str_next_val
 
@@ -1534,7 +1540,7 @@ end if
 			mov eax,[ecx] ;coord x
 			stdcall convert_int_to_str
 			stdcall str_cat,edi,txt_space
-	
+
 			stdcall str_len,edi
 			add edi,eax
 			mov eax,[ecx+4] ;coord y
@@ -1587,7 +1593,7 @@ end if
 			mov eax,[ecx] ;coord x
 			stdcall convert_int_to_str
 			stdcall str_cat,edi,txt_space
-	
+
 			stdcall str_len,edi
 			add edi,eax
 			mov eax,[ecx+4] ;coord y
@@ -1791,7 +1797,7 @@ proc make_list_capts uses eax ebx ecx edi, buf:dword, txt:dword
 		;       mov edi,1 ;минимум 1 символ
 		;@@:
 
-		add ebx,capt_offs	
+		add ebx,capt_offs
 		stdcall str_n_cat, ebx,ecx,edi
 	.end_f:
 	ret
@@ -2027,7 +2033,7 @@ str_next_spaces:
 		cmp byte[edi],13
 		je @f
 		jmp @b
-	@@:	
+	@@:
 	ret
 
 ;input:
