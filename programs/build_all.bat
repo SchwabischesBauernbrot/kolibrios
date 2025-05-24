@@ -94,7 +94,7 @@ rem fasm develop\hexview\trunk\hexview.asm hexview
 fasm develop\keyascii\keyascii.asm %BIN%\develop\keyascii
 fasm develop\mtdbg\mtdbg.asm %BIN%\develop\mtdbg
 rem fasm develop\param\trunk\param.asm param
-fasm develop\scancode\trunk\scancode.asm %BIN%\develop\scancode
+fasm develop\scancode\scancode.asm %BIN%\develop\scancode
 fasm develop\tinypad\trunk\tinypad.asm %BIN%\tinypad
 fasm develop\cObj\cObj.asm %BIN%\develop\cObj
 
