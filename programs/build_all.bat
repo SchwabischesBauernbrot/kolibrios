@@ -212,7 +212,7 @@ fasm demos\bgitest\trunk\bgitest.asm %BIN%\fonts\bgitest
 fasm demos\colorref\colorref.asm %BIN%\demos\colorref
 fasm demos\crownscr\crownscr.asm %BIN%\3d\crownscr
 fasm demos\cslide\cslide.asm %BIN%\demos\cslide
-fasm demos\eyes\trunk\eyes.asm %BIN%\demos\eyes
+fasm demos\eyes\eyes.asm %BIN%\demos\eyes
 fasm demos\fire\trunk\fire.asm %BIN%\demos\fire
 fasm demos\fire2\trunk\fire2.asm %BIN%\demos\fire2
 fasm demos\firework\trunk\firework.asm %BIN%\demos\firework
