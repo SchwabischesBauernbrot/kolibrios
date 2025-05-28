@@ -458,7 +458,7 @@ tup.append_table(img_files, {
  {"3D/RAY", VAR_PROGS .. "/demos/ray/ray"},
  {"3D/VIEW3DS", VAR_PROGS .. "/demos/view3ds/view3ds"},
  {"DEMOS/BCDCLK", VAR_PROGS .. "/demos/bcdclk/bcdclk"},
- {"DEMOS/BUDHBROT", VAR_PROGS .. "/demos/buddhabrot/trunk/buddhabrot"},
+ {"DEMOS/BUDHBROT", VAR_PROGS .. "/demos/buddhabrot/buddhabrot"},
  {"DEMOS/EYES", VAR_PROGS .. "/demos/eyes/trunk/eyes"},
  {"DEMOS/FIREWORK", VAR_PROGS .. "/demos/firework/firework"},
  {"DEMOS/MOVBACK", VAR_PROGS .. "/demos/movback/movback"},
