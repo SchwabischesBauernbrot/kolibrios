@@ -86,8 +86,8 @@ fasm system\zkey\trunk\zkey.asm %BIN%\zkey
 echo *
 echo Building develop
 echo *
-fasm develop\cmd\trunk\cmd.asm %BIN%\cmd
-fasm develop\fasm\trunk\fasm.asm %BIN%\develop\fasm
+rem fasm develop\cmd\trunk\cmd.asm %BIN%\cmd
+fasm develop\fasm\1.73\fasm.asm %BIN%\develop\fasm
 fasm develop\h2d2b\h2d2b.asm %BIN%\develop\h2d2b
 fasm develop\heed\heed.asm %BIN%\demos\heed
 rem fasm develop\hexview\trunk\hexview.asm hexview
