@@ -220,7 +220,7 @@ fasm demos\free3d04\free3d04.asm %BIN%\3d\free3d04
 fasm demos\magnify\trunk\magnify.asm %BIN%\magnify
 fasm demos\movback\trunk\movback.asm %BIN%\demos\movback
 fasm demos\plasma\trunk\plasma.asm %BIN%\demos\plasma
-fasm demos\timer\trunk\timer.asm %BIN%\demos\timer
+fasm demos\timer\timer.asm %BIN%\demos\timer
 fasm demos\tinyfrac\trunk\tinyfrac.asm %BIN%\demos\tinyfrac
 fasm demos\transp\trunk\transp.asm %BIN%\demos\transp
 fasm demos\trantest\trunk\trantest.asm %BIN%\demos\trantest
