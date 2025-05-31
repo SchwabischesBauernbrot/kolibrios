@@ -222,7 +222,7 @@ fasm demos\movback\trunk\movback.asm %BIN%\demos\movback
 fasm demos\plasma\trunk\plasma.asm %BIN%\demos\plasma
 fasm demos\timer\timer.asm %BIN%\demos\timer
 fasm demos\tinyfrac\tinyfrac.asm %BIN%\demos\tinyfrac
-fasm demos\transp\trunk\transp.asm %BIN%\demos\transp
+fasm demos\transp\transp.asm %BIN%\demos\transp
 fasm demos\trantest\trunk\trantest.asm %BIN%\demos\trantest
 fasm demos\tube\trunk\tube.asm %BIN%\demos\tube
 fasm demos\unvwater\trunk\unvwater.asm %BIN%\demos\unvwater
