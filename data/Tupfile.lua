@@ -462,7 +462,7 @@ tup.append_table(img_files, {
  {"DEMOS/PLASMA", VAR_PROGS .. "/demos/plasma/plasma"},
  {"DEMOS/SPIRAL", VAR_PROGS .. "/demos/spiral/spiral"},
  {"DEMOS/TINYFRAC", VAR_PROGS .. "/demos/tinyfrac/tinyfrac"},
- {"DEMOS/TRANTEST", VAR_PROGS .. "/demos/trantest/trunk/trantest"},
+ {"DEMOS/TRANTEST", VAR_PROGS .. "/demos/trantest/trantest"},
  {"DEMOS/TUBE", VAR_PROGS .. "/demos/tube/tube"},
  {"DEMOS/UNVWATER", VAR_PROGS .. "/demos/unvwater/unvwater"},
  {"DEMOS/WEB", VAR_PROGS .. "/demos/web/trunk/web"},
