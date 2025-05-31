@@ -450,7 +450,7 @@ tup.append_table(img_files, {
  {"3D/3DWAV", VAR_PROGS .. "/demos/3dwav/3dwav"},
  {"3D/CROWNSCR", VAR_PROGS .. "/demos/crownscr/crownscr"},
  {"3D/3DCUBE2", VAR_PROGS .. "/demos/3dcube2/3DCUBE2"},
- {"3D/FREE3D04", VAR_PROGS .. "/demos/free3d04/trunk/free3d04"},
+ {"3D/FREE3D04", VAR_PROGS .. "/demos/free3d04/free3d04"},
  {"3D/GEARS", VAR_PROGS .. "/develop/libraries/TinyGL/asm_fork/examples/gears"},
  {"3D/RAY", VAR_PROGS .. "/demos/ray/ray"},
  {"3D/VIEW3DS", VAR_PROGS .. "/demos/view3ds/view3ds"},
