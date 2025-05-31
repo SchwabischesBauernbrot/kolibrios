@@ -169,7 +169,7 @@ fasm media\gifview\trunk\gifview.asm %BIN%\gifview
 fasm media\iconedit\trunk\iconedit.asm %BIN%\iconedit
 fasm media\jpegview\trunk\jpegview.asm %BIN%\jpegview
 fasm media\midamp\midamp.asm %BIN%\midamp
-fasm media\midiplay\trunk\midiplay.asm %BIN%\midiplay
+fasm media\midiplay\midiplay.asm %BIN%\midiplay
 fasm media\mixer\trunk\mixer.asm %BIN%\mixer
 
 fasm media\mv\trunk\mv.asm %BIN%\mv
