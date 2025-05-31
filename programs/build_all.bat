@@ -111,7 +111,7 @@ fasm develop\libraries\libs-dev\libio\libio.asm %BIN%\lib\libio.obj
 echo *
 echo Building fs
 echo *
-fasm fs\copy2\trunk\copy2.asm %BIN%\copy2
+rem fasm fs\copy2\trunk\copy2.asm %BIN%\copy2
 fasm fs\copyr\copyr.asm %BIN%\copyr
 fasm fs\kfar\trunk\kfar.asm %BIN%\kfar
 rem fasm fs\mfar\trunk\mfar.asm %BIN%\mfar
