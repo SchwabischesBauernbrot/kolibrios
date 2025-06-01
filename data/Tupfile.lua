@@ -534,7 +534,7 @@ tup.append_table(img_files, {
  {"MEDIA/PALITRA", VAR_PROGS .. "/media/palitra/palitra"},
  {"MEDIA/PIANO", VAR_PROGS .. "/media/piano/piano"},
  {"MEDIA/PIANO.MAP", VAR_PROGS .. "/media/piano/piano.map"},
- {"MEDIA/STARTMUS", VAR_PROGS .. "/media/startmus/trunk/STARTMUS"},
+ {"MEDIA/STARTMUS", VAR_PROGS .. "/media/startmus/STARTMUS"},
  {"NETWORK/PING", VAR_PROGS .. "/network/ping/ping"},
  {"NETWORK/NETCFG", VAR_PROGS .. "/network/netcfg/netcfg"},
  {"NETWORK/NETSTAT", VAR_PROGS .. "/network/netstat/netstat"},
