@@ -171,9 +171,8 @@ fasm media\jpegview\trunk\jpegview.asm %BIN%\jpegview
 fasm media\midamp\midamp.asm %BIN%\midamp
 fasm media\midiplay\midiplay.asm %BIN%\midiplay
 fasm media\mixer\trunk\mixer.asm %BIN%\mixer
-
 fasm media\mv\trunk\mv.asm %BIN%\mv
-fasm media\pic4\trunk\pic4.asm %BIN%\pic4
+fasm media\pic4\pic4.asm %BIN%\pic4
 fasm media\sb\trunk\sb.asm %BIN%\sb
 fasm media\scrshoot\scrshoot.asm %BIN%\scrshoot
 
