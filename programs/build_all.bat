@@ -208,7 +208,7 @@ cd demos\aclock\trunk\
 nasmw -t -f bin -o ..\..\..\%BIN%\demos\aclock aclock.asm
 cd ..\..\..
 fasm demos\bcdclk\trunk\bcdclk.asm %BIN%\demos\bcdclk
-fasm demos\bgitest\trunk\bgitest.asm %BIN%\fonts\bgitest
+rem fasm demos\bgitest\trunk\bgitest.asm %BIN%\fonts\bgitest
 fasm demos\colorref\trunk\colorref.asm %BIN%\demos\colorref
 fasm demos\crownscr\trunk\crownscr.asm %BIN%\3d\crownscr
 fasm demos\cslide\trunk\cslide.asm %BIN%\demos\cslide
@@ -413,7 +413,7 @@ kpack %BIN%\3d\3dcube2
 kpack %BIN%\3d\3dtcub10
 kpack %BIN%\demos\aclock
 kpack %BIN%\demos\bcdclk
-kpack %BIN%\fonts\bgitest
+rem kpack %BIN%\fonts\bgitest
 kpack %BIN%\demos\colorref
 kpack %BIN%\3d\crownscr
 kpack %BIN%\demos\cslide
