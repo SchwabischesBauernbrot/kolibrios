@@ -170,7 +170,7 @@ fasm media\iconedit\trunk\iconedit.asm %BIN%\iconedit
 fasm media\jpegview\trunk\jpegview.asm %BIN%\jpegview
 fasm media\midamp\trunk\midamp.asm %BIN%\midamp
 fasm media\midiplay\trunk\midiplay.asm %BIN%\midiplay
-fasm media\mixer\trunk\mixer.asm %BIN%\mixer
+rem fasm media\mixer\trunk\mixer.asm %BIN%\mixer
 
 fasm media\mv\trunk\mv.asm %BIN%\mv
 fasm media\pic4\trunk\pic4.asm %BIN%\pic4
@@ -382,7 +382,7 @@ kpack %BIN%\iconedit
 kpack %BIN%\jpegview
 kpack %BIN%\midamp
 kpack %BIN%\midiplay
-kpack %BIN%\mixer
+rem kpack %BIN%\mixer
 kpack %BIN%\mp3s
 kpack %BIN%\mv
 kpack %BIN%\pic4
