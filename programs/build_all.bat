@@ -172,7 +172,7 @@ fasm media\midamp\trunk\midamp.asm %BIN%\midamp
 fasm media\midiplay\trunk\midiplay.asm %BIN%\midiplay
 rem fasm media\mixer\trunk\mixer.asm %BIN%\mixer
 
-fasm media\mv\trunk\mv.asm %BIN%\mv
+rem fasm media\mv\trunk\mv.asm %BIN%\mv
 fasm media\pic4\trunk\pic4.asm %BIN%\pic4
 fasm media\sb\trunk\sb.asm %BIN%\sb
 fasm media\scrshoot\scrshoot.asm %BIN%\scrshoot
@@ -384,7 +384,7 @@ kpack %BIN%\midamp
 kpack %BIN%\midiplay
 rem kpack %BIN%\mixer
 kpack %BIN%\mp3s
-kpack %BIN%\mv
+rem kpack %BIN%\mv
 kpack %BIN%\pic4
 kpack %BIN%\sb
 kpack %BIN%\scrshoot
