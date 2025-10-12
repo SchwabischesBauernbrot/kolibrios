@@ -266,7 +266,7 @@ int main(int argc, char **argv) {
     _ksys_set_key_input_mode(KSYS_KEY_INPUT_MODE_SCANC);
 
     /* Seed PRNG ? was rtlSrand(kos_GetSystemClock()); */
-    ksys_time_bcd_t t = _ksys_get_time();
+    ksys_time_t t = _ksys_get_time();
     srand((unsigned)(t.val));  // ok for simple tube RNG
 
     /* Centering window */
