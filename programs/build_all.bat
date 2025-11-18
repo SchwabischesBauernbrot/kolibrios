@@ -73,7 +73,7 @@ fasm system\mgb\trunk\mgb.asm %BIN%\mgb
 fasm system\mousemul\trunk\mousemul.asm %BIN%\mousemul
 fasm system\PANEL\trunk\@TASKBAR.ASM %BIN%\@TASKBAR
 fasm system\pcidev\trunk\pcidev.asm %BIN%\pcidev
-fasm system\RB\trunk\@RB.ASM %BIN%\@RB
+rem fasm system\RB\trunk\@RB.ASM %BIN%\@RB
 fasm system\rdsave\trunk\rdsave.asm %BIN%\rdsave
 fasm system\run\trunk\run.asm %BIN%\run
 fasm system\setup\trunk\setup.asm %BIN%\setup
@@ -286,7 +286,7 @@ kpack %BIN%\menu
 kpack %BIN%\mgb
 kpack %BIN%\@TASKBAR
 kpack %BIN%\pcidev
-kpack %BIN%\@RB
+rem kpack %BIN%\@RB
 kpack %BIN%\rdsave
 kpack %BIN%\run
 kpack %BIN%\setup
