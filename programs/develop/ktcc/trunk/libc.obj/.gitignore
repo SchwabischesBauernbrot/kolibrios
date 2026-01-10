@@ -1,0 +1,6 @@
+.vscode/*
+.tup/*
+
+*.o
+*.kex
+*.obj

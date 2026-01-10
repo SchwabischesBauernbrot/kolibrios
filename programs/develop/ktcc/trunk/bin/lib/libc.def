@@ -52,7 +52,10 @@ atol
 atoll
 atof
 calloc
+_exit
 exit
+atexit
+abort
 free
 itoa
 labs

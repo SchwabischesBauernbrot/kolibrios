@@ -27,17 +27,18 @@ BIN = \
 	libc_test.kex \
 	pipe.kex \
 	defgen.kex \
-	futex.kex
+	futex.kex	\
+	atexit_test.kex
 	
 all: $(BIN)
 	
 %.kex : %.c
 	$(KTCC) $(CFLAGS) $(LDFLAGS)  $< -o $@ $(LIBS)
-	$(KPACK) --nologo $@
+#	$(KPACK) --nologo $@
 
 %.kex : %.asm
 	$(FASM) $< $@
-	$(KPACK) --nologo $@
+#	$(KPACK) --nologo $@
 	
 clean:
 	rm *.kex clayer/*.kex

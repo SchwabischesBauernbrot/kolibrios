@@ -89,6 +89,8 @@
 #include "stdlib/atol.c"
 #include "stdlib/atoll.c"
 #include "stdlib/calloc.c"
+#include "stdlib/atexit.c"  // должно быть до exit.c
+#include "stdlib/_exit.c"
 #include "stdlib/exit.c"
 #include "stdlib/free.c"
 #include "stdlib/itoa.c"
@@ -100,6 +102,7 @@
 #include "stdlib/realloc.c"
 #include "stdlib/strtod.c"
 #include "stdlib/strtol.c"
+#include "stdlib/abort.c"
 
 #include "math/acosh.c"
 #include "math/asinh.c"
@@ -170,6 +173,7 @@ ksys_dll_t EXPORTS[] = {
     { "atoll", &atoll },
     { "atof", &atof },
     { "calloc", &calloc },
+    { "atexit", &atexit },
     { "exit", &exit },
     { "free", &free },
     { "itoa", &itoa },
@@ -178,6 +182,7 @@ ksys_dll_t EXPORTS[] = {
     { "malloc", &malloc },
     { "realloc", &realloc },
     { "strtol", &strtol },
+    { "abort", &abort},
     { "srand", &srand },
     { "rand", &rand },
     { "qsort", &qsort },
