@@ -237,6 +237,10 @@ do_reload:
         mov     ecx, (ctx_end-context)/4
         rep movsd
 
+    ; Save initial stack pointer 
+        mov     ecx, [_esp]
+        mov     [start_esp], ecx
+
     ; activate debugger window
         pop     ecx
         mcall   18, 3
@@ -1146,6 +1150,90 @@ OnDump:
         ret
 
 ;-----------------------------------------------------------------------------
+;                            Print Backtrace
+
+struct STACK_FRAME
+        _ebp       rd 1
+        _eip       rd 1
+ends
+
+OnBacktrace:
+        ; Get start frame addres
+        mov     esi, [_ebp]
+        test    esi, esi
+        jz      .end
+
+        ; The frame must be within the stack
+        mov     eax, [start_esp]
+        sub     eax, sizeof.STACK_FRAME
+        cmp     esi, eax
+        ja      .end
+
+        mov     edi, stack_frame_dump
+
+    .next:
+        mcall   69, 6, [debuggee_pid], sizeof.STACK_FRAME
+        cmp     eax, -1
+        jz      .fail
+
+        ; Save stack_frame_dump
+        push    edi
+        ; Save EBP
+        push    esi
+        ; Save EIP
+        mov     eax, [edi + STACK_FRAME._eip]
+        push    eax
+
+        ; Print EBP and EIP
+        push    eax         ; pop in put_message_nodraw
+        push    esi         ; pop in put_message_nodraw
+        mov     esi, aBacktraceFmt
+        call    put_message_nodraw
+
+        ; Restore EIP
+        pop     eax
+
+        ; Find symbol by EIP
+        call    find_near_symbol
+        test    esi, esi
+        jnz     .print_sym
+        mov     esi, aBacktraceSymStub
+
+    .print_sym:
+        call    put_message_nodraw
+        mov     esi, newline
+        call    put_message_nodraw
+
+        ; Restore EBP
+        pop     esi
+        ; Restore stack_frame_dump
+        pop     edi
+
+        ; The address of the next frame must be greater than the previous one
+        cmp     [edi + STACK_FRAME._ebp], esi
+        jbe      .end
+
+        ; The frame must be within the stack
+        mov     eax, [start_esp]
+        sub     eax, sizeof.STACK_FRAME
+        cmp     [edi + STACK_FRAME._ebp], eax
+        ja      .end
+
+        ; Set next frame
+        mov     esi,  [edi + STACK_FRAME._ebp]
+        jmp     .next
+
+    .end:
+        mov     esi, newline
+        call    put_message
+        ret
+
+    .fail:
+        mov     esi, read_mem_err
+        call    put_message
+        ret
+
+;-----------------------------------------------------------------------------
 ;                   Dissassemble block of executable event
 
 OnUnassemble:
@@ -1920,6 +2008,9 @@ commands:
         dd      aDump, OnDump, DumpSyntax, DumpHelp
         db      CMD_WITHOUT_PARAM or CMD_WITH_PARAM or CMD_WITH_LOADED_APP
 
+        dd      aBacktrace, OnBacktrace, BacktraceSyntax, BacktraceHelp
+        db      CMD_WITHOUT_PARAM or CMD_WITH_LOADED_APP
+
         dd      aUnassemble, OnUnassemble, UnassembleSyntax, UnassembleHelp
         db      CMD_WITHOUT_PARAM or CMD_WITH_PARAM or CMD_WITH_LOADED_APP
 
@@ -1998,6 +2089,7 @@ help_data_msg db        'List of data commands:',10
         db      '? <expression>       - calculate value of expression',10
         db      'd [<expression>]     - dump data at given address',10
         db      'u [<expression>]     - unassemble instructions at given address',10
+        db      'bt                   - display backtrace / stacktrace',10
         db      'r <register> <expression> or',10
         db      'r <register>=<expression> - set register value',10,0
 
@@ -2056,6 +2148,10 @@ aDump   db      2,'d',0
 DumpHelp db     'Dump data of debugged program',10
 DumpSyntax db   'Usage: d <expression> - dump data at specified address',10
         db      '   or: d              - continue current dump',10,0
+
+aBacktrace      db  3,'bt',0
+BacktraceHelp   db 'Display backtrace / stacktrace',10
+BacktraceSyntax db 'Usage: bt - display backtrace / stacktrace',10, 0
 
 aCalc   db      2,'?',0
 CalcHelp db     'Calculate value of expression',10
@@ -2120,6 +2216,11 @@ LoadSymbolsHelp db 'Load symbolic information for executable',10
 LoadSymbolsSyntax db 'Usage: load-symbols <symbols-file-name>',10,0
 
 aUnknownCommand db 'Unknown command',10,0
+
+;-----------------------------------------------------------------------------
+;                             Info messages
+aBacktraceSymStub  db '??',0
+aBacktraceFmt      db '[0x%8X] 0x%8X in ',0
 
 ;-----------------------------------------------------------------------------
 ;                             Error messages
@@ -2493,11 +2594,13 @@ disasm_cur_pos          dd ?
 disasm_cur_str          dd ?
 disasm_string           rb 256
 
-thread_info             process_information
+start_esp               rd 1
+stack_frame_dump        rb sizeof.STACK_FRAME
 
 ;-----------------------------------------------------------------------------
 ;                  Coordinates and sizes for GUI
 
+thread_info             process_information
 data_x_size_dd          dd ?, ?
 messages_x_size_dd      dd ?, ?
 registers_x_pos_dd      dd ?, ?

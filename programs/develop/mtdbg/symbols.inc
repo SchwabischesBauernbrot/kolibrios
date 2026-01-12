@@ -4,6 +4,11 @@
 
 include 'sort.inc'
 
+struct DEBUG_SYMBOL
+        addr    rd 1
+        string  rd 0
+ends
+
 ; compare proc for sorter
 compare:
         cmpsd
@@ -459,4 +464,34 @@ find_symbol_name:
 
   @@:
         pop     esi
+        ret
+
+;-----------------------------------------------------------------------------
+;
+; in:  eax - addres
+; out: esi - symbol name
+; destroys: ebx, edx
+;
+find_near_symbol:
+        mov     ebx, [symbols] 
+        mov     ecx, [num_symbols]
+        xor     esi, esi
+
+    .next:
+        dec     ecx
+        js      .end
+
+        ; The symbols have already been sorted:
+        ; from smallest address to the largest. 
+        ; Therefore, checking addresses from the end.
+        mov     edx, [ebx + ecx * sizeof.DEBUG_SYMBOL]
+        cmp     eax, [edx + DEBUG_SYMBOL.addr]
+        jae     .found
+        jmp     .next
+
+    .found:
+        mov     esi, edx
+        add     esi, DEBUG_SYMBOL.string
+
+    .end:
         ret
