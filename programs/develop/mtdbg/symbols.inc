@@ -486,10 +486,8 @@ find_near_symbol:
         ; Therefore, checking addresses from the end.
         mov     edx, [ebx + ecx * sizeof.DEBUG_SYMBOL]
         cmp     eax, [edx + DEBUG_SYMBOL.addr]
-        jae     .found
-        jmp     .next
+        jb      .next
 
-    .found:
         mov     esi, edx
         add     esi, DEBUG_SYMBOL.string
 
