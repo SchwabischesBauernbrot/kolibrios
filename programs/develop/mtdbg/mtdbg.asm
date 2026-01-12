@@ -2,7 +2,10 @@
 COLOR_THEME fix MOVIEOS
 
 format binary as ""
+
 include '../../macros.inc'
+include '../../KOSfuncs.inc'
+
 use32
         db      'MENUET01'
         dd      1
@@ -1158,35 +1161,58 @@ struct STACK_FRAME
 ends
 
 OnBacktrace:
+        push    ebp
+
+        xor     eax, eax
+        mov     [prev_bt_sym], eax
+
+        ; Set max depth counter
+        dec     eax
+
+        mov     esi, [curarg]
+        cmp     byte [esi], 0
+        jz      .save_depth
+
+        call    get_hex_number
+        mov     esi, aParseError
+        jc      .exit
+
+        ; If depth 0
+        test    eax, eax
+        jz      .done
+
+    .save_depth:
+        mov     [bt_depth], eax
+
         ; Get start frame addres
-        mov     esi, [_ebp]
-        test    esi, esi
-        jz      .end
+        mov     ebp, [_ebp]
+        test    ebp, ebp
+        jz      .done
 
         ; The frame must be within the stack
         mov     eax, [start_esp]
         sub     eax, sizeof.STACK_FRAME
-        cmp     esi, eax
-        ja      .end
+        cmp     ebp, eax
+        ja      .done
 
         mov     edi, stack_frame_dump
 
     .next:
-        mcall   69, 6, [debuggee_pid], sizeof.STACK_FRAME
+        mcall   SF_DEBUG, SSF_READ_MEMORY, [debuggee_pid], sizeof.STACK_FRAME, ebp
         cmp     eax, -1
-        jz      .fail
+        jz      .done
 
         ; Save stack_frame_dump
         push    edi
         ; Save EBP
-        push    esi
+        push    ebp
         ; Save EIP
         mov     eax, [edi + STACK_FRAME._eip]
         push    eax
 
         ; Print EBP and EIP
         push    eax         ; pop in put_message_nodraw
-        push    esi         ; pop in put_message_nodraw
+        push    ebp         ; pop in put_message_nodraw
         mov     esi, aBacktraceFmt
         call    put_message_nodraw
 
@@ -1196,7 +1222,14 @@ OnBacktrace:
         ; Find symbol by EIP
         call    find_near_symbol
         test    esi, esi
+        jz      .print_stub
+
+        ; The current symbol must not be equal to the previous one
+        cmp     esi, [prev_bt_sym]
+        mov     [prev_bt_sym], esi
         jnz     .print_sym
+
+    .print_stub:
         mov     esi, aBacktraceSymStub
 
     .print_sym:
@@ -1205,32 +1238,31 @@ OnBacktrace:
         call    put_message_nodraw
 
         ; Restore EBP
-        pop     esi
+        pop     ebp
         ; Restore stack_frame_dump
         pop     edi
 
         ; The address of the next frame must be greater than the previous one
-        cmp     [edi + STACK_FRAME._ebp], esi
-        jbe      .end
+        cmp     [edi + STACK_FRAME._ebp], ebp
+        jbe     .done
 
         ; The frame must be within the stack
         mov     eax, [start_esp]
         sub     eax, sizeof.STACK_FRAME
         cmp     [edi + STACK_FRAME._ebp], eax
-        ja      .end
+        ja      .done
 
         ; Set next frame
-        mov     esi,  [edi + STACK_FRAME._ebp]
-        jmp     .next
+        mov     ebp,  [edi + STACK_FRAME._ebp]
+        dec     [bt_depth]
+        jnz     .next
 
-    .end:
+    .done:
         mov     esi, newline
+ 
+    .exit:
         call    put_message
-        ret
-
-    .fail:
-        mov     esi, read_mem_err
-        call    put_message
+        pop     ebp
         ret
 
 ;-----------------------------------------------------------------------------
@@ -2009,7 +2041,7 @@ commands:
         db      CMD_WITHOUT_PARAM or CMD_WITH_PARAM or CMD_WITH_LOADED_APP
 
         dd      aBacktrace, OnBacktrace, BacktraceSyntax, BacktraceHelp
-        db      CMD_WITHOUT_PARAM or CMD_WITH_LOADED_APP
+        db      CMD_WITHOUT_PARAM or CMD_WITH_PARAM or CMD_WITH_LOADED_APP
 
         dd      aUnassemble, OnUnassemble, UnassembleSyntax, UnassembleHelp
         db      CMD_WITHOUT_PARAM or CMD_WITH_PARAM or CMD_WITH_LOADED_APP
@@ -2089,9 +2121,9 @@ help_data_msg db        'List of data commands:',10
         db      '? <expression>       - calculate value of expression',10
         db      'd [<expression>]     - dump data at given address',10
         db      'u [<expression>]     - unassemble instructions at given address',10
-        db      'bt                   - display backtrace / stacktrace',10
         db      'r <register> <expression> or',10
-        db      'r <register>=<expression> - set register value',10,0
+        db      'r <register>=<expression> - set register value',10
+        db      'bt [<number>]        - display backtrace / stacktrace',10,0
 
 ;               Breakpoints commands group
 
@@ -2151,7 +2183,8 @@ DumpSyntax db   'Usage: d <expression> - dump data at specified address',10
 
 aBacktrace      db  3,'bt',0
 BacktraceHelp   db 'Display backtrace / stacktrace',10
-BacktraceSyntax db 'Usage: bt - display backtrace / stacktrace',10, 0
+BacktraceSyntax db 'Usage: bt <number> - display backtrace with depth',10
+                db '   or: bt            display all backtrace',10,0
 
 aCalc   db      2,'?',0
 CalcHelp db     'Calculate value of expression',10
@@ -2596,6 +2629,8 @@ disasm_string           rb 256
 
 start_esp               rd 1
 stack_frame_dump        rb sizeof.STACK_FRAME
+bt_depth                rd 1
+prev_bt_sym             rd 1
 
 ;-----------------------------------------------------------------------------
 ;                  Coordinates and sizes for GUI
