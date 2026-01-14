@@ -1,12 +1,16 @@
 #include <string.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <sys/ksys.h>
 #include "_mem.h"
 
+#define __mem_align(value, align) ((value + align - 1) & ~(align - 1))
+
 void* malloc(size_t size)
 {
-    if (size == 0)
+    if (size == 0) {
         return NULL;
+    }
 
     struct mem_node* current_node = __mem_node;
     struct mem_node* new_node = NULL;
@@ -17,7 +21,7 @@ void* malloc(size_t size)
     while (current_node != NULL) { // зависает на поиске
         if (size + sizeof(struct mem_node) <= current_node->free) {
 
-            const size_t s = GET_mem_node_USED_MEM(current_node);
+            const size_t s = GET_MEM_NODE_USED_MEM(current_node);
 
             new_node = (struct mem_node*)(GET_MEM_NODE_PTR(current_node) + s);
             new_node->size = current_node->free - sizeof(struct mem_node);
@@ -38,7 +42,7 @@ void* malloc(size_t size)
         struct mem_block* block = (struct mem_block*)_ksys_alloc(s);
 
         if (block == NULL) {
-
+            __errno = ENOMEM;
             return NULL;
         }
 
@@ -70,3 +74,5 @@ void* malloc(size_t size)
 
     return GET_MEM_NODE_PTR(new_node);
 }
+
+#undef __mem_align

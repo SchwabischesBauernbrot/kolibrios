@@ -1,6 +1,6 @@
 if tup.getconfig("NO_TCC") ~= "" then return end
 
-CFLAGS = " -r -nostdinc -nostdlib -DGNUC -D_BUILD_LIBC "
+CFLAGS = " -r -nostdinc -nostdlib -DGNUC -D_BUILD_LIBC -Wall -Werror"
 INCLUDES = " -I../include"
 
 GAS_SRC = {

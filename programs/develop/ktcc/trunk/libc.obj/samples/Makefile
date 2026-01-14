@@ -34,11 +34,11 @@ all: $(BIN)
 	
 %.kex : %.c
 	$(KTCC) $(CFLAGS) $(LDFLAGS)  $< -o $@ $(LIBS)
-#	$(KPACK) --nologo $@
+	$(KPACK) --nologo $@
 
 %.kex : %.asm
 	$(FASM) $< $@
-#	$(KPACK) --nologo $@
+	$(KPACK) --nologo $@
 	
 clean:
 	rm *.kex clayer/*.kex
