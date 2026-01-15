@@ -42,7 +42,7 @@ void create_thread(void)
     printf("New thread created (TID=%u)\n", tid);
 }
 
-void main()
+int main()
 {
     if (_ksys_posix_pipe2(pipefd, 0)) {
         puts("Pipe creation error!");
@@ -51,4 +51,5 @@ void main()
     printf("SEND: %s\n", send_message);
     _ksys_posix_write(pipefd[1], send_message, MESSAGE_SIZE);
     create_thread();
+    return 0;
 }

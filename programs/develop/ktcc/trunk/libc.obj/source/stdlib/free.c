@@ -70,3 +70,5 @@ void free(void* ptr)
         }
     }
 }
+
+#undef CHECK_SIDE_IN_OTHER_BLOCK

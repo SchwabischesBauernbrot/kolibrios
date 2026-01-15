@@ -16,4 +16,5 @@ int main(int argc, char** argv)
         printf("memcpy: Failure\n");
         return -1;
     }
+    return 0;
 }

@@ -53,5 +53,6 @@ int main()
     } else {
         puts(tmpdisk_res_text[6]);
     }
-    exit(0);
+    
+    return 0;
 }

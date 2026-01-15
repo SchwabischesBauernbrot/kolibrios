@@ -7,4 +7,6 @@ int main()
 {
     assert(a != b);
     assert(a == b);
+    
+    return 0;
 }

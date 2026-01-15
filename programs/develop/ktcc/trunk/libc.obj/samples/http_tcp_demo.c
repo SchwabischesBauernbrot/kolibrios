@@ -55,5 +55,5 @@ int main()
 
     close(sock);
     puts("\n goodbye)\n");
-    exit(0);
+    return 0;
 }

@@ -14,6 +14,7 @@ public start
 public start as '_start'
 
 extrn main
+extrn crt_exit
 
 include '../../../../../../proc32.inc'
 include '../../../../../../macros.inc'
@@ -38,36 +39,36 @@ start:
     call push_param
 ; retrieving parameters
     mov  esi, params
-    xor  edx, edx  ; dl - идёт параметр(1) или разделители(0)
-                   ; dh - символ с которого начался параметр (1 кавычки, 0 остальное)
+    xor  edx, edx  ; dl - РёРґС‘С‚ РїР°СЂР°РјРµС‚СЂ(1) РёР»Рё СЂР°Р·РґРµР»РёС‚РµР»Рё(0)
+                   ; dh - СЃРёРјРІРѕР» СЃ РєРѕС‚РѕСЂРѕРіРѕ РЅР°С‡Р°Р»СЃСЏ РїР°СЂР°РјРµС‚СЂ (1 РєР°РІС‹С‡РєРё, 0 РѕСЃС‚Р°Р»СЊРЅРѕРµ)
     mov  ecx, 1    ; cl = 1
-                   ; ch = 0  просто ноль
+                   ; ch = 0  РїСЂРѕСЃС‚Рѕ РЅРѕР»СЊ
 .parse: 
     lodsb
     test al, al
     jz   .run
     test dl, dl
     jnz  .findendparam
-                     ;{если был разделитель
+                     ;{РµСЃР»Рё Р±С‹Р» СЂР°Р·РґРµР»РёС‚РµР»СЊ
     cmp  al, ' '
-    jz   .parse  ;загружен пробел, грузим следующий символ
-    mov  dl, cl  ;начинается параметр
+    jz   .parse  ;Р·Р°РіСЂСѓР¶РµРЅ РїСЂРѕР±РµР», РіСЂСѓР·РёРј СЃР»РµРґСѓСЋС‰РёР№ СЃРёРјРІРѕР»
+    mov  dl, cl  ;РЅР°С‡РёРЅР°РµС‚СЃСЏ РїР°СЂР°РјРµС‚СЂ
     cmp  al, '"'
-    jz   @f      ;загружены кавычки
-    mov  dh, ch     ;параметр без кавычек
+    jz   @f      ;Р·Р°РіСЂСѓР¶РµРЅС‹ РєР°РІС‹С‡РєРё
+    mov  dh, ch     ;РїР°СЂР°РјРµС‚СЂ Р±РµР· РєР°РІС‹С‡РµРє
     dec  esi
     call push_param
     inc  esi
     jmp  .parse
 
   @@:  
-    mov  dh, cl     ;параметр в кавычеках
-    call push_param ;если не пробел значит начинается какой то параметр
-    jmp  .parse     ;если был разделитель}
+    mov  dh, cl     ;РїР°СЂР°РјРµС‚СЂ РІ РєР°РІС‹С‡РµРєР°С…
+    call push_param ;РµСЃР»Рё РЅРµ РїСЂРѕР±РµР» Р·РЅР°С‡РёС‚ РЅР°С‡РёРЅР°РµС‚СЃСЏ РєР°РєРѕР№ С‚Рѕ РїР°СЂР°РјРµС‚СЂ
+    jmp  .parse     ;РµСЃР»Рё Р±С‹Р» СЂР°Р·РґРµР»РёС‚РµР»СЊ}
 
 .findendparam:
     test dh, dh
-    jz   @f ; без кавычек
+    jz   @f ; Р±РµР· РєР°РІС‹С‡РµРє
     cmp  al, '"'
     jz   .clear
     jmp  .parse
@@ -86,10 +87,9 @@ start:
     push [argc]
     call main
 .exit:
-    xor  eax,eax
-    dec  eax
-    int  0x40
-    dd   -1
+    push eax
+    call crt_exit
+    dd -1
 .crash:
     jmp  .exit
 ;============================

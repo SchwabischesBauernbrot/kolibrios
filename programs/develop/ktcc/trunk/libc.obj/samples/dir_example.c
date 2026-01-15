@@ -41,4 +41,6 @@ int main()
     path = getcwd(NULL, PATH_MAX);
     printf("Move to the directory: %s\n", path);
     free(path);
+    
+    return 0;
 }

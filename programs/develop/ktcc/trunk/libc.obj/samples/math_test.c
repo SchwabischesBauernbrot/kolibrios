@@ -38,4 +38,5 @@ int main()
         result = frexp(param, &n);
         printf("%f = %f * 2^%d\n", param, result, n);
     }
+    return 0;
 }

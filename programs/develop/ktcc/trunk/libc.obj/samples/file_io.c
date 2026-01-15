@@ -47,4 +47,5 @@ int main(int argc, char** argv)
         puts("TEST: FAIL!");
     }
     fclose(f);
+    return 0;
 }

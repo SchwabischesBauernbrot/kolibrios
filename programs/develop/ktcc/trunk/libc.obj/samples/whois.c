@@ -59,7 +59,7 @@ int main(int argc, char* argv[])
         (*con_set_title)("Whois");
     }
     get_whois_data(domain, &data);
-    exit(0);
+    return 0;
 }
 
 /*

@@ -86,5 +86,5 @@ int main()
     printf(asctime(libc_tm));
 
     puts("End testing.");
-    exit(0);
+    return 0;
 }

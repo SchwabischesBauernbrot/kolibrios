@@ -17,5 +17,6 @@ int main()
     string[0] = shell_getc();
     shell_printf("\n\rYou pressed: %c", string[0]);
     shell_exit();
+    
     return 0;
 }

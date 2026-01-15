@@ -18,4 +18,5 @@ int main()
     }
 
     (*con_exit)(0);
+    return 0;
 }

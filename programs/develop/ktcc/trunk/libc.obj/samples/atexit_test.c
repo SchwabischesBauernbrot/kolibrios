@@ -14,5 +14,5 @@ int main()
     atexit(&f);
     atexit(&f);
 
-    exit(0);
+    return 0;
 }
