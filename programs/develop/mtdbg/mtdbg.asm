@@ -1216,7 +1216,7 @@ OnBacktrace:
         ; Find symbol by return address
         call    find_near_symbol
         test    esi, esi
-        jnz      .print_sym
+        jnz     .print_sym
 
         mov     esi, aBacktraceSymStub
 
