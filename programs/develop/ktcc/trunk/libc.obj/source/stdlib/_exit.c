@@ -4,13 +4,13 @@
 
 void _exit(int status)
 {
-    if(status && status != 128) // return error and this is not abort
-    {
+    // return error and this is not abort
+    if (status && status != 128) {
         printf("exit code: %d\n", status);
     }
-    
+
     if (__con_is_load) {
-        con_exit(0);    // пусть удерживается, так даже лучше, можно вывод упесть проанализировать
+        con_exit(0);
     }
     _ksys_exit();
 }

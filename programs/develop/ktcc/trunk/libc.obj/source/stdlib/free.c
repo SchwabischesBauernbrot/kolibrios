@@ -3,16 +3,18 @@
 #include <sys/ksys.h>
 #include "_mem.h"
 
-// Объеденить два блока (срабоает только для блоков в одном куске памяти)
-// добавление обязательно должно быть справа
+// Macro to merge two adjacent memory nodes.
+#define CHECK_SIDE_IN_OTHER_BLOCK(node, side) (side == NULL || ((side != NULL) && !MEM_NODES_ARE_IN_ONE_BLOCK(node, side)))
+
 inline void __mem_MERGE_MEM_NODES(struct mem_node* base, struct mem_node* addition)
-{ // проверка что они оба не NULL   Проверка, что base находится слева от addition          проверка, что они оба свободные
+{
     if (MEM_NODE_IS_FREE(addition) && MEM_NODES_ARE_IN_ONE_BLOCK(base, addition)) {
-        // просто тупо увеличиается размер ибо пофиг на данные что там были
+        // just change size
         const size_t s = addition->size + sizeof(struct mem_node);
         base->size += s;
         base->free = base->size;
 
+        // and delete addition from list
         if (addition->next != NULL) {
             addition->next->last = base;
             base->next = addition->next;
@@ -22,41 +24,45 @@ inline void __mem_MERGE_MEM_NODES(struct mem_node* base, struct mem_node* additi
     }
 }
 
-#define CHECK_SIDE_IN_OTHER_BLOCK(node, side) (side == NULL || ((side != NULL) && !mem_nodeS_ARE_IN_ONE_BLOCK(, node)))
-
 void free(void* ptr)
 {
+    // Handle NULL pointer.
     if (ptr == NULL)
         return;
 
+    // Get a pointer to the mem_node header from the user data pointer.
     struct mem_node* node = GET_MEM_NODE_HEADER(ptr);
 
-    // падает сдесь
-    node->free = node->size; // помечен как свободный
+    // Mark the memory node as free.
+    node->free = node->size;
 
-    // и сливается с соседними блоками
-
+    // Merge with the next node if possible.
     if (node->next != NULL)
         __mem_MERGE_MEM_NODES(node, node->next);
+
+    // Merge with the previous node if possible.
     if (node->last != NULL)
         __mem_MERGE_MEM_NODES(node->last, node);
 
-    // если нода единственная в блоке, т.к. соседние ноды находятся в других нодах или отсутвуют
+    // If the current node is not adjacent to either the next or previous node,
+    // it might be a separate block that can be freed.
     if ((node->next == NULL || ((node->next != NULL) && !MEM_NODES_ARE_IN_ONE_BLOCK(node, node->next)))
         && (node->last == NULL || ((node->last != NULL) && !MEM_NODES_ARE_IN_ONE_BLOCK(node->last, node)))) {
+
+        // Get a pointer to the mem_block header from the mem_node header.
         struct mem_block* block = (struct mem_block*)(((char*)node) - sizeof(struct mem_block));
-        // размер блока совпадает с размером ноды (т.е. проверка, что нода ТОЧНО одна в блоке)
-        // если размер ноды меньше,  то значит где-то в переди есть занятые ноды,
-        // когда они освободятся то блок освободится
+
+        // Check if the block size matches the node size.
         if (block->size == node->size + sizeof(struct mem_block) + sizeof(struct mem_node)) {
 
-            // востановление списка
+            // Update the linked list pointers to remove the current node.
             if (node->last != NULL)
                 node->last->next = node->next;
 
             if (node->next != NULL)
                 node->next->last = node->last;
 
+            // Update the head of the linked list if necessary.
             if (__mem_node == node) {
                 if (node->last != NULL) {
                     __mem_node = node->last;
@@ -66,9 +72,9 @@ void free(void* ptr)
                     __mem_node = NULL;
                 }
             }
+
+            // Free the memory block using the ksys_free function.
             _ksys_free(block);
         }
     }
 }
-
-#undef CHECK_SIDE_IN_OTHER_BLOCK
