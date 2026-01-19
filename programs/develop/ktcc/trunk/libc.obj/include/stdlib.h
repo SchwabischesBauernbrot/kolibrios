@@ -11,9 +11,8 @@
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 
-
 #define EXIT_SUCCESS 0 // Successful execution of a program
-#define EXIT_FAILURE 1 // Unsuccessful execution of a program 
+#define EXIT_FAILURE 1 // Unsuccessful execution of a program
 
 typedef struct {
     int quot;
@@ -60,8 +59,8 @@ DLLAPI void _exit(int status);
 
 DLLAPI void abort();
 DLLAPI void exit(int status);
-DLLAPI int atexit( void (*func)(void) );
-	
+DLLAPI int atexit(void (*func)(void));
+
 DLLAPI void srand(unsigned s);
 DLLAPI int rand(void);
 
@@ -79,5 +78,7 @@ DLLAPI void itoa(int n, char* s);
 DLLAPI int abs(int);
 DLLAPI long labs(long);
 DLLAPI long long llabs(long long);
+
+DLLAPI int system(const char* command);
 
 #endif

@@ -103,6 +103,7 @@
 #include "stdlib/strtod.c"
 #include "stdlib/strtol.c"
 #include "stdlib/abort.c"
+#include "stdlib/system.c"
 
 #include "math/acosh.c"
 #include "math/asinh.c"
@@ -183,6 +184,7 @@ ksys_dll_t EXPORTS[] = {
     { "realloc", &realloc },
     { "strtol", &strtol },
     { "abort", &abort},
+    { "system", &system },
     { "srand", &srand },
     { "rand", &rand },
     { "qsort", &qsort },
