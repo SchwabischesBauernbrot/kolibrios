@@ -14,7 +14,7 @@ public start
 public start as '_start'
 
 extrn main
-extrn crt_exit
+extrn exit
 
 include '../../../../../../proc32.inc'
 include '../../../../../../macros.inc'
@@ -88,7 +88,7 @@ start:
     call main
 .exit:
     push eax
-    call crt_exit
+    call dword [exit]
     dd -1
 .crash:
     jmp  .exit

@@ -89,7 +89,7 @@
 #include "stdlib/atol.c"
 #include "stdlib/atoll.c"
 #include "stdlib/calloc.c"
-#include "stdlib/atexit.c"  // должно быть до exit.c
+#include "stdlib/atexit.c"  // must be before exit.c
 #include "stdlib/_exit.c"
 #include "stdlib/exit.c"
 #include "stdlib/free.c"

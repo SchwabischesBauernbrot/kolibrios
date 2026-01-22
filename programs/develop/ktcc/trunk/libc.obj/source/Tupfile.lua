@@ -53,11 +53,5 @@ tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.
 CRT0_ASM_SRC = AddPrefix("crt/", {
     "crt0.asm",
 })
-CRT_C_SRC = AddPrefix("crt/", {
-    "crt_exit.c",
-})
 
-tup.rule(CRT0_ASM_SRC, "fasm %f %o", "%B.obj")
-tup.rule(CRT_C_SRC, CC .. " -c -nostdinc -nostdlib" .. " -I../include" .. " %f -o %o", "%B.o")
-
-tup.rule({ "crt0.obj", "crt_exit.o" }, "ld -r %f -o %o -m elf_i386", "crt0.o")
+tup.rule(CRT0_ASM_SRC, "fasm %f %o", "%B.o")
