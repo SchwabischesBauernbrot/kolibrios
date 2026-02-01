@@ -15,16 +15,16 @@ Game_over:
       mcall     66,1,0                          ; set ascii mode for keyboard
       call      Show_cursor
 
-    mov  ebx, [score]
-    
+    mov  ebx, [numberScore.value]
+
     cmp  [play_mode],   CLASSIC_MODE
      jne @f
-    cmp  ebx, [hi_score_classic]
+    cmp  ebx, [numberHiscore.valueClassic]
      jng .redraw
     mov  [is_new_record], 1
      jmp .done
   @@:
-    cmp  ebx, [hi_score_levels]
+    cmp  ebx, [numberHiscore.valueLevels]
      jng .redraw
     mov  [is_new_record], 1
      jmp .done
@@ -57,7 +57,7 @@ Game_over:
 
   .mouse:                                       ; mouse event received
       invoke        edit_box.mouse, edit1
-    
+
      jmp .still
 
 
@@ -120,50 +120,28 @@ Draw_game_over_picture:
 
 Draw_game_over_strings:
     ;;===Draw_game_over_strings================================================================================================
+    cmp     [is_new_record], 1
+    jnz     @f
+    mov     eax, [numberScore.value]
+    mov     [numberGameOver.value], eax
+    stdcall draw.Navigation, labelCongratulations, [posLabel.yCenter], -numberGameOver.len
+    stdcall draw.NavigationNumber, numberGameOver, [posLabel.yCenter], labelCongratulations.len
+    stdcall draw.Navigation, labelEnterName, [posLabel.yBottom], -numberGameOver.len - 3
+    stdcall draw.GetNavigationX, -labelCongratulations.len+numberGameOver.len
+    mov     [edit1.left],  eax
+    mov     eax, [posLabel.yBottom]
+    sub     eax, 3
+    mov     [edit1.top], eax
+    mov     eax, [configFont.mask]
+    or      [edit1.text_color], eax
+    invoke  edit_box.draw, edit1
 
-    cmp  [is_new_record], 1
-     jnz @f
-
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, string_congratulations.size*3+6*6
-    shl  ebx, 16
-    add  ebx, [bottom_top_strings]
-      mcall     4, ,[game_over_strings_color],string_congratulations
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, string_enter_your_name.size*3+6*6
-    shl  ebx, 16
-    add  ebx, [bottom_bottom_strings]
-      mcall      , , ,string_enter_your_name
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, string_apply_name_enter.size*3
-    shl  ebx, 16
-    add  ebx, [top_strings]
-      mcall      , ,[navigation_strings_color],string_apply_name_enter
-    mov  edx, [window_width]
-    shr  edx, 1
-    add  edx, string_congratulations.size*3-6*6-1
-    shl  edx, 16
-    add  edx, dword[bottom_top_strings]
-      mcall     47,0x00070000,[score], ,[game_over_hiscore_color]
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    add  ebx, string_enter_your_name.size*3-6*6-3
-    mov  [edit1.left],  ebx
-      invoke        edit_box.draw, edit1
-
+    stdcall draw.Navigation, labelApply, [posLabel.yTop], 0
     ret
-
   @@:
-
-    call    Draw_menu_esc
-
+    stdcall draw.Navigation, labelMenu, [posLabel.yTop], 0
     ret
-
     ;;---Draw_game_over_strings------------------------------------------------------------------------------------------------
-
 
 Score_and_name_store:
     ;;===Name_store============================================================================================================
@@ -172,23 +150,23 @@ Score_and_name_store:
 
     cmp  [play_mode],   CLASSIC_MODE
      jne @f
-    mov  edi, champion_name_classic
+    mov  edi, labelChampionName.valueClassic
      jmp .done
   @@:
-    mov  edi, champion_name_levels
+    mov  edi, labelChampionName.valueLevels
   .done:
 
     mov  ecx, CHAMPION_NAME_LENGTH
     rep  movsb
-    
-    mov  eax, [score]
+
+    mov  eax, [numberScore.value]
 
     cmp  [play_mode],   CLASSIC_MODE
      jne @f
-    mov  [hi_score_classic],    eax
+    mov  [numberHiscore.valueClassic],    eax
      jmp .done2
   @@:
-    mov  [hi_score_levels], eax
+    mov  [numberHiscore.valueLevels], eax
   .done2:
 
     ret

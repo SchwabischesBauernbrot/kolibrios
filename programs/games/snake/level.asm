@@ -21,14 +21,14 @@ mcall     26, 9
       mcall     0, , ,[window_style], ,window_title
     test [proc_info.wnd_state], 0x04		; is rolled up?
      jnz Pause_mode
-   
+
       call      Draw_decorations
       call      Draw_stones
       call      Draw_snake
       call      Draw_eat
       call      Draw_level_strings
       mcall     12,2
-    
+
   .still:
       mcall     26, 9
     push eax
@@ -40,7 +40,7 @@ mcall     26, 9
      jne Game_step
   @@:
     sub  [time_to_wait],    eax
-      mcall     23, [time_to_wait]              ; 
+      mcall     23, [time_to_wait]              ;
 
     test al,  al
      jnz  @f
@@ -57,9 +57,9 @@ mcall     26, 9
         dec  al                                 ; has the window been moved or resized?
          jz  .redraw                            ;
         dec  al                                 ; was a key pressed?
-         jz  .key                               ; 
+         jz  .key                               ;
         dec  al                                 ; was a button pressed?
-         jz  .button                            ; 
+         jz  .button                            ;
 
 
   .button:                                      ; процедура обрабоки кнопок в программе
@@ -144,7 +144,7 @@ mcall     26, 9
       call      Decrease_geometry
      jmp .redraw
   @@:
-    
+
      jmp .still                                 ; jump to wait for another event
 
 
@@ -162,7 +162,7 @@ mcall     26, 9
     bts  [acceleration_mask],   LEFT
      jc  Game_step
      jmp .still
-            
+
   .key.down:
     bts  [action],  0
      jc  @f
@@ -177,7 +177,7 @@ mcall     26, 9
     bts  [acceleration_mask],   DOWN
      jc  Game_step
      jmp .still
-            
+
   .key.up:
     bts  [action],  0
      jc  @f
@@ -192,7 +192,7 @@ mcall     26, 9
     bts  [acceleration_mask],   UP
      jc  Game_step
      jmp .still
-            
+
   .key.right:
     bts  [action],  0
      jc  @f
@@ -235,17 +235,17 @@ mcall     26, 9
     cmp  [snake_direction], UP                  ; ... up?
      jz  .up
      jmp .right                                 ; then right
-     
+
   .left:
     cmp  [snake_direction_next],    RIGHT       ; next step is to right?
      jz  .with_reverse
      jmp .without_reverse
-  
+
   .down:
     cmp  [snake_direction_next],    UP          ; next step is to up?
      jz  .with_reverse
      jmp .without_reverse
-     
+
   .up:
     cmp  [snake_direction_next],    DOWN        ; next step is to bottom?
      jz  .with_reverse
@@ -260,20 +260,20 @@ mcall     26, 9
   .with_reverse:
       call      Set_reverse_direction
       call      Reverse
-        
+
   .without_reverse:
     mov  edx, snake_dots-2
     add  edx, [snake_length_x2]
-        
+
     cmp  [snake_direction_next],    LEFT
      je  .to_left
     cmp  [snake_direction_next],    DOWN
-     je  .to_down 
+     je  .to_down
     cmp  [snake_direction_next],    UP
      je  .to_up
     cmp  [snake_direction_next],    RIGHT
-     je  .to_right    
-        
+     je  .to_right
+
       .to_left:
         mov  [snake_direction], LEFT
         mov  ax,  [edx]
@@ -294,7 +294,7 @@ mcall     26, 9
         mov  ah,  0
       @@:
          jmp Snake_move
-        
+
       .to_up:
         mov  [snake_direction], UP
         mov  ax,  [edx]
@@ -305,7 +305,7 @@ mcall     26, 9
         dec  ah
       @@:
          jmp Snake_move
-        
+
       .to_right:
         mov  [snake_direction], RIGHT
         mov  ax,  [edx]
@@ -325,7 +325,7 @@ mcall     26, 9
 
 Draw_snake:
     ;;===Draw_snake========================================================================================================
-    
+
       call      Draw_head_prehead
     mov  edx, [snake_color]
     mov  esi, snake_dots-6
@@ -339,7 +339,7 @@ Draw_snake:
      jne @b
 
     ret
-        
+
     ;;---Draw_snake--------------------------------------------------------------------------------------------------------
 
 
@@ -364,47 +364,26 @@ Draw_head_prehead:
 
 Draw_level_strings:
     ;;===Draw_level_strings================================================================================================
+    stdcall draw.Navigation, labelPause, [posLabel.yTop], 0
 
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, string_pause_space.size*3+6
-    shl  ebx, 16
-    add  ebx, [top_strings]
-      mcall     4, ,[navigation_strings_color],string_pause_space ; Draw 'PAUSE - SPACE' string
+    stdcall draw.Label, labelScore, [posLabel.xLeft], [posLabel.yCenter], 3
+    stdcall draw.Number, numberScore, [posLabel.xLeft], [posLabel.yCenter], labelScore.len+3
 
-;    call    Draw_menu_esc
-    call    Draw_score_string
-    call    Draw_score_number                   ; Draw score (number)
-    call    Draw_champion_string
-    call    Draw_champion_name
-    call    Draw_hiscore_string
-    call    Draw_hiscore_number
+    stdcall draw.Label, labelChampion, [posLabel.xRight], [posLabel.yBottom], -labelChampion.len-numberHiscore.len-3
+    stdcall draw.Label, labelChampionName, [posLabel.xRight], [posLabel.yBottom], -numberHiscore.len-3
 
-    cmp  [play_mode],   LEVELS_MODE
-     jne @f
+    stdcall draw.Label, labelHiscore, [posLabel.xRight], [posLabel.yCenter], -labelHiscore.len-numberHiscore.len-3
+    stdcall draw.Number, numberHiscore, [posLabel.xRight], [posLabel.yCenter], -numberHiscore.len-3
 
-    mov  ebx, [window_width]
-    shr  ebx, 3
-    sub  ebx, 5
-    shl  ebx, 16
-    add  ebx, [bottom_bottom_strings]
-      mcall     4, ,[level_string_color],string_level
+    cmp     [play_mode],   LEVELS_MODE
+    jne     @f
 
-    mov  edx, [window_width]
-    shr  edx, 3
-    sub  edx, 5+1
-    add  edx, string_level.size*6
-    shl  edx, 16
-    add  edx, [bottom_bottom_strings]
-      mcall     47,0x00020000,[cur_level_number], ,[level_number_color],[background_color]
-
+    stdcall draw.Label, labelLevel, [posLabel.xLeft], [posLabel.yBottom], 3
+    stdcall draw.Number, numberLevel, [posLabel.xLeft], [posLabel.yBottom], labelLevel.len+3
   @@:
-
     ret
-
     ;;---Draw_level_strings------------------------------------------------------------------------------------------------
-    
-    
+
 Reverse:
     ;;===Reverse===========================================================================================================
 
@@ -427,18 +406,18 @@ Reverse:
     ret
 
     ;;---Reverse-----------------------------------------------------------------------------------------------------------
-        
-        
+
+
 Draw_eat:
     ;;===Draw_eat==========================================================================================================
-        
+
     mov  bx,  word[eat]
     mov  edx, [eat_color]
-        
+
     call    Draw_square
-        
+
     ret
-        
+
     ;;---Draw_eat----------------------------------------------------------------------------------------------------------
 
 
@@ -466,14 +445,14 @@ Get_eat:
   @@:
     inc  ebx
      jmp .loop
-     
+
   .place_found:
     sub  ebx, field_map
     mov  eax, ebx
     mov  bl,  GRID_WIDTH
     div  bl
     xchg al,  ah
-    
+
     mov  word[eat], ax
 
     ret
@@ -488,7 +467,7 @@ Sdvig:
     mov  edi, snake_dots
     mov  ecx, [snake_length_x2]
     shr  ecx, 1
-    
+
     cld
     rep  movsw
 
@@ -508,17 +487,17 @@ Set_reverse_direction:
 
     cmp  cl,  ch
      je  .X_ravny
-    
+
     cmp  cl,  0
      jne .skip2
-    
+
     mov  dl,  GRID_WIDTH
     dec  dl
     cmp  ch,  dl
      jne .Normal_y_ravny
     mov  [snake_direction_next],    RIGHT
     ret
-        
+
   .skip2:
     mov  dl,  GRID_WIDTH
     dec  dl
@@ -528,7 +507,7 @@ Set_reverse_direction:
      jne .Normal_y_ravny
     mov  [snake_direction_next],    LEFT
     ret
-    
+
   .Normal_y_ravny:
 
     cmp  cl,  ch
@@ -545,17 +524,17 @@ Set_reverse_direction:
     inc  ebx
     mov  cl,  [eax]
     mov  ch,  [ebx]
-    
+
     cmp  cl,  0
      jne .skip3
-    
+
     mov  dl,  GRID_HEIGHT
     dec  dl
     cmp  ch,  dl
      jne .Normal_x_ravny
     mov  [snake_direction_next],    DOWN
     ret
-        
+
   .skip3:
     mov  dl,  GRID_HEIGHT
     dec  dl
@@ -565,7 +544,7 @@ Set_reverse_direction:
      jne .Normal_x_ravny
     mov  [snake_direction_next],    UP
     ret
-    
+
   .Normal_x_ravny:
 
     cmp  cl,  ch                                ; !!!
@@ -579,8 +558,8 @@ Set_reverse_direction:
     ret
 
     ;;---Set_reverse_direction--------------------------------------------------------------------------------------------------
-    
-    
+
+
 Snake_move:
     ;;===Snake_move=============================================================================================================
     ;;  in  :
@@ -594,7 +573,7 @@ Snake_move:
      jne .eat_and_new_head_are_different
 
     add  [snake_length_x2], 2
-    add  [score],   SCORE_EAT
+    add  [numberScore.value],   SCORE_EAT
     dec  [number_of_free_dots]
     cmp  [number_of_free_dots], 0
      je  Game_over
@@ -631,7 +610,7 @@ Snake_move:
   .eat_and_new_head_are_different:
 
     push ax
-    
+
     mov  ax,  word[snake_dots]
     mov  cl,  0
       call      Draw_on_map
@@ -645,22 +624,22 @@ Snake_move:
 
     mov  cl,  1
       call      Draw_on_map
-      
+
     mov  bx,  word[snake_dots]
     mov  edx, [background_color]
       call      Draw_square
-    
+
       call      Sdvig
-      
+
       call      Draw_head_prehead
 
 
   Keys_done:
 
-    cmp  [score],   0
+    cmp  [numberScore.value],   0
      je  @f
-    dec  [score]
-      call      Draw_score_number
+    dec  [numberScore.value]
+    stdcall draw.Number, numberScore, [posLabel.xLeft], [posLabel.yCenter], labelScore.len+3
   @@:
 
     cmp  [play_mode],   LEVELS_MODE
@@ -681,10 +660,10 @@ Snake_move:
 Do_smth_between_levels:
     ;;===Do_smth_between_levels================================================================================================
 
-    inc  [cur_level_number]
-    cmp  [cur_level_number],    LAST_LEVEL_NUMBER+1
+    inc  [numberLevel.value]
+    cmp  [numberLevel.value],    LAST_LEVEL_NUMBER+1
      jne @f
-    mov  [cur_level_number],    LEVELS_MODE_FIRST_LEVEL
+    mov  [numberLevel.value],    LEVELS_MODE_FIRST_LEVEL
   @@:
 
       call      Draw_splash
@@ -714,9 +693,9 @@ Draw_splash:
     sub  bh,  2
     cmp  bh,  0
      jg  @b
-    
+
     inc  al
-    
+
     mov  bh,  GRID_HEIGHT-2
     mov  bl,  cl
   @@:
@@ -753,11 +732,11 @@ Draw_splash:
     mov  esi, picture_level
       call      Draw_picture
 
-    mov  eax, [cur_level_number]
+    mov  eax, [numberLevel.value]
     mov  dl,  10
     div  dl
     push ax
-    
+
     mov  esi, digits_font
   @@:
     test al,  al
@@ -766,12 +745,12 @@ Draw_splash:
     dec  al
      jmp @b
   @@:
-    
+
     mov  ax,  9*0x100+4
     mov  cx,  8*0x100+5
     mov  edx, [splash_level_number_color]
       call      Draw_picture
-    
+
     pop  ax
     mov  esi, digits_font
   @@:
@@ -843,6 +822,5 @@ Draw_lives_in_head:
     ret
 
     ;;---Draw_lives_in_head----------------------------------------------------------------------------------------------------
-
 
 ;;---Some_functions------------------------------------------------------------------------------------------------------------

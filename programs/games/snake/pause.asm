@@ -17,7 +17,8 @@ Pause_mode:
 
       call      Draw_decorations
       call      Draw_pause_picture
-      call      Draw_pause_strings
+      stdcall draw.Navigation, labelMenu, [posLabel.yTop], 0
+      stdcall draw.Navigation, labelResume, [posLabel.yCenter], 0
       mcall     12,2
   @@:
   .still:
@@ -41,7 +42,7 @@ Pause_mode:
 
   .key:                                         ; a key was pressed
       mcall     2                               ; get keycode
-    
+
     cmp  ah,  0x01                              ; Escape - go to menu
      je  First_menu
     cmp  ah,  0x39                              ; Space - resume game
@@ -56,7 +57,7 @@ Pause_mode:
       call      Decrease_geometry
      jmp .redraw
   @@:
-    
+
      jmp .still
 
 ;;---Pause_mode----------------------------------------------------------------------------------------------------------------
@@ -74,25 +75,7 @@ Draw_pause_picture:
       call      Draw_picture
 
     ret
-            
+
     ;;---Draw_pause_picture--------------------------------------------------------------------------------------------------------
-                
-            
-Draw_pause_strings:
-    ;;===Draw_pause_strings================================================================================================
 
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, string_resume_space.size*3+6
-    shl  ebx, 16
-    add  ebx, dword[bottom_middle_strings]
-      mcall     4, ,[navigation_strings_color],string_resume_space ; Show 'RESUME - SPACE' string
-      
-    call    Draw_menu_esc                       ; Show 'MENU - ESC' string
-
-
-    ret
-
-    ;;---Draw_pause_strings------------------------------------------------------------------------------------------------
-        
 ;;---Some_functions------------------------------------------------------------------------------------------------------------

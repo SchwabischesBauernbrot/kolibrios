@@ -9,7 +9,7 @@ First_menu:
     mov  [lives],   START_LIVES
       call      Show_cursor
 
-    mov  [score],   0
+    mov  [numberScore.value],   0
       call      Set_first_level_of_play_mode
 
     mov  ebx, [time_wait_limit_const]
@@ -22,19 +22,20 @@ First_menu:
     test [proc_info.wnd_state], 0x04		; is rolled up?
      jnz @f
 
-      call      Draw_decorations
-      call      Draw_first_menu_picture
-      call      Draw_menu_strings
-      call      Draw_buttons
+      call    Draw_decorations
+      call    Draw_first_menu_picture
+      stdcall draw.Navigation, labelExit, [posLabel.yTop], 0
+      stdcall draw.Navigation, labelStart, [posLabel.yCenter], 0
+      call    Draw_buttons
   @@:
       mcall     12,2
   .still:
       mcall     10                              ; wait for event
                                                 ; ok, what an event?
     dec  al                                     ; has the window been moved or resized?
-     jz  .redraw                                ; 
+     jz  .redraw                                ;
     dec  al                                     ; was a key pressed?
-     jz  .key                                   ; 
+     jz  .key                                   ;
 
 
   .button:                                      ; a button was pressed
@@ -115,31 +116,8 @@ Draw_first_menu_picture:
       call      Draw_picture
 
     ret
-            
+
     ;;---Draw_first_menu_picture------------------------------------------------------------------------------------------------
-
-
-Draw_menu_strings:
-    ;;===Make_menu_strings======================================================================================================
-
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, press_to_start.size*3+6
-    shl  ebx, 16
-    add  ebx, dword[bottom_middle_strings]
-      mcall     4, ,[navigation_strings_color],press_to_start
-    mov  ebx, [window_width]
-    shr  ebx, 1
-    sub  ebx, press_esc_to_exit.size*3+6
-    shl  ebx, 16
-    add  ebx, [top_strings]
-      mcall     , ,[navigation_strings_color],press_esc_to_exit
-;      mcall     ,406*65536+TOP_STRINGS,[navigation_strings_color],press_F2_to_options
-
-    ret
-
-    ;;---Make_menu_strings------------------------------------------------------------------------------------------------------
-
 
 Draw_buttons:
     ;;===Draw_buttons===========================================================================================================
@@ -278,33 +256,31 @@ Delete_buttons:
 
 Change_play_mode:
     ;;===Change_play_mode======================================================================================================
-
-    cmp  [play_mode],   LEVELS_MODE
-     jne @f
-    mov  [play_mode],   CLASSIC_MODE
-    mov  [cur_level_number],   0
+    xor     [play_mode], LEVELS_MODE
+    call    Set_first_level_of_play_mode
     ret
-  @@:
-    inc  [play_mode]
-
-      call      Set_first_level_of_play_mode
-
-    ret
-
     ;;---Change_play_mode------------------------------------------------------------------------------------------------------
 
 
 Set_first_level_of_play_mode:
     ;;===Set_first_level_of_play_mode==========================================================================================
-
-    cmp  [play_mode],   CLASSIC_MODE
-     jne @f
-    mov  [cur_level_number],   CLASSIC_MODE_FIRST_LEVEL
+    cmp     [play_mode],   CLASSIC_MODE
+    jne     @f
+    mov     [numberLevel.value],   CLASSIC_MODE_FIRST_LEVEL
+    mov     eax, [numberHiscore.valueClassic]
+    mov     esi, labelChampionName.valueClassic
   @@:
-    cmp  [play_mode],   LEVELS_MODE
-     jne @f
-    mov  [cur_level_number],   LEVELS_MODE_FIRST_LEVEL
+    cmp     [play_mode],   LEVELS_MODE
+    jne     @f
+    mov     [numberLevel.value],   LEVELS_MODE_FIRST_LEVEL
+    mov     eax, [numberHiscore.valueLevels]
+    mov     esi, labelChampionName.valueLevels
   @@:
+    mov     [numberHiscore.value], eax
+    mov     edi, [labelChampionName.value]
+    mov     ecx, CHAMPION_NAME_LENGTH
+    cld
+    rep     movsb
 
     ret
 
