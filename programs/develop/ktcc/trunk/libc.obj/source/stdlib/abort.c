@@ -6,7 +6,7 @@ void abort()
 {
     ksys_thread_t t;
     _ksys_thread_info(&t, -1);
-    printf("\nAbort in %d\n", t.pid);
+    fprintf(stderr, "\nAbort in %d\n", t.pid);
 
     _exit(128);
 }

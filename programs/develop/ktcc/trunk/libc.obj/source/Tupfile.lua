@@ -2,13 +2,6 @@ if tup.getconfig("NO_TCC") ~= "" then
     return
 end
 
-function AddPrefix(prefix, t)
-    for i, v in pairs(t) do
-        t[i] = prefix .. v
-    end
-    return t
-end
-
 CC = "kos32-tcc"
 
 CFLAGS = " -r -nostdinc -nostdlib -DGNUC -D_BUILD_LIBC -Wall -Werror"
@@ -43,6 +36,10 @@ GAS_SRC = {
     "string/memmove.s",
 }
 
+FASM_SRC = {
+    "crt/crt0.asm",
+}
+
 LIBC_OBJS = { "libc.c" }
 
 tup.append_table(LIBC_OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
@@ -50,8 +47,4 @@ tup.append_table(LIBC_OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"
 tup.rule(LIBC_OBJS, CC .. CFLAGS .. INCLUDES .. " %f -o %o " .. " && strip %o --strip-unneeded ", "libc.o")
 tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.obj")
 
-CRT0_ASM_SRC = AddPrefix("crt/", {
-    "crt0.asm",
-})
-
-tup.rule(CRT0_ASM_SRC, "fasm %f %o", "%B.o")
+tup.rule(FASM_SRC, "fasm %f %o", "%B.o")

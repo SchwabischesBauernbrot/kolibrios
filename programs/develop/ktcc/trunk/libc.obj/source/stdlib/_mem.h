@@ -14,6 +14,8 @@ struct mem_node {
 
 struct mem_block {
     size_t size; // Size of the allocated memory block.
+
+    size_t a;   // align to 8bytes
 };
 
 // Macro to get a pointer to the user data area from a mem_node pointer.
@@ -32,13 +34,39 @@ struct mem_block {
 
 // Macro to check if two adjacent memory nodes are in the same block.
 // Checks if the end of the left node's allocated space is the start of the right node.
-#define MEM_NODES_ARE_IN_ONE_BLOCK(left, right) (GET_MEM_NODE_PTR(left) + left->size == (char*)right)
+#define MEM_NODES_ARE_IN_ONE_BLOCK(left, right) (GET_MEM_NODE_PTR(left) + ((struct mem_node*)left)->size == (char*)right)
 
-// Size of the blocks allocated at a time.
+// Size of the blocks allocated by `_ksys_alloc`
 #define ALLOC_BLOCK_SIZE 4096
+
+// Macro to merge two adjacent memory nodes.
+#define CHECK_SIDE_IN_OTHER_BLOCK(node, side) (side == NULL || ((side != NULL) && !MEM_NODES_ARE_IN_ONE_BLOCK(node, side)))
+
+inline struct mem_node* __mem_MERGE_MEM_NODES(struct mem_node* base, struct mem_node* addition)
+{
+    // addition is free && nodes base and addition both in one block, else merge is impossible
+    if (MEM_NODE_IS_FREE(addition) && MEM_NODES_ARE_IN_ONE_BLOCK(base, addition)) {
+        // just change size
+        const size_t s = addition->size + sizeof(struct mem_node);
+        base->size += s;
+        base->free += s;
+
+        // and delete addition from list
+        if (addition->next != NULL) {
+            addition->next->last = base;
+            base->next = addition->next;
+        } else {
+            base->next = NULL;
+        }
+        return base;
+    }
+    return NULL;
+}
 
 // Static pointer to the first memory node in the linked list.
 // This acts as the head of the memory pool.
 static struct mem_node* __mem_node = NULL;
+
+static struct mem_node* __last_biggest_mem_node = NULL;
 
 #endif // _LIBC_STDLIB_MEM_
