@@ -5,10 +5,6 @@
 #include <stdbool.h>
 #include "_mem.h"
 
-// Macro to align a value to a specified alignment.
-// Ensures that the allocated memory is aligned to a certain boundary (e.g., 16 bytes).
-#define __mem_align(value, align) ((value + align - 1) & ~(align - 1))
-
 static struct mem_node* __new_mem_node_from_exist(struct mem_node* current_node, size_t size, bool* from_empty_node)
 {
     struct mem_node* new_node = NULL;
@@ -49,9 +45,9 @@ void* malloc(size_t size)
     }
 
     // Align the size to 8 bytes.
-    size = __mem_align(size, 8);
+    size = __mem_default_align(size);
 
-    struct mem_node* current_node = NULL;
+    struct mem_node* current_node = __mem_node;
     struct mem_node* new_node = NULL; // Pointer to the new node that will be created.
     bool from_empty_node = false;
 
@@ -60,8 +56,6 @@ void* malloc(size_t size)
 
     // if cant find in __last_biggest_mem_node
     if (new_node == NULL) {
-        current_node = __mem_node; // Start at the head of the linked list.
-
         // Iterate through the linked list of memory nodes.
         while (current_node != NULL) {
             new_node = __new_mem_node_from_exist(current_node, size, &from_empty_node);
@@ -89,7 +83,7 @@ void* malloc(size_t size)
         block->size = s;
 
         // Create a new memory node after the mem_block header.
-        new_node = (struct mem_node*)(block + sizeof(struct mem_block));
+        new_node = (struct mem_node*)(((char*)block) + sizeof(struct mem_block));
 
         // Set the size of the new node.
         new_node->size = s - sizeof(struct mem_block) - sizeof(struct mem_node);

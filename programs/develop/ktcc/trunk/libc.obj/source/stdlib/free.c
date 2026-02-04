@@ -36,7 +36,7 @@ void free(void* ptr)
         // it might be a separate block that can be freed.
         if (MEM_NODE_IS_FREE(node) // check it because node maybe was merged with last
             && (node->last == NULL || !MEM_NODES_ARE_IN_ONE_BLOCK(node, node->next))
-            && (node->last == NULL || !MEM_NODES_ARE_IN_ONE_BLOCK(node->last, node))) {
+            && (node->next == NULL || !MEM_NODES_ARE_IN_ONE_BLOCK(node->last, node))) {
 
             // Get a pointer to the mem_block header from the mem_node header.
             struct mem_block* block = (struct mem_block*)(((char*)node) - sizeof(struct mem_block));
