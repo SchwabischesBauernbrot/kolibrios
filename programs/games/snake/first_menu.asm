@@ -121,122 +121,21 @@ Draw_first_menu_picture:
 
 Draw_buttons:
     ;;===Draw_buttons===========================================================================================================
+    stdcall  draw.Button, labelButtonPlay, 0x000000D0, [button_x_left], [button_y_top], [button_width_short], [button_height]
+    stdcall  draw.Button, labelButtonExit, 0x000000D1, [button_x_right], [button_y_top], [button_width_short], [button_height]
 
-    mov  ebx, [button_x_left]
-    shl  ebx, 16
-    mov  bx,  word[button_width_short]
-    mov  ecx, [button_y_top]
-    shl  ecx, 16
-    add  cx,  word[button_height]
-      mcall     8, , ,0x000000D0,[button_color]                             ; top left button
-    shr  ecx, 16
-    mov  bx,  cx
-    mov  edx, [button_height]
-    shr  edx, 1
-    sub  edx, 3                                                             ; ~half of font height
-    add  bx,  dx
-    ror  ebx, 16
-    mov  edx, [button_width_short]
-    shr  edx, 1
-    sub  edx, string_button_play.size*3
-    add  bx,  dx
-    ror  ebx, 16
-      mcall     4, ,[button_text_color],string_button_play
-
-    mov  ebx, [button_x_right]
-    shl  ebx, 16
-    mov  bx,  word[button_width_short]
-    mov  ecx, [button_y_top]
-    shl  ecx, 16
-    add  cx,  word[button_height]
-      mcall     8, , ,0x000000D1,                                           ; top right button
-    shr  ecx, 16
-    mov  bx,  cx
-    mov  edx, [button_height]
-    shr  edx, 1
-    sub  edx, 3                                                             ; ~half of font height
-    add  bx,  dx
-    ror  ebx, 16
-    mov  edx, [button_width_short]
-    shr  edx, 1
-    sub  edx, string_button_exit.size*3
-    add  bx,  dx
-    ror  ebx, 16
-      mcall     4, ,[button_text_color],string_button_exit
-
-    mov  ebx, [button_x_left]
-    shl  ebx, 16
-    mov  bx,  word[button_width_long]
-    mov  ecx, [button_y_middle]
-    shl  ecx, 16
-    add  cx,  word[button_height]
-      mcall     8, , ,0x000000D2,                                           ; middle button
-    shr  ecx, 16
-    mov  bx,  cx
-    mov  edi, [button_height]
-    shr  edi, 1
-    sub  edi, 3                                                             ; ~half of font height
-    add  bx,  di
-    ror  ebx, 16
-    mov  edi, [button_width_long]
-    shr  edi, 1
-    cmp  [play_mode],   0
-     jne @f
-    sub  edi, string_button_pm_classic.size*3
-    mov  edx, string_button_pm_classic
-     jmp .skip
+    cmp      [play_mode], CLASSIC_MODE
+    jne      @f
+    mov      eax, labelButtonClassic
+    jmp      .drawButtonMode
   @@:
-    sub  edi, string_button_pm_levels.size*3
-    mov  edx, string_button_pm_levels
-  .skip:
-    add  bx,  di
-    ror  ebx, 16
-      mcall     4, ,[button_text_color],
+    mov      eax, labelButtonLevels
+  .drawButtonMode:
+    stdcall  draw.Button, eax, 0x000000D2, [button_x_left], [button_y_middle], [button_width_long], [button_height]
 
-    mov  ebx, [button_x_left]
-    shl  ebx, 16
-    mov  bx,  word[button_width_short]
-    mov  ecx, [button_y_bottom]
-    shl  ecx, 16
-    add  cx,  word[button_height]
-      mcall     8, , ,0x000000D3,                                           ; bottom left button
-    shr  ecx, 16
-    mov  bx,  cx
-    mov  edx, [button_height]
-    shr  edx, 1
-    sub  edx, 3                                                             ; ~half of font height
-    add  bx,  dx
-    ror  ebx, 16
-    mov  edx, [button_width_short]
-    shr  edx, 1
-    sub  edx, string_button_inc.size*3
-    add  bx,  dx
-    ror  ebx, 16
-      mcall     4, ,[button_text_color],string_button_inc
-
-    mov  ebx, [button_x_right]
-    shl  ebx, 16
-    mov  bx,  word[button_width_short]
-    mov  ecx, [button_y_bottom]
-    shl  ecx, 16
-    add  cx,  word[button_height]
-      mcall     8, , ,0x000000D4,
-    shr  ecx, 16
-    mov  bx,  cx
-    mov  edx, [button_height]
-    shr  edx, 1
-    sub  edx, 3                                                             ; ~half of font height
-    add  bx,  dx
-    ror  ebx, 16
-    mov  edx, [button_width_short]
-    shr  edx, 1
-    sub  edx, string_button_dec.size*3
-    add  bx,  dx
-    ror  ebx, 16
-      mcall     4, ,[button_text_color],string_button_dec
-
+    stdcall  draw.Button, labelButtonInc, 0x000000D3, [button_x_left], [button_y_bottom], [button_width_short], [button_height]
+    stdcall  draw.Button, labelButtonDec, 0x000000D4, [button_x_right], [button_y_bottom], [button_width_short], [button_height]
     ret
-
     ;;---Draw_buttons----------------------------------------------------------------------------------------------------------
 
 

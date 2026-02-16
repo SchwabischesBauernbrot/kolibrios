@@ -1,52 +1,66 @@
-macro defLabel name, color, [text]
-{
-    common
-        local ..str
-        ..str db text, 0
-        name#.len = $ - ..str - 1
-        name LABEL color, name#.len, ..str
-}
-macro defNumber name, color, size
-{
-    common
-        name#.len = size
-        name LABEL color, name#.len, 0
-}
 ; -----------------------------
-; ����� ⥪�� �� yPosition � 業����� ⥪�� �� �ਭ� ��࠭�
-; � ��⮬ ����� ⥪�� � 㪠������� ᬥ饭�� � ᨬ�����
-; input: pText - 㪠��⥫� �� ��������
-;        yPosition - ������ Y
-;        countOffset - ���-�� ᨬ����� ��� ᬥ饭��
+; Рисует кнопку с текстовой меткой
+; input: pLabel - указатель на структуру LABEL
+;        id - идентификатор кнопки
+;        xPosition - позиция X
+;        yPosition - позиция Y
+;        bWidth - ширина кнопки
+;        bHeight - высота кнопки
 ; -----------------------------
-proc draw.Navigation pText, yPosition, countOffset
-    mov     eax, [pText]
-    mov     eax, [eax + LABEL.size]
-    sub     eax, [countOffset]
-    stdcall draw.GetNavigationX, eax
-    stdcall draw.Label, [pText], eax, [yPosition], 0
+proc draw.Button pLabel, id, xPosition, yPosition, bWidth, bHeight
+    mcall   8, <[xPosition], [bWidth]>, <[yPosition], [bHeight]>, [id], [button_color]
+    ; позиция X для размещения текста
+    mov     eax, [bHeight]
+    shr     eax, 1
+    add     [yPosition], eax
+    ; позиция Y для размещения текста
+    mov     eax, [pLabel]
+    mov     eax, [eax+LABEL.size]
+    neg     eax
+    mul     [configFont.width]
+    add     eax, [bWidth]
+    add     eax, 4
+    shr     eax, 1
+    add     [xPosition], eax
+    ; размещаем текст на кнопке
+    stdcall draw.Label, [pLabel], [xPosition], [yPosition]
     ret
 endp
 ; -----------------------------
-; ����� �᫮ �� yPosition � 業����� �᫮ �� �ਭ� ��࠭�
-; � ��⮬ ����� �᫠ � 㪠������� ᬥ饭�� � ᨬ�����
-; input: pNumber - 㪠��⥫� �� ��������
-;        yPosition - ������ Y
-;        countOffset - ���-�� ᨬ����� ��� ᬥ饭��
+; Рисует текст по yPosition и центрируя текст по ширине экрана
+; с учетом длины текста и указанного смещения в символах
+; input: pLabel - указатель на структуру LABEL
+;        yPosition - позиция Y
+;        countOffset - кол-во символов для смещения
 ; -----------------------------
-proc draw.NavigationNumber pNumber, yPosition, countOffset
-    mov     eax, [pNumber]
+proc draw.Navigation pLabel, yPosition, countOffset
+    mov     eax, [pLabel]
     mov     eax, [eax + LABEL.size]
     sub     eax, [countOffset]
     stdcall draw.GetNavigationX, eax
-    stdcall draw.Number, [pNumber], eax, [yPosition], 0
+    stdcall draw.Label, [pLabel], eax, [yPosition], 0
     ret
 endp
 ; -----------------------------
-; �����頥� ���न���� X ��� ࠧ��饭�� ⥪�� �� 業��� ��࠭�
-; � ��⮬ 㪠������� ᬥ饭�� � ᨬ�����
-; input: countOffset - ���-�� ᨬ����� ��� ᬥ饭��
-; output: eax - ���न��� X
+; Рисует число по yPosition и центрируя число по ширине экрана
+; с учетом длины числа и указанного смещения в символах
+; input: pLabel - указатель на структуру LABEL
+;        yPosition - позиция Y
+;        countOffset - кол-во символов для смещения
+; -----------------------------
+proc draw.NavigationNumber pLabel, yPosition, countOffset
+    mov     eax, [pLabel]
+    mov     eax, [eax + LABEL.size]
+    sub     eax, [countOffset]
+    stdcall draw.GetNavigationX, eax
+    stdcall draw.Number, [pLabel], eax, [yPosition], 0
+    ret
+endp
+; -----------------------------
+; Возвращает координату X для размещения текста по центру экрана
+; с учетом указанного смещения в символах
+; input: countOffset - кол-во символов для смещения
+; output: eax - координата X
 ; -----------------------------
 proc draw.GetNavigationX countOffset
     mov     eax, [countOffset]
@@ -58,33 +72,37 @@ proc draw.GetNavigationX countOffset
     ret
 endp
 ; -----------------------------
-; ��ନ��� � ����� ॣ���� ���न���� � �㦭�� �ଠ� ��������
-; �ਭ� ᬥ饭�� ᨬ����� �� X �᫨ 㪠���� ���-��
-; input: xPosition - ������ �� X
-;        yPosition - ������ �� Y
-;        countOffset - ���-�� ᨬ����� ��� ᬥ饭��
-; output: eax - ���न��� � �ଠ� X*65536+Y
+; Формирует в одном регистре координаты в нужном формате добавляя
+; ширину смещения символов по X если указано кол-во
+; input: xPosition - позиция по X
+;        yPosition - позиция по Y
+;        countOffset - кол-во символов для смещения
+; output: eax - координата в формате X*65536+Y
 ; -----------------------------
 proc draw._prepareCoord xPosition, yPosition, countOffset
     mov     eax, [countOffset]
     mul     [configFont.width]
     add     eax, [xPosition]
     shl     eax, 16
+
+    mov     ebx, [configFont.height]
+    shr     ebx, 1
+    sub     [yPosition], ebx
     add     eax, [yPosition]
     ret
 endp
 ; -----------------------------
-; ����� ⥪�� �� 㪠������ ����樨 X � Y
-; � ᬥ頥� �� �ਭ� ᨬ����� �� X �᫨ 㪠����
-; input: pText - 㪠��⥫� �� ��������
-;        xPosition - ������ X
-;        yPosition - ������ Y
-;        countOffset - ���-�� ᨬ����� ��� ᬥ饭��
+; Рисует текст по указанной позиции X и Y
+; и смещает на ширину символов по X если указано
+; input: pLabel - указатель на структуру LABEL
+;        xPosition - позиция X
+;        yPosition - позиция Y
+;        countOffset - кол-во символов для смещения
 ; -----------------------------
-proc draw.Label pText, xPosition, yPosition, countOffset
+proc draw.Label pLabel, xPosition, yPosition, countOffset
     stdcall draw._prepareCoord, [xPosition], [yPosition], [countOffset]
     mov     ebx, eax
-    mov     eax, [pText]
+    mov     eax, [pLabel]
     mov     ecx, [configFont.mask]
     or      ecx, [eax + LABEL.color]
     mov     edx, [eax + LABEL.value]
@@ -92,17 +110,17 @@ proc draw.Label pText, xPosition, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; ����� �᫮ �� 㪠������ ����樨 X � Y
-; � ᬥ頥� �� �ਭ� ᨬ����� �� X �᫨ 㪠����
-; input: pNumber - 㪠��⥫� �� ��������
-;        xPosition - ������ X
-;        yPosition - ������ Y
-;        countOffset - ���-�� ᨬ����� ��� ᬥ饭��
+; Рисует число по указанной позиции X и Y
+; и смещает на ширину символов по X если указано
+; input: pLabel - указатель на структуру LABEL
+;        xPosition - позиция X
+;        yPosition - позиция Y
+;        countOffset - кол-во символов для смещения
 ; -----------------------------
-proc draw.Number pNumber, xPosition, yPosition, countOffset
+proc draw.Number pLabel, xPosition, yPosition, countOffset
     stdcall draw._prepareCoord, [xPosition], [yPosition], [countOffset]
     mov     edx, eax
-    mov     eax, [pNumber]
+    mov     eax, [pLabel]
     mov     ebx, [eax + LABEL.size]
     shl     ebx, 16
     mov     ecx, [eax + LABEL.value]
@@ -112,21 +130,21 @@ proc draw.Number pNumber, xPosition, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; ��⠭����� ����ன�� ���� � ����ᨬ��� �� ࠧ��� �祩��
-; ��⠭�������� �����, �ਭ� ᨬ���� � ���� ��� �ᮢ���� ⥪�� � �᫠
-; input: squareSideLength - ࠧ��� �祩��
+; Установить настройки шрифта в зависимости от размера ячейки
+; устанавливает высоту, ширину символа и маску для рисования текста и числа
+; input: squareSideLength - размер ячейки
 ; -----------------------------
 proc draw.setConfigFont squareSideLength
-    cmp [squareSideLength], MIN_SQUARE_SIDE_LENGTH_FONT
-    jg @f
-    cmp [configFont.flag], FONT_SMALL
-    je .return
-    mov [configFont.flag], FONT_SMALL
-    jmp .set
+    cmp     [squareSideLength], MIN_SQUARE_SIDE_LENGTH_FONT
+    jg      @f
+    cmp     [configFont.flag], FONT_SMALL
+    je      .return
+    mov     [configFont.flag], FONT_SMALL
+    jmp     .set
   @@:
-    cmp [configFont.flag], FONT_LARGE
+    cmp     [configFont.flag], FONT_LARGE
     je .return
-    mov [configFont.flag], FONT_LARGE
+    mov     [configFont.flag], FONT_LARGE
   .set:
     mov     eax, [configFont.flag]
     lea     ebx, [eax + 8]
@@ -134,7 +152,8 @@ proc draw.setConfigFont squareSideLength
     mov     [configFont.mask], ebx
     lea     ebx, [eax*2 + 6]
     mov     [configFont.width], ebx
-    lea     ebx, [8 + eax*4]
+    lea     ebx, [7 + eax*4]
+    lea     ebx, [ebx + eax*2]
     mov     [configFont.height], ebx
     lea     ebx, [eax + 4]
     shl     ebx, 28

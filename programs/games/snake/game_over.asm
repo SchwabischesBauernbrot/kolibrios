@@ -131,6 +131,9 @@ Draw_game_over_strings:
     mov     [edit1.left],  eax
     mov     eax, [posLabel.yBottom]
     sub     eax, 3
+    mov     ebx, [configFont.height]
+    shr     ebx, 1
+    sub     eax, ebx
     mov     [edit1.top], eax
     mov     eax, [configFont.mask]
     or      [edit1.text_color], eax

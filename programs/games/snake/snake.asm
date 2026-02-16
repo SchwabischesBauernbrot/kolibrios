@@ -10,7 +10,10 @@ use32
 include '../../proc32.inc'
 include '../../macros.inc'
 include '../../dll.inc'
+include 'lang.inc'
 include '../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../encoding.inc'
+include '../../debug.inc'
 
 ;;===Define_chapter============================================================================================================
 
@@ -29,6 +32,7 @@ DEFAULT_LABEL_COLOR         equ     0xffffff
 DEFAULT_LABEL_END_COLOR     equ     0xff9900
 DEFAULT_NUMBER_END_COLOR    equ     0xffdd44
 DEFAULT_HISCORE             equ     777
+DEFAULT_BUTTON_TEXT_COLOR   equ     0x000000
 
 SCORE_EAT                   equ     100
 
@@ -185,8 +189,9 @@ align 4
     ;
       invoke  ini.get_color, cur_dir_path, aTheme_name, aButton_color, 0xDDDDDD
     or   [button_color],    eax
-      invoke  ini.get_color, cur_dir_path, aTheme_name, aButton_text_color, 0x000000
-    or   [button_text_color],   eax
+    invoke  ini.get_color, cur_dir_path, aTheme_name, configColor.buttonText, DEFAULT_BUTTON_TEXT_COLOR
+    mov     [labelButtonPlay.color], eax
+    mov   [button_text_color],   eax
       invoke  ini.get_color, cur_dir_path, aTheme_name, aStone_color, 0x5f8700
     or   [stone_color], eax
       invoke  ini.get_color, cur_dir_path, aTheme_name, aSplash_background_color, 0xAAAA00
@@ -481,20 +486,17 @@ Set_geometry:
     shr  cx,  1
     add  cx,  dx
     mov  word[wp_y],    cx
-    ; ?????????? ????? ??? ?????? ??
-    ; ????? ?? Y
-    mov     ecx, [configFont.height]
-    mov     ebx, ecx
-    shr     ebx, 1
+    ; –∑–∞—Ñ–∏–∫—Å–∏—Ä—É–µ–º –ø–æ–∑–∏—Ü–∏–∏ –¥–ª—è –º–µ—Ç–æ–∫
+    ; Y
+    mov     ebx, 13 ; –æ–¥–∏–Ω–∞–∫–æ–≤—ã–π –æ—Ç—Å—Ç—É–ø –æ—Ç –≥—Ä–∞–Ω–∏—Ü –≥—Ä–∏–¥–∞
     mov     eax, [gbym1]
-    sub     eax, ecx
     sub     eax, ebx
     mov     [posLabel.yTop], eax
     mov     eax, [gbym1_plus_gh_mul_gs]
-    add     eax, ecx
-    sub     eax, ebx
+    add     eax, ebx
     mov     [posLabel.yCenter], eax
-    add     eax, ecx
+    add     eax, ebx
+    shr     ebx, 1
     add     eax, ebx
     mov     [posLabel.yBottom],  eax
     ; x
@@ -2276,7 +2278,6 @@ aYou_win_picture_color      db      'You_win_picture_color',0
 aEat_color                  db      'Eat_color',0
 aEdit_box_selection_color   db      'Edit_box_selection_color',0
 aButton_color               db      'Button_color',0
-aButton_text_color          db      'Button_text_color',0
 aStone_color                db      'Stone_color',0
 aSplash_background_color    db      'Splash_background_color',0
 aSplash_level_string_color  db      'Splash_level_string_color',0
@@ -2294,7 +2295,7 @@ config:
 configFont:
     .flag                   dd      0
     .width                  dd      6
-    .height                 dd      9
+    .height                 dd      7
     .mask                   dd      0x80000000
     .maskNumber             dd      0x40000000
 
@@ -2310,54 +2311,82 @@ configColor:
     .labelChampionName      db      'Champion_name_color',0
     .labelGameOver          db      'Game_over_string_color',0
     .numberGameOver         db      'Game_over_hiscore_color',0
+    .buttonText             db      'Button_text_color',0
+
+macro defLabel name, color, [text]
+{
+    common
+        local ..str
+        if lang eq ru_RU
+        	..str cp866 text, 0
+        else if lang eq ru_RU
+        	..str cp850 text, 0
+        else
+            ..str db text, 0
+        end if
+        name#.len = $ - ..str - 1
+        name LABEL color, name#.len, ..str
+}
+macro defNumber name, color, size
+{
+    common
+        name#.len = size
+        name LABEL color, name#.len, 0
+}
+
 if lang eq ru_RU
-   szZ string_button_play      ,'àÉêÄíú'
-   szZ string_button_exit      ,'ÇõïéÑ'
-   szZ string_button_inc       ,'+INC+'
-   szZ string_button_dec       ,'-dec-'
-   szZ string_button_pm_classic,'‡•¶®¨ äãÄëëàóÖëäàâ'
-   szZ string_button_pm_levels ,'‡•¶®¨ ìêéÇçÖâ'
+    defLabel labelButtonPlay   , DEFAULT_BUTTON_TEXT_COLOR, '–ò–ì–†–ê–¢–¨'
+    defLabel labelButtonExit   , DEFAULT_BUTTON_TEXT_COLOR, '–í–´–•–û–î'
+    defLabel labelButtonClassic, DEFAULT_BUTTON_TEXT_COLOR, '—Ä–µ–∂–∏–º –ö–õ–ê–°–°–ò–ß–ï–°–ö–ò–ô'
+    defLabel labelButtonLevels , DEFAULT_BUTTON_TEXT_COLOR, '—Ä–µ–∂–∏–º –£–†–û–í–ù–ï–ô'
+    defLabel labelButtonInc    , DEFAULT_BUTTON_TEXT_COLOR, '–£–í–ï–õ–ò–ß–ò–¢–¨'
+    defLabel labelButtonDec    , DEFAULT_BUTTON_TEXT_COLOR, '–£–ú–ï–ù–¨–®–ò–¢–¨'
 
-   defLabel  labelScore       , DEFAULT_LABEL_COLOR, 'ëóÖí : '
-   defLabel  labelLevel       , DEFAULT_LABEL_COLOR, 'ìêéÇÖçú : '
-   defLabel  labelHiscore     , DEFAULT_LABEL_COLOR, 'ãìóòàâ ëóÖí : '
-   defLabel  labelChampion    , DEFAULT_LABEL_COLOR, 'óÖåèàéç : '
-   defLabel  labelMenu        , DEFAULT_NAVIGATION_COLOR, 'çÄÜåàíÖ ',0x27,'ESC',0x27,' Ñãü ÇõïéÑÄ Ç åÖçû'
-   defLabel  labelExit        , DEFAULT_NAVIGATION_COLOR, 'çÄÜåàíÖ ',0x27,'ESC',0x27,' Ñãü ÇõïéÑÄ àá àÉêõ'
-   defLabel  labelStart       , DEFAULT_NAVIGATION_COLOR, 'çÄÜåàíÖ ',0x27,'ENTER',0x27,' óíéÅõ çÄóÄíú'
-   defLabel  labelPause       , DEFAULT_NAVIGATION_COLOR, 'çÄÜåàíÖ ',0x27,'SPACE',0x27, ' Ñãü èÄìáõ'
-   defLabel  labelApply       , DEFAULT_NAVIGATION_COLOR, 'ÇÇÖÑàíÖ àåü à çÄÜåàíÖ ',0x27,'ENTER',0x27
-   defLabel  labelResume      , DEFAULT_NAVIGATION_COLOR, 'çÄÜåàíÖ ',0x27,'SPACE',0x27, ' Ñãü èêéÑéãÜÖçàü'
-   defLabel  labelCongratulations, DEFAULT_LABEL_END_COLOR, 'èÆß§‡†¢´Ô•¨!!! çÆ¢Î© ´„ÁË®© ·Á•‚ : '
-   defLabel  labelEnterName      , DEFAULT_LABEL_END_COLOR, 'í•Ø•‡Ï ¢Î Á•¨Ø®Æ≠! Ç¢•§®‚• ·¢Æ• ®¨Ô : '
+    defLabel labelScore   , DEFAULT_LABEL_COLOR, '–°–ß–ï–¢ : '
+    defLabel labelLevel   , DEFAULT_LABEL_COLOR, '–£–†–û–í–ï–ù–¨ : '
+    defLabel labelHiscore , DEFAULT_LABEL_COLOR, '–õ–£–ß–®–ò–ô –°–ß–ï–¢ : '
+    defLabel labelChampion, DEFAULT_LABEL_COLOR, '–ß–ï–ú–ü–ò–û–ù : '
+
+    defLabel labelMenu  , DEFAULT_NAVIGATION_COLOR, '–ù–ê–ñ–ú–ò–¢–ï ',0x27,'ESC',0x27,' –î–õ–Ø –í–´–•–û–î–ê –í –ú–ï–ù–Æ'
+    defLabel labelExit  , DEFAULT_NAVIGATION_COLOR, '–ù–ê–ñ–ú–ò–¢–ï ',0x27,'ESC',0x27,' –î–õ–Ø –í–´–•–û–î–ê –ò–ó –ò–ì–†–´'
+    defLabel labelStart , DEFAULT_NAVIGATION_COLOR, '–ù–ê–ñ–ú–ò–¢–ï ',0x27,'ENTER',0x27,' –ß–¢–û–ë–´ –ù–ê–ß–ê–¢–¨'
+    defLabel labelPause , DEFAULT_NAVIGATION_COLOR, '–ù–ê–ñ–ú–ò–¢–ï ',0x27,'SPACE',0x27, ' –î–õ–Ø –ü–ê–£–ó–´'
+    defLabel labelApply , DEFAULT_NAVIGATION_COLOR, '–í–í–ï–î–ò–¢–ï –ò–ú–Ø –ò –ù–ê–ñ–ú–ò–¢–ï ',0x27,'ENTER',0x27
+    defLabel labelResume, DEFAULT_NAVIGATION_COLOR, '–ù–ê–ñ–ú–ò–¢–ï ',0x27,'SPACE',0x27, ' –î–õ–Ø –ü–†–û–î–û–õ–ñ–ï–ù–ò–Ø'
+
+    defLabel labelCongratulations, DEFAULT_LABEL_END_COLOR, '–ü–æ–∑–¥—Ä–∞–≤–ª—è–µ–º!!! –ù–æ–≤—ã–π –ª—É—á—à–∏–π —Å—á–µ—Ç : '
+    defLabel labelEnterName      , DEFAULT_LABEL_END_COLOR, '–¢–µ–ø–µ—Ä—å –≤—ã —á–µ–º–ø–∏–æ–Ω! –í–≤–µ–¥–∏—Ç–µ —Å–≤–æ–µ –∏–º—è : '
 else
-   szZ string_button_play      ,'PLAY'
-   szZ string_button_exit      ,'EXIT'
-   szZ string_button_inc       ,'+INC+'
-   szZ string_button_dec       ,'-dec-'
-   szZ string_button_pm_classic,'CLASSIC mode'
-   szZ string_button_pm_levels ,'LEVELS mode'
+    defLabel labelButtonPlay   , DEFAULT_BUTTON_TEXT_COLOR, 'PLAY'
+    defLabel labelButtonExit   , DEFAULT_BUTTON_TEXT_COLOR, 'EXIT'
+    defLabel labelButtonClassic, DEFAULT_BUTTON_TEXT_COLOR, 'CLASSIC mode'
+    defLabel labelButtonLevels , DEFAULT_BUTTON_TEXT_COLOR, 'LEVELS mode'
+    defLabel labelButtonInc    , DEFAULT_BUTTON_TEXT_COLOR, '+INC+'
+    defLabel labelButtonDec    , DEFAULT_BUTTON_TEXT_COLOR, '-dec-'
 
-   defLabel  labelScore       , DEFAULT_LABEL_COLOR, 'SCORE : '
-   defLabel  labelLevel       , DEFAULT_LABEL_COLOR, 'LEVEL : '
-   defLabel  labelHiscore     , DEFAULT_LABEL_COLOR, 'HI-SCORE : '
-   defLabel  labelChampion    , DEFAULT_LABEL_COLOR, 'CHAMPION : '
-   defLabel  labelMenu        , DEFAULT_NAVIGATION_COLOR, 'MENU - ',0x27,'ESC',0x27
-   defLabel  labelExit        , DEFAULT_NAVIGATION_COLOR, 'PRESS ',0x27,'ESC',0x27,' TO EXIT'
-   defLabel  labelStart       , DEFAULT_NAVIGATION_COLOR, 'PRESS ',0x27,'ENTER',0x27,' TO START'
-   defLabel  labelPause       , DEFAULT_NAVIGATION_COLOR, 'PAUSE - ',0x27,'SPACE',0x27
-   defLabel  labelApply       , DEFAULT_NAVIGATION_COLOR, 'APPLY NAME - ',0x27,'ENTER',0x27
-   defLabel  labelResume      , DEFAULT_NAVIGATION_COLOR, 'RESUME - ',0x27,'SPACE',0x27
-   defLabel  labelCongratulations, DEFAULT_LABEL_END_COLOR, 'Congratulations!!! New hi-score is : '
-   defLabel  labelEnterName      , DEFAULT_LABEL_END_COLOR, 'You are the champion! Enter your name : '
+    defLabel  labelScore   , DEFAULT_LABEL_COLOR, 'SCORE : '
+    defLabel  labelLevel   , DEFAULT_LABEL_COLOR, 'LEVEL : '
+    defLabel  labelHiscore , DEFAULT_LABEL_COLOR, 'HI-SCORE : '
+    defLabel  labelChampion, DEFAULT_LABEL_COLOR, 'CHAMPION : '
+
+    defLabel  labelMenu  , DEFAULT_NAVIGATION_COLOR, 'MENU - ',0x27,'ESC',0x27
+    defLabel  labelExit  , DEFAULT_NAVIGATION_COLOR, 'PRESS ',0x27,'ESC',0x27,' TO EXIT'
+    defLabel  labelStart , DEFAULT_NAVIGATION_COLOR, 'PRESS ',0x27,'ENTER',0x27,' TO START'
+    defLabel  labelPause , DEFAULT_NAVIGATION_COLOR, 'PAUSE - ',0x27,'SPACE',0x27
+    defLabel  labelApply , DEFAULT_NAVIGATION_COLOR, 'APPLY NAME - ',0x27,'ENTER',0x27
+    defLabel  labelResume, DEFAULT_NAVIGATION_COLOR, 'RESUME - ',0x27,'SPACE',0x27
+
+    defLabel  labelCongratulations, DEFAULT_LABEL_END_COLOR, 'Congratulations!!! New hi-score is : '
+    defLabel  labelEnterName      , DEFAULT_LABEL_END_COLOR, 'You are the champion! Enter your name : '
 end if
+
 defNumber numberScore      , DEFAULT_LABEL_COLOR, 7
 defNumber numberLevel      , DEFAULT_LABEL_COLOR, 2
 defNumber numberHiscore    , DEFAULT_LABEL_COLOR, 7
-defLabel  labelChampionName, DEFAULT_LABEL_COLOR, 15 dup (0x20)
+defLabel  labelChampionName, DEFAULT_LABEL_COLOR, CHAMPION_NAME_LENGTH dup (0x20)
 defNumber numberGameOver   , DEFAULT_NUMBER_END_COLOR, 7
 
-edit1 edit_box 65,397,0x0,0x000000,0x000000,0x000000,0x000000,0x80000000,15,hed,mouse_dd,ed_focus,hed_end-hed-1,hed_end-hed-1
+edit1 edit_box 65,397,0x0,0x000000,0x000000,0x000000,0x000000,0x80000000,CHAMPION_NAME_LENGTH,hed,mouse_dd,ed_focus,hed_end-hed-1,hed_end-hed-1
 
 hed                         db      '',0
 ;;---Variables-------------------------------------------------------------------------------------------------------------
