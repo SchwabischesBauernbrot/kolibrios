@@ -10,10 +10,8 @@ use32
 include '../../proc32.inc'
 include '../../macros.inc'
 include '../../dll.inc'
-include 'lang.inc'
 include '../../develop/libraries/box_lib/trunk/box_lib.mac'
 include '../../encoding.inc'
-include '../../debug.inc'
 
 ;;===Define_chapter============================================================================================================
 
