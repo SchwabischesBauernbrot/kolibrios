@@ -30,7 +30,7 @@ int main()
     ksys_drv_hand_t tmpdisk_drv = _ksys_load_driver("tmpdisk");
     if (!tmpdisk_drv) {
         puts("tmpdisk.sys driver not load!");
-        exit(0);
+        return 0;
     } else {
         puts("tmpdisk.sys driver is load!");
     }

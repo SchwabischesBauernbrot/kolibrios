@@ -48,11 +48,11 @@ int main(int argc, char* argv[])
         domain = strdup(argv[1]);
         if ((out = fopen(argv[3], "w")) == NULL) {
             printf("Error writing to file: '%s' !\n", argv[3]);
-            exit(0);
+            return 0;
         }
     } else {
         show_help();
-        exit(0);
+        return 0;
     }
     if (out == stdout) {
         con_init();

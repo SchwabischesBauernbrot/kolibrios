@@ -175,6 +175,7 @@ ksys_dll_t EXPORTS[] = {
     { "atof", &atof },
     { "calloc", &calloc },
     { "atexit", &atexit },
+    { "_exit", &_exit },
     { "exit", &exit },
     { "free", &free },
     { "itoa", &itoa },

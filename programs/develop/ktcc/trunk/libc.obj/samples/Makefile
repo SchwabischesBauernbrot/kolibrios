@@ -29,7 +29,8 @@ BIN = \
 	defgen.kex \
 	futex.kex	\
 	atexit_test.kex	\
-	malloc_test.kex
+	malloc_test.kex	\
+	system_test.kex
 	
 all: $(BIN)
 	

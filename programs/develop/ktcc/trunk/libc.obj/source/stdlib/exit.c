@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <sys/ksys.h>
+#include "_exit.h"
 #include "_mem.h"
 
 static void __close_all()
@@ -20,11 +21,14 @@ static void __free_all_mem()
     }
 }
 
-void exit(int status)
+void __normal_exit(int status)
 {
     __run_atexit();
     __close_all();
     __free_all_mem();
+}
 
-    _exit(status);
+void exit(int status)
+{
+    __libc_exit(status, &__normal_exit);
 }

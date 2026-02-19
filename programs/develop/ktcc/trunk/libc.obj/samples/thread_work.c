@@ -64,7 +64,7 @@ int main()
                 create_thread();
                 break;
             case BTN_QUIT:
-                _ksys_exit();
+                return 0;
             }
             break;
         }

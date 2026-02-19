@@ -23,7 +23,7 @@ void tmain()
     printf("RECV: %s\n", recv_message);
     assert(!strcmp(recv_message, send_message));
     puts("Successful pipe test");
-    exit(0);
+    _ksys_exit();
 }
 
 void create_thread(void)

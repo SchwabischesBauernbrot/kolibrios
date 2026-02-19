@@ -68,6 +68,7 @@ rand
 qsort
 strtod
 __assert_fail
+system
 ;____STRING____
 memchr
 memcmp

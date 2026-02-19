@@ -43,7 +43,7 @@ int main()
 
         case KSYS_EVENT_BUTTON:
             if (_ksys_get_button() == 1)
-                exit(0);
+                return 0;
             break;
         };
     }
