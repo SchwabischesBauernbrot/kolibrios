@@ -90,6 +90,7 @@ strrev
 strspn
 strstr
 strtok
+strtok_s
 strxfrm
 __errno
 ;____SYS____
