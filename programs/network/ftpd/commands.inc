@@ -89,7 +89,7 @@ commands:               ; all commands must be in uppercase
         dd 'HELP', login_first, login_first, login_first, cmdHELP
         dd 'LIST', login_first, login_first, login_first, cmdLIST
 ;        dd 'MDTM', login_first, login_first, login_first, cmd_MDTM
-;        dd 'MKD',  login_first, login_first, login_first, cmd_MKD
+        dd 'MKD',  login_first, login_first, login_first, cmd_MKD
 ;        dd 'MODE', login_first, login_first, login_first, cmd_MODE
 ;        dd 'NLST', login_first, login_first, login_first, cmdNLST
         dd 'NOOP', login_first, login_first, login_first, cmdNOOP
@@ -333,6 +333,55 @@ open_datasock:
 
         ret
 
+align 4
+console_fs_error:
+        cmp eax, 0x2
+        jne .fs_error_3
+        invoke  con_write_asciiz, str_fs_error2
+        ret
+    .fs_error_3:
+        cmp eax, 0x3
+        jne .fs_error_5
+        invoke  con_write_asciiz, str_fs_error3
+        ret
+    .fs_error_5:
+        cmp eax, 0x5
+        jne .fs_error_6
+        invoke  con_write_asciiz, str_fs_error5
+        ret
+    .fs_error_6:
+        cmp eax, 0x6
+        jne .fs_error_7
+        invoke  con_write_asciiz, str_fs_error6
+        ret
+    .fs_error_7:
+        cmp eax, 0x7
+        jne .fs_error_8
+        invoke  con_write_asciiz, str_fs_error7
+        ret
+    .fs_error_8:
+        cmp eax, 0x8
+        jne .fs_error_9
+        invoke  con_write_asciiz, str_fs_error8
+        ret
+    .fs_error_9:
+        cmp eax, 0x9
+        jne .fs_error_10
+        invoke  con_write_asciiz, str_fs_error9
+        ret
+    .fs_error_10:
+        cmp eax, 0xA
+        jne .fs_error_11
+        invoke  con_write_asciiz, str_fs_error10
+        ret
+    .fs_error_11:
+        cmp eax, 0xB
+        jne .fs_error_12
+        invoke  con_write_asciiz, str_fs_error11
+        ret
+    .fs_error_12:
+        invoke  con_write_asciiz, str_fs_error12
+        ret
 
 ;------------------------------------------------
 ; "ABOR"
@@ -1263,13 +1312,13 @@ cmdHELP:
         stosd
         mov     ax, ': '
         stosw
-        
+
         mov     esi, commands               ; pointer to commands table
-        
+
 .next_command:
         cmp     byte [esi], 0               ; end of table?
         je      .list_done
-        
+
         ; Copy command name (4 bytes), skip null bytes
         mov     ecx, 4
 .copy_name:
@@ -1280,15 +1329,15 @@ cmdHELP:
 .skip_null:
         inc     esi
         loop    .copy_name
-        
+
         ; Add space after command name
         mov     al, ' '
         stosb
-        
+
         ; Skip the four address pointers (16 bytes)
         add     esi, 16
         jmp     .next_command
-        
+
 .list_done:
         ; Remove trailing space (if any)
         dec     edi
@@ -1297,7 +1346,7 @@ cmdHELP:
         stosw
         xor     al, al                      ; null terminator
         stosb
-        
+
         ; Calculate length
         lea     edx, [ebp + thread_data.buffer]
         sub     edi, edx
@@ -1306,9 +1355,72 @@ cmdHELP:
         mcall   send, [ebp + thread_data.socketnum], edx, edi
         ; Also log to console
         invoke  con_write_asciiz, edx
-        
+
         ret
 
+;------------------------------------------------
+; "MKD"
+;
+; Create directory
+;
+;------------------------------------------------
+align 4
+cmd_MKD:
+
+        test    [ebp + thread_data.permissions], PERMISSION_WRITE
+        jz      permission_denied
+
+        lea     esi, [esi + 4]
+        lea     edi, [ebp + thread_data.buffer]
+        mov     ecx, 1024
+
+    .loop1:
+        lodsb
+        cmp     al, 0x20
+        jb      .done
+        stosb
+        loop    .loop1
+    .done:
+        mov byte [edi], 0x00
+
+        call    create_path
+        dec edi
+
+        lea     esi, [ebp + thread_data.buffer]
+    .loop2:
+        lodsb
+        cmp     al, 0x20
+        jb      .new_dir_ready
+        stosb
+        loop    .loop2
+    .new_dir_ready:
+        mov byte [edi], 0x00
+
+        lea     ebx, [ebp + thread_data.fpath]
+        invoke  con_write_asciiz, ebx
+        invoke  con_write_asciiz, str_newline
+        ; called fs function
+        push    ebx
+        dec     esp
+        mov     byte[esp], 0
+        push    dword 0
+        push    dword 0
+        push    dword 0
+        push    dword 0
+        push    dword SSF_CREATE_FOLDER
+        mov     ebx, esp
+        mcall SF_FILE
+        add     esp, 6*4 + 1
+
+        test eax, eax
+        jnz .error
+
+        sendFTP "257 Directory created"
+        ret
+    .error:
+        call console_fs_error
+        sendFTP "550 Create directory operation failed."
+        ret
 ;------------------------------------------------
 ; "USER"
 ;
