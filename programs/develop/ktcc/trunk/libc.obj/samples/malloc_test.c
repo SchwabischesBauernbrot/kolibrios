@@ -15,7 +15,7 @@
         }                                                   \
     } while (0)
 
-// c behind a and b
+// c between a and b
 #define IN_RANGE(a, b, c, len) ((a > c && c > b) || ((a > c + len && c + len > b)))
 
 bool test_malloc_basic_allocation()
