@@ -1,19 +1,19 @@
 ; -----------------------------
-; Рисует кнопку с текстовой меткой
-; input: pLabel - указатель на структуру LABEL
-;        id - идентификатор кнопки
-;        xPosition - позиция X
-;        yPosition - позиция Y
-;        bWidth - ширина кнопки
-;        bHeight - высота кнопки
+; Draws a button with a text label
+; input: pLabel - pointer to the LABEL structure
+;        id - button identifier
+;        xPosition - button position X
+;        yPosition - button position Y
+;        bWidth - button width
+;        bHeight - button height
 ; -----------------------------
 proc draw.Button pLabel, id, xPosition, yPosition, bWidth, bHeight
     mcall   8, <[xPosition], [bWidth]>, <[yPosition], [bHeight]>, [id], [button_color]
-    ; позиция X для размещения текста
+    ; position X for text positioning
     mov     eax, [bHeight]
     shr     eax, 1
     add     [yPosition], eax
-    ; позиция Y для размещения текста
+    ; position Y for text positioning
     mov     eax, [pLabel]
     mov     eax, [eax+LABEL.size]
     neg     eax
@@ -22,16 +22,16 @@ proc draw.Button pLabel, id, xPosition, yPosition, bWidth, bHeight
     add     eax, 4
     shr     eax, 1
     add     [xPosition], eax
-    ; размещаем текст на кнопке
+    ; draw text on the button
     stdcall draw.Label, [pLabel], [xPosition], [yPosition]
     ret
 endp
 ; -----------------------------
-; Рисует текст по yPosition и центрируя текст по ширине экрана
-; с учетом длины текста и указанного смещения в символах
-; input: pLabel - указатель на структуру LABEL
-;        yPosition - позиция Y
-;        countOffset - кол-во символов для смещения
+; Draws text on position yPosition and centered on the width of the screen
+; considering the length of the text and the offset in symbols
+; input: pLabel - pointer to the LABEL structure
+;        yPosition - text position Y
+;        countOffset - number of symbols for offset
 ; -----------------------------
 proc draw.Navigation pLabel, yPosition, countOffset
     mov     eax, [pLabel]
@@ -42,11 +42,11 @@ proc draw.Navigation pLabel, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; Рисует число по yPosition и центрируя число по ширине экрана
-; с учетом длины числа и указанного смещения в символах
-; input: pLabel - указатель на структуру LABEL
-;        yPosition - позиция Y
-;        countOffset - кол-во символов для смещения
+; Draws a number on position yPosition and centered on the width of the screen
+; considering the length of the number and the offset in symbols
+; input: pLabel - pointer to the LABEL structure
+;        yPosition - text position Y
+;        countOffset - number of symbols for offset
 ; -----------------------------
 proc draw.NavigationNumber pLabel, yPosition, countOffset
     mov     eax, [pLabel]
@@ -57,10 +57,10 @@ proc draw.NavigationNumber pLabel, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; Возвращает координату X для размещения текста по центру экрана
-; с учетом указанного смещения в символах
-; input: countOffset - кол-во символов для смещения
-; output: eax - координата X
+; Returns the X coordinate for the text positioning on the center of the screen
+; considering the offset in symbols
+; input: countOffset - number of symbols for offset
+; output: eax - X coordinate
 ; -----------------------------
 proc draw.GetNavigationX countOffset
     mov     eax, [countOffset]
@@ -72,12 +72,11 @@ proc draw.GetNavigationX countOffset
     ret
 endp
 ; -----------------------------
-; Формирует в одном регистре координаты в нужном формате добавляя
-; ширину смещения символов по X если указано кол-во
-; input: xPosition - позиция по X
-;        yPosition - позиция по Y
-;        countOffset - кол-во символов для смещения
-; output: eax - координата в формате X*65536+Y
+; Builds the coordinates of the text label adding the offset in symbols along X
+; input: xPosition - X coordinate
+;        yPosition - Y coordinate
+;        countOffset - number of symbols for offset
+; output: eax - X coordinate in format X*65536+Y
 ; -----------------------------
 proc draw._prepareCoord xPosition, yPosition, countOffset
     mov     eax, [countOffset]
@@ -92,12 +91,11 @@ proc draw._prepareCoord xPosition, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; Рисует текст по указанной позиции X и Y
-; и смещает на ширину символов по X если указано
-; input: pLabel - указатель на структуру LABEL
-;        xPosition - позиция X
-;        yPosition - позиция Y
-;        countOffset - кол-во символов для смещения
+; Draws the text at the X and Y positions and shifts the offset in symbols along X
+; input: pLabel - pointer to the LABEL structure
+;        xPosition - text position X
+;        yPosition - text position Y
+;        countOffset - number of symbols for offset
 ; -----------------------------
 proc draw.Label pLabel, xPosition, yPosition, countOffset
     stdcall draw._prepareCoord, [xPosition], [yPosition], [countOffset]
@@ -110,12 +108,11 @@ proc draw.Label pLabel, xPosition, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; Рисует число по указанной позиции X и Y
-; и смещает на ширину символов по X если указано
-; input: pLabel - указатель на структуру LABEL
-;        xPosition - позиция X
-;        yPosition - позиция Y
-;        countOffset - кол-во символов для смещения
+; Draws the number at the X and Y positions and shifts the offset in symbols along X
+; input: pLabel - pointer to the LABEL structure
+;        xPosition - text position X
+;        yPosition - text position Y
+;        countOffset - number of symbols for offset
 ; -----------------------------
 proc draw.Number pLabel, xPosition, yPosition, countOffset
     stdcall draw._prepareCoord, [xPosition], [yPosition], [countOffset]
@@ -130,9 +127,9 @@ proc draw.Number pLabel, xPosition, yPosition, countOffset
     ret
 endp
 ; -----------------------------
-; Установить настройки шрифта в зависимости от размера ячейки
-; устанавливает высоту, ширину символа и маску для рисования текста и числа
-; input: squareSideLength - размер ячейки
+; Set configuration of the font depending on the size of the square side
+; setting the font size and the font mask text and number
+; input: squareSideLength - size of the square side
 ; -----------------------------
 proc draw.setConfigFont squareSideLength
     cmp     [squareSideLength], MIN_SQUARE_SIDE_LENGTH_FONT

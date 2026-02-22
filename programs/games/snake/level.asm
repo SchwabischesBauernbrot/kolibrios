@@ -19,7 +19,7 @@ mcall     26, 9
       call      Set_geometry
       mcall     12,1
       mcall     0, , ,[window_style], ,window_title
-    test [proc_info.wnd_state], 0x04		; is rolled up?
+    test [proc_info.wnd_state], 0x04		           ; is rolled up?
      jnz Pause_mode
 
       call      Draw_decorations
@@ -40,7 +40,7 @@ mcall     26, 9
      jne Game_step
   @@:
     sub  [time_to_wait],    eax
-      mcall     23, [time_to_wait]              ;
+      mcall     23, [time_to_wait]
 
     test al,  al
      jnz  @f
@@ -62,10 +62,10 @@ mcall     26, 9
          jz  .button                            ;
 
 
-  .button:                                      ; процедура обрабоки кнопок в программе
-      mcall     17                              ; функция 17: получить номер нажатой кнопки
+  .button:                                      ; proccesing buttons
+      mcall     17                              ; get button number
 
-    shr  eax, 8                                 ; сдвигаем регистр eax на 8 бит вправо, чтобы получить номер
+    shr  eax, 8                                 ; we should do it to get the real button code
     cmp  eax, 1
      je  Save_do_smth_else_and_exit
 
@@ -74,14 +74,6 @@ mcall     26, 9
 
   .key:
       mcall     2                               ; get keycode
-
-;pushf
-;pusha
-;movzx eax, ah
-;dph eax
-;newline
-;popa
-;popf
 
     cmp  ah,  0x01                              ; Escape
      je  First_menu
@@ -430,7 +422,6 @@ Get_eat:
     ;;
 
       mcall     26,9
-;    xor  eax, esp
     shl  eax, 1
     xor  edx, edx
     div  word[number_of_free_dots]

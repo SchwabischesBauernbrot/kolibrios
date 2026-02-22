@@ -189,7 +189,11 @@ align 4
     or   [button_color],    eax
     invoke  ini.get_color, cur_dir_path, aTheme_name, configColor.buttonText, DEFAULT_BUTTON_TEXT_COLOR
     mov     [labelButtonPlay.color], eax
-    mov   [button_text_color],   eax
+    mov     [labelButtonExit.color], eax
+    mov     [labelButtonClassic.color], eax
+    mov     [labelButtonLevels.color], eax
+    mov     [labelButtonInc.color], eax
+    mov     [labelButtonDec.color], eax
       invoke  ini.get_color, cur_dir_path, aTheme_name, aStone_color, 0x5f8700
     or   [stone_color], eax
       invoke  ini.get_color, cur_dir_path, aTheme_name, aSplash_background_color, 0xAAAA00
@@ -274,7 +278,7 @@ Set_geometry:
      jnz .by_hotkey
 
       mcall     9,proc_info,-1
-    test [proc_info.wnd_state], 0x04		; is rolled up?
+    test [proc_info.wnd_state], 0x04		            ; is rolled up?
      jz  @f
     mov  eax, [proc_info.box.width]
     mov  [window_width], eax
@@ -295,7 +299,7 @@ Set_geometry:
     mov  eax, [proc_info.box.height]
     mov  [window_height],   eax
 
-  .by_mouse:                                    ; or any other kind of resizing. for example, double click on window title
+  .by_mouse:                                        ; or any other kind of resizing. for example, double click on window title
 
     test [proc_info.wnd_state], 0x01
      jnz .by_hotkey
@@ -356,12 +360,10 @@ Set_geometry:
     mov byte[square_side_length],   al
      jmp .by_hotkey
 
-;     jmp .done
-
   .by_hotkey:
       mcall     9,proc_info,-1
     mov  [resized_by_hotkey],   0
-    test [proc_info.wnd_state], 0x04		; is rolled up?
+    test [proc_info.wnd_state], 0x04		            ; is rolled up?
      jz  @f
     mov  eax, [proc_info.box.width]
     mov  [window_width], eax
@@ -370,7 +372,7 @@ Set_geometry:
      jmp .quit
   @@:
     mov  eax, [square_side_length]
-    inc  eax                                            ; space between squares
+    inc  eax                                        ; space between squares
 
     mov  [g_s],   eax
     stdcall draw.setConfigFont, eax
@@ -484,9 +486,9 @@ Set_geometry:
     shr  cx,  1
     add  cx,  dx
     mov  word[wp_y],    cx
-    ; зафиксируем позиции для меток
-    ; Y
-    mov     ebx, 13 ; одинаковый отступ от границ грида
+    ; fixing the positions for the labels
+    ; Y position
+    mov     ebx, 13                                 ; margin from grid borders
     mov     eax, [gbym1]
     sub     eax, ebx
     mov     [posLabel.yTop], eax
@@ -497,7 +499,7 @@ Set_geometry:
     shr     ebx, 1
     add     eax, ebx
     mov     [posLabel.yBottom],  eax
-    ; x
+    ; X position
     mov     eax, [gbxm1]
     mov     [posLabel.xLeft], eax
     mov     eax, [gbxm1_plus_gw_mul_gs]
@@ -615,9 +617,7 @@ Draw_decorations:
   grid_lines:
 
     mov  eax, 38
-;mov  ebx, (GRID_BEGIN_X-1)*65536+(GRID_BEGIN_X-1)
     mov  ebx, [gbxm1_shl16_gbxm1]
-;mov  ecx, (GRID_BEGIN_Y-1)*65536+(GRID_BEGIN_Y-1+GRID_HEIGHT*GRID_STEP)
     mov  ecx, [gbym1_shl16_gbym1]
     add  ecx, [gh_mul_gs]
     mov  edx, [decorations_color]
@@ -630,7 +630,6 @@ Draw_decorations:
     dec  esi
      jnz @b
 
-;mov  ebx, (GRID_BEGIN_X-1)*65536+(GRID_BEGIN_X-1+GRID_WIDTH*GRID_STEP)
     mov  ebx, [gbxm1_shl16_gbxm1]
     add  ebx, [gw_mul_gs]
     mov  ecx, [gbym1_shl16_gbym1]
@@ -2217,7 +2216,6 @@ game_over_picture_color     dd      0x000000
 you_win_picture_color       dd      0x000000
 eat_color                   dd      0x000000
 button_color                dd      0x000000
-button_text_color           dd      0x80000000
 stone_color                 dd      0x000000
 splash_background_color     dd      0x000000
 splash_level_string_color   dd      0x000000
@@ -2360,7 +2358,7 @@ else
     defLabel labelButtonClassic, DEFAULT_BUTTON_TEXT_COLOR, 'CLASSIC mode'
     defLabel labelButtonLevels , DEFAULT_BUTTON_TEXT_COLOR, 'LEVELS mode'
     defLabel labelButtonInc    , DEFAULT_BUTTON_TEXT_COLOR, '+INC+'
-    defLabel labelButtonDec    , DEFAULT_BUTTON_TEXT_COLOR, '-dec-'
+    defLabel labelButtonDec    , DEFAULT_BUTTON_TEXT_COLOR, '-DEC-'
 
     defLabel  labelScore   , DEFAULT_LABEL_COLOR, 'SCORE : '
     defLabel  labelLevel   , DEFAULT_LABEL_COLOR, 'LEVEL : '
