@@ -32,11 +32,15 @@ GAS_SRC = {
     "string/memmove.s"
 }
 
+FASM_SRC = {
+    "crt/crt0.asm",
+}
+
 OBJS = {"libc.c"}
 
-tup.append_table(OBJS,
-  tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o")
-)
+tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
 
-tup.rule(OBJS, "kos32-tcc" .. CFLAGS .. INCLUDES .. " %f -o %o " .. " && strip %o --strip-unneeded " , "libc.o")
+tup.rule(OBJS, "kos32-tcc" .. CFLAGS .. INCLUDES .. " %f -o %o " .. " && strip %o --strip-unneeded ", "libc.o")
 tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.obj")
+
+tup.rule(FASM_SRC, "fasm %f %o", "%B.o")
