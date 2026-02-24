@@ -334,53 +334,36 @@ open_datasock:
         ret
 
 align 4
+fs_err_table:
+        dd str_fs_error2      ; 2
+        dd str_fs_error3      ; 3
+        dd str_fs_error5      ; 5
+        dd str_fs_error6      ; 6
+        dd str_fs_error7      ; 7
+        dd str_fs_error8      ; 8
+        dd str_fs_error9      ; 9
+        dd str_fs_error10     ; 10
+        dd str_fs_error11     ; 11
+        dd str_fs_error12     ; 12
+
 console_fs_error:
-        cmp eax, 0x2
-        jne .fs_error_3
-        invoke  con_write_asciiz, str_fs_error2
+        cmp     eax, 2
+        jb      .out_of_range
+        cmp     eax, 12
+        ja      .out_of_range
+        cmp     eax, 4
+        ja      .after4
+        sub     eax, 2
+        jmp     .index_ok
+.after4:
+        sub     eax, 3
+.index_ok:
+        mov     edx, [fs_err_table + eax*4]
+        invoke  con_write_asciiz, edx
         ret
-    .fs_error_3:
-        cmp eax, 0x3
-        jne .fs_error_5
-        invoke  con_write_asciiz, str_fs_error3
-        ret
-    .fs_error_5:
-        cmp eax, 0x5
-        jne .fs_error_6
-        invoke  con_write_asciiz, str_fs_error5
-        ret
-    .fs_error_6:
-        cmp eax, 0x6
-        jne .fs_error_7
-        invoke  con_write_asciiz, str_fs_error6
-        ret
-    .fs_error_7:
-        cmp eax, 0x7
-        jne .fs_error_8
-        invoke  con_write_asciiz, str_fs_error7
-        ret
-    .fs_error_8:
-        cmp eax, 0x8
-        jne .fs_error_9
-        invoke  con_write_asciiz, str_fs_error8
-        ret
-    .fs_error_9:
-        cmp eax, 0x9
-        jne .fs_error_10
-        invoke  con_write_asciiz, str_fs_error9
-        ret
-    .fs_error_10:
-        cmp eax, 0xA
-        jne .fs_error_11
-        invoke  con_write_asciiz, str_fs_error10
-        ret
-    .fs_error_11:
-        cmp eax, 0xB
-        jne .fs_error_12
-        invoke  con_write_asciiz, str_fs_error11
-        ret
-    .fs_error_12:
-        invoke  con_write_asciiz, str_fs_error12
+
+.out_of_range:
+        invoke  con_write_asciiz, str_fs_error
         ret
 
 ;------------------------------------------------

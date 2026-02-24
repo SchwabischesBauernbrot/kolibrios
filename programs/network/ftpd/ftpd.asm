@@ -363,6 +363,7 @@ str_alopen      db 'Data connection already open.',10,0
 str_notfound    db 'ERROR: file not found.',10,0
 str_sockerr     db 'ERROR: socket error.',10,0
 
+str_fs_error    db 'Unknown filesystem error',10,0
 str_fs_error2   db 'Function not supported for this filesystem',10,0
 str_fs_error3   db 'Unknown filesystem',10,0
 str_fs_error5   db 'File not found',10,0
