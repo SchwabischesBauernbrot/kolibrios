@@ -1,3 +1,9 @@
+;
+;   The Solitare
+;   Author: Max
+;   Compile with FASM
+;
+
 Format binary as 'run'
 use32
 org 0x0
