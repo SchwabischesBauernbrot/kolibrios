@@ -1,5 +1,5 @@
 ;
-;   The Solitare
+;   Solitare
 ;   Author: Max
 ;   Compile with FASM
 ;
