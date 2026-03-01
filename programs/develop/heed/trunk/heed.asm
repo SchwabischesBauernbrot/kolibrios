@@ -2699,10 +2699,9 @@ Ctrl_END:
 	jmp	red
 ;--------------------------------------------------------------------
 ESC:
-	bt  [flags], 8
-	jnc close_prog
-	btr [flags], 8
-	jmp red
+	btr	[flags], 8
+	jnc	close_prog
+	jmp	red
 ;--------------------------------------------------------------------
 copy_to_buf:
 	bt	[flags],8
