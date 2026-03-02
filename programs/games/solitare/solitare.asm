@@ -1,4 +1,4 @@
-;   Solitaire V1.5 - Window Alignment Edition
+;   Solitaire V1.5 - Window Edition
 ;   Platform: MenuetOS / KolibriOS
 ;   Author: Max
 
