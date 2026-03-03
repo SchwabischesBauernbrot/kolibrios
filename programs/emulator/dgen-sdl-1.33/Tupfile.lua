@@ -65,3 +65,6 @@ tup.append_table(OBJS,
 )
 
 link_gcc("dgen")
+
+tup.include(HELPERDIR .. "/use_fasm.lua")
+tup.rule({"dgen_open.asm", extra_inputs = {"../../quotkinizer.inc"}}, FASM .. " %f %o " .. tup.getconfig("KPACK_CMD"), "dgen_open")
