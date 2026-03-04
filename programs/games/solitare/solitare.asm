@@ -8,8 +8,8 @@ use32
 org 0x0
 
 ; --- EXTERNAL INCLUDES ---
-include 'macros.inc'
-include 'KOSfuncs.inc'
+include '..\..\macros.inc'
+include '..\..\KOSfuncs.inc'
 
 ; --- GAME CONSTANTS ---
 CARD_W           equ 50
