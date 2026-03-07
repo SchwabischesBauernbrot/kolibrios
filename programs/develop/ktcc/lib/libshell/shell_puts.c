@@ -4,7 +4,6 @@
 void shell_puts(const char *str)
 {
     __shell_init();
-    *__shell_shm = SHELL_PUTS;
-    strcpy(__shell_shm+1, str);
+    shell_write_string(str, strlen(str));
     __SHELL_WAIT();
 }
