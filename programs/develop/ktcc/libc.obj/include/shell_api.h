@@ -5,7 +5,7 @@
 
 #ifdef _BUILD_LIBC
 #define __EXTERN
-#else 
+#else
 #define __EXTERN extern
 #endif
 
@@ -21,8 +21,7 @@
 
 #define SHELL_SHM_MAX 1024 * 16
 
-enum __SHELL_INIT_STATE
-{
+enum __SHELL_INIT_STATE {
     __SHELL_NOT_LOADED = 0, // not try init shell before
     __SHELL_LOADING = 1,    // in progress
     __SHELL_INIT_OK = 2,    // ok
@@ -34,8 +33,10 @@ __EXTERN char* __shell_shm;
 __EXTERN enum __SHELL_INIT_STATE __shell_is_init;
 __EXTERN void __shell_init();
 
-#define __SHELL_WAIT()   \
-    while (*__shell_shm) {_ksys_thread_yield();}
+#define __SHELL_WAIT()        \
+    while (*__shell_shm) {    \
+        _ksys_thread_yield(); \
+    }
 
 __EXTERN int shell_ping();
 __EXTERN unsigned shell_get_pid();
@@ -48,7 +49,7 @@ __EXTERN void shell_putc(char c);
 __EXTERN void shell_puts(const char* str);
 __EXTERN void shell_printf(const char* format, ...);
 
-__EXTERN void shell_write_string(const char *s, size_t len);
+__EXTERN void shell_write_string(const char* s, size_t len);
 
 __EXTERN void shell_cls();
 #endif

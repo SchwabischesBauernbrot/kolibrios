@@ -11,7 +11,6 @@ enum __SHELL_INIT_STATE __shell_is_init = __SHELL_NOT_LOADED;
 
 int __shell_shm_init()
 {
-    
     __shell_is_init = __SHELL_LOADING;
     ksys_thread_t proc_info;
     unsigned PID;
@@ -31,23 +30,32 @@ void __shell_init()
     case __SHELL_NOT_LOADED:
         if (__shell_shm_init()) {
             debug_printf("%s: shell problems detected!\n", app_name);
-            __shell_is_init = __SHELL_INIT_FAILED;
-            return;
+            goto __shell_init_err;
         }
 
         if (!shell_ping()) {
-            __shell_is_init = __SHELL_INIT_FAILED;
-            return;
+            goto __shell_init_err;
         }
 
-        __shell_is_init = __SHELL_INIT_OK; // shell пингуется, значит работает
+        __shell_is_init = __SHELL_INIT_OK; // The shell is being pinged, so it's working.
         break;
     case __SHELL_LOADING:
         while (__shell_is_init == __SHELL_LOADING) {
             _ksys_thread_yield();
         }
+    case __SHELL_INIT_OK:
+        if (!shell_ping()) {
+            goto __shell_init_err;
+        }
         break;
     default:
         break;
     }
+
+    return;
+
+__shell_init_err:
+    __shell_is_init = __SHELL_INIT_FAILED;
+    shell_exit();
+    return;
 }

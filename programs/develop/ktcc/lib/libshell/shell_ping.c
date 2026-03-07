@@ -8,8 +8,5 @@ int shell_ping()
     _ksys_thread_yield();
     _ksys_delay(40);
 
-    if (*__shell_shm == SHELL_OK) {
-        return 1;
-    }
-    return 0;
+    return *__shell_shm == SHELL_OK;
 }
