@@ -23,9 +23,10 @@ Keyboard Shortcuts:
   ctrl+Down   Move text down
   ctrl+E      Select word
 
-  Tab         Increase indent for selected text
-  shift+Backspace,
-  shift+Tab   Decrease indent for selected text
+  Tab         Increase indent for text
+  shift+
+  Backspace   Decrease indent for selected text
+  shift+Tab   Decrease indent for text
 
   ctrl+F2     Set/Remove bookmark
   F2          Go to next bookmark
