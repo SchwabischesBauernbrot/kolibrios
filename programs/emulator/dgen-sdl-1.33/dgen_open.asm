@@ -3,6 +3,6 @@
 
 format binary as ""
 
-TARGET equ '/kolibrios/emul/dgen/dgen'
+WRAPPER_SUFFIX equ '_open'
 
 include '../../quotkinizer.inc'
