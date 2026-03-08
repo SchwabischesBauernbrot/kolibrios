@@ -120,7 +120,7 @@ typedef struct {
 
 typedef union {
     struct {
-        uint32_t cpu_usage;             // CPU usage (cycles per secondgoes)
+        uint32_t cpu_usage;             // CPU usage (cycles per secondes)
         uint16_t pos_in_window_stack;   // position of the thread window in the window stack
         uint16_t slot_num_window_stack; // slot number in window stack
         uint16_t __reserved1;           // reserved
