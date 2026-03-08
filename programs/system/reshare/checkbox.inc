@@ -1,40 +1,23 @@
 ; SPDX-License-Identifier: GPL-2.0-only
 ;
 ; Reshare - Shared Resources Daemon
-; Copyright (C) 2024 KolibriOS-NG Team
 ;
-; Contributor rgmaid - Main code
-; Contributor Burer  - Image conversion from 8bpp
+; Copyright (C) 2024-2026 KolibriOS Team
+; Copyright (C) 2024-2026 KolibriOS-NG Team
 
 ; ====================================================================
 
 CBOX_WIDTH     = 13
 CBOX_HEIGHT    = 13
 CBOX_PIXELS    = CBOX_WIDTH * CBOX_HEIGHT
-CBOX_IMG_SIZE  = CBOX_PIXELS * 3 ; 24-bpp RGB, tight rows
+CBOX_IMG_SIZE  = CBOX_PIXELS * 3       ; 24-bpp BGR, tight rows
 
 ; ====================================================================
 
-macro RGB24 c
+; Palette entry: 4 bytes BGR0 (padded for dword-indexed lookup)
+macro BGRA c
 {
-        db (c) and 0xFF, (c shr 8) and 0xFF, (c shr 16) and 0xFF
-}
-
-macro ROW13 c00, c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12
-{
-        RGB24 c00
-        RGB24 c01
-        RGB24 c02
-        RGB24 c03
-        RGB24 c04
-        RGB24 c05
-        RGB24 c06
-        RGB24 c07
-        RGB24 c08
-        RGB24 c09
-        RGB24 c10
-        RGB24 c11
-        RGB24 c12
+        db (c) and 0xFF, (c shr 8) and 0xFF, (c shr 16) and 0xFF, 0
 }
 
 P00     = 0x04D4FC      ; 0xRRGGBB
@@ -54,18 +37,36 @@ P13     = 0x0464BC
 P14     = 0x2CDCFC
 P15     = 0x049FFA
 
-cbox_image:
-        ROW13   P00, P00, P00, P00, P00, P00, P00, P00, P00, P00, P00, P00, P01
-        ROW13   P02, P01, P01, P01, P01, P01, P01, P01, P01, P01, P01, P01, P03
-        ROW13   P02, P01, P01, P01, P01, P04, P04, P04, P03, P05, P05, P03, P03
-        ROW13   P00, P01, P01, P01, P04, P04, P03, P03, P06, P07, P07, P08, P03
-        ROW13   P00, P03, P05, P05, P03, P03, P03, P06, P09, P10, P11, P06, P03
-        ROW13   P00, P05, P07, P07, P06, P03, P06, P09, P10, P12, P13, P06, P05
-        ROW13   P00, P06, P10, P09, P14, P06, P09, P10, P12, P13, P06, P15, P05
-        ROW13   P00, P06, P12, P10, P09, P09, P10, P12, P13, P06, P15, P05, P05
-        ROW13   P00, P06, P13, P12, P10, P10, P12, P13, P06, P15, P05, P05, P05
-        ROW13   P01, P08, P06, P13, P12, P12, P13, P06, P15, P05, P05, P05, P15
-        ROW13   P01, P05, P15, P06, P13, P13, P06, P15, P05, P05, P05, P15, P15
-        ROW13   P01, P05, P05, P15, P06, P06, P15, P05, P05, P05, P15, P15, P06
-        ROW13   P03, P06, P06, P06, P06, P06, P06, P06, P06, P06, P06, P06, P06
-align 4
+cbox_palette:
+        BGRA P00
+        BGRA P01
+        BGRA P02
+        BGRA P03
+        BGRA P04
+        BGRA P05
+        BGRA P06
+        BGRA P07
+        BGRA P08
+        BGRA P09
+        BGRA P10
+        BGRA P11
+        BGRA P12
+        BGRA P13
+        BGRA P14
+        BGRA P15
+
+; 4-bit palette indices, one byte per pixel (upper nibble unused — values 0..15)
+cbox_indexed:
+        db  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1     ; row  1
+        db  2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3     ; row  2
+        db  2, 1, 1, 1, 1, 4, 4, 4, 3, 5, 5, 3, 3     ; row  3
+        db  0, 1, 1, 1, 4, 4, 3, 3, 6, 7, 7, 8, 3     ; row  4
+        db  0, 3, 5, 5, 3, 3, 3, 6, 9,10,11, 6, 3     ; row  5
+        db  0, 5, 7, 7, 6, 3, 6, 9,10,12,13, 6, 5     ; row  6
+        db  0, 6,10, 9,14, 6, 9,10,12,13, 6,15, 5     ; row  7
+        db  0, 6,12,10, 9, 9,10,12,13, 6,15, 5, 5     ; row  8
+        db  0, 6,13,12,10,10,12,13, 6,15, 5, 5, 5     ; row  9
+        db  1, 8, 6,13,12,12,13, 6,15, 5, 5, 5,15     ; row 10
+        db  1, 5,15, 6,13,13, 6,15, 5, 5, 5,15,15     ; row 11
+        db  1, 5, 5,15, 6, 6,15, 5, 5, 5,15,15, 6     ; row 12
+        db  3, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6     ; row 13
