@@ -23,14 +23,14 @@ dd      0
 
 ; ====================================================================
 
-include "../macros.inc"
-include "../KOSfuncs.inc"
-include "../encoding.inc"
-include "../proc32.inc"
-include "../dll.inc"
-include "../debug-fdo.inc"
+include "../../macros.inc"
+include "../../KOSfuncs.inc"
+include "../../encoding.inc"
+include "../../proc32.inc"
+include "../../dll.inc"
+include "../../debug-fdo.inc"
 
-include "../libimg.inc"
+include "../../develop/libraries/libs-dev/libimg/libimg.inc"
 
 include "checkbox.inc"
 
