@@ -145,7 +145,7 @@ ksys_dll_t EXPORTS[] = {
     { "ftell", &ftell },
     { "fwrite", &fwrite },
     { "getchar", &getchar },
-    { "gets", &gets },
+    { "gets_s", &gets_s },
     { "perror", &perror },
     { "printf", &printf },
     { "puts", &puts },

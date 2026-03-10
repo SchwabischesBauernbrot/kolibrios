@@ -4,10 +4,10 @@
 #include <errno.h>
 #include <limits.h>
 
-char *gets(char* str)
+char *gets_s(char* str, size_t n)
 {
     con_init();
-    if(con_gets(str, STDIO_MAX_MEM)==NULL){
+    if(con_gets(str, n)==NULL){
         errno = EIO;
         return NULL;
     }

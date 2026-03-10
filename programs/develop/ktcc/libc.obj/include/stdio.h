@@ -100,7 +100,8 @@ DLLAPI int printf(const char* restrict, ...);
 #define putc(ch) fputc(ch, stdout)
 DLLAPI int puts(const char*);
 DLLAPI int scanf(const char* restrict, ...);
-DLLAPI char* gets(char* str);
+DLLAPI char* gets_s(char* str, size_t n);
+#define gets(str) gets_s(str, STDIO_MAX_MEM)
 DLLAPI int ungetc(int, FILE*);
 DLLAPI int vfprintf(FILE* restrict, const char* restrict, va_list);
 DLLAPI int vfscanf(FILE* restrict, const char* restrict, va_list);
