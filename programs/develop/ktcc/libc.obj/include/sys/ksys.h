@@ -1066,7 +1066,7 @@ typedef enum KSYS_SET_TIME_ERR {
 } ksys_set_time_err;
 
 /*============================ Function 22  ============================*/
-KOSAPI ksys_set_time_err _ksys_set_time(ksys_time_bcd_t time)
+KOSAPI ksys_set_time_err _ksys_set_time(ksys_time_t time)
 {
     ksys_set_time_err err;
     asm_inline(
@@ -1076,7 +1076,7 @@ KOSAPI ksys_set_time_err _ksys_set_time(ksys_time_bcd_t time)
     return err;
 }
 
-KOSAPI ksys_set_time_err _ksys_set_date(ksys_date_bcd_t date)
+KOSAPI ksys_set_time_err _ksys_set_date(ksys_date_t date)
 {
     ksys_set_time_err err;
     asm_inline(
