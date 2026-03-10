@@ -29,9 +29,8 @@ IMPORT
 
 CONST
     VERSION = "1.0";
-    APPNAME = "CEdit"; 
+    APPNAME = "CEdit";
     HEADER = APPNAME + " " + VERSION;
-
 
     ShellFilter = "";
     EditFilter = "sh|inc|txt|asm|ob07|c|cpp|h|pas|pp|lua|ini|json";
