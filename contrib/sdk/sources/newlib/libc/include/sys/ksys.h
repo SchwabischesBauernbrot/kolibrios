@@ -870,9 +870,15 @@ KOSAPI size_t _ksys_get_full_ram(void)
 /*===================== Function 18, subfunction 18 ====================*/
 /*============= Terminate process/thread by the identifier. ============*/
 
-KOSAPI void _ksys_kill_by_pid(uint32_t PID)
+KOSAPI int _ksys_kill_by_pid(uint32_t PID)
 {
-    asm_inline("int $0x40" ::"a"(18), "b"(18), "c"(PID));
+    int val;
+    asm_inline(
+        "int $0x40" 
+        : "=a"(val)
+        : "a"(18), "b"(18), "c"(PID)
+    );
+    return val;
 }
 
 /*========= Fuction 18, subfunction 19 - get/set mouse settings. ========*/
@@ -1095,6 +1101,7 @@ KOSAPI ksys_set_time_err _ksys_set_time(ksys_time_bcd_t time)
         "int $0x40"
         : "=a"(err)
         : "a"(22), "b"(0), "c"(time));
+    return err;
 }
 
 KOSAPI ksys_set_time_err _ksys_set_date(ksys_date_bcd_t date)
@@ -1104,13 +1111,19 @@ KOSAPI ksys_set_time_err _ksys_set_date(ksys_date_bcd_t date)
         "int $0x40"
         : "=a"(err)
         : "a"(22), "b"(1), "c"(date));
+    return err;
 }
 
 /*========= Function 26, subfunction 2 - get keyboard layout. ==========*/
 
-KOSAPI uint32_t _ksys_keyboard_layout(ksys_keyboard_layout_t layout, unsigned char* buf)
+KOSAPI int _ksys_keyboard_layout(ksys_keyboard_layout_t layout, unsigned char* buf)
 {
-    asm_inline("int $0x40" ::"a"(26), "b"(2), "c"(layout), "d"(buf) : "memory");
+    int err;
+    asm_inline(
+        "int $0x40" 
+        :"=a"(err)
+        :"a"(26), "b"(2), "c"(layout), "d"(buf) : "memory");
+    return err;
 }
 
 KOSAPI ksys_lang_t _ksys_get_keyboard_lang()
