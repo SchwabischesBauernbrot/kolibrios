@@ -1,4 +1,4 @@
-;   Solitare V1.5.3 FINAL
+;   Solitare V1.6
 ;   Platform: KolibriOS
 ;   Author: Max
 ;   Format: FASM (Flat Assembler)
@@ -7,25 +7,28 @@ format binary as 'run'
 use32
 org 0x0
 
-; --- EXTERNAL INCLUDES ---
-include '..\..\macros.inc'
-include '..\..\KOSfuncs.inc'
+include 'macros.inc'
+include 'KOSfuncs.inc'
 
-; --- GAME CONSTANTS ---
-CARD_W           equ 50
-CARD_H           equ 70
-STACK_OFFSET     equ 20
-WIN_W            equ 750
+; --- CONSTANTS ---
+CARD_W           equ 70
+CARD_H           equ 100
+STACK_OFFSET     equ 25
+WIN_W            equ 760
 WIN_H            equ 560
 BPP              equ 3
 STRIDE           equ WIN_W * BPP
+BMP_W            equ 40
+BMP_H            equ 60
+BMP_BPP          equ 3
+BMP_LINE         equ (BMP_W * BMP_BPP)
 
 COL_TABLE        equ 0x207020
 COL_REVERSE      equ 0x0000AA
 COL_WHITE        equ 0xFFFFFF
 COL_RED          equ 0xCC0000
 COL_BLACK        equ 0x000000
-COL_SLOT         equ 0x185018
+COL_SLOT         equ 0x185018 ; Dark gray/green for slots
 
 CARD_STRUCT_SIZE equ 12
 CARD_VALUE       equ 0
@@ -38,15 +41,13 @@ CARD_OLD_X       equ 8
 CARD_OLD_Y       equ 10
 
 STOCK_X          equ 20
-WASTE_X          equ 80
-FOUNDATION_X     equ 350
+WASTE_X          equ 100
+FOUNDATION_X     equ 420
 FOUND_Y          equ 20
-SCORE_Y          equ 535
-
+SCORE_Y          equ 525
 BTN_REPLAY       equ 100
 BTN_EXIT         equ 101
 
-; --- HEADER ---
 db 'MENUET01'
 dd 0x01
 dd start
@@ -57,45 +58,33 @@ dd 0, 0
 
 start:
     mov esp, stacktop
-
-    ; Get system skin height for proper coordinate calculation
     mcall SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
     mov [skin_h], eax
-
     call init_game_state
 
 event_loop:
-    ; --- GLOBAL EXIT CHECK ---
     cmp byte [exit_request], 1
     je .force_exit
-
     mcall SF_CHECK_EVENT
-
-    cmp eax, 1          ; Redraw event
+    cmp eax, 1
     je on_redraw
-    cmp eax, 2          ; Key event
+    cmp eax, 2
     je on_key
-    cmp eax, 3          ; Button event
+    cmp eax, 3
     je on_button
-
-    ; If win condition met, run animation
     cmp byte [game_won], 1
     je .win_animation
-
     call handle_mouse
     jmp .check_redraw
 
 .win_animation:
     call update_cascade
     mov byte [force_redraw], 1
-
-    ; Logic to spawn win thread once
     cmp byte [win_thread_active], 0
     jne .check_reset
     inc dword [win_timer]
-    cmp dword [win_timer], 120 ; Delay before popup
+    cmp dword [win_timer], 120
     jl .check_reset
-
     mov byte [win_thread_active], 1
     call create_win_thread
 
@@ -113,7 +102,6 @@ event_loop:
     ja update_screen_only
     cmp byte [force_redraw], 1
     je update_screen_only
-
     mcall SF_SLEEP, 1
     jmp event_loop
 
@@ -127,9 +115,8 @@ on_key:
 on_button:
     mcall SF_GET_BUTTON
     shr eax, 8
-    cmp eax, 1 ; Close button
+    cmp eax, 1
     jne event_loop
-
     mcall SF_TERMINATE_PROCESS
 
 on_redraw:
@@ -140,76 +127,10 @@ on_redraw:
 update_screen_only:
     mov byte [force_redraw], 0
     call prepare_buffer
-
-    ; Render buffer to window
     mov edx, 4 shl 16
     add dx, word [skin_h]
     mcall SF_PUT_IMAGE, screen_buffer, WIN_W shl 16 + WIN_H
     jmp event_loop
-
-; --- WIN WINDOW THREAD LOGIC ---
-
-create_win_thread:
-    mcall SF_CREATE_THREAD, SSF_CREATE_THREAD, win_thread_entry, win_stack_top
-    ret
-
-win_thread_entry:
-    mcall SF_THREAD_INFO, win_proc_info, -1
-
-    ; Center win window relative to main window
-    mov eax, [win_proc_info + 34]
-    add eax, 220
-    shl eax, 16
-    add eax, 300
-    mov [win_pos_x], eax
-
-    mov eax, [win_proc_info + 38]
-    add eax, 200
-    shl eax, 16
-    add eax, 180
-    mov [win_pos_y], eax
-
-.redr:
-    mcall SF_REDRAW, SSF_BEGIN_DRAW
-    mcall SF_CREATE_WINDOW, [win_pos_x], [win_pos_y], 0x34FFFFFF, 0x80505050, title_win
-    mcall SF_DRAW_TEXT, 70 shl 16 + 35, 0x80000000, msg_congrats
-    mcall SF_DRAW_TEXT, 100 shl 16 + 65, 0x80000000, msg_score_lbl
-    mov eax, [score]
-    mov edi, score_str
-    call int_to_string
-    mcall SF_DRAW_TEXT, 160 shl 16 + 65, 0x80000000, score_str
-
-    mcall SF_DEFINE_BUTTON, 40 shl 16 + 100, 100 shl 16 + 30, BTN_REPLAY, 0xCCCCCC
-    mcall SF_DRAW_TEXT, 66 shl 16 + 110, 0x80000000, txt_replay
-    mcall SF_DEFINE_BUTTON, 160 shl 16 + 100, 100 shl 16 + 30, BTN_EXIT, 0xCCCCCC
-    mcall SF_DRAW_TEXT, 194 shl 16 + 110, 0x80000000, txt_exit
-    mcall SF_REDRAW, SSF_END_DRAW
-
-.wait_ev:
-    mcall SF_WAIT_EVENT
-    cmp eax, 1
-    je .redr
-    cmp eax, 3
-    jne .wait_ev
-    mcall SF_GET_BUTTON
-    shr eax, 8
-
-    cmp eax, BTN_EXIT
-    je .trigger_exit
-    cmp eax, BTN_REPLAY
-    jne .wait_ev
-
-.replay_game:
-    mov byte [should_reset], 1
-    mcall SF_TERMINATE_PROCESS
-    jmp .wait_ev
-
-.trigger_exit:
-    ; Signal the main thread to terminate the entire process
-    mov byte [exit_request], 1
-    mcall SF_TERMINATE_PROCESS
-
-; --- GAME ENGINE LOGIC ---
 
 init_game_state:
     call init_deck
@@ -236,10 +157,65 @@ draw_main_window:
     mcall SF_REDRAW, SSF_END_DRAW
     ret
 
+create_win_thread:
+    mcall SF_CREATE_THREAD, SSF_CREATE_THREAD, win_thread_entry, win_stack_top
+    ret
+
+win_thread_entry:
+    mcall SF_THREAD_INFO, win_proc_info, -1
+    mov eax, [win_proc_info + 34]
+    add eax, 200
+    shl eax, 16
+    add eax, 300
+    mov [win_pos_x], eax
+    mov eax, [win_proc_info + 38]
+    add eax, 180
+    shl eax, 16
+    add eax, 180
+    mov [win_pos_y], eax
+.redr:
+    mcall SF_REDRAW, SSF_BEGIN_DRAW
+    mcall SF_CREATE_WINDOW, [win_pos_x], [win_pos_y], 0x34FFFFFF, 0x80505050, title_win
+    mcall SF_DRAW_TEXT, 70 shl 16 + 35, 0x80000000, msg_congrats
+    mcall SF_DRAW_TEXT, 100 shl 16 + 65, 0x80000000, msg_score_lbl
+    mov eax, [score]
+    mov edi, score_str
+    call int_to_string
+    mcall SF_DRAW_TEXT, 160 shl 16 + 65, 0x80000000, score_str
+    mcall SF_DEFINE_BUTTON, 40 shl 16 + 100, 100 shl 16 + 30, BTN_REPLAY, 0xCCCCCC
+    mcall SF_DRAW_TEXT, 66 shl 16 + 110, 0x80000000, txt_replay
+    mcall SF_DEFINE_BUTTON, 160 shl 16 + 100, 100 shl 16 + 30, BTN_EXIT, 0xCCCCCC
+    mcall SF_DRAW_TEXT, 194 shl 16 + 110, 0x80000000, txt_exit
+    mcall SF_REDRAW, SSF_END_DRAW
+.wait_ev:
+    mcall SF_WAIT_EVENT
+    cmp eax, 1
+    je .redr
+    cmp eax, 3
+    jne .wait_ev
+    mcall SF_GET_BUTTON
+    shr eax, 8
+    cmp eax, BTN_EXIT
+    je .trigger_exit
+    cmp eax, BTN_REPLAY
+    jne .wait_ev
+.replay_game:
+    mov byte [should_reset], 1
+    mcall SF_TERMINATE_PROCESS
+    jmp .wait_ev
+.trigger_exit:
+    mov byte [exit_request], 1
+    mcall SF_TERMINATE_PROCESS
+
 int_to_string:
     pushad
     mov ebx, 10
     xor ecx, ecx
+    test eax, eax
+    jnz .l1
+    mov byte [edi], '0'
+    inc edi
+    jmp .fin
 .l1: xor edx, edx
     div ebx
     add dl, '0'
@@ -251,6 +227,7 @@ int_to_string:
     mov [edi], dl
     inc edi
     loop .l2
+.fin:
     mov byte [edi], 0
     popad
     ret
@@ -274,19 +251,11 @@ update_cascade:
     add esi, deck_data
     imul edi, ecx, 4
     add edi, card_vectors
-
-    ; Apply Gravity (Vertical velocity increases)
     inc word [edi+2]
-
-    ; Update Y Position
     mov ax, [edi+2]
     add [esi+CARD_Y], ax
-
-    ; Update X Position
     mov ax, [edi]
     add [esi+CARD_X], ax
-
-    ; Bounce off the bottom
     mov ax, [esi+CARD_Y]
     add ax, CARD_H
     cmp ax, WIN_H
@@ -294,26 +263,21 @@ update_cascade:
     mov word [esi+CARD_Y], WIN_H - CARD_H
     mov ax, [edi+2]
     neg ax
-    sar ax, 1       ; Dampen vertical bounce (energy loss)
+    sar ax, 1
     mov [edi+2], ax
 .no_y_bounce:
-
-    ; Bounce off the left wall
     mov ax, [esi+CARD_X]
     cmp ax, 0
     jg .not_left
     mov word [esi+CARD_X], 0
-    neg word [edi]  ; Reverse X velocity
+    neg word [edi]
 .not_left:
-
-    ; Bounce off the right wall
     add ax, CARD_W
     cmp ax, WIN_W
     jl .no_x_bounce
     mov word [esi+CARD_X], WIN_W - CARD_W
-    neg word [edi]  ; Reverse X velocity
+    neg word [edi]
 .no_x_bounce:
-
     pop ecx
     dec ecx
     jns .l
@@ -327,27 +291,20 @@ init_cascade_vectors:
 .l:
     imul edi, ecx, 4
     add edi, card_vectors
-
-    ; Get pseudo-random value from system time
     mcall SF_GET_SYS_TIME
     push eax
-
-    ; Random Horizontal Velocity (-7 to +8 range)
     and eax, 0x0F
     sub eax, 7
     jnz .x_ok
-    inc eax ; Avoid 0 horizontal speed for variety
+    inc eax
 .x_ok:
     mov [edi], ax
-
-    ; Random Initial Vertical Kick (Bounce up)
     pop eax
     shr eax, 4
-    and eax, 0x07     ; 0 to 7 range
-    neg eax           ; Make it negative (moving UP)
-    sub eax, 4        ; Ensure a minimum upward kick
+    and eax, 0x07
+    neg eax
+    sub eax, 4
     mov [edi+2], ax
-
     inc ecx
     cmp ecx, 52
     jl .l
@@ -527,6 +484,7 @@ draw_card_to_buffer:
     call fill_rect_buf
     popad
     ret
+
 .face_up:
     mov edx, COL_RED
     cmp byte [esi+CARD_SUIT], 2
@@ -537,38 +495,198 @@ draw_card_to_buffer:
     push esi
     movzx eax, byte [esi+CARD_VALUE]
     dec eax
+    push esi
     mov esi, eax
-    add ebx, 3
-    add ecx, 3
+    push ebx
+    push ecx
+    add ebx, 4
+    add ecx, 4
     call draw_char_to_buf
+    pop ecx
+    pop ebx
     pop esi
     push esi
     movzx eax, byte [esi+CARD_SUIT]
     add eax, 13
-    add ebx, 6
+    push ebx
+    push ecx
+    add ebx, 10
+    add ecx, 4
     mov esi, eax
     call draw_char_to_buf
+    pop ecx
+    pop ebx
     pop esi
-    pop edx
-    push edx
     push esi
-    movsx ebx, word [esi+CARD_X]
-    add ebx, CARD_W - 8
-    movsx ecx, word [esi+CARD_Y]
-    add ecx, CARD_H - 10
+    movzx eax, byte [esi+CARD_SUIT]
+    add eax, 13
+    push ebx
+    push ecx
+    add ebx, CARD_W - 15
+    add ecx, CARD_H - 11
+    mov esi, eax
+    call draw_char_to_buf
+    pop ecx
+    pop ebx
+    pop esi
     movzx eax, byte [esi+CARD_VALUE]
     dec eax
-    mov esi, eax
-    call draw_char_to_buf
-    pop esi
     push esi
+    mov esi, eax
+    push ebx
+    push ecx
+    add ebx, CARD_W - 9
+    add ecx, CARD_H - 11
+    call draw_char_to_buf
+    pop ecx
+    pop ebx
+    pop esi
+    pop esi
+    pop edx
+
+    pushad
+    movzx eax, byte [esi+CARD_VALUE]
+    movzx edx, byte [esi+CARD_SUIT]
+
+    movsx ebx, word [esi+CARD_X]
+    add ebx, 15
+    movsx ecx, word [esi+CARD_Y]
+    add ecx, 20
+
+    cmp eax, 11
+    je .face_jack
+    cmp eax, 12
+    je .face_queen
+    cmp eax, 13
+    je .face_king
+    jmp .patterns
+
+.face_jack:
+    cmp edx, 0
+    je .set_jp
+    cmp edx, 1
+    je .set_jd
+    cmp edx, 2
+    je .set_jh
+    mov esi, db_jt
+    jmp .render_face
+    .set_jp: mov esi, db_jp
+    jmp .render_face
+    .set_jd: mov esi, db_jd
+    jmp .render_face
+    .set_jh: mov esi, db_jh
+    jmp .render_face
+
+.face_queen:
+    cmp edx, 0
+    je .set_qp
+    cmp edx, 1
+    je .set_qd
+    cmp edx, 2
+    je .set_qh
+    mov esi, db_queen
+    jmp .render_face
+    .set_qp: mov esi, db_qp
+    jmp .render_face
+    .set_qd: mov esi, db_qd
+    jmp .render_face
+    .set_qh: mov esi, db_qh
+    jmp .render_face
+
+.face_king:
+    cmp edx, 0
+    je .set_kp
+    cmp edx, 1
+    je .set_kd
+    cmp edx, 2
+    je .set_kh
+    mov esi, db_kt
+    jmp .render_face
+    .set_kp: mov esi, db_kp
+    jmp .render_face
+    .set_kd: mov esi, db_kkaro
+    jmp .render_face
+    .set_kh: mov esi, db_kh
+    jmp .render_face
+
+.render_face:
+    call draw_bitmap_to_buf
+    jmp .face_done
+
+.patterns:
+    mov edx, COL_RED
+    cmp byte [esi+CARD_SUIT], 2
+    jb .set_center_color
+    mov edx, COL_BLACK
+.set_center_color:
+    dec eax
+    mov eax, [pattern_offsets + eax*4]
+    add eax, card_patterns
+    mov ebp, eax
+.pat_loop:
+    mov al, [ebp]
+    cmp al, 0xFF
+    je .face_done
+    push edx
+    movzx ebx, byte [ebp]
+    add bx, word [esi+CARD_X]
+    movzx ecx, byte [ebp+1]
+    add cx, word [esi+CARD_Y]
     movzx eax, byte [esi+CARD_SUIT]
     add eax, 13
-    sub ebx, 6
+    push esi
     mov esi, eax
     call draw_char_to_buf
     pop esi
     pop edx
+    add ebp, 2
+    jmp .pat_loop
+
+.face_done:
+    popad
+    popad
+    ret
+
+draw_bitmap_to_buf:
+    pushad
+    add ecx, BMP_H
+    dec ecx
+    mov dword [temp_counter2], BMP_H
+.row_loop:
+    cmp ecx, 0
+    jl .skip_row
+    cmp ecx, WIN_H
+    jge .skip_row
+    push ebx
+    mov eax, ecx
+    imul eax, STRIDE
+    add eax, screen_buffer
+    mov ebp, BMP_W
+.pixel_loop:
+    cmp ebx, 0
+    jl .next_p
+    cmp ebx, WIN_W
+    jge .next_p
+    lea edi, [ebx*2 + ebx]
+    mov dl, [esi]
+    mov [eax+edi], dl
+    mov dl, [esi+1]
+    mov [eax+edi+1], dl
+    mov dl, [esi+2]
+    mov [eax+edi+2], dl
+.next_p:
+    add esi, 3
+    inc ebx
+    dec ebp
+    jnz .pixel_loop
+    pop ebx
+    jmp .row_finish
+.skip_row:
+    add esi, BMP_LINE
+.row_finish:
+    dec ecx
+    dec dword [temp_counter2]
+    jnz .row_loop
     popad
     ret
 
@@ -719,7 +837,7 @@ draw_large_char_to_buf:
 
 render_score_ui:
     mov edx, COL_BLACK
-    mov ebx, 530
+    mov ebx, 480
     mov ecx, SCORE_Y
     xor esi, esi
     call draw_large_char_to_buf
@@ -771,6 +889,7 @@ render_score_ui:
 
 draw_slots:
     pushad
+    ; Foundation slots (Top Right)
     mov ebx, FOUNDATION_X
     mov ecx, FOUND_Y
     mov dword [temp_counter2], 4
@@ -779,18 +898,36 @@ draw_slots:
     mov edi, CARD_W
     mov ebp, CARD_H
     call fill_rect_buf
-    add ebx, 60
+    add ebx, 80
     dec dword [temp_counter2]
     jnz .f_loop
+
+    ; Stock slot (Top Left)
+    mov ebx, STOCK_X
+    mov ecx, FOUND_Y
+    mov edx, COL_SLOT
+    mov edi, CARD_W
+    mov ebp, CARD_H
+    call fill_rect_buf
+
+    ; Waste slot (Next to Stock)
+    mov ebx, WASTE_X
+    mov ecx, FOUND_Y
+    mov edx, COL_SLOT
+    mov edi, CARD_W
+    mov ebp, CARD_H
+    call fill_rect_buf
+
+    ; Tableau slots (Bottom rows)
     mov ebx, 40
-    mov ecx, 110
+    mov ecx, 140
     mov dword [temp_counter2], 7
 .t_loop:
     mov edx, COL_SLOT
     mov edi, CARD_W
     mov ebp, CARD_H
     call fill_rect_buf
-    add ebx, 100
+    add ebx, 105
     dec dword [temp_counter2]
     jnz .t_loop
     popad
@@ -875,18 +1012,18 @@ check_stack_move:
 .f_lp:
     movsx eax, word [esi+CARD_X]
     sub eax, ebx
-    add eax, 25
-    cmp eax, 50
+    add eax, 35
+    cmp eax, 70
     ja .next_f
     movsx eax, word [esi+CARD_Y]
     sub eax, FOUND_Y
-    add eax, 30
-    cmp eax, 60
+    add eax, 50
+    cmp eax, 100
     ja .next_f
     call check_foundation_logic
     jc .found_match
 .next_f:
-    add ebx, 60
+    add ebx, 80
     inc ecx
     cmp ecx, 4
     jl .f_lp
@@ -922,14 +1059,14 @@ check_stack_move:
     movsx eax, word [esi+CARD_X]
     movsx edx, word [edi+CARD_X]
     sub eax, edx
-    add eax, 25
-    cmp eax, 50
+    add eax, 35
+    cmp eax, 70
     ja .nx_col
     movsx eax, word [esi+CARD_Y]
     movsx edx, word [edi+CARD_Y]
     sub eax, edx
-    add eax, 30
-    cmp eax, 60
+    add eax, 50
+    cmp eax, 100
     ja .nx_col
     mov al, [esi+CARD_SUIT]
     mov dl, [edi+CARD_SUIT]
@@ -948,21 +1085,21 @@ check_stack_move:
 .empty_col:
     movsx eax, word [esi+CARD_X]
     sub eax, ebx
-    add eax, 25
-    cmp eax, 50
+    add eax, 35
+    cmp eax, 70
     ja .nx_col
     movsx eax, word [esi+CARD_Y]
-    sub eax, 110
-    add eax, 30
-    cmp eax, 60
+    sub eax, 140
+    add eax, 50
+    cmp eax, 100
     ja .nx_col
     cmp byte [esi+CARD_VALUE], 13
     jne .nx_col
-    mov dx, 110
+    mov dx, 140
     jmp .apply_move
 .nx_col:
-    add ebx, 100
-    cmp ebx, 740
+    add ebx, 105
+    cmp ebx, 750
     jl .col_lp
     xor ecx, ecx
 .back:
@@ -1005,7 +1142,7 @@ check_stack_move:
     mov eax, ebx
     sub eax, 40
     xor edx, edx
-    mov edi, 100
+    mov edi, 105
     div edi
     mov [temp_val], eax
     pop edx
@@ -1160,8 +1297,8 @@ auto_reveal_all:
     je .next_col
     or byte [esi+CARD_STATE], 1
 .next_col:
-    add ebx, 100
-    cmp ebx, 740
+    add ebx, 105
+    cmp ebx, 750
     jl .col_loop
     popad
     ret
@@ -1282,7 +1419,7 @@ layout_tableau:
     mov ebx, 40
     xor edx, edx
 .cols:
-    mov ecx, 110
+    mov ecx, 140
     mov eax, edx
     inc eax
     mov ebp, eax
@@ -1303,7 +1440,7 @@ layout_tableau:
     je .cl
     cmp ebp, 0
     jne .cards
-    add ebx, 100
+    add ebx, 105
     inc edx
     jmp .cols
 .cl:
@@ -1320,8 +1457,8 @@ layout_tableau:
     jmp .sf
 .fin: ret
 
-; --- DATA SECTION ---
-title            db 'Solitare V1.5.3', 0
+; --- DATA ---
+title            db 'Solitare V1.6', 0
 title_win        db 'Winner!', 0
 msg_congrats     db 'Congrats You Win', 0
 msg_score_lbl    db 'SCORE: ', 0
@@ -1333,7 +1470,7 @@ game_won         db 0
 win_timer        dd 0
 win_thread_active db 0
 should_reset     db 0
-exit_request     db 0 ; GLOBAL EXIT FLAG
+exit_request     db 0
 mouse_lock       dd 0
 force_redraw     db 0
 temp_counter     dd 0
@@ -1352,11 +1489,11 @@ win_pos_x        dd 0
 win_pos_y        dd 0
 
 align 4
-card_vectors:    rw 52 * 2 ; (X velocity, Y velocity) per card
+card_vectors:    rw 52 * 2
 win_proc_info:   rb 1024
 
+; ... Font Data ...
 font_8x12:
-; 0-4 (SCRE-) 5(-) 6-15 (0-9)
 db 01111100b,10000010b,10000000b,10000000b,01111100b,00000010b,00000010b,10000010b,01111100b,00000000b,00000000b,00000000b
 db 01111100b,10000010b,10000000b,10000000b,10000000b,10000000b,10000000b,10000010b,01111100b,00000000b,00000000b,00000000b
 db 01111100b,10000010b,10000010b,10000010b,10000010b,10000010b,10000010b,10000010b,01111100b,00000000b,00000000b,00000000b
@@ -1377,7 +1514,7 @@ db 01111100b,10000010b,10000010b,10000010b,10000010b,01111110b,00000010b,1000001
 font_5x7:
 db 01110000b,10001000b,10001000b,11111000b,10001000b,10001000b,10001000b
 db 11110000b,00001000b,00010000b,00100000b,01000000b,10000000b,11111000b
-db 11110000b,00001000b,00001000b,01110000b,00001000b,00001000b,11110000b
+db 11110000b,00001000b,00001000b,01110000b,00001000b,00001000b,11111000b
 db 10001000b,10001000b,10001000b,11111000b,00001000b,00001000b,00001000b
 db 11111000b,10000000b,10000000b,11110000b,00001000b,00001000b,11111000b
 db 01110000b,10000000b,10000000b,11110000b,10001000b,10001000b,01110000b
@@ -1392,6 +1529,36 @@ db 01010000b,11111000b,11111000b,01110000b,00100000b,00000000b,00000000b
 db 00100000b,01110000b,11111000b,11111000b,01110000b,00100000b,00000000b
 db 00100000b,00100000b,11111000b,11111000b,00100000b,00100000b,01110000b
 db 00100000b,01110000b,11111000b,11111000b,01110000b,00100000b,01110000b
+
+pattern_offsets:
+dd p1-card_patterns, p2-card_patterns, p3-card_patterns, p4-card_patterns, p5-card_patterns
+dd p6-card_patterns, p7-card_patterns, p8-card_patterns, p9-card_patterns, p10-card_patterns
+card_patterns:
+p1  db 32,46, 0xFF
+p2  db 32,20, 32,72, 0xFF
+p3  db 32,20, 32,46, 32,72, 0xFF
+p4  db 18,20, 47,20, 18,72, 47,72, 0xFF
+p5  db 18,20, 47,20, 18,72, 47,72, 32,46, 0xFF
+p6  db 18,20, 47,20, 18,46, 47,46, 18,72, 47,72, 0xFF
+p7  db 18,20, 47,20, 18,46, 47,46, 18,72, 47,72, 32,33, 0xFF
+p8  db 18,20, 47,20, 18,46, 47,46, 18,72, 47,72, 32,33, 32,59, 0xFF
+p9  db 18,20, 47,20, 18,40, 47,40, 18,60, 47,60, 18,80, 47,80, 32,50, 0xFF
+p10 db 18,20, 47,20, 18,40, 47,40, 18,60, 47,60, 18,80, 47,80, 32,30, 32,70, 0xFF
+
+align 4
+; --- Bitmap Data ---
+db_jp:      file 'jh.bmp':54
+db_jh:      file 'jt.bmp':54
+db_jd:      file 'jd.bmp':54
+db_jt:      file 'jp.bmp':54
+db_qp:      file 'qh.bmp':54
+db_qh:      file 'qt.bmp':54
+db_qd:      file 'qd.bmp':54
+db_queen:   file 'qp.bmp':54
+db_kp:      file 'kh.bmp':54
+db_kh:      file 'kt.bmp':54
+db_kkaro:   file 'kd.bmp':54
+db_kt:      file 'kp.bmp':54
 
 align 4
 deck_data:       rb 52 * CARD_STRUCT_SIZE
