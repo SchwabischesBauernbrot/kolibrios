@@ -8,7 +8,7 @@
 ;        bHeight - button height
 ; -----------------------------
 proc draw.Button pLabel, id, xPosition, yPosition, bWidth, bHeight
-    mcall   8, <[xPosition], [bWidth]>, <[yPosition], [bHeight]>, [id], [button_color]
+    mcall   SF_DEFINE_BUTTON, <[xPosition], [bWidth]>, <[yPosition], [bHeight]>, [id], [button_color]
     ; position X for text positioning
     mov     eax, [bHeight]
     shr     eax, 1
@@ -104,7 +104,7 @@ proc draw.Label pLabel, xPosition, yPosition, countOffset
     mov     ecx, [configFont.mask]
     or      ecx, [eax + LABEL.color]
     mov     edx, [eax + LABEL.value]
-    mcall   4
+    mcall   SF_DRAW_TEXT
     ret
 endp
 ; -----------------------------
@@ -123,7 +123,7 @@ proc draw.Number pLabel, xPosition, yPosition, countOffset
     mov     ecx, [eax + LABEL.value]
     mov     esi, [configFont.maskNumber]
     or      esi, [eax + LABEL.color]
-    mcall   47, , , , ,[background_color]
+    mcall   SF_DRAW_NUMBER, , , , ,[background_color]
     ret
 endp
 ; -----------------------------
@@ -140,7 +140,7 @@ proc draw.setConfigFont squareSideLength
     jmp     .set
   @@:
     cmp     [configFont.flag], FONT_LARGE
-    je .return
+    je      .return
     mov     [configFont.flag], FONT_LARGE
   .set:
     mov     eax, [configFont.flag]
@@ -156,5 +156,95 @@ proc draw.setConfigFont squareSideLength
     shl     ebx, 28
     mov     [configFont.maskNumber], ebx
   .return:
+    ret
+endp
+; -----------------------------
+; Initializes an array of packed coordinate values for a grid of cells
+; ((sizeCell * index + baseOffset + 1) << 16) | (sizeCell - 1)
+; input: baseOffset - base offset coordinate for the grid
+;        countCell - number of cells to proccess
+;        sizeCell - size of cell
+;        addressSave - pointer to destination array
+; -----------------------------
+proc draw.InitCoordSquare baseOffset, countCell, sizeCell, addressSave
+    ; load arguments into registers
+    mov     ebx, [sizeCell]
+    mov     ecx, [countCell]
+    mov     esi, [baseOffset]
+    mov     edi, [addressSave]
+    ; check if count is zero
+    test    ecx, ecx
+    jz      .return
+  .loop:
+    ; decrement index (loop backwards)
+    dec     ecx
+    ; calculate start coordinate: (index * size) + base + 1
+    mov     eax, ecx
+    mul     ebx
+    add     eax, esi
+    inc     eax
+    ; pack coordinates: (start << 16) | (size - 1)
+    shl     eax, 16
+    add     eax, ebx
+    dec     eax
+    ; save result in array
+    mov     [edi + ecx*4], eax
+    test    ecx, ecx
+    jnz     .loop
+  .return:
+    ret
+endp
+; -----------------------------
+; Draws a square on the cell position and fills it with color
+; input: yxIndex - x and y position of cells
+;        color - color to fill
+; -----------------------------
+proc draw.Square uses ebx ecx, yxIndex, color
+    movzx   ebx, byte [yxIndex]
+    movzx   ecx, byte [yxIndex + 1]
+    mcall   SF_DRAW_RECT, [COORD_SQUARE.x + ebx*4], [COORD_SQUARE.y + ecx*4], [color]
+    ret
+endp
+; -----------------------------
+; Draws an picture using a bitmap in the specified grid positions
+; input: x - horizontal position
+;        width - horizontal number of cells
+;        y - vertical position
+;        height - vertical number of cells
+;        color - color to fill
+;        picture - pointer to the picture bitmap
+; -----------------------------
+proc draw.Picture uses ebx ecx, x, width, y, height, color, picture
+    ; cl this is X limit = x + width
+    mov     cl, byte [x]
+    add     cl, byte [width]
+    ; ch this is Y limit = y + height
+    mov     ch, byte [y]
+    add     ch, byte [height]
+    mov     edx, [color]
+    mov     esi, [picture]
+    ; set begin coordinate bh = y, bl = x
+    movzx   ebx, byte [y]
+    shl     ebx, 8
+  .y_loop:
+    mov     bl, byte [x]
+  .x_loop:
+    ; index bit
+    mov     edi, 7
+  .bit_loop:
+    bt      [esi], edi
+    jnc     .skip_bit
+    stdcall draw.Square, ebx, edx
+  .skip_bit:
+    ; increment x
+    inc     bl
+    ; decrement index bit
+    dec     edi
+    jns     .bit_loop
+    ; next byte picture
+    inc     esi
+    cmpl    bl, cl, .x_loop
+    inc     bh
+    cmpl    bh, ch, .y_loop
     ret
 endp
