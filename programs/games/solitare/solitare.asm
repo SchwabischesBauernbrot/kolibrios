@@ -24,7 +24,6 @@ BMP_W            equ 40
 BMP_H            equ 60
 BMP_BPP          equ 3
 BMP_LINE         equ (BMP_W * BMP_BPP)
-
 COL_TABLE        equ 0x207020
 COL_REVERSE      equ 0x0000AA
 COL_WHITE        equ 0xFFFFFF
