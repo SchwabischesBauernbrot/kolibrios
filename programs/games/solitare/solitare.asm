@@ -29,7 +29,6 @@ COL_WHITE        equ 0xFFFFFF
 COL_RED          equ 0xCC0000
 COL_BLACK        equ 0x000000
 COL_SLOT         equ 0x185018 ; Dark gray/green for slots
-
 CARD_STRUCT_SIZE equ 12
 CARD_VALUE       equ 0
 CARD_SUIT        equ 1
