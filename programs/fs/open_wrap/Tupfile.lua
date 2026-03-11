@@ -1,0 +1,4 @@
+if tup.getconfig("NO_FASM") ~= "" then return end
+tup.include("../../use_fasm.lua")
+tup.rule("open_wrap.asm", FASM .. " %f %o " .. 
+tup.getconfig("KPACK_CMD"), "dgen_open")

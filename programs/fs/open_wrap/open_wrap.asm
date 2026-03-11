@@ -1,12 +1,6 @@
 ; wraps command line arguments in quotes and launches a target.
-; WRAPPER_SUFFIX equ '_wrapper_name' must be defined before including this file.
-
 include 'KOSfuncs.inc'
-
-virtual
-    db WRAPPER_SUFFIX
-    SUFFIX_SIZE = $ - $$
-end virtual
+include 'macros.inc'
 
 org 0x0
 use32
@@ -26,7 +20,7 @@ start:
     xor al, al
     repne scasb
     
-    sub edi, SUFFIX_SIZE + 1
+    sub edi, 6
     mov byte [edi], 0
 
     cmp byte [path], 0
@@ -44,12 +38,8 @@ start:
     mov dword [fi + 8], q_path
 
 .launch:
-    mov eax, SF_FILE
-    mov ebx, fi
-    int 0x40
-
-    mov eax, SF_TERMINATE_PROCESS
-    int 0x40
+    mcall SF_FILE, fi
+    mcall SF_TERMINATE_PROCESS
 
 fi:
     dd SSF_START_APP, 0, 0, 0, 0
