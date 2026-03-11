@@ -2,6 +2,8 @@
 ;   Program - solitaire card game
 ;   Copyright (C) 2026 KolibriOS team
 ;   Author: Max, <snapemax@wp.pl>
+;   Graphics: Designed by rawpixel.com / Freepik 
+;   http://www.freepik.com
 
 format binary as 'run'
 use32
