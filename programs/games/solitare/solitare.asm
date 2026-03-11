@@ -1,7 +1,7 @@
-;   Solitare V1.6
-;   Platform: KolibriOS
-;   Author: Max
-;   Format: FASM (Flat Assembler)
+;   SPDX-License-Identifier: GPL-2.0-only
+;   Program - solitaire card game
+;   Copyright (C) 2026 KolibriOS team
+;   Author: Max, <snapemax@wp.pl>
 
 format binary as 'run'
 use32
