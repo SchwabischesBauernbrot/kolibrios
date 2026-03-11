@@ -658,7 +658,7 @@ META_SIZE       = 36
 meta_name       db "RESHARE_META", 0
 
 icons32_path    db "/SYS/ICONS32.PNG", 0
-icons18_path    db "/SYS/ICONS16.PNG", 0
+icons18_path    db "/SYS/ICONS18.PNG", 0
 
 ; pointers to Image structures
 icons32_image   dd 0
