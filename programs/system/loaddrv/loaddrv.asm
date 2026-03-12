@@ -28,8 +28,9 @@ start:
         jne     ok
 nok:
         print   'LoadDrv: Error loading driver'
-		print   'Driver must be in /sys/drivers/ folder.'
-		print   'Its name must be w/o extension and it is case-sensitive'
+                print   'Usage: loaddrv <driver_name>'
+		print   'Compiled driver code must be stored as /sys/drivers/<driver_name>.sys'
+		print   '<driver_name> must be w/o extension and it is case-sensitive'
         mov     eax, -1
         int     0x40
 ok:
