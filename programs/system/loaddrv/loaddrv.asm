@@ -34,7 +34,7 @@ nok:
         mov     eax, -1
         int     0x40
 ok:
-        print   'LoadDrv: Driver loaded well'
+        print   'I: LoadDrv: Driver loaded well'
         mov     eax, -1
         int     0x40
 
