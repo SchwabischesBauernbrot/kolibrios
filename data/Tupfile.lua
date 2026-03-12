@@ -227,7 +227,7 @@ extra_files = {
  {"kolibrios/games/pig/", "common/games/pig/*"},
  {"kolibrios/games/soko/", "common/games/soko/*"},
  {"kolibrios/games/fridge/", "common/games/fridge/*"},
- {"kolibrios/games/solitare", SRC_PROGS .. "/games/solitare/solitare"},
+ {"kolibrios/games/solitare/", SRC_PROGS .. "/games/solitare/solitare"},
  {"kolibrios/games/the_bus/menu.png", SRC_PROGS .. "/cmm/the_bus/menu.png"},
  {"kolibrios/games/the_bus/objects.png", SRC_PROGS .. "/cmm/the_bus/objects.png"},
  {"kolibrios/games/the_bus/road.png", SRC_PROGS .. "/cmm/the_bus/road.png"},
