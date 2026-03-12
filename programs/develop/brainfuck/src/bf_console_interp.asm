@@ -113,7 +113,7 @@ macro flush {
 }
 
 ; line buffering 
-macro store_buf{
+macro bf_write{
 local   .store, .done
         cmp     dword [output_buf_idx], OUTPUT_BUF_LEN
         jb      .store
@@ -128,6 +128,12 @@ local   .store, .done
 .done:
 }
 
+macro bf_getc{
+        invoke con_getc
+}
+
+include 'bf_core.inc'
+
 align 4
 
 file_info_struct:
@@ -138,38 +144,6 @@ file_info_struct:
    .ptr dd 0
    .ecd db 0
    .path dd 0
-
-macro DISPATCH {
-        movzx  eax, byte [ebp+ecx]
-        mov    ebx, ecx
-        inc    ecx
-        jmp    dword [jmp_table + eax *4]
-}
-
-jmp_table:
-        dd exit_interpret
-        rept 42{
-          dd BEGIN
-        }
-        dd vinc
-        dd input
-        dd vdec
-        dd output
-        rept 13 {
-           dd BEGIN
-        }
-        dd pdec
-        dd BEGIN
-        dd pinc
-        rept 28 {
-          dd BEGIN 
-        }
-        dd brac_left
-        dd BEGIN
-        dd brac_right
-        rept 34 {
-           dd BEGIN
-        }
 
 START:
         mcall   68, 11
@@ -184,6 +158,7 @@ repl:
         test    eax, eax
         jz      .prompt
         flush
+
 .prompt:
         invoke  con_write, prompt
         invoke  con_gets, buffer_data, BUFFER_SIZE
@@ -242,7 +217,6 @@ repl:
 ; assume command is in format run filepath
         lea     eax, [buffer_data + 4]
         stdcall string.copy, eax, parameters
-        mov     esi, parameters
         ; first get_file size
 
         mov     eax, 70
@@ -259,6 +233,7 @@ repl:
 .process_buffer:
         mov     byte [buffer_data + ebx],  0
         call    interpret
+        invoke  con_write, nl
         flush
         ; write   "Finish flushing..."
         jmp     .reset    ; reset tape after reading from file
@@ -276,180 +251,6 @@ repl:
 .not_run:
         write   "Invalid run Command. Use run file_path"
         jmp     repl
-
-;-----------------------------------------------------------
-; interpret: Execute Brainfuck program from buffer_data
-; uses ecx, edx, esi, edi, and epi, ebx, eax
-; ----------------------------------------------------------
-
-interpret:
-;---------------------------------
-; ecx = Instruction Pointer for Ops
-; edx = Data Pointer for tape
-; edi = Tape Base Address
-; ebp = Ops array base address
-; ebx = Temporary for arg lookup
-;-----------------------------------
-
-        call    preprocess
-
-        cmp     eax, -1 
-        je      .match_error
-
-        xor     ecx, ecx
-        xor     edx, edx
-        xor     esi, esi
-        mov     edi, tape
-        mov     ebp, Ops
-
-        DISPATCH
-
-.match_error:
-        write   "Match error found" 
-        ret
-
-exit_interpret:
-        ret
-
-BEGIN: 
-        DISPATCH
-vinc:
-        mov     eax, [arg + ebx * 4]
-        add     byte [edi + edx], al
-        DISPATCH
-
-vdec:
-        mov     eax, [arg + ebx * 4]
-        sub     byte [edi + edx], al
-        DISPATCH
-
-pinc:
-        add     edx, [arg + ebx * 4]
-        cmp     edx, TAPE_SIZE
-        jl      .dispatch
-        sub     edx, TAPE_SIZE
-.dispatch:
-        DISPATCH
-
-pdec:
-        sub     edx, [arg + ebx * 4]
-        jns     .dispatch
-        add     edx, TAPE_SIZE
-
-.dispatch:
-        DISPATCH
-
-output:
-        push     ecx
-        mov      ecx, [arg + ebx *4]
-        mov      al, byte [edi + edx]
-.loop:
-        test     ecx, ecx
-        je       .dispatch
-        dec      ecx
-        store_buf
-        jmp      .loop
-.dispatch:
-        pop      ecx ; restore vm state
-        DISPATCH
-
-input:
-        pusha
-        invoke   con_getc
-        mov     [edi + edx], al
-        popa
-        DISPATCH
-
-brac_left:
-        cmp     byte [edi + edx], 0
-        jne     .dispatch
-        mov     ecx, [arg + ebx * 4]
-.dispatch:
-        DISPATCH
-
-brac_right:
-        mov     al, byte [edi + edx]
-        test    al, al
-        jz      .dispatch
-        mov     ecx,  [arg + ebx * 4]
-.dispatch:
-        DISPATCH
-
-
-;-----------------------------------------------------------
-; preprocess:  simple peephole optimzer for the interpreter
-; returns eax = 0 on success or -1 on error
-; uses esi, ebx, edi, eax
-;------------------------------------------------------------
-preprocess:
-; esi as ptr for buffer, ebx as buffer reference
-; edi as pointer to Ops and arg
-        push    ebp
-        mov     ebp, esp
-        mov     ebx, buffer_data 
-        xor     esi, esi
-        xor     edi, edi
-        xor     edx, edx
-
-.start:
-        movzx   eax, byte [ebx + esi]
-        inc     esi 
-        test    eax, eax
-        je      .exit
-        cmp     eax, 127
-        jg      .start
-        mov     ecx, [jmp_table + eax * 4]
-        cmp     ecx, BEGIN
-        je      .start
-        cmp     eax, '['
-        je      .left
-        cmp     eax, ']'
-        je      .right
-        jmp     .repeat
-
-.left:
-        inc     edx
-        push    edi
-        mov     byte [Ops + edi], al
-        inc     edi
-        jmp     .start
- 
-.right:
-        test    edx, edx
-        je      .error
-        dec     edx
-        pop     ecx
-        mov     [Ops + edi], al
-        mov     [arg + edi * 4], ecx
-        inc     [arg + edi * 4]
-        inc     edi
-        mov     [arg + ecx * 4], edi
-        jmp     .start
-
-.repeat:
-        mov     ecx, 1
-.start_repeat:
-        cmp     al, byte [ebx + esi]
-        jne     .end_repeat
-        inc     ecx
-        inc     esi
-        jmp     .start_repeat
- 
-.end_repeat:
-        mov     [Ops + edi], al
-        mov     [arg + edi *4], ecx
-        inc     edi
-        jmp     .start
-
-.error:
-        mov     eax, -1
-        leave
-        ret
-.exit:
-        xor     eax, eax
-        mov     byte [Ops + edi], 0
-        leave
-        ret
 
 exit: 
         invoke  con_exit, 1
