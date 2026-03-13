@@ -39,7 +39,6 @@ CARD_X           equ 4
 CARD_Y           equ 6
 CARD_OLD_X       equ 8
 CARD_OLD_Y       equ 10
-
 STOCK_X          equ 20
 WASTE_X          equ 100
 FOUNDATION_X     equ 420
