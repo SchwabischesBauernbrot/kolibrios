@@ -785,7 +785,7 @@ KOSAPI void _ksys_shutdown(uint32_t shd_param)
 
 /*====== Function 18, subfunction 10 - minimize current window. ========*/
 
-KOSAPI void _ksys_minimize_current_windows()
+KOSAPI void _ksys_minimize_current_windows(void)
 {
     asm_inline(
         "int $0x40" ::"a"(18), "b"(10));
@@ -807,7 +807,7 @@ KOSAPI int _ksys_get_kernel_version(ksys_kernel_version_t* info)
 
 /*========= Function 18, subfunction 15 - move mouse to center. ========*/
 
-KOSAPI int _ksys_center_mouse()
+KOSAPI int _ksys_center_mouse(void)
 {
     int a;
     asm_inline(
@@ -928,7 +928,7 @@ KOSAPI int _ksys_window_remote_control(ksys_win_remote_control_t type, uint32_t 
 
 /*===================== Function 18, subfunction 23 ====================*/
 
-KOSAPI int _ksys_minimize_all_windows()
+KOSAPI int _ksys_minimize_all_windows(void)
 {
     int count;
     asm_inline(
@@ -1110,7 +1110,7 @@ KOSAPI int _ksys_keyboard_layout(ksys_keyboard_layout_t layout, unsigned char* b
     return err;
 }
 
-KOSAPI ksys_lang_t _ksys_get_keyboard_lang()
+KOSAPI ksys_lang_t _ksys_get_keyboard_lang(void)
 {
     ksys_lang_t lang;
     asm_inline(
@@ -1122,7 +1122,7 @@ KOSAPI ksys_lang_t _ksys_get_keyboard_lang()
 
 /*======= Function 26, subfunction 5 - get the system language. ========*/
 
-KOSAPI ksys_lang_t _ksys_get_lang()
+KOSAPI ksys_lang_t _ksys_get_lang(void)
 {
     ksys_lang_t lang;
 
@@ -1161,7 +1161,7 @@ KOSAPI uint64_t _ksys_get_ns_count(void)
 
 /*===================== Function 26, subfunction 11 ====================*/
 
-KOSAPI int _ksys_get_HD()
+KOSAPI int _ksys_get_HD(void)
 {
     int val;
     asm_inline(
@@ -1173,7 +1173,7 @@ KOSAPI int _ksys_get_HD()
 
 /*===================== Function 26, subfunction 12 ====================*/
 
-KOSAPI int _ksys_get_PCI()
+KOSAPI int _ksys_get_PCI(void)
 {
     int val;
     asm_inline(
@@ -1391,7 +1391,7 @@ KOSAPI void _ksys_get_system_colors(ksys_colors_table_t* color_table)
 
 /*============ Function 48, subfunction 4 - get skin height. ===========*/
 
-KOSAPI uint32_t _ksys_get_skin_height()
+KOSAPI uint32_t _ksys_get_skin_height(void)
 {
     unsigned height;
     asm_inline(
@@ -1469,7 +1469,7 @@ KOSAPI int _ksys_clip_set(int n, char* buffer)
 /*===================== Function 54, subfunction 3 =====================*/
 /*================ Delete the last slot in the clipboard ===============*/
 
-KOSAPI int _ksys_clip_pop()
+KOSAPI int _ksys_clip_pop(void)
 {
     unsigned val;
     asm_inline(
@@ -1482,7 +1482,7 @@ KOSAPI int _ksys_clip_pop()
 /*===================== Function 54, subfunction 4 =====================*/
 /*===================== Alarm reset the lock buffer ====================*/
 
-KOSAPI int _ksys_clip_unlock()
+KOSAPI int _ksys_clip_unlock(void)
 {
     unsigned val;
     asm_inline(
