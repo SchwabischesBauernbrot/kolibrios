@@ -147,6 +147,8 @@ READ_ONLY = 1
 ; 40h = extents
 ; 200h = flexible block groups
 INCOMPATIBLE_SUPPORT = 242h
+; Unsupported bits that still have a known ext feature name, used for fallback logging.
+KNOWN_INCOMPAT_FEATURES = 3F7DFh
 ; Read only support for "incompatible" features:
 INCOMPATIBLE_READ_SUPPORT = 240h
 
@@ -196,7 +198,7 @@ ext2_create_partition:
         cmp     [ebx+SUPERBLOCK.state], 1
         ja      .fail
         test    [ebx+SUPERBLOCK.incompatibleFlags], not INCOMPATIBLE_SUPPORT
-        jnz     .fail
+        jnz     .report_unsupported_features
         cmp     [ebx+SUPERBLOCK.sectorsPerBlockLog], 6  ; 64KB
         ja      .fail
         cmp     [ebx+SUPERBLOCK.inodeSize], 512
@@ -301,6 +303,88 @@ ext2_create_partition:
         pop     ebx
         xor     eax, eax
         ret
+
+.report_unsupported_features:
+        pushad
+        mov     edx, [ebx+SUPERBLOCK.incompatibleFlags]
+        and     edx, not INCOMPATIBLE_SUPPORT
+
+        test    edx, 1h
+        jz      @f
+        mov     esi, ext_msg_incompat_compression
+        call    sys_msg_board_str
+@@:
+        test    edx, 4h
+        jz      @f
+        mov     esi, ext_msg_incompat_needs_recovery
+        call    sys_msg_board_str
+@@:
+        test    edx, 8h
+        jz      @f
+        mov     esi, ext_msg_incompat_journal_dev
+        call    sys_msg_board_str
+@@:
+        test    edx, 10h
+        jz      @f
+        mov     esi, ext_msg_incompat_meta_bg
+        call    sys_msg_board_str
+@@:
+        test    edx, 80h
+        jz      @f
+        mov     esi, ext_msg_incompat_64bit
+        call    sys_msg_board_str
+@@:
+        test    edx, 100h
+        jz      @f
+        mov     esi, ext_msg_incompat_mmp
+        call    sys_msg_board_str
+@@:
+        test    edx, 400h
+        jz      @f
+        mov     esi, ext_msg_incompat_ea_inode
+        call    sys_msg_board_str
+@@:
+        test    edx, 1000h
+        jz      @f
+        mov     esi, ext_msg_incompat_dirdata
+        call    sys_msg_board_str
+@@:
+        test    edx, 2000h
+        jz      @f
+        mov     esi, ext_msg_incompat_csum_seed
+        call    sys_msg_board_str
+@@:
+        test    edx, 4000h
+        jz      @f
+        mov     esi, ext_msg_incompat_large_dir
+        call    sys_msg_board_str
+@@:
+        test    edx, 8000h
+        jz      @f
+        mov     esi, ext_msg_incompat_inline_data
+        call    sys_msg_board_str
+@@:
+        test    edx, 10000h
+        jz      @f
+        mov     esi, ext_msg_incompat_encrypt
+        call    sys_msg_board_str
+@@:
+        test    edx, 20000h
+        jz      @f
+        mov     esi, ext_msg_incompat_casefold
+        call    sys_msg_board_str
+@@:
+        mov     eax, edx
+        and     eax, not KNOWN_INCOMPAT_FEATURES
+        jz      @f
+        mov     esi, ext_msg_incompat_unknown
+        call    sys_msg_board_str
+        call    sys_msg_board_dword
+        mov     esi, ext_msg_newline
+        call    sys_msg_board_str
+@@:
+        popad
+        jmp     .fail
 
 ; unmount EXT partition
 ext_free:
@@ -2387,6 +2471,21 @@ ext_CreateFolder:
 
 self_link   db ".", 0
 parent_link db "..", 0
+ext_msg_incompat_compression db "K : EXT: unsupported incompatible feature: compression", 13, 10, 0
+ext_msg_incompat_needs_recovery db "K : EXT: unsupported incompatible feature: needs_recovery", 13, 10, 0
+ext_msg_incompat_journal_dev db "K : EXT: unsupported incompatible feature: journal_dev", 13, 10, 0
+ext_msg_incompat_meta_bg db "K : EXT: unsupported incompatible feature: meta_bg", 13, 10, 0
+ext_msg_incompat_64bit db "K : EXT: unsupported incompatible feature: 64bit", 13, 10, 0
+ext_msg_incompat_mmp db "K : EXT: unsupported incompatible feature: mmp", 13, 10, 0
+ext_msg_incompat_ea_inode db "K : EXT: unsupported incompatible feature: ea_inode", 13, 10, 0
+ext_msg_incompat_dirdata db "K : EXT: unsupported incompatible feature: dirdata", 13, 10, 0
+ext_msg_incompat_csum_seed db "K : EXT: unsupported incompatible feature: csum_seed", 13, 10, 0
+ext_msg_incompat_large_dir db "K : EXT: unsupported incompatible feature: large_dir", 13, 10, 0
+ext_msg_incompat_inline_data db "K : EXT: unsupported incompatible feature: inline_data", 13, 10, 0
+ext_msg_incompat_encrypt db "K : EXT: unsupported incompatible feature: encrypt", 13, 10, 0
+ext_msg_incompat_casefold db "K : EXT: unsupported incompatible feature: casefold", 13, 10, 0
+ext_msg_incompat_unknown db "K : EXT: unsupported incompatible feature bits: 0x", 0
+ext_msg_newline db 13, 10, 0
 
 ;----------------------------------------------------------------
 ext_CreateFile:
