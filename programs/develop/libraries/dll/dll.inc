@@ -119,6 +119,41 @@ proc dll.Init, dllentry:dword
         ret
 endp
 ;-----------------------------------------------------------------------------
+; load single library by name or full path, initialize it
+; if first function in export table begins with 'lib_', call it as DLL initialization
+; return eax = pointer to export table, or 0 on failure
+proc dll.LoadLibrary, lib_path:dword
+        mov     esi, [lib_path]
+        mov     edi, esi
+        cmp     byte[esi], '/'
+        jz      .do_load
+
+        mov     edi, s_libdir.fname
+    @@:
+        lodsb
+        stosb
+        or      al, al
+        jnz     @b
+
+        mov     edi, s_libdir
+  .do_load:
+        mcall   68, 19, edi
+        or      eax, eax
+        jz      .fail
+
+        push    eax
+        mov     edx, [eax]
+        cmp     dword[edx], 'lib_'
+        jnz     .done
+        stdcall dll.Init, [eax + 4]
+  .done:
+        pop     eax
+        ret
+  .fail:
+        xor     eax, eax
+        ret
+endp
+;-----------------------------------------------------------------------------
 ; scans export table for a sz_name function
 ; returns in eax function address or 0 if not found
 proc dll.GetProcAddress, exp:dword, sz_name:dword
