@@ -142,12 +142,47 @@ KOS_HIDDEN = 2
 KOS_DIRECTORY = 10h
 READ_ONLY = 1
 
+; ext incompatible feature bits from the superblock
+; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
+EXT_INCOMPAT_COMPRESSION     = 1h
+EXT_INCOMPAT_FILETYPE        = 2h
+EXT_INCOMPAT_RECOVER         = 4h
+EXT_INCOMPAT_JOURNAL_DEV     = 8h
+EXT_INCOMPAT_META_BG         = 10h
+EXT_INCOMPAT_EXTENTS         = 40h
+EXT_INCOMPAT_64BIT           = 80h
+EXT_INCOMPAT_MMP             = 100h
+EXT_INCOMPAT_FLEX_BG         = 200h
+EXT_INCOMPAT_EA_INODE        = 400h
+EXT_INCOMPAT_DIRDATA         = 1000h
+EXT_INCOMPAT_CSUM_SEED       = 2000h
+EXT_INCOMPAT_LARGEDIR        = 4000h
+EXT_INCOMPAT_INLINE_DATA     = 8000h
+EXT_INCOMPAT_ENCRYPT         = 10000h
+EXT_INCOMPAT_CASEFOLD        = 20000h
+
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
 ; 40h = extents
 ; 200h = flexible block groups
 INCOMPATIBLE_SUPPORT = 242h
 ; Unsupported bits that still have a known ext feature name, used for fallback logging.
+; 1 = compression
+; 2 = have file type in directory entry
+; 4 = needs recovery
+; 8 = journal device
+; 10h = meta block groups
+; 40h = extents
+; 80h = 64-bit
+; 100h = multiple mount protection
+; 200h = flexible block groups
+; 400h = extended attribute inode
+; 1000h = dirdata
+; 2000h = metadata checksum seed
+; 4000h = large directory
+; 8000h = inline data
+; 10000h = encrypt
+; 20000h = casefold
 KNOWN_INCOMPAT_FEATURES = 3F7DFh
 ; Read only support for "incompatible" features:
 INCOMPATIBLE_READ_SUPPORT = 240h
@@ -308,81 +343,29 @@ ext2_create_partition:
         pushad
         mov     edx, [ebx+SUPERBLOCK.incompatibleFlags]
         and     edx, not INCOMPATIBLE_SUPPORT
+        mov     edi, incompat_feature_report_table
+.report_unsupported_feature_loop:
+        mov     eax, [edi]
+        test    eax, eax
+        jz      .report_unknown_unsupported_features
+        test    edx, eax
+        jz      .next_unsupported_feature
+        mov     esi, [edi+4]
+        call    sys_msg_board_str
+.next_unsupported_feature:
+        add     edi, 8
+        jmp     .report_unsupported_feature_loop
 
-        test    edx, 1h
-        jz      @f
-        mov     esi, ext_msg_incompat_compression
-        call    sys_msg_board_str
-@@:
-        test    edx, 4h
-        jz      @f
-        mov     esi, ext_msg_incompat_needs_recovery
-        call    sys_msg_board_str
-@@:
-        test    edx, 8h
-        jz      @f
-        mov     esi, ext_msg_incompat_journal_dev
-        call    sys_msg_board_str
-@@:
-        test    edx, 10h
-        jz      @f
-        mov     esi, ext_msg_incompat_meta_bg
-        call    sys_msg_board_str
-@@:
-        test    edx, 80h
-        jz      @f
-        mov     esi, ext_msg_incompat_64bit
-        call    sys_msg_board_str
-@@:
-        test    edx, 100h
-        jz      @f
-        mov     esi, ext_msg_incompat_mmp
-        call    sys_msg_board_str
-@@:
-        test    edx, 400h
-        jz      @f
-        mov     esi, ext_msg_incompat_ea_inode
-        call    sys_msg_board_str
-@@:
-        test    edx, 1000h
-        jz      @f
-        mov     esi, ext_msg_incompat_dirdata
-        call    sys_msg_board_str
-@@:
-        test    edx, 2000h
-        jz      @f
-        mov     esi, ext_msg_incompat_csum_seed
-        call    sys_msg_board_str
-@@:
-        test    edx, 4000h
-        jz      @f
-        mov     esi, ext_msg_incompat_large_dir
-        call    sys_msg_board_str
-@@:
-        test    edx, 8000h
-        jz      @f
-        mov     esi, ext_msg_incompat_inline_data
-        call    sys_msg_board_str
-@@:
-        test    edx, 10000h
-        jz      @f
-        mov     esi, ext_msg_incompat_encrypt
-        call    sys_msg_board_str
-@@:
-        test    edx, 20000h
-        jz      @f
-        mov     esi, ext_msg_incompat_casefold
-        call    sys_msg_board_str
-@@:
+.report_unknown_unsupported_features:
         mov     eax, edx
         and     eax, not KNOWN_INCOMPAT_FEATURES
-        jz      @f
+        jz      .report_unsupported_features_done
         mov     esi, ext_msg_incompat_unknown
         call    sys_msg_board_str
         call    sys_msg_board_dword
         mov     esi, ext_msg_newline
         call    sys_msg_board_str
-@@:
+.report_unsupported_features_done:
         popad
         jmp     .fail
 
@@ -2472,7 +2455,7 @@ ext_CreateFolder:
 self_link   db ".", 0
 parent_link db "..", 0
 ext_msg_incompat_compression db "K : EXT: unsupported incompatible feature: compression", 13, 10, 0
-ext_msg_incompat_needs_recovery db "K : EXT: unsupported incompatible feature: needs_recovery", 13, 10, 0
+ext_msg_incompat_recover db "K : EXT: unsupported incompatible feature: recover", 13, 10, 0
 ext_msg_incompat_journal_dev db "K : EXT: unsupported incompatible feature: journal_dev", 13, 10, 0
 ext_msg_incompat_meta_bg db "K : EXT: unsupported incompatible feature: meta_bg", 13, 10, 0
 ext_msg_incompat_64bit db "K : EXT: unsupported incompatible feature: 64bit", 13, 10, 0
@@ -2480,12 +2463,27 @@ ext_msg_incompat_mmp db "K : EXT: unsupported incompatible feature: mmp", 13, 10
 ext_msg_incompat_ea_inode db "K : EXT: unsupported incompatible feature: ea_inode", 13, 10, 0
 ext_msg_incompat_dirdata db "K : EXT: unsupported incompatible feature: dirdata", 13, 10, 0
 ext_msg_incompat_csum_seed db "K : EXT: unsupported incompatible feature: csum_seed", 13, 10, 0
-ext_msg_incompat_large_dir db "K : EXT: unsupported incompatible feature: large_dir", 13, 10, 0
+ext_msg_incompat_largedir db "K : EXT: unsupported incompatible feature: largedir", 13, 10, 0
 ext_msg_incompat_inline_data db "K : EXT: unsupported incompatible feature: inline_data", 13, 10, 0
 ext_msg_incompat_encrypt db "K : EXT: unsupported incompatible feature: encrypt", 13, 10, 0
 ext_msg_incompat_casefold db "K : EXT: unsupported incompatible feature: casefold", 13, 10, 0
 ext_msg_incompat_unknown db "K : EXT: unsupported incompatible feature bits: 0x", 0
 ext_msg_newline db 13, 10, 0
+incompat_feature_report_table:
+        dd EXT_INCOMPAT_COMPRESSION, ext_msg_incompat_compression
+        dd EXT_INCOMPAT_RECOVER, ext_msg_incompat_recover
+        dd EXT_INCOMPAT_JOURNAL_DEV, ext_msg_incompat_journal_dev
+        dd EXT_INCOMPAT_META_BG, ext_msg_incompat_meta_bg
+        dd EXT_INCOMPAT_64BIT, ext_msg_incompat_64bit
+        dd EXT_INCOMPAT_MMP, ext_msg_incompat_mmp
+        dd EXT_INCOMPAT_EA_INODE, ext_msg_incompat_ea_inode
+        dd EXT_INCOMPAT_DIRDATA, ext_msg_incompat_dirdata
+        dd EXT_INCOMPAT_CSUM_SEED, ext_msg_incompat_csum_seed
+        dd EXT_INCOMPAT_LARGEDIR, ext_msg_incompat_largedir
+        dd EXT_INCOMPAT_INLINE_DATA, ext_msg_incompat_inline_data
+        dd EXT_INCOMPAT_ENCRYPT, ext_msg_incompat_encrypt
+        dd EXT_INCOMPAT_CASEFOLD, ext_msg_incompat_casefold
+        dd 0, 0
 
 ;----------------------------------------------------------------
 ext_CreateFile:
