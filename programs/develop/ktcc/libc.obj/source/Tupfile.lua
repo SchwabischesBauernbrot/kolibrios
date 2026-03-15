@@ -36,7 +36,7 @@ FASM_SRC = {
     "crt/crt0.asm",
 }
 
-OBJS = {"libc.c"}
+OBJS = { "libc.c" }
 
 tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
 
