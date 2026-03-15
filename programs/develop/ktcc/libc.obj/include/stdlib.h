@@ -11,6 +11,9 @@
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 
+#define EXIT_SUCCESS 0
+#define EXIT_FAILURE 1
+
 typedef struct {
     int quot;
     int rem;
