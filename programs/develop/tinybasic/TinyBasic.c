@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>  /* added 08 Oct 31 */
+#include <ctype.h>
+#include <errno.h>
 
 #include <conio.h>
 
