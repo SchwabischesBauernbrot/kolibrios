@@ -161,29 +161,13 @@ EXT_INCOMPAT_INLINE_DATA     = 8000h
 EXT_INCOMPAT_ENCRYPT         = 10000h
 EXT_INCOMPAT_CASEFOLD        = 20000h
 
+KNOWN_INCOMPAT_FEATURES = EXT_INCOMPAT_COMPRESSION | EXT_INCOMPAT_FILETYPE | EXT_INCOMPAT_RECOVER | EXT_INCOMPAT_JOURNAL_DEV | EXT_INCOMPAT_META_BG | EXT_INCOMPAT_EXTENTS | EXT_INCOMPAT_64BIT | EXT_INCOMPAT_MMP | EXT_INCOMPAT_FLEX_BG | EXT_INCOMPAT_EA_INODE | EXT_INCOMPAT_DIRDATA | EXT_INCOMPAT_CSUM_SEED | EXT_INCOMPAT_LARGEDIR | EXT_INCOMPAT_INLINE_DATA | EXT_INCOMPAT_ENCRYPT | EXT_INCOMPAT_CASEFOLD
+
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
 ; 40h = extents
 ; 200h = flexible block groups
 INCOMPATIBLE_SUPPORT = 242h
-; Unsupported bits that still have a known ext feature name, used for fallback logging.
-; 1 = compression
-; 2 = have file type in directory entry
-; 4 = needs recovery
-; 8 = journal device
-; 10h = meta block groups
-; 40h = extents
-; 80h = 64-bit
-; 100h = multiple mount protection
-; 200h = flexible block groups
-; 400h = extended attribute inode
-; 1000h = dirdata
-; 2000h = metadata checksum seed
-; 4000h = large directory
-; 8000h = inline data
-; 10000h = encrypt
-; 20000h = casefold
-KNOWN_INCOMPAT_FEATURES = 3F7DFh
 ; Read only support for "incompatible" features:
 INCOMPATIBLE_READ_SUPPORT = 240h
 
@@ -343,31 +327,29 @@ ext2_create_partition:
         pushad
         mov     edx, [ebx+SUPERBLOCK.incompatibleFlags]
         and     edx, not INCOMPATIBLE_SUPPORT
-        mov     edi, incompat_feature_report_table
+        mov     edi, edx
+        and     edi, not KNOWN_INCOMPAT_FEATURES
+        and     edx, KNOWN_INCOMPAT_FEATURES
 .report_unsupported_feature_loop:
-        mov     eax, [edi]
-        test    eax, eax
+        test    edx, edx
         jz      .report_unknown_unsupported_features
-        test    edx, eax
-        jz      .next_unsupported_feature
-        mov     esi, [edi+4]
-        call    sys_msg_board_str
-.next_unsupported_feature:
-        add     edi, 8
+        bsf     ecx, edx
+        mov     eax, 1
+        shl     eax, cl
+        mov     esi, [incompat_feature_report_table + ecx*4]
+        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, eax, esi
+        btr     edx, ecx
         jmp     .report_unsupported_feature_loop
 
 .report_unknown_unsupported_features:
-        mov     eax, edx
-        and     eax, not KNOWN_INCOMPAT_FEATURES
+        test    edi, edi
         jz      .report_unsupported_features_done
-        mov     esi, ext_msg_incompat_unknown
-        call    sys_msg_board_str
-        call    sys_msg_board_dword
-        mov     esi, ext_msg_newline
-        call    sys_msg_board_str
+        mov     eax, edi
+        mov     esi, ext_msg_feature_unknown
+        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, eax, esi
 .report_unsupported_features_done:
         popad
-        jmp     .fail
+        jmp     .fail    
 
 ; unmount EXT partition
 ext_free:
@@ -2454,37 +2436,28 @@ ext_CreateFolder:
 
 self_link   db ".", 0
 parent_link db "..", 0
-ext_msg_incompat_compression db "K : EXT: unsupported incompatible feature: compression", 13, 10, 0
-ext_msg_incompat_recover db "K : EXT: unsupported incompatible feature: recover", 13, 10, 0
-ext_msg_incompat_journal_dev db "K : EXT: unsupported incompatible feature: journal_dev", 13, 10, 0
-ext_msg_incompat_meta_bg db "K : EXT: unsupported incompatible feature: meta_bg", 13, 10, 0
-ext_msg_incompat_64bit db "K : EXT: unsupported incompatible feature: 64bit", 13, 10, 0
-ext_msg_incompat_mmp db "K : EXT: unsupported incompatible feature: mmp", 13, 10, 0
-ext_msg_incompat_ea_inode db "K : EXT: unsupported incompatible feature: ea_inode", 13, 10, 0
-ext_msg_incompat_dirdata db "K : EXT: unsupported incompatible feature: dirdata", 13, 10, 0
-ext_msg_incompat_csum_seed db "K : EXT: unsupported incompatible feature: csum_seed", 13, 10, 0
-ext_msg_incompat_largedir db "K : EXT: unsupported incompatible feature: largedir", 13, 10, 0
-ext_msg_incompat_inline_data db "K : EXT: unsupported incompatible feature: inline_data", 13, 10, 0
-ext_msg_incompat_encrypt db "K : EXT: unsupported incompatible feature: encrypt", 13, 10, 0
-ext_msg_incompat_casefold db "K : EXT: unsupported incompatible feature: casefold", 13, 10, 0
-ext_msg_incompat_unknown db "K : EXT: unsupported incompatible feature bits: 0x", 0
-ext_msg_newline db 13, 10, 0
-incompat_feature_report_table:
-        dd EXT_INCOMPAT_COMPRESSION, ext_msg_incompat_compression
-        dd EXT_INCOMPAT_RECOVER, ext_msg_incompat_recover
-        dd EXT_INCOMPAT_JOURNAL_DEV, ext_msg_incompat_journal_dev
-        dd EXT_INCOMPAT_META_BG, ext_msg_incompat_meta_bg
-        dd EXT_INCOMPAT_64BIT, ext_msg_incompat_64bit
-        dd EXT_INCOMPAT_MMP, ext_msg_incompat_mmp
-        dd EXT_INCOMPAT_EA_INODE, ext_msg_incompat_ea_inode
-        dd EXT_INCOMPAT_DIRDATA, ext_msg_incompat_dirdata
-        dd EXT_INCOMPAT_CSUM_SEED, ext_msg_incompat_csum_seed
-        dd EXT_INCOMPAT_LARGEDIR, ext_msg_incompat_largedir
-        dd EXT_INCOMPAT_INLINE_DATA, ext_msg_incompat_inline_data
-        dd EXT_INCOMPAT_ENCRYPT, ext_msg_incompat_encrypt
-        dd EXT_INCOMPAT_CASEFOLD, ext_msg_incompat_casefold
-        dd 0, 0
 
+ext_msg_incompat_feature db "EXT: unsupported incompatible feature", 0
+ext_msg_feature_compression db 'compression', 0
+ext_msg_feature_filetype db 'filetype', 0
+ext_msg_feature_recover db 'recover', 0
+ext_msg_feature_journal_dev db 'journal_dev', 0
+ext_msg_feature_meta_bg db 'meta_bg', 0
+ext_msg_feature_extents db 'extents', 0
+ext_msg_feature_64bit db '64bit', 0
+ext_msg_feature_mmp db 'mmp', 0
+ext_msg_feature_flex_bg db 'flex_bg', 0
+ext_msg_feature_ea_inode db 'ea_inode', 0
+ext_msg_feature_dirdata db 'dirdata', 0
+ext_msg_feature_csum_seed db 'csum_seed', 0
+ext_msg_feature_largedir db 'largedir', 0
+ext_msg_feature_inline_data db 'inline_data', 0
+ext_msg_feature_encrypt db 'encrypt', 0
+ext_msg_feature_casefold db 'casefold', 0
+ext_msg_feature_unknown db 'unknown', 0
+
+incompat_feature_report_table:
+        dd ext_msg_feature_compression, ext_msg_feature_filetype, ext_msg_feature_recover, ext_msg_feature_journal_dev, ext_msg_feature_meta_bg, 0, ext_msg_feature_extents, ext_msg_feature_64bit, ext_msg_feature_mmp, ext_msg_feature_flex_bg, ext_msg_feature_ea_inode, 0, ext_msg_feature_dirdata, ext_msg_feature_csum_seed, ext_msg_feature_largedir, ext_msg_feature_inline_data, ext_msg_feature_encrypt, ext_msg_feature_casefold
 ;----------------------------------------------------------------
 ext_CreateFile:
         call    extfsWritingInit
