@@ -70,7 +70,7 @@ proc detect
         cmp     dx, VirtVendorID1
         je      .isVirt
 
-        cmp     dx, VirtVendorID1
+        cmp     dx, VirtVendorID2
         je      .isVirt
 
         mov     esi, msgNVirtIO
