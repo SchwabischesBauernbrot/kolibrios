@@ -40,7 +40,6 @@ proc START c, state:dword, cmdline:dword
 
         call    detect
         pop     esi
-        invoke  RegService, my_service, service_proc
 .exit:
         mov     eax, 1
         ret
@@ -50,22 +49,19 @@ proc detect
         push    ebx
         invoke  GetPCIList
 
-        test    eax, eax
-        jz      .finish
-
         mov     ebx, eax
 .next_dev:
         mov     eax, [eax+PCIDEV.fd]
 
-        test    eax, eax
-        jz      .finish
-
         cmp     eax, ebx
         jz      .finish
+                
+        mov     esi, msgVirtIO
 
         mov     edx, [eax+PCIDEV.vendor_device_id]
-        test    edx, edx
-        jz      .null_entry
+
+        mov     ecx, edx
+        shr     ecx, 16         ;cx upper half - device id, dx lower half - vendor id
 
         cmp     dx, VirtVendorID1
         je      .isVirt
@@ -74,19 +70,11 @@ proc detect
         je      .isVirt
 
         mov     esi, msgNVirtIO
-        jmp     @F
 
 .isVirt:
-        mov     esi, msgVirtIO
-@@:
-
-        DEBUGF  1, "I: %s %x\n", esi, edx
+        DEBUGF  1, "I: %s %x:%x\n", esi, dx, cx
 
         jmp     .next_dev
-
-.null_entry:
-        mov     esi, msgDetNull
-        invoke  SysMsgBoardStr
 
 .finish:
         xor eax, eax
@@ -95,31 +83,9 @@ proc detect
         ret
 endp
 
-proc service_proc stdcall, ioctl:dword
-        mov     ebx, [ioctl]
-        mov     eax, [ebx+IOCTL.io_code]
-        cmp     eax, SRV_GETVERSION
-        jne     @F
-
-        mov     eax, [ebx+IOCTL.output]
-        cmp     [ebx+IOCTL.out_size], 4
-        jne     .fail
-        mov     dword [eax], API_VERSION
-        xor     eax, eax
-        ret
-@@:
-.fail:
-        or      eax, -1
-        ret
-endp
-
 align 4
 
-my_service   db 'YV_SERVICE',0  ;max 16 chars include zero
-
 msgInit      db 'I: detect PCI hardware............',13,10,0
-msgFail      db 'I: device not found',13,10,0
-msgDetNull   db 'I: found a null vendor device id',13,10,0
 msgVirtIO    db 'VirtIO device',0
 msgNVirtIO   db 'Non VirtIO device',0
 
