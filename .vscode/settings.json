@@ -1,0 +1,4 @@
+{
+    "fasm.assemblerPath": "/usr/bin/fasm",
+    "fasm.includePath": "/home/matou/Documents/kolibrios/programs"
+}
