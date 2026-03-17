@@ -460,7 +460,7 @@ cmdCWD:
 ;------------------------------------------------
 ; "DELE" & "RMD"
 ;
-; Delete a file/folder from the server.
+; Delete a file/directory from the server.
 ;
 ;------------------------------------------------
 align 4
