@@ -19,15 +19,13 @@ STRIDE       equ 4      ;size of row in devices table
 
 SRV_GETVERSION  equ 0
 
-VirtVendorID1   equ 0x1af4
-VirtVendorID2   equ 0x1b36
-
 section '.flat' code readable writable executable
 include '../proc32.inc'
 include '../struct.inc'
 include '../macros.inc'
 include '../peimport.inc'
 include '../fdo.inc'
+include 'devices.inc'
 
 proc START c, state:dword, cmdline:dword
 
