@@ -142,27 +142,6 @@ KOS_HIDDEN = 2
 KOS_DIRECTORY = 10h
 READ_ONLY = 1
 
-; ext incompatible feature bits from the superblock
-; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
-EXT_INCOMPAT_COMPRESSION     = 1h
-EXT_INCOMPAT_FILETYPE        = 2h
-EXT_INCOMPAT_RECOVER         = 4h
-EXT_INCOMPAT_JOURNAL_DEV     = 8h
-EXT_INCOMPAT_META_BG         = 10h
-EXT_INCOMPAT_EXTENTS         = 40h
-EXT_INCOMPAT_64BIT           = 80h
-EXT_INCOMPAT_MMP             = 100h
-EXT_INCOMPAT_FLEX_BG         = 200h
-EXT_INCOMPAT_EA_INODE        = 400h
-EXT_INCOMPAT_DIRDATA         = 1000h
-EXT_INCOMPAT_CSUM_SEED       = 2000h
-EXT_INCOMPAT_LARGEDIR        = 4000h
-EXT_INCOMPAT_INLINE_DATA     = 8000h
-EXT_INCOMPAT_ENCRYPT         = 10000h
-EXT_INCOMPAT_CASEFOLD        = 20000h
-
-KNOWN_INCOMPAT_FEATURES = EXT_INCOMPAT_COMPRESSION | EXT_INCOMPAT_FILETYPE | EXT_INCOMPAT_RECOVER | EXT_INCOMPAT_JOURNAL_DEV | EXT_INCOMPAT_META_BG | EXT_INCOMPAT_EXTENTS | EXT_INCOMPAT_64BIT | EXT_INCOMPAT_MMP | EXT_INCOMPAT_FLEX_BG | EXT_INCOMPAT_EA_INODE | EXT_INCOMPAT_DIRDATA | EXT_INCOMPAT_CSUM_SEED | EXT_INCOMPAT_LARGEDIR | EXT_INCOMPAT_INLINE_DATA | EXT_INCOMPAT_ENCRYPT | EXT_INCOMPAT_CASEFOLD
-
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
 ; 40h = extents
@@ -327,27 +306,19 @@ ext2_create_partition:
         pushad
         mov     edx, [ebx+SUPERBLOCK.incompatibleFlags]
         and     edx, not INCOMPATIBLE_SUPPORT
-        mov     edi, edx
-        and     edi, not KNOWN_INCOMPAT_FEATURES
-        and     edx, KNOWN_INCOMPAT_FEATURES
-.report_unsupported_feature_loop:
+        mov     ecx, 1
+        mov     esi, incompat_feature_report_table
+.loop:
         test    edx, edx
-        jz      .report_unknown_unsupported_features
-        bsf     ecx, edx
-        mov     eax, 1
-        shl     eax, cl
-        mov     esi, [incompat_feature_report_table + ecx*4]
-        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, eax, esi
-        btr     edx, ecx
-        jmp     .report_unsupported_feature_loop
-
-.report_unknown_unsupported_features:
-        test    edi, edi
-        jz      .report_unsupported_features_done
-        mov     eax, edi
-        mov     esi, ext_msg_feature_unknown
-        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, eax, esi
-.report_unsupported_features_done:
+        jz      .done
+        shr     edx, 1
+        jnc     .next
+        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, ecx, [esi]
+.next:
+        shl     ecx, 1
+        add     esi, 4
+        jmp     .loop
+.done:
         popad
         jmp     .fail    
 
@@ -2437,27 +2408,46 @@ ext_CreateFolder:
 self_link   db ".", 0
 parent_link db "..", 0
 
+; ext incompatible features from the superblock
+; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
+ext_msg_feature:
+.compression db 'compression', 0
+.filetype db 'filetype', 0
+.recover db 'recover', 0
+.journal_dev db 'journal_dev', 0
+.meta_bg db 'meta_bg', 0
+.extents db 'extents', 0
+.64bit db '64bit', 0
+.mmp db 'mmp', 0
+.flex_bg db 'flex_bg', 0
+.ea_inode db 'ea_inode', 0
+.dirdata db 'dirdata', 0
+.csum_seed db 'csum_seed', 0
+.largedir db 'largedir', 0
+.inline_data db 'inline_data', 0
+.encrypt db 'encrypt', 0
+.casefold db 'casefold', 0
+.unknown db 'unknown', 0
+
 ext_msg_incompat_feature db "EXT: unsupported incompatible feature", 0
-ext_msg_feature_compression db 'compression', 0
-ext_msg_feature_filetype db 'filetype', 0
-ext_msg_feature_recover db 'recover', 0
-ext_msg_feature_journal_dev db 'journal_dev', 0
-ext_msg_feature_meta_bg db 'meta_bg', 0
-ext_msg_feature_extents db 'extents', 0
-ext_msg_feature_64bit db '64bit', 0
-ext_msg_feature_mmp db 'mmp', 0
-ext_msg_feature_flex_bg db 'flex_bg', 0
-ext_msg_feature_ea_inode db 'ea_inode', 0
-ext_msg_feature_dirdata db 'dirdata', 0
-ext_msg_feature_csum_seed db 'csum_seed', 0
-ext_msg_feature_largedir db 'largedir', 0
-ext_msg_feature_inline_data db 'inline_data', 0
-ext_msg_feature_encrypt db 'encrypt', 0
-ext_msg_feature_casefold db 'casefold', 0
-ext_msg_feature_unknown db 'unknown', 0
 
 incompat_feature_report_table:
-        dd ext_msg_feature_compression, ext_msg_feature_filetype, ext_msg_feature_recover, ext_msg_feature_journal_dev, ext_msg_feature_meta_bg, 0, ext_msg_feature_extents, ext_msg_feature_64bit, ext_msg_feature_mmp, ext_msg_feature_flex_bg, ext_msg_feature_ea_inode, 0, ext_msg_feature_dirdata, ext_msg_feature_csum_seed, ext_msg_feature_largedir, ext_msg_feature_inline_data, ext_msg_feature_encrypt, ext_msg_feature_casefold
+        dd ext_msg_feature.compression, ext_msg_feature.filetype, \
+           ext_msg_feature.recover, ext_msg_feature.journal_dev, \
+           ext_msg_feature.meta_bg, ext_msg_feature.unknown, \
+           ext_msg_feature.extents, ext_msg_feature.64bit, \
+           ext_msg_feature.mmp, ext_msg_feature.flex_bg, \
+           ext_msg_feature.ea_inode, ext_msg_feature.unknown, \
+           ext_msg_feature.dirdata, ext_msg_feature.csum_seed, \
+           ext_msg_feature.largedir, ext_msg_feature.inline_data, \
+           ext_msg_feature.encrypt, ext_msg_feature.casefold, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown, \
+           ext_msg_feature.unknown, ext_msg_feature.unknown
 ;----------------------------------------------------------------
 ext_CreateFile:
         call    extfsWritingInit
