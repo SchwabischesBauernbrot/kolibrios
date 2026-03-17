@@ -2402,6 +2402,9 @@ ext_CreateFolder:
         pop     eax
         ret
 
+self_link   db ".", 0
+parent_link db "..", 0
+
 iglobal
 ; ext incompatible features from the superblock
 ; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
