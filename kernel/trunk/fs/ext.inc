@@ -196,7 +196,7 @@ ext2_create_partition:
         cmp     [ebx+SUPERBLOCK.state], 1
         ja      .fail
         test    [ebx+SUPERBLOCK.incompatibleFlags], not INCOMPATIBLE_SUPPORT
-        jnz     .report_unsupported_features
+        jnz     .report_unsupported_features_and_fail
         cmp     [ebx+SUPERBLOCK.sectorsPerBlockLog], 6  ; 64KB
         ja      .fail
         cmp     [ebx+SUPERBLOCK.inodeSize], 512
@@ -302,25 +302,22 @@ ext2_create_partition:
         xor     eax, eax
         ret
 
-.report_unsupported_features:
-        pushad
-        mov     edx, [ebx+SUPERBLOCK.incompatibleFlags]
-        and     edx, not INCOMPATIBLE_SUPPORT
-        mov     ecx, 1
+.report_unsupported_features_and_fail:
+        mov     ecx, [ebx+SUPERBLOCK.incompatibleFlags]
+        and     ecx, not INCOMPATIBLE_SUPPORT
+        movi    edx, 1
         mov     esi, incompat_feature_report_table
 .loop:
-        test    edx, edx
-        jz      .done
-        shr     edx, 1
-        jnc     .next
-        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, ecx, [esi]
-.next:
-        shl     ecx, 1
+        jecxz   .done
+        shr     ecx, 1
+        jnc     @f
+        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, edx, [esi]
+@@:
+        shl     edx, 1
         add     esi, 4
         jmp     .loop
 .done:
-        popad
-        jmp     .fail    
+        jmp     .fail
 
 ; unmount EXT partition
 ext_free:
@@ -2405,9 +2402,7 @@ ext_CreateFolder:
         pop     eax
         ret
 
-self_link   db ".", 0
-parent_link db "..", 0
-
+iglobal
 ; ext incompatible features from the superblock
 ; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
 ext_msg_feature:
@@ -2431,6 +2426,7 @@ ext_msg_feature:
 
 ext_msg_incompat_feature db "EXT: unsupported incompatible feature", 0
 
+align 4
 incompat_feature_report_table:
         dd ext_msg_feature.compression, ext_msg_feature.filetype, \
            ext_msg_feature.recover, ext_msg_feature.journal_dev, \
@@ -2448,6 +2444,7 @@ incompat_feature_report_table:
            ext_msg_feature.unknown, ext_msg_feature.unknown, \
            ext_msg_feature.unknown, ext_msg_feature.unknown, \
            ext_msg_feature.unknown, ext_msg_feature.unknown
+endg
 ;----------------------------------------------------------------
 ext_CreateFile:
         call    extfsWritingInit
