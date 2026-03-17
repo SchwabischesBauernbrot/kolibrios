@@ -470,9 +470,9 @@ cmdDELE:
         jz      permission_denied
 
         mov     edx, 4
-        cmp     byte[esi], 0x52       ; R
+        cmp     byte[esi], 'R'
         je     @f
-        cmp     byte[esi], 0x72       ; r
+        cmp     byte[esi], 'r'
         je     @f
 
         mov     edx, 5
