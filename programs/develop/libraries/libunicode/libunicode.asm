@@ -1,12 +1,44 @@
+; libunicode -- KolibriOS Unicode Library
+;
+; Copyright (C) <2026> KolibriOS.org Team
+; Author:
+;           1. Swarnadeep Paul <swarnadeep@mail.com>
+;
+; This program is free software: you can redistribute it and/or modify it under
+; the terms of the GNU General Public License as published by the Free Software
+; Foundation, either version 2 of the License, or (at your option) any later
+; version.
+;
+; This program is distributed in the hope that it will be useful, but WITHOUT
+; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+; FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+;
+; You should have received a copy of the GNU General Public License along with
+; this program. If not, see <http://www.gnu.org/licenses/>.
+
+format MS COFF
+
+public @EXPORT as 'EXPORTS'
+
+include "macros.inc"
+include "proc32.inc"
+
+section '.flat' code readable align 16
+
+
 ;=============================================================
-;   eax <- pointer to the memory address of the string
-;   * Do not use other register because it may be overwritten.
+;   CodePoint Counting function
+;   Parameters:
+;       eax = pointer to the memory address of the null
+;             terminated string
+;   Return values:
+;       eax = total codepoints
 ;   -------PRIVATE--------
 ;   ebx <- counter of codepoints
 ;   ecx <- each byte
 ;   
 ;=============================================================
-count_utf8_codepoints:
+proc count_utf8_codepoints
         mov     ebx, 0
 
 .read_loop:
@@ -26,6 +58,7 @@ count_utf8_codepoints:
 .done:
         mov     eax, ebx
         ret
+endp
 
 ;=============================================================
 ;   eax <- pointer to the memory address of the string
@@ -35,7 +68,7 @@ count_utf8_codepoints:
 ;   ecx <- each byte
 ;   
 ;=============================================================
-count_utf8_gramphene:
+proc count_utf8_graphemes
         mov     ebx, 0
 
 .read_loop:
@@ -78,4 +111,12 @@ count_utf8_gramphene:
 .done:
         mov     eax, ebx
         ret
+endp
+
+align 4
+@EXPORT:
+
+export \
+        count_utf8_codepoints, "utf8.count_codepoints", \
+        count_utf8_graphemes, "utf8.count_graphemes"
 
