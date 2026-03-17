@@ -493,6 +493,7 @@ tup.append_table(img_files, {
  {"LOD", VAR_PROGS .. "/fs/lod/lod"},
  {"GAMES/15", VAR_PROGS .. "/games/15/15"},
  {"GAMES/FREECELL", VAR_PROGS .. "/games/freecell/freecell"},
+ {"GAMES/ARKANOID", VAR_PROGS .. "/games/arkanoid/arkanoid"},
  {"GAMES/GOMOKU", VAR_PROGS .. "/games/gomoku/gomoku"},
  {"GAMES/LIGHTS", VAR_PROGS .. "/games/sq_game/SQ_GAME"},
  {"GAMES/LINES", VAR_PROGS .. "/games/lines/lines"},
