@@ -62,6 +62,10 @@ dword TSZE = 25;
 dword STATUSBAR_H = 15;
 dword TAB_H = 20;
 dword TOOLBAR_H = 0;
+dword GO_BUTTON_W = 30 ; 
+dword SEARCH_BUTTON_W = 30;
+dword SEARCH_GO_GAP = 5;
+
 
 _http http = 0;
 
@@ -89,9 +93,7 @@ edit_box omnibox_edit = {250, 0, 0, 0xffffff,
 
 
 
-#define GO_BUTTON_W 30
-#define SEARCH_BUTTON_W 30
-#define SEARCH_GO_GAP 5 
+
 
 
 //===================================================//
@@ -136,15 +138,7 @@ void HandleParam()
 	ESDWORD[shared_url] = '\0';
 }
 
-int SearchButtonStartPos()
-{
-	return Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W;
-}
 
-int GoButtonStartPos()
-{
-	return SearchButtonStartPos() - SEARCH_GO_GAP - GO_BUTTON_W;
-}
 
 
 void main()
@@ -315,9 +309,9 @@ void ProcessButtonClick(dword id__)
 		case SCAN_CODE_BS:
 		case BACK_BUTTON:      if (history.back()) OpenPage(history.current()); return;
 		case FORWARD_BUTTON:   if (history.forward()) OpenPage(history.current()); return;
-		case GOTOURL_BUTTON:   EventSubmitOmnibox();	return;
+		case GOTOURL_BUTTON:   EventSubmitOmnibox(false);	return;
 		case REFRESH_BUTTON:   EventRefreshPage(); return;
-		case GO_BUTTON:        GoToUrl();	return;
+		case GO_BUTTON:        EventSubmitOmnibox(true);	return;
 		case SEARCH_BUTTON:    EventSearchWeb(); return;
 		case CHANGE_ENCODING:  EventShowEncodingsList(); return;
 		case SANDWICH_BUTTON:  EventShowMainMenu(); return;
@@ -368,7 +362,7 @@ void ProcessKeyEvent()
 		case SCAN_CODE_F2:    EventEditSource(); return;
 		case SCAN_CODE_F6:    {omnibox_edit.flags=ed_focus; DrawOmnibox();} return;
 		case SCAN_CODE_F5:    EventRefreshPage(); return;
-		case SCAN_CODE_ENTER: if (omnibox_edit.flags & ed_focus) EventSubmitOmnibox(); return;
+		case SCAN_CODE_ENTER: if (omnibox_edit.flags & ed_focus) EventSubmitOmnibox(false); return;
 		case SCAN_CODE_F12:   EventToggleDebugMode(); return;
 		case SCAN_CODE_F11:   show_images^=1; EventClearCache(); return;
 		default:              if (WB1.list.ProcessKey(key_scancode)) WB1.DrawPage(); return;
@@ -411,8 +405,8 @@ void draw_window()
     DrawTopPanelButton(FORWARD_BUTTON, PADDING+TSZE+PADDING-2, PADDING, 31, false);
     DrawTopPanelButton(SANDWICH_BUTTON, Form.cwidth-PADDING-TSZE + 2 , PADDING, -1, burger_active); //burger menu
 
-	DrawTopPanelButton(SEARCH_BUTTON, SearchButtonStartPos(), PADDING, 49, false); // Search web button
-	DrawTopPanelButton(GO_BUTTON, GoButtonStartPos(), PADDING, 12, false); // go to address button 
+	DrawTopPanelButton(SEARCH_BUTTON, Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W, PADDING, 49, false); // Search web button
+	DrawTopPanelButton(GO_BUTTON, Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W - SEARCH_GO_GAP - GO_BUTTON_W, PADDING, 12, false); // go to address button 
 
     DrawBar(0,Form.cheight - STATUSBAR_H, Form.cwidth,1, sc.line);
 
@@ -731,16 +725,7 @@ void EventClickLink(dword _target)
 }
 
 
-void GoToUrl () {
-		char new_url[URL_SIZE+1];
-		if (!editURL[0]) return;
-		strcpy(#new_url, "http://");
-		strncat(#new_url, #editURL, URL_SIZE-1);
-		OpenPage(#new_url);
-}
-
-
-void EventSubmitOmnibox()
+void EventSubmitOmnibox(bool force_url)
 {
 	char new_url[URL_SIZE+1];
 	if (!editURL[0]) return;
@@ -748,7 +733,7 @@ void EventSubmitOmnibox()
 	|| (!strncmp(#editURL,"https:",6)) || (!strncmp(#editURL,"WebView:",8)) {
 		OpenPage(#editURL);
 	} else {
-		if (!IsAddress()) {
+		if (!force_url) && (!IsAddress()) {
 			EventSearchWeb();
 			return;
 		}
