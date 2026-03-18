@@ -12,32 +12,32 @@ char rmb_menu[] =
 "Back|Ctrl+<
 Forward|Ctrl+>
 -
-<EFBFBD>┬о├б┬м┬о├в├а┬е├в├м ┬и├б├е┬о┬д┬н┬и┬к|Ctrl+U
-<EFBFBD>┬е┬д ┬к├в┬и├а┬о┬в ├в├м ┬и├б├е┬о┬д┬н┬и┬к|F2";
+Посмотреть исходник|Ctrl+U
+Редактировать исходник|F2";
 char main_menu[] = 
-"┼╜├в┬к├а├л├в├м ├д ┬й┬л...|Ctrl+O 
-<EFBFBD>┬о┬в┬о┬е ┬о┬к┬н┬о|Ctrl+N 
+"Открыть файл...|Ctrl+O 
+Новое окно|Ctrl+N 
 -
-╦Ж├б├в┬о├а┬и├п|Ctrl+H 
-┼Т┬е┬н┬е┬д┬ж┬е├а ┬з ┬г├а├г┬з┬о┬к  |Ctrl+J 
-┼╜├з┬и├б├в┬и├в├м ┬к├н├и|Ctrl+F5
-┼╜┬б┬н┬о┬в┬и├в├м ┬б├а ├г┬з┬е├а";
+История|Ctrl+H 
+Менеджер загрузок  |Ctrl+J 
+Очистить кэш|Ctrl+F5
+Обновить браузер";
 char link_menu[] =
-"┼╜├в┬к├а├л├в├м ┬в ┬н┬о┬в┬о┬й ┬в┬к┬л ┬д┬к┬е
-┼╜├в┬к├а├л├в├м ┬в ┬н┬о┬в┬о┬м ┬о┬к┬н┬е
+"Открыть в новой вкладке
+Открыть в новом окне
 -
-┼а┬о┬п┬и├а┬о┬в ├в├м ├б├б├л┬л┬к├г
-тАШ┬к ├з ├в├м ├б┬о┬д┬е├а┬ж┬и┬м┬о┬е ├б├б├л┬л┬к┬и";
-char loading_text[] = "тАб ┬г├а├г┬з┬к ...";
+Копировать ссылку
+Скачать содержимое ссылки";
+char loading_text[] = "Загрузка...";
 
 char update_param[] = "-e http://builds.kolibrios.org/ru_RU/data/programs/cmm/browser/WebView.com";
-char update_download_error[] = "'WebView\n┼╜├и┬и┬б┬к  ┬п├а┬и ┬п┬о┬л├г├з┬е┬н┬и┬и ┬о┬б┬н┬о┬в┬л┬е┬н┬и┬й!' -tE";
-char update_ok[] = "'WebView\n<EFBFBD>├а ├г┬з┬е├а ┬б├л┬л ├г├б┬п┬е├и┬н┬о ┬о┬б┬н┬о┬в┬л┬е┬н!' -tO";
-char update_is_current[] = "'WebView\nтАЪ├л ├г┬ж┬е ┬и├б┬п┬о┬л├м┬з├г┬е├в┬е ┬п┬о├б┬л┬е┬д┬н├о├о ┬в┬е├а├б┬и├о.' -tI";
-char update_can_not_copy[] = "'WebView\n<EFBFBD>┬е ┬м┬о┬г├г ┬п┬е├а┬е┬м┬е├б├в┬и├в├м ┬н┬о┬в├г├о ┬в┬е├а├б┬и├о ┬и┬з ┬п ┬п┬к┬и Downloads ┬н  Ramdisk. тАЪ┬о┬з┬м┬о┬ж┬н┬о, ┬н┬е ┬д┬о├б├в ├в┬о├з┬н┬о ┬м┬е├б├в .' -tE";
-char clear_cache_ok[] = "'WebView\n┼а├н├и ┬о├з┬и├й┬е┬н.' -tI";
-#define T_RENDERING "<22>┬е┬н┬д┬е├а┬и┬н┬г ├б├в├а ┬н┬и├ж├л..."
-#define T_DONE_IN_SEC "╞Т┬о├в┬о┬в┬о: %i ├б┬е┬к (%i ┬м┬и┬л┬и├б┬е┬к)"
+char update_download_error[] = "'WebView\nОшибка при получении обновлений!' -tE";
+char update_ok[] = "'WebView\nБраузер был успешно обновлен!' -tO";
+char update_is_current[] = "'WebView\nВы уже используете последнюю версию.' -tI";
+char update_can_not_copy[] = "'WebView\nНе могу переместить новую версию из папки Downloads на Ramdisk. Возможно, не достаточно места.' -tE";
+char clear_cache_ok[] = "'WebView\nКэш очищен.' -tI";
+#define T_RENDERING "Рендеринг страницы..."
+#define T_DONE_IN_SEC "Готово: %i сек (%i милисек)"
 #else
 //===================================================//
 //                                                   //
@@ -96,12 +96,13 @@ char webview_shared[] = "WEBVIEW";
 enum { 
 	NEW_TAB=600,
 	ENCODINGS=700,
-	BACK_BUTTON=800, FORWARD_BUTTON,  VIEW_SOURCE,    EDIT_SOURCE,
-	REFRESH_BUTTON, GOTOURL_BUTTON, GO_BUTTON, SEARCH_BUTTON,    CHANGE_ENCODING,
-	SANDWICH_BUTTON, 
-	OPEN_FILE,      NEW_WINDOW,      VIEW_HISTORY,     DOWNLOAD_MANAGER, 
-	CLEAR_CACHE,    UPDATE_BROWSER,  IN_NEW_TAB,       IN_NEW_WINDOW,    
-	COPY_LINK_URL,  DOWNLOAD_LINK_CT, TAB_ID, 
+	BACK_BUTTON=800,
+	FORWARD_BUTTON,  VIEW_SOURCE,      EDIT_SOURCE,
+	REFRESH_BUTTON,  GOTOURL_BUTTON,   CHANGE_ENCODING,
+	GO_BUTTON,       SEARCH_BUTTON,    SANDWICH_BUTTON,
+	OPEN_FILE,       NEW_WINDOW,       VIEW_HISTORY,    DOWNLOAD_MANAGER,
+	CLEAR_CACHE,     UPDATE_BROWSER,   IN_NEW_TAB,      IN_NEW_WINDOW,
+	COPY_LINK_URL,   DOWNLOAD_LINK_CT, TAB_ID, 
 	TAB_CLOSE_ID = 900
 };
 

@@ -62,8 +62,7 @@ dword TSZE = 25;
 dword STATUSBAR_H = 15;
 dword TAB_H = 20;
 dword TOOLBAR_H = 0;
-dword GO_BUTTON_W = 30 ; 
-dword SEARCH_BUTTON_W = 30;
+dword BUTTON_W = 30;
 dword SEARCH_GO_GAP = 5;
 
 _http http = 0;
@@ -131,9 +130,6 @@ void HandleParam()
 	shared_url = memopen(#webview_shared, URL_SIZE+1, SHM_CREATE + SHM_WRITE);
 	ESDWORD[shared_url] = '\0';
 }
-
-
-
 
 void main()
 {
@@ -365,7 +361,7 @@ void ProcessKeyEvent()
 
 void SetElementSizes()
 {
-	omnibox_edit.width = Form.cwidth - SEARCH_BUTTON_W - SEARCH_GO_GAP - GO_BUTTON_W - omnibox_edit.left - 52 - 16;
+	omnibox_edit.width = Form.cwidth - BUTTON_W - SEARCH_GO_GAP - BUTTON_W - omnibox_edit.left - 52 - 16;
 	if (Form.cwidth - scroll_wv.size_x != WB1.list.w) {
 		//temporary fix for crash
 		//related to 'cur_img_url' var read
@@ -399,8 +395,8 @@ void draw_window()
     DrawTopPanelButton(FORWARD_BUTTON, PADDING+TSZE+PADDING-2, PADDING, 31, false);
     DrawTopPanelButton(SANDWICH_BUTTON, Form.cwidth-PADDING-TSZE + 2 , PADDING, -1, burger_active); //burger menu
 
-	DrawTopPanelButton(SEARCH_BUTTON, Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W, PADDING, 49, false); // Search web button
-	DrawTopPanelButton(GO_BUTTON, Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W - SEARCH_GO_GAP - GO_BUTTON_W, PADDING, 12, false); // go to address button 
+	DrawTopPanelButton(SEARCH_BUTTON, Form.cwidth - PADDING - TSZE - 3 - BUTTON_W, PADDING, 49, false); // Search web button
+	DrawTopPanelButton(GO_BUTTON, Form.cwidth - PADDING - TSZE - 3 - BUTTON_W - SEARCH_GO_GAP - BUTTON_W, PADDING, 12, false); // go to address button 
 
     DrawBar(0,Form.cheight - STATUSBAR_H, Form.cwidth,1, sc.line);
 
