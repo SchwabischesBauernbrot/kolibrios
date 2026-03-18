@@ -12,32 +12,32 @@ char rmb_menu[] =
 "Back|Ctrl+<
 Forward|Ctrl+>
 -
-Посмотреть исходник|Ctrl+U
-Редактировать исходник|F2";
+я┐╜я┐╜смоя┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ходя┐╜я┐╜я┐╜|Ctrl+U
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ровя┐╜я┐╜я┐╜ я┐╜я┐╜ходя┐╜я┐╜я┐╜|F2";
 char main_menu[] = 
-"Открыть файл...|Ctrl+O 
-Новое окно|Ctrl+N 
+"я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ файя┐╜...|Ctrl+O 
+я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜|Ctrl+N 
 -
-История|Ctrl+H 
-Менеджер загрузок  |Ctrl+J 
-Очистить кэш|Ctrl+F5
-Обновить браузер";
+я┐╜я┐╜я┐╜я┐╜я┐╜|Ctrl+H 
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜узоя┐╜  |Ctrl+J 
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜|Ctrl+F5
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜узея┐╜";
 char link_menu[] =
-"Открыть в новой вкладке
-Открыть в новом окне
+"я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜
 -
-Копировать ссылку
-Скачать содержимое ссылки";
-char loading_text[] = "Загрузка...";
+я┐╜я┐╜я┐╜я┐╜ровя┐╜я┐╜я┐╜ я┐╜я┐╜ылкя┐╜
+я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜ содя┐╜ржия┐╜я┐╜я┐╜ я┐╜я┐╜ылкя┐╜";
+char loading_text[] = "я┐╜я┐╜я┐╜я┐╜узкя┐╜...";
 
 char update_param[] = "-e http://builds.kolibrios.org/ru_RU/data/programs/cmm/browser/WebView.com";
-char update_download_error[] = "'WebView\nОшибка при получении обновлений!' -tE";
-char update_ok[] = "'WebView\nБраузер был успешно обновлен!' -tO";
-char update_is_current[] = "'WebView\nВы уже используете последнюю версию.' -tI";
-char update_can_not_copy[] = "'WebView\nНе могу переместить новую версию из папки Downloads на Ramdisk. Возможно, не достаточно места.' -tE";
-char clear_cache_ok[] = "'WebView\nКэш очищен.' -tI";
-#define T_RENDERING "Рендеринг страницы..."
-#define T_DONE_IN_SEC "Готово: %i сек (%i милисек)"
+char update_download_error[] = "'WebView\nя┐╜шибя┐╜я┐╜ я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ченя┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜!' -tE";
+char update_ok[] = "'WebView\nя┐╜я┐╜узея┐╜ я┐╜я┐╜ я┐╜спешно я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜!' -tO";
+char update_is_current[] = "'WebView\nя┐╜я┐╜ уже я┐╜споя┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜слея┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜.' -tI";
+char update_can_not_copy[] = "'WebView\nя┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ремя┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜ я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜ Downloads я┐╜я┐╜ Ramdisk. я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜я┐╜, я┐╜я┐╜ я┐╜я┐╜я┐╜я┐╜я┐╜чно я┐╜я┐╜я┐╜я┐╜.' -tE";
+char clear_cache_ok[] = "'WebView\nя┐╜я┐╜я┐╜ я┐╜я┐╜щен.' -tI";
+#define T_RENDERING "я┐╜я┐╜я┐╜я┐╜я┐╜риня┐╜ я┐╜я┐╜раня┐╜я┐╜я┐╜..."
+#define T_DONE_IN_SEC "я┐╜я┐╜товя┐╜: %i сек (%i я┐╜я┐╜я┐╜я┐╜сек)"
 #else
 //===================================================//
 //                                                   //
@@ -97,7 +97,7 @@ enum {
 	NEW_TAB=600,
 	ENCODINGS=700,
 	BACK_BUTTON=800, FORWARD_BUTTON,  VIEW_SOURCE,    EDIT_SOURCE,
-	REFRESH_BUTTON, GOTOURL_BUTTON,   CHANGE_ENCODING,
+	REFRESH_BUTTON, GOTOURL_BUTTON, GO_BUTTON,   SEARCH_BUTTON,  CHANGE_ENCODING,
 	SANDWICH_BUTTON, 
 	OPEN_FILE,      NEW_WINDOW,      VIEW_HISTORY,     DOWNLOAD_MANAGER, 
 	CLEAR_CACHE,    UPDATE_BROWSER,  IN_NEW_TAB,       IN_NEW_WINDOW,    

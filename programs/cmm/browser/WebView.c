@@ -87,6 +87,18 @@ char editURL[URL_SIZE+1];
 edit_box omnibox_edit = {250, 0, 0, 0xffffff,
 	0x94AECE, 0xffffff, 0xffffff,0x10000000,URL_SIZE-2,#editURL,0,,19,19};
 
+
+
+#define GO_BUTTON_W 30
+#define SEARCH_BUTTON_W 30
+#define SEARCH_GO_GAP 5 
+
+// definition for  DrawButton3D() function
+#define COLOR_WIN_BG   0xD6D7DA
+#define COLOR_PANE_BG  0xFFFfff
+#define COLOR_3D_LIGHT 0xADAAA9
+#define COLOR_3D_DARK  0x888888
+
 //===================================================//
 //                                                   //
 //                       CODE                        //
@@ -128,6 +140,17 @@ void HandleParam()
 	shared_url = memopen(#webview_shared, URL_SIZE+1, SHM_CREATE + SHM_WRITE);
 	ESDWORD[shared_url] = '\0';
 }
+
+int SearchButtonStartPos()
+{
+	return Form.cwidth - PADDING - TSZE - 3 - SEARCH_BUTTON_W;
+}
+
+int GoButtonStartPos()
+{
+	return SearchButtonStartPos() - SEARCH_GO_GAP - GO_BUTTON_W;
+}
+
 
 void main()
 {
@@ -299,6 +322,8 @@ void ProcessButtonClick(dword id__)
 		case FORWARD_BUTTON:   if (history.forward()) OpenPage(history.current()); return;
 		case GOTOURL_BUTTON:   EventSubmitOmnibox();	return;
 		case REFRESH_BUTTON:   EventRefreshPage(); return;
+		case GO_BUTTON:        EventSubmitOmnibox();	return;
+		case SEARCH_BUTTON:    EventSearchWeb(); return;
 		case CHANGE_ENCODING:  EventShowEncodingsList(); return;
 		case SANDWICH_BUTTON:  EventShowMainMenu(); return;
 		case VIEW_SOURCE:      EventViewSource(); return;
@@ -332,7 +357,7 @@ void ProcessKeyEvent()
 		case SCAN_CODE_KEY_N: RunProgram(#program_path, NULL); return;
 		case SCAN_CODE_KEY_J: ProcessButtonClick(DOWNLOAD_MANAGER); return;
 		case SCAN_CODE_KEY_R: ProcessButtonClick(REFRESH_BUTTON); return;
-		case SCAN_CODE_ENTER: EventSeachWeb(); return;
+		case SCAN_CODE_ENTER: EventSearchWeb(); return;
 		case SCAN_CODE_LEFT:  ProcessButtonClick(BACK_BUTTON); return;
 		case SCAN_CODE_RIGHT: ProcessButtonClick(FORWARD_BUTTON); return;
 		case SCAN_CODE_KEY_W: EventCloseActiveTab(); return;
@@ -357,7 +382,7 @@ void ProcessKeyEvent()
 
 void SetElementSizes()
 {
-	omnibox_edit.width = Form.cwidth - omnibox_edit.left - 52 - 16;
+	omnibox_edit.width = Form.cwidth - SEARCH_BUTTON_W - SEARCH_GO_GAP - GO_BUTTON_W - omnibox_edit.left - 52 - 16;
 	if (Form.cwidth - scroll_wv.size_x != WB1.list.w) {
 		//temporary fix for crash
 		//related to 'cur_img_url' var read
@@ -371,6 +396,13 @@ void SetElementSizes()
 	WB1.list.visible = WB1.list.h;
 }
 
+int DrawButton3D(dword _x, _y, _w, _h, _id, _col)
+{
+	DefineHiddenButton(_x+1, _y+1, _w-2, _h-2, _id);
+	DrawRectangle3D(_x, _y, _w, _h, COLOR_3D_LIGHT, COLOR_3D_DARK);
+	DrawRectangle3D(_x+1, _y+1, _w-2, _h-2, COLOR_PANE_BG, COLOR_PANE_BG);
+	if (_col) DrawBar(_x+2, _y+2, _w-2, _h-2, _col);
+}
 
 void draw_window()
 {
@@ -388,7 +420,15 @@ void draw_window()
 
     DrawTopPanelButton(BACK_BUTTON, PADDING-1, PADDING, 30, false);
     DrawTopPanelButton(FORWARD_BUTTON, PADDING+TSZE+PADDING-2, PADDING, 31, false);
-    DrawTopPanelButton(SANDWICH_BUTTON, Form.cwidth-PADDING-TSZE-3, PADDING, -1, burger_active); //burger menu
+    DrawTopPanelButton(SANDWICH_BUTTON, Form.cwidth-PADDING-TSZE + 2 , PADDING, -1, burger_active); //burger menu
+
+
+	// Draw the Go and search buttons  
+
+	DrawButton3D(SearchButtonStartPos(), PADDING, SEARCH_BUTTON_W, TSZE, SEARCH_BUTTON, sc.work);
+	draw_icon_16w(SearchButtonStartPos() + 7, PADDING + 4, 49); 
+	DrawButton3D(GoButtonStartPos(), PADDING, GO_BUTTON_W, TSZE, GOTOURL_BUTTON, sc.work);
+	draw_icon_16w(GoButtonStartPos() + 7, PADDING + 4, 32); 
 
     DrawBar(0,Form.cheight - STATUSBAR_H, Form.cwidth,1, sc.line);
 
@@ -706,6 +746,9 @@ void EventClickLink(dword _target)
 	OpenPage(#new_url);
 }
 
+
+
+
 void EventSubmitOmnibox()
 {
 	char new_url[URL_SIZE+1];
@@ -714,11 +757,16 @@ void EventSubmitOmnibox()
 	|| (!strncmp(#editURL,"https:",6)) || (!strncmp(#editURL,"WebView:",8)) {
 		OpenPage(#editURL);
 	} else {
+		if (!IsAddress()) {
+			EventSearchWeb();
+			return;
+		}
 		strcpy(#new_url, "http://");
 		strncat(#new_url, #editURL, URL_SIZE-1);
 		OpenPage(#new_url);
 	}
 }
+
 
 void LoadInternalPage(dword _bufdata, _in_bufsize){
 	if (!_bufdata) || (!_in_bufsize) {
@@ -757,6 +805,15 @@ void LoadInternalPage(dword _bufdata, _in_bufsize){
 			PageLoaded();
 		}
 	}
+}
+
+// check whether the entered text in the omnibox looks like an address or a search query
+bool IsAddress()
+{
+	if (!editURL[0]) return false ;
+	if (strchr(#editURL, ' ')) return false;  
+	if (strchr(#editURL, '.')) return true;   
+	return false;
 }
 
 bool UrlExtIs(dword base, ext)
@@ -813,9 +870,10 @@ void ProcessMenuClick()
 	}
 }
 
-void EventSeachWeb()
+void EventSearchWeb()
 {
 	char new_url[URL_SIZE+1];
+	// replace the spaces with '+' for the search query
 	replace_char(#editURL, ' ', '+', URL_SIZE);
 	//strcpy(#new_url, "https://html.duckduckgo.com/html/?q=");
 	strcpy(#new_url, "http://bing.com/search?q=");
