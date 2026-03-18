@@ -66,7 +66,6 @@ dword GO_BUTTON_W = 30 ;
 dword SEARCH_BUTTON_W = 30;
 dword SEARCH_GO_GAP = 5;
 
-
 _http http = 0;
 
 progress_bar prbar;
@@ -90,11 +89,6 @@ od_filter filter2 = { 22, "TXT\0HTM\0HTML\0DOCX\0\0" };
 char editURL[URL_SIZE+1];
 edit_box omnibox_edit = {250, 0, 0, 0xffffff,
 	0x94AECE, 0xffffff, 0xffffff,0x10000000,URL_SIZE-2,#editURL,0,,19,19};
-
-
-
-
-
 
 //===================================================//
 //                                                   //
@@ -735,7 +729,7 @@ void EventSubmitOmnibox(bool force_url)
 	} else {
 		if (!force_url) && (!IsAddress()) {
 			EventSearchWeb();
-			return;
+			return ; 
 		}
 		strcpy(#new_url, "http://");
 		strncat(#new_url, #editURL, URL_SIZE-1);
