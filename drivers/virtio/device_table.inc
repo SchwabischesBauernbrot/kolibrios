@@ -5,10 +5,65 @@
 ;;                                                              ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-if used PCI_find_dev_type
-proc PCI_find_dev_type stdcall ven_id, dev_id
+include 'devices.inc'
+
+VEN_STRIDE       = 8
+
+; Returns pointer to the device id stored in data
+if used PCI_find_dev
+proc PCI_find_dev stdcall ven_id, dev_id
     xor     eax, eax
+
+    push    esi
+
+    mov     esi, ven1_array
+    cmp     [ven_id], VirtVendorID1
+    jz      .pre_loop
+
+    mov     esi, ven2_array
+    cmp     [ven_id], VirtVendorID2
+    jnz     @F              ;unknown vendor id
+
+.pre_loop:
+    push    edx
+
+.loop:
+    mov     edx, [esi]      ;fewer memory accesses
+    
+    test    edx, edx
+    jz      .not_found      ;end of array
+
+    mov     eax, esi
+    add     esi, VEN_STRIDE
+
+    cmp     edx, [dev_id]
+    jnz     .loop
+
+;found device
+
+    pop     edx
+    pop     esi
     ret
 
+.not_found:
+
+    xor     eax, eax
+    pop     edx
+@@:
+    pop     esi
+    ret
 endp
 end if
+
+; Follow convention: {id, msg}
+
+align 4
+
+ven1_array      dd      idDevNetwork,msgDevNetwork
+                dd      idDevBlock,msgDevBlock
+                dd      idDevBalloon,msgDevBallon
+                dd      idDevConsole,msgDevConsole
+                dd      0,0
+
+ven2_array      dd      idDevNVME,msgDevNVME
+                dd      0,0

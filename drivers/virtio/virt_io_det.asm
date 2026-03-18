@@ -25,7 +25,7 @@ include '../struct.inc'
 include '../macros.inc'
 include '../peimport.inc'
 include '../fdo.inc'
-include 'devices.inc'
+include 'device_table.inc'
 
 proc START c, state:dword, cmdline:dword
 
@@ -61,17 +61,21 @@ proc detect
         mov     ecx, edx
         shr     ecx, 16         ;cx upper half - device id, dx lower half - vendor id
 
-        cmp     dx, VirtVendorID1
-        je      .isVirt
+;prepare regs for find dev proc
+        movzx   ecx, cx    
+        movzx   edx, dx     
 
-        cmp     dx, VirtVendorID2
-        je      .isVirt
+        push    eax
 
-        mov     esi, msgNVirtIO
+        stdcall PCI_find_dev, edx, ecx
+        test    eax, eax
+        jz     .notVirt
 
-.isVirt:
-        DEBUGF  1, "I: %s %x:%x\n", esi, dx, cx
+        add     eax, 4
+        DEBUGF  1, "I: %s %x:%x -> %s\n", esi, dx, cx, [eax]
 
+.notVirt:
+        pop     eax
         jmp     .next_dev
 
 .finish:
@@ -83,9 +87,8 @@ endp
 
 align 4
 
-msgInit      db 'I: detect PCI hardware............',13,10,0
-msgVirtIO    db 'VirtIO device',0
-msgNVirtIO   db 'Non VirtIO device',0
+msgInit      db 'I: detecting VirtIO drivers',13,10,0
+msgVirtIO    db 'VirtIO driver',0
 
 align 4
 data fixups
