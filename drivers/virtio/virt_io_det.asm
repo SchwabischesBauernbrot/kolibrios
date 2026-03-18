@@ -65,17 +65,14 @@ proc detect
         movzx   ecx, cx    
         movzx   edx, dx     
 
-        push    eax
-
         stdcall PCI_find_dev, edx, ecx
-        test    eax, eax
+        test    esi, esi
         jz     .notVirt
 
-        add     eax, 4
-        DEBUGF  1, "I: %s %x:%x -> %s\n", esi, dx, cx, [eax]
+        add     esi, 4
+        DEBUGF  1, "I: VirtIO Driver %x:%x -> %s\n", dx, cx, [esi]
 
 .notVirt:
-        pop     eax
         jmp     .next_dev
 
 .finish:
