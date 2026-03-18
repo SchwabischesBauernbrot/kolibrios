@@ -2,8 +2,8 @@
 include 'KOSfuncs.inc'
 include 'macros.inc'
 
-    org 0x0
-    use32
+org 0x0
+use32
 
 db 'MENUET01'
 dd 1
