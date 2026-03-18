@@ -2,8 +2,8 @@
 include 'KOSfuncs.inc'
 include 'macros.inc'
 
-org 0x0
-use32
+    org 0x0
+    use32
 
 db 'MENUET01'
 dd 1
@@ -48,11 +48,8 @@ fi:
 
 i_end:
 
-params rb 256
-virtual at params
-    q_path rb 1
-    path   rb 255
-end virtual
+q_path rb 1
+path   rb 255
 
 target_path rb 1024
 
