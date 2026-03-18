@@ -71,6 +71,7 @@ endp
 ; if first function in export table begins with 'lib_', call it as DLL initialization
 ; return eax = pointer to export table, or 0 on failure
 proc dll.LoadLibrary, lib_path:dword
+        push    ebx esi edi
         mov     esi, [lib_path]
         mov     edi, esi
         cmp     byte[esi], '/'
@@ -96,9 +97,11 @@ proc dll.LoadLibrary, lib_path:dword
         stdcall dll.Init, [eax + 4]
   .done:
         pop     eax
+        pop     edi esi ebx
         ret
   .fail:
         xor     eax, eax
+        pop     edi esi ebx
         ret
 endp
 ;-----------------------------------------------------------------------------
