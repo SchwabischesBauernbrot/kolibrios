@@ -15,9 +15,9 @@ ERROR_ENTRY_NOT_FOUND   =   0x101
 
 ;-----------------------------------------------------------------------------
 ; load one or more DLL file in COFF format and try to import functions by our list
-; if first function in import list begins with 'lib_', call it as DLL initialization
-; return eax = 1 as fail, if anyone of .obj file not found in /sys/lib
-; return 0 if all fine or error code LIBRARY_NOT_LOAD or ENTRY_NOT_FOUND
+; load each library via dll.LoadLibrary, then resolve imports via dll.Link
+; return 0 if all fine, ERROR_LIBRARY_NOT_LOAD if .obj file not found,
+; or ERROR_ENTRY_NOT_FOUND if import symbol not resolved
 ; dirties all registers! eax, ebx, ecx, edx, esi, edi
 proc dll.Load, import_table:dword
         mov     esi, [import_table]
@@ -26,36 +26,14 @@ proc dll.Load, import_table:dword
         or      edx, edx
         jz      .exit
         push    esi
-        mov     esi, [esi + 4]
-
-        mov     edi, esi
-        cmp     byte[esi], '/'
-        jz      .load_lib
-
-        mov     edi, s_libdir.fname
-    @@:
-        lodsb
-        stosb
-        or      al, al
-        jnz     @b
-
-        mov     edi, s_libdir
-  .load_lib:
-        mcall   68, 19, edi ;s_libdir
-        or      eax, eax
+        push    edx
+        stdcall dll.LoadLibrary, dword[esi + 4]
+        pop     edx
+        test    eax, eax
         jz      .fail_load
-        push eax
         stdcall dll.Link, eax, edx
-        test  eax, eax
+        test    eax, eax
         jnz     .fail_link
-        ;push   eax
-        mov eax, [esp]
-        mov     eax, [eax]
-        cmp     dword[eax], 'lib_'
-        pop     eax
-        jnz     @f
-        stdcall dll.Init, [eax + 4]
-    @@:
         pop     esi
         add     esi, 8
         jmp     .next_lib
@@ -64,12 +42,10 @@ proc dll.Load, import_table:dword
         ret
   .fail_load:
         add     esp, 4
-        ;xor    eax, eax
-        ;inc    eax
-  mov eax, ERROR_LIBRARY_NOT_LOAD
-  ret
+        mov     eax, ERROR_LIBRARY_NOT_LOAD
+        ret
   .fail_link:
-  add   esp, 4
+        add     esp, 4
         ret
 endp
 ;-----------------------------------------------------------------------------
