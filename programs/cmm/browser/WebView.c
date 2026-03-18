@@ -57,13 +57,14 @@ TWebBrowser WB1;
 
 #include "history.h"
 
-dword PADDING = 9;
-dword TSZE = 25;
-dword STATUSBAR_H = 15;
-dword TAB_H = 20;
-dword TOOLBAR_H = 0;
-dword BUTTON_W = 30;
-dword SEARCH_GO_GAP = 5;
+#define PADDING 9
+#define TSZE 25
+#define STATUSBAR_H 15
+#define TAB_H 20
+#define BUTTON_W 30
+#define SEARCH_GO_GAP 5
+
+dword TOOLBAR_H = PADDING+TSZE+PADDING+2;
 
 _http http = 0;
 
@@ -134,8 +135,6 @@ void HandleParam()
 void main()
 {
 	int redirect_count=0;
-
-	TOOLBAR_H = PADDING+TSZE+PADDING+2;
 
 	LoadLibraries();
 	LoadIniConfig();
@@ -722,15 +721,15 @@ void EventSubmitOmnibox(bool force_url)
 	if (!strncmp(#editURL,"http:",5)) || (editURL[0]=='/') 
 	|| (!strncmp(#editURL,"https:",6)) || (!strncmp(#editURL,"WebView:",8)) {
 		OpenPage(#editURL);
-	} else {
-		if (!force_url) && (!IsAddress()) {
-			EventSearchWeb();
-			return ; 
-		}
-		strcpy(#new_url, "http://");
-		strncat(#new_url, #editURL, URL_SIZE-1);
-		OpenPage(#new_url);
+		return;
 	}
+	if (!force_url) && (!IsAddress()) {
+		EventSearchWeb();
+		return ;
+	}
+	strcpy(#new_url, "http://");
+	strncat(#new_url, #editURL, URL_SIZE-1);
+	OpenPage(#new_url);
 }
 
 
@@ -777,8 +776,8 @@ void LoadInternalPage(dword _bufdata, _in_bufsize){
 bool IsAddress()
 {
 	if (!editURL[0]) return false ;
-	if (strchr(#editURL, ' ')) return false;  
-	if (strchr(#editURL, '.')) return true;   
+	if (strchr(#editURL, ' ')) return false;
+	if (strchr(#editURL, '.')) return true;
 	return false;
 }
 
