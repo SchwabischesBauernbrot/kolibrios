@@ -12,32 +12,32 @@ char rmb_menu[] =
 "Back|Ctrl+<
 Forward|Ctrl+>
 -
-��ᬮ���� ��室���|Ctrl+U
-������஢��� ��室���|F2";
+<EFBFBD>®á¬®âà¥âì ¨áå®¤­¨ª|Ctrl+U
+<EFBFBD>¥¤ ªâ¨à®¢ âì ¨áå®¤­¨ª|F2";
 char main_menu[] = 
-"������ 䠩�...|Ctrl+O 
-����� ����|Ctrl+N 
+"Žâªàëâì ä ©«...|Ctrl+O 
+<EFBFBD>®¢®¥ ®ª­®|Ctrl+N 
 -
-�����|Ctrl+H 
-�������� ����㧮�  |Ctrl+J 
-������ ���|Ctrl+F5
-�������� ��㧥�";
+ˆáâ®à¨ï|Ctrl+H 
+Œ¥­¥¤¦¥à § £àã§®ª  |Ctrl+J 
+Žç¨áâ¨âì ªíè|Ctrl+F5
+Ž¡­®¢¨âì ¡à ã§¥à";
 char link_menu[] =
-"������ � ����� �������
-������ � ����� ����
+"Žâªàëâì ¢ ­®¢®© ¢ª« ¤ª¥
+Žâªàëâì ¢ ­®¢®¬ ®ª­¥
 -
-����஢��� ��뫪�
-������ ᮤ�ন��� ��뫪�";
-char loading_text[] = "����㧪�...";
+Š®¯¨à®¢ âì ááë«ªã
+‘ª ç âì á®¤¥à¦¨¬®¥ ááë«ª¨";
+char loading_text[] = "‡ £àã§ª ...";
 
 char update_param[] = "-e http://builds.kolibrios.org/ru_RU/data/programs/cmm/browser/WebView.com";
-char update_download_error[] = "'WebView\n�訡�� �� ����祭�� ����������!' -tE";
-char update_ok[] = "'WebView\n��㧥� �� �ᯥ譮 ��������!' -tO";
-char update_is_current[] = "'WebView\n�� 㦥 �ᯮ���� ��᫥���� �����.' -tI";
-char update_can_not_copy[] = "'WebView\n�� ���� ��६����� ����� ����� �� ����� Downloads �� Ramdisk. ��������, �� �����筮 ����.' -tE";
-char clear_cache_ok[] = "'WebView\n��� ��饭.' -tI";
-#define T_RENDERING "�����ਭ� ��࠭���..."
-#define T_DONE_IN_SEC "��⮢�: %i ᥪ (%i ����ᥪ)"
+char update_download_error[] = "'WebView\nŽè¨¡ª  ¯à¨ ¯®«ãç¥­¨¨ ®¡­®¢«¥­¨©!' -tE";
+char update_ok[] = "'WebView\n<EFBFBD>à ã§¥à ¡ë« ãá¯¥è­® ®¡­®¢«¥­!' -tO";
+char update_is_current[] = "'WebView\n‚ë ã¦¥ ¨á¯®«ì§ã¥â¥ ¯®á«¥¤­îî ¢¥àá¨î.' -tI";
+char update_can_not_copy[] = "'WebView\n<EFBFBD>¥ ¬®£ã ¯¥à¥¬¥áâ¨âì ­®¢ãî ¢¥àá¨î ¨§ ¯ ¯ª¨ Downloads ­  Ramdisk. ‚®§¬®¦­®, ­¥ ¤®áâ â®ç­® ¬¥áâ .' -tE";
+char clear_cache_ok[] = "'WebView\nŠíè ®ç¨é¥­.' -tI";
+#define T_RENDERING "<22>¥­¤¥à¨­£ áâà ­¨æë..."
+#define T_DONE_IN_SEC "ƒ®â®¢®: %i á¥ª (%i ¬¨«¨á¥ª)"
 #else
 //===================================================//
 //                                                   //
@@ -97,7 +97,7 @@ enum {
 	NEW_TAB=600,
 	ENCODINGS=700,
 	BACK_BUTTON=800, FORWARD_BUTTON,  VIEW_SOURCE,    EDIT_SOURCE,
-	REFRESH_BUTTON, GOTOURL_BUTTON, GO_BUTTON,   SEARCH_BUTTON,  CHANGE_ENCODING,
+	REFRESH_BUTTON, GOTOURL_BUTTON, GO_BUTTON, SEARCH_BUTTON,    CHANGE_ENCODING,
 	SANDWICH_BUTTON, 
 	OPEN_FILE,      NEW_WINDOW,      VIEW_HISTORY,     DOWNLOAD_MANAGER, 
 	CLEAR_CACHE,    UPDATE_BROWSER,  IN_NEW_TAB,       IN_NEW_WINDOW,    

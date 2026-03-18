@@ -93,11 +93,6 @@ edit_box omnibox_edit = {250, 0, 0, 0xffffff,
 #define SEARCH_BUTTON_W 30
 #define SEARCH_GO_GAP 5 
 
-// definition for  DrawButton3D() function
-#define COLOR_WIN_BG   0xD6D7DA
-#define COLOR_PANE_BG  0xFFFfff
-#define COLOR_3D_LIGHT 0xADAAA9
-#define COLOR_3D_DARK  0x888888
 
 //===================================================//
 //                                                   //
@@ -322,7 +317,7 @@ void ProcessButtonClick(dword id__)
 		case FORWARD_BUTTON:   if (history.forward()) OpenPage(history.current()); return;
 		case GOTOURL_BUTTON:   EventSubmitOmnibox();	return;
 		case REFRESH_BUTTON:   EventRefreshPage(); return;
-		case GO_BUTTON:        EventSubmitOmnibox();	return;
+		case GO_BUTTON:        GoToUrl();	return;
 		case SEARCH_BUTTON:    EventSearchWeb(); return;
 		case CHANGE_ENCODING:  EventShowEncodingsList(); return;
 		case SANDWICH_BUTTON:  EventShowMainMenu(); return;
@@ -396,13 +391,7 @@ void SetElementSizes()
 	WB1.list.visible = WB1.list.h;
 }
 
-int DrawButton3D(dword _x, _y, _w, _h, _id, _col)
-{
-	DefineHiddenButton(_x+1, _y+1, _w-2, _h-2, _id);
-	DrawRectangle3D(_x, _y, _w, _h, COLOR_3D_LIGHT, COLOR_3D_DARK);
-	DrawRectangle3D(_x+1, _y+1, _w-2, _h-2, COLOR_PANE_BG, COLOR_PANE_BG);
-	if (_col) DrawBar(_x+2, _y+2, _w-2, _h-2, _col);
-}
+
 
 void draw_window()
 {
@@ -422,13 +411,8 @@ void draw_window()
     DrawTopPanelButton(FORWARD_BUTTON, PADDING+TSZE+PADDING-2, PADDING, 31, false);
     DrawTopPanelButton(SANDWICH_BUTTON, Form.cwidth-PADDING-TSZE + 2 , PADDING, -1, burger_active); //burger menu
 
-
-	// Draw the Go and search buttons  
-
-	DrawButton3D(SearchButtonStartPos(), PADDING, SEARCH_BUTTON_W, TSZE, SEARCH_BUTTON, sc.work);
-	draw_icon_16w(SearchButtonStartPos() + 7, PADDING + 4, 49); 
-	DrawButton3D(GoButtonStartPos(), PADDING, GO_BUTTON_W, TSZE, GOTOURL_BUTTON, sc.work);
-	draw_icon_16w(GoButtonStartPos() + 7, PADDING + 4, 32); 
+	DrawTopPanelButton(SEARCH_BUTTON, SearchButtonStartPos(), PADDING, 49, false); // Search web button
+	DrawTopPanelButton(GO_BUTTON, GoButtonStartPos(), PADDING, 12, false); // go to address button 
 
     DrawBar(0,Form.cheight - STATUSBAR_H, Form.cwidth,1, sc.line);
 
@@ -747,6 +731,13 @@ void EventClickLink(dword _target)
 }
 
 
+void GoToUrl () {
+		char new_url[URL_SIZE+1];
+		if (!editURL[0]) return;
+		strcpy(#new_url, "http://");
+		strncat(#new_url, #editURL, URL_SIZE-1);
+		OpenPage(#new_url);
+}
 
 
 void EventSubmitOmnibox()
