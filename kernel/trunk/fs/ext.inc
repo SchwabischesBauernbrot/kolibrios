@@ -179,15 +179,16 @@ ext_report_unsupported_features:
         mov     ecx, [ebx+SUPERBLOCK.incompatibleFlags]
         and     ecx, not INCOMPATIBLE_SUPPORT
         movi    edx, 1
-        mov     esi, incompat_feature_report_table
+        mov     eax, incompat_feature_report_table
 .loop:
-        jecxz   .done
+        test ecx, ecx
+        jz .done
         shr     ecx, 1
         jnc     @f
-        DEBUGF 1, "K: %s: 0x%x (%s)\n", ext_msg_incompat_feature, edx, [esi]
+        DEBUGF 1, "K : %s: 0x%x (%s)\n", ext_msg_incompat_feature, edx, [eax]
 @@:
         shl     edx, 1
-        add     esi, 4
+        add     eax, 4
         jmp     .loop
 .done:
         ret
