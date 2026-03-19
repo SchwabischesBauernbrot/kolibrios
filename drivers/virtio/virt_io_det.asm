@@ -13,12 +13,6 @@ DEBUG        equ 1
 __DEBUG__    equ 1
 __DEBUG_LEVEL__ equ 1
 
-API_VERSION     equ 0  ;debug
-
-STRIDE       equ 4      ;size of row in devices table
-
-SRV_GETVERSION  equ 0
-
 section '.flat' code readable writable executable
 include '../proc32.inc'
 include '../struct.inc'
@@ -61,10 +55,9 @@ proc detect
         mov     ecx, edx
         shr     ecx, 16         ;cx upper half - device id, dx lower half - vendor id
 
-;prepare regs for find dev proc
-        movzx   ecx, cx    
+;prepare regs for find dev proc   
         movzx   edx, dx     
-
+        
         stdcall PCI_find_dev, edx, ecx
         test    esi, esi
         jz     .notVirt
@@ -76,9 +69,9 @@ proc detect
         jmp     .next_dev
 
 .finish:
-        xor eax, eax
-        pop ebx
-        inc eax
+        xor     eax, eax
+        pop     ebx
+        inc     eax
         ret
 endp
 

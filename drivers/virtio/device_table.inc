@@ -13,40 +13,37 @@ VEN_STRIDE       = 8
 ; clears and returns value in esi
 if used PCI_find_dev
 proc PCI_find_dev stdcall ven_id, dev_id
+
+    push    edx
     xor    esi, esi
 
     mov     esi, ven1_array
     cmp     [ven_id], VirtVendorID1
-    jz      .pre_loop
+    jz      .next_device_id
 
     mov     esi, ven2_array
     cmp     [ven_id], VirtVendorID2
-    jnz     @F              ;unknown vendor id
+    jnz     .not_found              ;unknown vendor id
 
-.pre_loop:
-    push    edx
-
-.loop:
+.next_device_id:
     mov     edx, [esi]      ;fewer memory accesses
     
     test    edx, edx
     jz      .not_found      ;end of array
 
-    cmp     edx, [dev_id]
-    jz     .found
-
     add     esi, VEN_STRIDE
-    jmp     .loop
 
-.found:
+    cmp     edx, [dev_id]
+    jnz     .next_device_id
 
+;Found device
+    sub     esi, VEN_STRIDE     ;The loop adds it an one time extra
     pop     edx
     ret
 
 .not_found:
 
     pop     edx
-@@:
     xor     esi, esi
     ret
 endp
