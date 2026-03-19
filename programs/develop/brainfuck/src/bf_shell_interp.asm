@@ -23,25 +23,6 @@ include '../../../string.inc'
 @pid dd 0
 
 ; a brainfuck interpreter 
-; data definitions
-
-
-prompt db "BF:> ", 0
-err1 db "Missing parenthesis match",0
-err2 db "Invalid source file",0
-ERR_SIZE = 36
-ERR2_SIZE = 30
-nl db 10
-
-file_info_struct:
-   .fn dd 0
-   .offset dd 0
-   .offset2 dd 0
-   .size dd 0
-   .ptr dd 0
-   .ecd db 0
-   .path dd 0
-
 
 macro bf_getc{
         shgc
@@ -101,6 +82,22 @@ exit:
         mov     eax, -1
         int     0x40
 I_END:
+; data definitions
+err1 db "Missing parenthesis match",0
+err2 db "Invalid source file",0
+ERR_SIZE = 36
+ERR2_SIZE = 30
+nl db 10
+
+file_info_struct:
+   .fn dd 0
+   .offset dd 0
+   .offset2 dd 0
+   .size dd 0
+   .ptr dd 0
+   .ecd db 0
+   .path dd 0
+; ------------------------ stack end ------------
     rb 4096
 align 16
 STACKTOP:

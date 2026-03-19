@@ -21,7 +21,6 @@ dd STACKTOP
 dd 00
 dd 00
 
-parameters rb 256
 include '../../../proc32.inc'
 include '../../../macros.inc'
 include '../../../dll.inc'
@@ -43,51 +42,9 @@ import terminal, \
 
 
 ; a brainfuck interpreter 
-; data definitions
-BUFFER_SIZE = (2 shl 16)
-TAPE_SIZE  = 30000
-OUTPUT_BUF_LEN = 512
-output_buf_idx dd 0
-
-prompt db "BF:> ", 0
-TITLE db "                       BRAINFUCK INTERPRETER  ",0
-err1 db "Missing parenthesis match",0
-err2 db "Invalid source file",0
-REPL db "in repl",10, 0
-exit_cmd db "exit", 0
-run_cmd db "run "
-clear_cmd db "clear", 0
-help_cmd  db "help", 0
-reset_cmd db "reset", 0
-
-help_text:
-    db "BRAINFUCK INTERPRETER - HELP", 10
-    db "========================", 10, 10
-    db "COMMANDS:", 10
-    db "  help          - show this help", 10
-    db "  clear         - clear the screen", 10
-    db "  reset         - clear the tape: set all cell as 0", 10
-    db "  run <file>    - run a brainfuck file", 10
-    db "  exit          - exit the interpreter", 10, 10
-    db "NOTES:", 10
-    db "  - tape is persistent across REPL sessions", 10
-    db "  - use reset to clear tape between programs", 10
-    db "  - tape size is 30000 cells", 10
-    db "  - cells are 8-bit with wraparound", 10, 10
-    db "BRAINFUCK COMMANDS:", 10
-    db "  >  move tape pointer right", 10
-    db "  <  move tape pointer left", 10
-    db "  +  increment current cell", 10
-    db "  -  decrement current cell", 10
-    db "  .  output current cell as ASCII", 10
-    db "  ,  read one character into current cell", 10
-    db "  [  jump forward if current cell is zero", 10
-    db "  ]  jump back if current cell is non-zero", 10, 0
-
 
 ERR_SIZE = 36
 ERR2_SIZE = 30
-nl db 10, 0
 
 macro write2 a {
         local ..string, ..label
@@ -171,27 +128,22 @@ repl:
         je      .repl_continue
         lea     ebx, [buffer_data + eax - 1]
         mov     byte [ebx], 0
+
 .repl_continue:
-        stdcall string.cmp, buffer_data, exit_cmd, 5 ; check if exit, length 5 to make sure it is only exit
+        mov     ebx, repl_table
+.loop:
+        cmp     dword[ebx], 0
+        jz      .default
+        stdcall string.cmp, buffer_data, dword [ebx], dword [ebx+4]
         test    eax, eax
-        jz      exit 
+        jnz     .next
+        jmp      dword [ebx + 8]
 
-        stdcall string.cmp, buffer_data, clear_cmd, 6
-        test    eax, eax
-        jz      .clear 
+.next:
+        add     ebx, 12
+        jmp     .loop
 
-        stdcall string.cmp, buffer_data, run_cmd, 4
-        test    eax, eax
-        jz      .run_prog
-
-        stdcall  string.cmp, buffer_data, help_cmd, 5
-        test     eax, eax
-        jz       .display_help
-
-        stdcall  string.cmp, buffer_data, reset_cmd, 5
-        test     eax, eax
-        jz       .reset
-
+.default:
         call    interpret
         invoke  con_write, nl
         jmp     repl
@@ -258,6 +210,58 @@ EXIT:
         mov     eax, -1
         int     0x40
 I_END:
+; data definitions
+BUFFER_SIZE = (2 shl 16)
+TAPE_SIZE  = 30000
+OUTPUT_BUF_LEN = 512
+output_buf_idx dd 0
+
+prompt db "BF:> ", 0
+TITLE db "                       BRAINFUCK INTERPRETER  ",0
+err1 db "Missing parenthesis match",0
+err2 db "Invalid source file",0
+REPL db "in repl",10, 0
+exit_cmd db "exit", 0
+run_cmd db "run "
+clear_cmd db "clear", 0
+help_cmd  db "help", 0
+reset_cmd db "reset", 0
+
+help_text:
+    db "BRAINFUCK INTERPRETER - HELP", 10
+    db "========================", 10, 10
+    db "COMMANDS:", 10
+    db "  help          - show this help", 10
+    db "  clear         - clear the screen", 10
+    db "  reset         - clear the tape: set all cell as 0", 10
+    db "  run <file>    - run a brainfuck file", 10
+    db "  exit          - exit the interpreter", 10, 10
+    db "NOTES:", 10
+    db "  - tape is persistent across REPL sessions", 10
+    db "  - use reset to clear tape between programs", 10
+    db "  - tape size is 30000 cells", 10
+    db "  - cells are 8-bit with wraparound", 10, 10
+    db "BRAINFUCK COMMANDS:", 10
+    db "  >  move tape pointer right", 10
+    db "  <  move tape pointer left", 10
+    db "  +  increment current cell", 10
+    db "  -  decrement current cell", 10
+    db "  .  output current cell as ASCII", 10
+    db "  ,  read one character into current cell", 10
+    db "  [  jump forward if current cell is zero", 10
+    db "  ]  jump back if current cell is non-zero", 10, 0
+
+nl db 10, 0
+
+repl_table:
+        dd exit_cmd, 5, exit
+        dd clear_cmd, 6, repl.clear  
+        dd run_cmd, 4, repl.run_prog
+        dd help_cmd, 5, repl.display_help
+        dd reset_cmd, 6, repl.reset
+        dd 0
+
+; --------- STACK END-----------
     rb 4096
 align 16
 
@@ -269,4 +273,5 @@ tape rb TAPE_SIZE
 Ops rb BUFFER_SIZE / 2 ; use half of buffer size
 arg rd BUFFER_SIZE / 2 ; use half of buffer size
 output_buf rb OUTPUT_BUF_LEN
+parameters rb 256
 MEM:
