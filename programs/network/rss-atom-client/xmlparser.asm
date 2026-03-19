@@ -1,0 +1,260 @@
+use32
+org     0
+
+db      'MENUET01'
+dd      1
+dd      START
+dd      I_END
+dd      MEM
+dd      STACKTOP
+dd      0, 0
+
+include "../../macros.inc"
+include "../../KOSfuncs.inc"
+include "./asm-xml.asm"
+
+;---------------------------------------------------------------------
+
+START:
+        mcall   SF_SET_EVENTS_MASK, 0x00000027
+        mcall   SF_SYS_MISC, SSF_HEAP_INIT
+
+        ; load test.xml
+        mcall   SF_FILE, xml_file_info
+        cmp     eax, 0
+        jne     event_loop
+        mov     ecx, [file_info_buffer + 32]
+        mov     [file_bytes], ecx
+        mcall   SF_FILE, xml_file
+        cmp     eax, 0
+        jne     event_loop
+
+        ; load schema.xml
+        mcall   SF_FILE, xml_schema_info
+        cmp     eax, 0
+        jne     event_loop
+        mov     ecx, [schema_info_buffer + 32]
+        mov     [schema_bytes], ecx
+        mcall   SF_FILE, xml_schema
+        cmp     eax, 0
+        jne     event_loop
+        mov     [display_text], msg_ok
+
+        ; initialize asm-xml
+        mov     eax, mem_alloc
+        mov     ebx, mem_free
+        call    initialize
+
+        ; build custom xml schema
+        mov     ebp, class_context
+        call    initializeClassParser
+        jnz     event_loop
+
+        mov     ebp, class_context
+        mov     esi, schema_buffer
+        call    classFromString
+        jnz     event_loop
+        mov     eax, [class_context + CreateClassContext.rootClass]
+        mov     [custom_xml_schema], eax
+
+        ; parse
+        mov     ebp, parse_context
+        mov     ecx, 4096
+        call    initializeParser
+
+        mov     edx, [custom_xml_schema]
+        mov     esi, file_buffer
+        mov     edi, 0
+        mov     ebp, parse_context
+        call    parse
+
+        jnz     event_loop
+        mov     [parse_text], msg_parsed
+
+        ; attributes:
+        ; * +0: id
+        ; * +8: managerId
+        ; * +16: firstName
+        ; * +24: lastName
+
+        ; climb the parsed tree and extract the text
+        mov     eax, [parse_context + ParseContext.root]    ; <employees>
+        mov     eax, [eax + Element.firstChild]             ; <employee> 1
+
+        push    16
+        call    extract_text
+        mov     [emp_1_first], ecx
+        mov     [emp_1_first_length], edx
+        push    24
+        call    extract_text
+        mov     [emp_1_last], ecx
+        mov     [emp_1_last_length], edx
+
+        mov     eax, [eax + Element.nextSibling]            ; <employee> 2
+
+        push    16
+        call    extract_text
+        mov     [emp_2_first], ecx
+        mov     [emp_2_first_length], edx
+        push    24
+        call    extract_text
+        mov     [emp_2_last], ecx
+        mov     [emp_2_last_length], edx
+
+        jmp     event_loop
+
+;---------------------------------------------------------------------
+
+; parameters:
+; * eax = pointer to the xml tag
+; * attribute offset pushed to the stack
+; returned values:
+; * ecx = pointer to the beginning of the string
+; * edx = string length
+extract_text:
+        push    ebx
+        mov     ebx, [esp+8]
+        mov     ecx, [eax + Element.sizeof + ebx + Attribute.begin]
+        mov     edx, [eax + Element.sizeof + ebx + Attribute.limit]
+        sub     edx, ecx
+        pop     ebx
+        ret     4
+
+;---------------------------------------------------------------------
+
+; parameters:
+; * requested size pushed to the stack
+; returned values:
+; * eax = pointer to the allocated block
+; note: follows cdecl because it's what asmXml follows
+mem_alloc:
+        push    ebx
+        mcall   SF_SYS_MISC, SSF_MEM_ALLOC, [esp+8]
+        pop     ebx
+        ret
+
+; parameters:
+; * pointer to the memory block pushed to the stack
+; returned values:
+;  * eax = 1 - success
+;  * eax = 0 - failed
+mem_free:
+        push    ebx
+        mcall   SF_SYS_MISC, SSF_MEM_FREE, [esp+8]
+        pop     ebx
+        ret
+
+;---------------------------------------------------------------------
+
+event_loop:
+        mcall   SF_WAIT_EVENT
+        cmp     eax, 1
+        je      redraw
+        cmp     eax, 3
+        je      button
+        jmp     event_loop
+
+redraw:
+        call    draw_window
+        jmp     event_loop
+
+button:
+        mcall   SF_GET_BUTTON
+        cmp     ah, 1
+        jne     event_loop
+        mcall   SF_TERMINATE_PROCESS
+
+;---------------------------------------------------------------------
+
+draw_window:
+        mcall   SF_REDRAW, SSF_BEGIN_DRAW
+        mcall   SF_CREATE_WINDOW, <200, 300>, <200, 400>, 0x34EEEEEE, 0x80000000, window_title
+        mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [display_text]
+        mcall   , <20, 50>, , [parse_text]
+        mcall   , <20, 60>, 0x00000000, [emp_1_first], [emp_1_first_length]
+        mcall   , <20, 70>, , [emp_1_last], [emp_1_last_length]
+        mcall   , <20, 80>, , [emp_2_first], [emp_2_first_length]
+        mcall   , <20, 90>, , [emp_2_last], [emp_2_last_length]
+        ret
+
+;---------------------------------------------------------------------
+
+window_title       db 'XML Parser',0
+msg_ok             db 'File Loaded!', 0
+msg_fail           db 'Load Failed', 0
+msg_parsed         db 'Message Parsed!', 0
+msg_parse_failed   db 'Parse Failed', 0
+
+display_text    dd      msg_fail
+parse_text      dd      msg_parse_failed
+
+emp_1_first             dd      0
+emp_1_first_length      dd      0
+emp_1_last              dd      0
+emp_1_last_length       dd      0
+emp_2_first             dd      0
+emp_2_first_length      dd      0
+emp_2_last              dd      0
+emp_2_last_length       dd      0
+
+custom_xml_schema       dd      0
+
+        align   4
+xml_schema:
+        dd      0
+        dd      0
+        dd      0
+schema_bytes:
+        dd      0
+        dd      schema_buffer
+        db      './employees_schema.xml', 0
+
+        align   4
+xml_schema_info:
+        dd      5
+        dd      0
+        dd      0
+        dd      0
+        dd      schema_info_buffer
+        db      './employees_schema.xml', 0
+
+        align   4
+xml_file:
+        dd      0
+        dd      0
+        dd      0
+file_bytes:
+        dd      0
+        dd      file_buffer
+        db      './test.xml', 0
+
+        align   4
+xml_file_info:
+        dd      5
+        dd      0
+        dd      0
+        dd      0
+        dd      file_info_buffer
+        db      './test.xml', 0
+
+
+I_END:
+        rb      0
+        align   1024
+
+file_info_buffer:
+        rb      40
+file_buffer:
+        rb      1024
+schema_info_buffer:
+        rb      40
+schema_buffer:
+        rb      1024
+parse_context:
+        rb      ParseContext.sizeof
+class_context:
+        rb      CreateClassContext.sizeof
+
+        rb      4096
+STACKTOP:
+MEM:
