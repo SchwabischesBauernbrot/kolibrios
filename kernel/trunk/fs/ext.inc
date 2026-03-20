@@ -181,11 +181,11 @@ ext_report_unsupported_features:
         movi    edx, 1
         mov     eax, incompat_feature_report_table
 .loop:
-        test ecx, ecx
-        jz .done
+        test    ecx, ecx
+        jz      .done
         shr     ecx, 1
         jnc     @f
-        DEBUGF 1, "K : %s: 0x%x (%s)\n", ext_msg_incompat_feature, edx, [eax]
+        DEBUGF  1, "K : %s: 0x%x (%s)\n", ext_msg_incompat_feature, edx, [eax]
 @@:
         shl     edx, 1
         add     eax, 4
@@ -197,44 +197,60 @@ ext_report_unsupported_features:
 ; See: https://www.kernel.org/doc/html/latest/filesystems/ext4/super.html#super-incompat
 iglobal
 ext_msg_feature:
-.compression db 'compression', 0
-.filetype db 'filetype', 0
-.recover db 'recover', 0
-.journal_dev db 'journal_dev', 0
-.meta_bg db 'meta_bg', 0
-.extents db 'extents', 0
-.64bit db '64bit', 0
-.mmp db 'mmp', 0
-.flex_bg db 'flex_bg', 0
-.ea_inode db 'ea_inode', 0
-.dirdata db 'dirdata', 0
-.csum_seed db 'csum_seed', 0
-.largedir db 'largedir', 0
-.inline_data db 'inline_data', 0
-.encrypt db 'encrypt', 0
-.casefold db 'casefold', 0
-.unknown db 'unknown', 0
+.compression    db 'compression', 0
+.filetype       db 'filetype', 0
+.recover        db 'recover', 0
+.journal_dev    db 'journal_dev', 0
+.meta_bg        db 'meta_bg', 0
+.extents        db 'extents', 0
+.64bit          db '64bit', 0
+.mmp            db 'mmp', 0
+.flex_bg        db 'flex_bg', 0
+.ea_inode       db 'ea_inode', 0
+.dirdata        db 'dirdata', 0
+.csum_seed      db 'csum_seed', 0
+.largedir       db 'largedir', 0
+.inline_data    db 'inline_data', 0
+.encrypt        db 'encrypt', 0
+.casefold       db 'casefold', 0
+.unknown        db 'unknown', 0
 
 ext_msg_incompat_feature db "EXT: unsupported incompatible feature", 0
 
 align 4
 incompat_feature_report_table:
-        dd ext_msg_feature.compression, ext_msg_feature.filetype, \
-           ext_msg_feature.recover, ext_msg_feature.journal_dev, \
-           ext_msg_feature.meta_bg, ext_msg_feature.unknown, \
-           ext_msg_feature.extents, ext_msg_feature.64bit, \
-           ext_msg_feature.mmp, ext_msg_feature.flex_bg, \
-           ext_msg_feature.ea_inode, ext_msg_feature.unknown, \
-           ext_msg_feature.dirdata, ext_msg_feature.csum_seed, \
-           ext_msg_feature.largedir, ext_msg_feature.inline_data, \
-           ext_msg_feature.encrypt, ext_msg_feature.casefold, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown, \
-           ext_msg_feature.unknown, ext_msg_feature.unknown
+        dd      ext_msg_feature.compression
+        dd      ext_msg_feature.filetype
+        dd      ext_msg_feature.recover
+        dd      ext_msg_feature.journal_dev
+        dd      ext_msg_feature.meta_bg
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.extents
+        dd      ext_msg_feature.64bit
+        dd      ext_msg_feature.mmp
+        dd      ext_msg_feature.flex_bg
+        dd      ext_msg_feature.ea_inode
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.dirdata
+        dd      ext_msg_feature.csum_seed
+        dd      ext_msg_feature.largedir
+        dd      ext_msg_feature.inline_data
+        dd      ext_msg_feature.encrypt
+        dd      ext_msg_feature.casefold
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
+        dd      ext_msg_feature.unknown
 endg
 
 ; mount if it's a valid EXT partition
