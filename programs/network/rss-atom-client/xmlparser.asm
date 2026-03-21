@@ -22,7 +22,7 @@ START:
         ; load test.xml
         mcall   SF_FILE, xml_file_info
         cmp     eax, 0
-        jne     event_loop
+        jne     .xml_error
         mov     ecx, [file_info_buffer + 32]
         mov     [xml_bytes], ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
@@ -32,12 +32,12 @@ START:
 
         mcall   SF_FILE, xml_file
         cmp     eax, 0
-        jne     event_loop
+        jne     .xml_error
 
         ; load schema.xml
         mcall   SF_FILE, xml_schema_info
         cmp     eax, 0
-        jne     event_loop
+        jne     .schema_error
         mov     ecx, [schema_info_buffer + 32]
         mov     [schema_bytes], ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
@@ -46,7 +46,7 @@ START:
         mov     [schema_ptr], eax
         mcall   SF_FILE, xml_schema
         cmp     eax, 0
-        jne     event_loop
+        jne     .schema_error
         mov     [status_text], msg_ok
 
         ; initialize asm-xml
@@ -57,12 +57,12 @@ START:
         ; build custom xml schema
         mov     ebp, class_context
         call    initializeClassParser
-        jnz     event_loop
+        jnz     .parse_error
 
         mov     ebp, class_context
         mov     esi, [schema_ptr]
         call    classFromString
-        jnz     event_loop
+        jnz     .parse_error
         mov     eax, [class_context + CreateClassContext.rootClass]
         mov     [custom_xml_schema], eax
 
@@ -70,6 +70,7 @@ START:
         mov     ebp, parse_context
         mov     ecx, 4096
         call    initializeParser
+        jnz     .parse_error
 
         mov     edx, [custom_xml_schema]
         mov     esi, [xml_ptr]
@@ -77,8 +78,8 @@ START:
         mov     ebp, parse_context
         call    parse
 
-        jnz     event_loop
-        mov     [status_text], msg_parsed
+        jnz     .parse_error
+        mov     [status_text], msg_ok
 
         ; attributes:
         ; * +0: id
@@ -115,7 +116,19 @@ START:
 ;---------------------------------------------------------------------
 
 .mem_error:
-        mov     [status_text], msg_mem_error
+        mov     [status_text], msg_mem_err
+        jmp event_loop
+
+.xml_error:
+        mov     [status_text], msg_xml_err
+        jmp event_loop
+
+.schema_error:
+        mov     [status_text], msg_schema_err
+        jmp event_loop
+
+.parse_error:
+        mov     [status_text], msg_parse_err
         jmp event_loop
 
 ;---------------------------------------------------------------------
@@ -194,11 +207,11 @@ draw_window:
 ;---------------------------------------------------------------------
 
 window_title       db 'XML Parser',0
-msg_ok             db 'File Loaded', 0
-msg_fail           db 'Load Failed', 0
-msg_parsed         db 'Message Parsed!', 0
-msg_parse_failed   db 'Parse Failed', 0
-msg_mem_error      db 'Error: Memory Allocation Failed', 0
+msg_ok             db 'XML Parsed Successfully', 0
+msg_mem_err        db 'Error: Memory Allocation Failed', 0
+msg_xml_err        db 'Error: Could not load the xml file', 0
+msg_schema_err     db 'Error: Could not load the schema file', 0
+msg_parse_err      db 'Error: XML Parsing Failed', 0
 
 status_text             dd      0
 
