@@ -1,5 +1,5 @@
 ;   ==================
-;   ARCANOID INFINITE
+;   ARKANOID INFINITE
 ;   ==================
 ;   SPDX-License-Identifier: GPL-2.0-only
 ;   Program - Lbreakout clone game
