@@ -24,7 +24,12 @@ START:
         cmp     eax, 0
         jne     event_loop
         mov     ecx, [file_info_buffer + 32]
-        mov     [file_bytes], ecx
+        mov     [xml_bytes], ecx
+        mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
+        cmp     eax, 0
+        je      .mem_error
+        mov     [xml_ptr], eax
+
         mcall   SF_FILE, xml_file
         cmp     eax, 0
         jne     event_loop
@@ -35,10 +40,14 @@ START:
         jne     event_loop
         mov     ecx, [schema_info_buffer + 32]
         mov     [schema_bytes], ecx
+        mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
+        cmp     eax, 0
+        je      .mem_error
+        mov     [schema_ptr], eax
         mcall   SF_FILE, xml_schema
         cmp     eax, 0
         jne     event_loop
-        mov     [display_text], msg_ok
+        mov     [status_text], msg_ok
 
         ; initialize asm-xml
         mov     eax, mem_alloc
@@ -51,7 +60,7 @@ START:
         jnz     event_loop
 
         mov     ebp, class_context
-        mov     esi, schema_buffer
+        mov     esi, [schema_ptr]
         call    classFromString
         jnz     event_loop
         mov     eax, [class_context + CreateClassContext.rootClass]
@@ -63,13 +72,13 @@ START:
         call    initializeParser
 
         mov     edx, [custom_xml_schema]
-        mov     esi, file_buffer
+        mov     esi, [xml_ptr]
         mov     edi, 0
         mov     ebp, parse_context
         call    parse
 
         jnz     event_loop
-        mov     [parse_text], msg_parsed
+        mov     [status_text], msg_parsed
 
         ; attributes:
         ; * +0: id
@@ -102,6 +111,12 @@ START:
         mov     [emp_2_last_length], edx
 
         jmp     event_loop
+
+;---------------------------------------------------------------------
+
+.mem_error:
+        mov     [status_text], msg_mem_error
+        jmp event_loop
 
 ;---------------------------------------------------------------------
 
@@ -169,8 +184,7 @@ button:
 draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_CREATE_WINDOW, <200, 300>, <200, 400>, 0x34EEEEEE, 0x80000000, window_title
-        mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [display_text]
-        mcall   , <20, 50>, , [parse_text]
+        mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [status_text]
         mcall   , <20, 60>, 0x00000000, [emp_1_first], [emp_1_first_length]
         mcall   , <20, 70>, , [emp_1_last], [emp_1_last_length]
         mcall   , <20, 80>, , [emp_2_first], [emp_2_first_length]
@@ -180,13 +194,13 @@ draw_window:
 ;---------------------------------------------------------------------
 
 window_title       db 'XML Parser',0
-msg_ok             db 'File Loaded!', 0
+msg_ok             db 'File Loaded', 0
 msg_fail           db 'Load Failed', 0
 msg_parsed         db 'Message Parsed!', 0
 msg_parse_failed   db 'Parse Failed', 0
+msg_mem_error      db 'Error: Memory Allocation Failed', 0
 
-display_text    dd      msg_fail
-parse_text      dd      msg_parse_failed
+status_text             dd      0
 
 emp_1_first             dd      0
 emp_1_first_length      dd      0
@@ -206,7 +220,8 @@ xml_schema:
         dd      0
 schema_bytes:
         dd      0
-        dd      schema_buffer
+schema_ptr:
+        dd      0
         db      './employees_schema.xml', 0
 
         align   4
@@ -223,9 +238,10 @@ xml_file:
         dd      0
         dd      0
         dd      0
-file_bytes:
+xml_bytes:
         dd      0
-        dd      file_buffer
+xml_ptr:
+        dd      0
         db      './test.xml', 0
 
         align   4
@@ -244,12 +260,8 @@ I_END:
 
 file_info_buffer:
         rb      40
-file_buffer:
-        rb      1024
 schema_info_buffer:
         rb      40
-schema_buffer:
-        rb      1024
 parse_context:
         rb      ParseContext.sizeof
 class_context:
