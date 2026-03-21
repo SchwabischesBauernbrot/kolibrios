@@ -16,7 +16,7 @@ include "./asm-xml.asm"
 ;---------------------------------------------------------------------
 
 START:
-        mcall   SF_SET_EVENTS_MASK, 0x00000027
+        mcall   SF_SET_EVENTS_MASK, 5
         mcall   SF_SYS_MISC, SSF_HEAP_INIT
 
         ; load test.xml
@@ -202,6 +202,7 @@ draw_window:
         mcall   , <20, 70>, , [emp_1_last], [emp_1_last_length]
         mcall   , <20, 80>, , [emp_2_first], [emp_2_first_length]
         mcall   , <20, 90>, , [emp_2_last], [emp_2_last_length]
+        mcall   SF_REDRAW, SSF_END_DRAW
         ret
 
 ;---------------------------------------------------------------------
@@ -268,8 +269,7 @@ xml_file_info:
 
 
 I_END:
-        rb      0
-        align   1024
+        align   4
 
 file_info_buffer:
         rb      40
