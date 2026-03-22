@@ -13,6 +13,11 @@ include "../../macros.inc"
 include "../../KOSfuncs.inc"
 include "./asm-xml.asm"
 
+TITLE        =  0
+LINK         =  8
+DESC         =  16
+LANG_OR_PUB  =  24
+
 ;---------------------------------------------------------------------
 
 START:
@@ -35,7 +40,7 @@ START:
         jne     .xml_error
 
         ; load schema.xml
-        mcall   SF_FILE, xml_schema_info
+        mcall   SF_FILE, rss_schema_info
         cmp     eax, 0
         jne     .schema_error
         mov     ecx, [schema_info_buffer + 32]
@@ -44,7 +49,7 @@ START:
         cmp     eax, 0
         je      .mem_error
         mov     [schema_ptr], eax
-        mcall   SF_FILE, xml_schema
+        mcall   SF_FILE, rss_schema
         cmp     eax, 0
         jne     .schema_error
         mov     [status_text], msg_ok
@@ -54,7 +59,7 @@ START:
         mov     ebx, mem_free
         call    initialize
 
-        ; build custom xml schema
+        ; build custom rss schema
         mov     ebp, class_context
         call    initializeClassParser
         jnz     .parse_error
@@ -64,7 +69,7 @@ START:
         call    classFromString
         jnz     .parse_error
         mov     eax, [class_context + CreateClassContext.rootClass]
-        mov     [custom_xml_schema], eax
+        mov     [schema_class], eax
 
         ; parse
         mov     ebp, parse_context
@@ -72,7 +77,7 @@ START:
         call    initializeParser
         jnz     .parse_error
 
-        mov     edx, [custom_xml_schema]
+        mov     edx, [schema_class]
         mov     esi, [xml_ptr]
         mov     edi, 0
         mov     ebp, parse_context
@@ -81,72 +86,39 @@ START:
         jnz     .parse_error
         mov     [status_text], msg_ok
 
-        ; attributes:
-        ; * +0: id
-        ; * +8: managerId
-        ; * +16: firstName
-        ; * +24: lastName
-
-        ; climb the parsed tree and extract the text
-        mov     eax, [parse_context + ParseContext.root]    ; <employees>
-        mov     eax, [eax + Element.firstChild]             ; <employee> 1
-
-        push    16
-        call    extract_text
-        mov     [emp_1_first], ecx
-        mov     [emp_1_first_length], edx
-        push    24
-        call    extract_text
-        mov     [emp_1_last], ecx
-        mov     [emp_1_last_length], edx
-
-        mov     eax, [eax + Element.nextSibling]            ; <employee> 2
-
-        push    16
-        call    extract_text
-        mov     [emp_2_first], ecx
-        mov     [emp_2_first_length], edx
-        push    24
-        call    extract_text
-        mov     [emp_2_last], ecx
-        mov     [emp_2_last_length], edx
-
         jmp     event_loop
 
 ;---------------------------------------------------------------------
 
 .mem_error:
         mov     [status_text], msg_mem_err
-        jmp event_loop
+        jmp      event_loop
 
 .xml_error:
         mov     [status_text], msg_xml_err
-        jmp event_loop
+        jmp      event_loop
 
 .schema_error:
         mov     [status_text], msg_schema_err
-        jmp event_loop
+        jmp      event_loop
 
 .parse_error:
         mov     [status_text], msg_parse_err
-        jmp event_loop
+        jmp     event_loop
 
 ;---------------------------------------------------------------------
 
 ; parameters:
 ; * eax = pointer to the xml tag
-; * attribute offset pushed to the stack
+; * ecx = attribute offset
 ; returned values:
-; * ecx = pointer to the beginning of the string
-; * edx = string length
+; * edx = pointer to the beginning of the string
+; * esi = string length
 extract_text:
-        push    ebx
-        mov     ebx, [esp+8]
-        mov     ecx, [eax + Element.sizeof + ebx + Attribute.begin]
-        mov     edx, [eax + Element.sizeof + ebx + Attribute.limit]
-        sub     edx, ecx
-        pop     ebx
-        ret     4
+        mov     edx, [eax + Element.sizeof + ecx + Attribute.begin]
+        mov     esi, [eax + Element.sizeof + ecx + Attribute.limit]
+        sub     esi, edx
+        ret
 
 ;---------------------------------------------------------------------
 
@@ -198,37 +170,106 @@ draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_CREATE_WINDOW, <200, 300>, <200, 400>, 0x34EEEEEE, 0x80000000, window_title
         mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [status_text]
-        mcall   , <20, 60>, 0x00000000, [emp_1_first], [emp_1_first_length]
-        mcall   , <20, 70>, , [emp_1_last], [emp_1_last_length]
-        mcall   , <20, 80>, , [emp_2_first], [emp_2_first_length]
-        mcall   , <20, 90>, , [emp_2_last], [emp_2_last_length]
+        cmp     [status_text], msg_ok
+        jne     .end_draw
+
+         ; climb the parsed tree and extract the text
+        mov     eax, [parse_context + ParseContext.root]
+        cmp     eax, 0
+        je      .empty_error
+
+        mov     eax, [eax + Element.firstChild]
+        cmp     eax, 0
+        je      .empty_error
+
+        add     bx, 20
+.extract_loop:
+        push    eax
+        mov     ecx, TITLE
+        call    extract_text
+        jz      .link
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+.link:
+        mov     eax, [esp]
+        mov     ecx, LINK
+        call    extract_text
+        jz      .desc
+        add     bx, 10
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+ .desc:
+        mov     eax, [esp]
+        mov     ecx, DESC
+        call    extract_text
+        jz      .lang_or_pub
+        add     bx, 10
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+.lang_or_pub:
+        mov     eax, [esp]
+        mov     ecx, LANG_OR_PUB
+        call    extract_text
+        jz      .continue
+        add     bx, 10
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+
+.continue:
+        pop     eax
+        mov     ecx, [eax + Element.firstChild]
+        cmp     ecx, 0
+        je      .next_sibling
+        mov     eax, ecx
+        cmp     bx, 60
+        je      .extract_loop
+        add     bx, 20
+        jmp     .extract_loop
+
+.next_sibling:
+        mov     eax, [eax + Element.nextSibling]
+        cmp     eax, 0
+        je      .end_draw
+        add     bx, 20
+        jmp     .extract_loop
+
+.empty_error:
+        mcall   SF_DRAW_TEXT, <20, 60>, 0x80000000, [empty_rss]
+.end_draw:
         mcall   SF_REDRAW, SSF_END_DRAW
         ret
 
 ;---------------------------------------------------------------------
 
-window_title       db 'XML Parser',0
+window_title       db 'RSS Feed Parser',0
 msg_ok             db 'XML Parsed Successfully', 0
 msg_mem_err        db 'Error: Memory Allocation Failed', 0
 msg_xml_err        db 'Error: Could not load the xml file', 0
 msg_schema_err     db 'Error: Could not load the schema file', 0
 msg_parse_err      db 'Error: XML Parsing Failed', 0
+msg_empty_err      db 'No Content Found In The RSS Feed', 0
 
 status_text             dd      0
+empty_rss               dd      msg_empty_err
 
-emp_1_first             dd      0
-emp_1_first_length      dd      0
-emp_1_last              dd      0
-emp_1_last_length       dd      0
-emp_2_first             dd      0
-emp_2_first_length      dd      0
-emp_2_last              dd      0
-emp_2_last_length       dd      0
+channel_title           dd      0
+channel_title_len       dd      0
+channel_link            dd      0
+channel_link_len        dd      0
+channel_desc            dd      0
+channel_desc_len        dd      0
+channel_lang            dd      0
+channel_lang_len        dd      0
 
-custom_xml_schema       dd      0
+item_title              dd      0
+item_title_len          dd      0
+item_link               dd      0
+item_link_len           dd      0
+item_desc               dd      0
+item_desc_len           dd      0
+item_pub                dd      0
+item_pub_len            dd      0
+
+schema_class            dd      0
 
         align   4
-xml_schema:
+rss_schema:
         dd      0
         dd      0
         dd      0
@@ -236,16 +277,16 @@ schema_bytes:
         dd      0
 schema_ptr:
         dd      0
-        db      './employees_schema.xml', 0
+        db      './rss_schema.xml', 0
 
         align   4
-xml_schema_info:
+rss_schema_info:
         dd      5
         dd      0
         dd      0
         dd      0
         dd      schema_info_buffer
-        db      './employees_schema.xml', 0
+        db      './rss_schema.xml', 0
 
         align   4
 xml_file:
@@ -256,7 +297,7 @@ xml_bytes:
         dd      0
 xml_ptr:
         dd      0
-        db      './test.xml', 0
+        db      './rss_feed.xml', 0
 
         align   4
 xml_file_info:
@@ -265,7 +306,7 @@ xml_file_info:
         dd      0
         dd      0
         dd      file_info_buffer
-        db      './test.xml', 0
+        db      './rss_feed.xml', 0
 
 
 I_END:

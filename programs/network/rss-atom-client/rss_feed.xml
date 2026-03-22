@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+
+<channel>
+  <title>KolibriOS</title>
+  <description>Free lightweight OS</description>
+  <language>en-us</language>
+  <item>
+    <title>KolibriOS Download</title>
+    <link>http://kolibrios.org/en/download</link>
+    <description>New nightly builds</description>
+  </item>
+  <item>
+    <description>New NetSurf updates</description>
+    <link>http://kolibrios.org/en/programs</link>
+    <pubDate>Sat, 21 Mar 2026 14:30:00 GMT</pubDate>
+    <title>NetSurf Browser</title>
+  </item>
+</channel>
+
+</rss>
