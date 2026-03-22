@@ -100,8 +100,7 @@ void TWebBrowser::RenderTextbuf()
 			//debugln("bigbr");
 			//debugval("draw_x", draw_x);
 			//debugval("draw_w", draw_w);
-			br = draw_w - draw_x;
-			br /=list.font_w ;
+			br = draw_w - draw_x/list.font_w;
 			//debugval("cut into 1", br * list.font_w);
 			if (br < 0) {
 				NewLine();
