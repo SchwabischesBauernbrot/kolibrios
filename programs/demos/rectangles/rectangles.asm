@@ -1,5 +1,5 @@
-; Application that draws 3 triangles, sized 1x, 2x and 4x of the
-; available space and resize as the window does
+; Application that draws 3 rectangles, sized 1x, 2x and 4x
+; of the available space and resize as the window does
 
 ; Assembler directives
 format binary as ""
