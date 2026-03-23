@@ -52,13 +52,13 @@ draw:
         mcall   SF_DRAW_RECT
 
         shl     ebx, 16
-        mov      bx, [w1]
-        shl      bx, 1
+        mov     bx, [w1]
+        shl     bx, 1
         mov     edx, 0x00FF00
         mcall
 
         shr     ebx, 15
-        add      bx, [w1]
+        add     bx, [w1]
         mov     edx, [window_width]
         sub     edx, ebx
         shl     ebx, 16
