@@ -94,8 +94,8 @@ title:   db 'Proportional Rectangles', 0
 
 I_END:
 
-w1:     rw 1
+w1      rw 1
 
-info_buf: rb 1024
+info_buf rb 1024
 
 MEM_END:
