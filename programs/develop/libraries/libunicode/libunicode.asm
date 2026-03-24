@@ -20,8 +20,8 @@ format MS COFF
 
 public @EXPORT as 'EXPORTS'
 
-include "macros.inc"
-include "proc32.inc"
+include "../../../macros.inc"
+include "../../../proc32.inc"
 
 section '.flat' code readable align 16
 
@@ -50,7 +50,7 @@ section '.flat' code readable align 16
 ;=============================================================
 
 proc is_valid_utf8_char uses ebx, _str_ptr, _next_max_bytes
-        cmp     _next_max_bytes, 1  ; If less than 1 no valid reading bytes
+        cmp     [_next_max_bytes], 1  ; If less than 1 no valid reading bytes
         jb      .is_invalid
 
         mov     eax, [_str_ptr]     ; Move the pointer to eax
@@ -78,7 +78,7 @@ proc is_valid_utf8_char uses ebx, _str_ptr, _next_max_bytes
 ; since checking of 1 byte, 2 byte, 3 byte is finished
 ; we will start to check for 4 byte sequence
 .check_valid_4_bytes:
-        cmp     _next_max_bytes, 4  ; If it is four bytes then max bytes should be at least four.
+        cmp     [_next_max_bytes], 4  ; If it is four bytes then max bytes should be at least four.
         jb      .is_invalid
 
         ; cl contains the first byte
@@ -138,7 +138,7 @@ proc is_valid_utf8_char uses ebx, _str_ptr, _next_max_bytes
         jmp     .is_valid_4_byte
 
 .check_valid_2_bytes:
-        cmp     _next_max_bytes, 2  ; If it is 2 bytes then max bytes should be at least 2.
+        cmp     [_next_max_bytes], 2  ; If it is 2 bytes then max bytes should be at least 2.
         jb      .is_invalid
 
         ; cl contains the first byte
@@ -154,7 +154,7 @@ proc is_valid_utf8_char uses ebx, _str_ptr, _next_max_bytes
         jmp     .is_valid_2_byte
         
 .check_valid_3_bytes:
-        cmp     _next_max_bytes, 3  ; If it is 3 bytes then max bytes should be at least 3.
+        cmp     [_next_max_bytes], 3  ; If it is 3 bytes then max bytes should be at least 3.
         jb      .is_invalid
 
         ; cl contains the first byte
