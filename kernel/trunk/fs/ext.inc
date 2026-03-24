@@ -251,7 +251,10 @@ incompat_feature_report_table:
         dd      ext_msg_feature.unknown
         dd      ext_msg_feature.unknown
         dd      ext_msg_feature.unknown
+incompat_feature_report_table_end:
 endg
+
+assert (incompat_feature_report_table_end - incompat_feature_report_table) / 4 = 32
 
 ; mount if it's a valid EXT partition
 ext2_create_partition:
@@ -2468,6 +2471,7 @@ ext_CreateFolder:
 
 self_link   db ".", 0
 parent_link db "..", 0
+
 ;----------------------------------------------------------------
 ext_CreateFile:
         call    extfsWritingInit
