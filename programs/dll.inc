@@ -100,7 +100,6 @@ proc dll.LoadLibrary, lib_path:dword
         pop     edi esi ebx
         ret
   .fail:
-        xor     eax, eax
         pop     edi esi ebx
         ret
 endp
