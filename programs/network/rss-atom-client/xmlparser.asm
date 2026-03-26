@@ -192,7 +192,8 @@ draw_window:
         push    edx
 rept 4 counter
 {
-        mov     ecx, (counter-1)*8
+        mov     eax, [esp+4]
+        mov     ecx, (counter-1)*sizeof.AXAttribute
         call    extract_text
         jz      .skip#counter
         if counter > 1
