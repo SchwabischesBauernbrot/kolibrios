@@ -9,9 +9,24 @@ dd      MEM
 dd      STACKTOP
 dd      0, 0
 
+include "../../proc32.inc"
 include "../../macros.inc"
 include "../../KOSfuncs.inc"
-include "./asm-xml.asm"
+include "../../dll.inc"
+include "../../encoding.inc"
+include "asm-xml.inc"
+
+
+@IMPORT:
+        library asmXml, "xml.obj"
+        import asmXml,  initializeParser,       'ax_initializeParser',      \
+                        releaseParser,          'ax_releaseParser',         \
+                        parse,                  'ax_parse',                 \
+                        initializeClassParser,  'ax_initializeClassParser', \
+                        releaseClassParser,     'ax_releaseClassParser',    \
+                        classFromElement,       'ax_classFromElement',      \
+                        classFromString,        'ax_classFromString'
+
 
 TITLE        =  0
 LINK         =  8
@@ -26,78 +41,75 @@ START:
 
         ; load rss feed file
         mcall   SF_FILE, xml_file_info
-        cmp     eax, 0
-        jne     .xml_error
+        test    eax, eax
+        jnz     .xml_error
         mov     ecx, [file_info_buffer + 32]
         mov     [xml_bytes], ecx
         inc     ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
-        cmp     eax, 0
-        je      .mem_error
+        test    eax, eax
+        jz      .mem_error
         mov     [xml_ptr], eax
 
         mcall   SF_FILE, xml_file
-        cmp     eax, 0
-        jne     .xml_error
+        test    eax, eax
+        jnz     .xml_error
         cmp     ebx, [xml_bytes]
-        jne     .xml_error
+        jnz     .xml_error
         mov     ecx, [xml_ptr]
         mov     byte [ecx + ebx], 0
 
         ; load rss schema
         mcall   SF_FILE, rss_schema_info
-        cmp     eax, 0
-        jne     .schema_error
+        test    eax, eax
+        jnz     .schema_error
         mov     ecx, [schema_info_buffer + 32]
         mov     [schema_bytes], ecx
         inc     ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
-        cmp     eax, 0
-        je      .mem_error
+        test    eax, eax
+        jz      .mem_error
         mov     [schema_ptr], eax
         mcall   SF_FILE, rss_schema
-        cmp     eax, 0
-        jne     .schema_error
+        test    eax, eax
+        jnz     .schema_error
         cmp     ebx, [schema_bytes]
-        jne     .schema_error
+        jnz     .schema_error
         cmp     ecx, [schema_ptr]
         mov     byte [ecx + ebx], 0
 
-        ; initialize asm-xml
-        mov     eax, mem_alloc
-        mov     ebx, mem_free
-        call    initialize
+        stdcall dll.Load, @IMPORT
+        test    eax, eax
+        jnz     .lib_error
 
         ; build custom rss schema
-        mov     ebp, class_context
-        call    initializeClassParser
+        cinvoke initializeClassParser, classContext
+        test    eax, eax
         jnz     .parse_error
 
-        mov     ebp, class_context
-        mov     esi, [schema_ptr]
-        call    classFromString
-        jnz     .parse_error
-        mov     eax, [class_context + CreateClassContext.rootClass]
+        cinvoke classFromString, [schema_ptr], classContext
+        test    eax, eax
+        jz     .parse_error
+        mov     eax, [classContext + AXClassContext.rootClass]
         mov     [schema_class], eax
 
         ; parse
-        mov     ebp, parse_context
-        mov     ecx, 4096
-        call    initializeParser
+        mov     ecx, [xml_bytes]
+        shr     ecx, 1             ; ideal value of the chunk size is 50% of the source XML to process.
+        cinvoke initializeParser, parseContext, ecx
+        test    eax, eax
         jnz     .parse_error
-
-        mov     edx, [schema_class]
-        mov     esi, [xml_ptr]
-        mov     edi, 0
-        mov     ebp, parse_context
-        call    parse
-
-        jnz     .parse_error
+        cinvoke parse, parseContext, [xml_ptr], [schema_class], 0
+        test    eax, eax
+        jz     .parse_error
         mov     [status_text], msg_ok
-
         jmp     event_loop
 
 ;---------------------------------------------------------------------
+
+.lib_error:
+        mov     [status_text], msg_init_lib_err
+        jmp     event_loop
 
 .mem_error:
         mov     [status_text], msg_mem_err
@@ -124,33 +136,9 @@ START:
 ; * edx = pointer to the beginning of the string
 ; * esi = string length
 extract_text:
-        mov     edx, [eax + Element.sizeof + ecx + Attribute.begin]
-        mov     esi, [eax + Element.sizeof + ecx + Attribute.limit]
+        mov     edx, [eax + AXElement.attributes + ecx + AXAttribute.begin]
+        mov     esi, [eax + AXElement.attributes + ecx + AXAttribute.limit]
         sub     esi, edx
-        ret
-
-;---------------------------------------------------------------------
-
-; parameters:
-; * requested size pushed to the stack
-; returned values:
-; * eax = pointer to the allocated block
-; note: follows cdecl because it's what asmXml follows
-mem_alloc:
-        push    ebx
-        mcall   SF_SYS_MISC, SSF_MEM_ALLOC, [esp+8]
-        pop     ebx
-        ret
-
-; parameters:
-; * pointer to the memory block pushed to the stack
-; returned values:
-;  * eax = 1 - success
-;  * eax = 0 - failed
-mem_free:
-        push    ebx
-        mcall   SF_SYS_MISC, SSF_MEM_FREE, [esp+8]
-        pop     ebx
         ret
 
 ;---------------------------------------------------------------------
@@ -171,6 +159,8 @@ button:
         mcall   SF_GET_BUTTON
         cmp     ah, 1
         jne     event_loop
+        cinvoke releaseParser, parseContext
+        cinvoke releaseClassParser, classContext
         mov     ecx, [xml_ptr]
         test    ecx, ecx
         jz      .schema_free
@@ -193,12 +183,12 @@ draw_window:
         jne     .end_draw
 
          ; climb the parsed tree and extract the text
-        mov     eax, [parse_context + ParseContext.root]
-        cmp     eax, 0
+        mov     eax, [parseContext + AXParseContext.root]
+        test    eax, eax
         je      .empty_error
 
-        mov     eax, [eax + Element.firstChild]
-        cmp     eax, 0
+        mov     eax, [eax + AXElement.firstChild]
+        test    eax, eax
         je      .empty_error
 
         xor     dl, dl          ; attribute_printed flag
@@ -239,18 +229,18 @@ draw_window:
 .continue:
         pop     edx
         pop     eax
-        mov     ecx, [eax + Element.firstChild]
-        cmp     ecx, 0
+        mov     ecx, [eax + AXElement.firstChild]
+        test    ecx, ecx
         je      .next_sibling
         mov     eax, ecx
-        cmp     dl, 0           ; if no attribute has been printed
+        test    dl, dl          ; if no attribute has been printed
         je      .extract_loop
         add     bx, 20
         jmp     .extract_loop
 
 .next_sibling:
-        mov     eax, [eax + Element.nextSibling]
-        cmp     eax, 0
+        mov     eax, [eax + AXElement.nextSibling]
+        test    eax, eax
         je      .end_draw
         add     bx, 20
         jmp     .extract_loop
@@ -270,6 +260,7 @@ msg_xml_err        db 'Error: Could not load the xml file', 0
 msg_schema_err     db 'Error: Could not load the schema file', 0
 msg_parse_err      db 'Error: XML Parsing Failed', 0
 msg_empty_err      db 'No Content Found In The RSS Feed', 0
+msg_init_lib_err   db 'Error: asmXml Initialization Failed', 0
 msg_loading        db 'Loading...', 0
 
 status_text             dd      msg_loading
@@ -324,10 +315,10 @@ file_info_buffer:
         rb      40
 schema_info_buffer:
         rb      40
-parse_context:
-        rb      ParseContext.sizeof
-class_context:
-        rb      CreateClassContext.sizeof
+parseContext:
+        rb      sizeof.AXParseContext
+classContext:
+        rb      sizeof.AXClassContext
 
         rb      4096
 STACKTOP:
