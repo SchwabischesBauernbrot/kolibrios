@@ -30,6 +30,7 @@ START:
         jne     .xml_error
         mov     ecx, [file_info_buffer + 32]
         mov     [xml_bytes], ecx
+        inc     ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
         cmp     eax, 0
         je      .mem_error
@@ -38,6 +39,10 @@ START:
         mcall   SF_FILE, xml_file
         cmp     eax, 0
         jne     .xml_error
+        cmp     ebx, [xml_bytes]
+        jne     .xml_error
+        mov     ecx, [xml_ptr]
+        mov     byte [ecx + ebx], 0
 
         ; load rss schema
         mcall   SF_FILE, rss_schema_info
@@ -45,6 +50,7 @@ START:
         jne     .schema_error
         mov     ecx, [schema_info_buffer + 32]
         mov     [schema_bytes], ecx
+        inc     ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
         cmp     eax, 0
         je      .mem_error
@@ -52,6 +58,10 @@ START:
         mcall   SF_FILE, rss_schema
         cmp     eax, 0
         jne     .schema_error
+        cmp     ebx, [schema_bytes]
+        jne     .schema_error
+        cmp     ecx, [schema_ptr]
+        mov     byte [ecx + ebx], 0
 
         ; initialize asm-xml
         mov     eax, mem_alloc
@@ -216,7 +226,7 @@ draw_window:
         cmp     ecx, 0
         je      .next_sibling
         mov     eax, ecx
-        cmp     bx, 60
+        cmp     bx, 60            ; if there's the <channel> but has no attributes
         je      .extract_loop
         add     bx, 20
         jmp     .extract_loop
