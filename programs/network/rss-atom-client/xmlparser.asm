@@ -191,42 +191,49 @@ draw_window:
         cmp     eax, 0
         je      .empty_error
 
+        xor     dl, dl          ; attribute_printed flag
         add     bx, 20
 .extract_loop:
         push    eax
+        push    edx
         mov     ecx, TITLE
         call    extract_text
         jz      .link
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mov     byte [esp], 1   ; set attribute_printed flag
 .link:
-        mov     eax, [esp]
+        mov     eax, [esp+4]
         mov     ecx, LINK
         call    extract_text
         jz      .desc
         add     bx, 10
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mov     byte [esp], 1
 .desc:
-        mov     eax, [esp]
+        mov     eax, [esp+4]
         mov     ecx, DESC
         call    extract_text
         jz      .lang_or_pub
         add     bx, 10
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mov     byte [esp], 1
 .lang_or_pub:
-        mov     eax, [esp]
+        mov     eax, [esp+4]
         mov     ecx, LANG_OR_PUB
         call    extract_text
         jz      .continue
         add     bx, 10
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mov     byte [esp], 1
 
 .continue:
+        pop     edx
         pop     eax
         mov     ecx, [eax + Element.firstChild]
         cmp     ecx, 0
         je      .next_sibling
         mov     eax, ecx
-        cmp     bx, 60            ; if there's the <channel> but has no attributes
+        cmp     dl, 0           ; if no attribute has been printed
         je      .extract_loop
         add     bx, 20
         jmp     .extract_loop
@@ -253,8 +260,9 @@ msg_xml_err        db 'Error: Could not load the xml file', 0
 msg_schema_err     db 'Error: Could not load the schema file', 0
 msg_parse_err      db 'Error: XML Parsing Failed', 0
 msg_empty_err      db 'No Content Found In The RSS Feed', 0
+msg_loading        db 'Loading...', 0
 
-status_text             dd      0
+status_text             dd      msg_loading
 empty_rss               dd      msg_empty_err
 schema_class            dd      0
 
