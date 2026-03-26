@@ -27,12 +27,6 @@ include "asm-xml.inc"
                         classFromElement,       'ax_classFromElement',      \
                         classFromString,        'ax_classFromString'
 
-
-TITLE        =  0
-LINK         =  8
-DESC         =  16
-LANG_OR_PUB  =  24
-
 ;---------------------------------------------------------------------
 
 START:
@@ -196,37 +190,18 @@ draw_window:
 .extract_loop:
         push    eax
         push    edx
-        mov     ecx, TITLE
+rept 4 counter
+{
+        mov     ecx, (counter-1)*8
         call    extract_text
-        jz      .link
+        jz      .skip#counter
+        if counter > 1
+                add   bx, 10
+        end if
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
         mov     byte [esp], 1   ; set attribute_printed flag
-.link:
-        mov     eax, [esp+4]
-        mov     ecx, LINK
-        call    extract_text
-        jz      .desc
-        add     bx, 10
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
-        mov     byte [esp], 1
-.desc:
-        mov     eax, [esp+4]
-        mov     ecx, DESC
-        call    extract_text
-        jz      .lang_or_pub
-        add     bx, 10
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
-        mov     byte [esp], 1
-.lang_or_pub:
-        mov     eax, [esp+4]
-        mov     ecx, LANG_OR_PUB
-        call    extract_text
-        jz      .continue
-        add     bx, 10
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
-        mov     byte [esp], 1
-
-.continue:
+.skip#counter:
+}
         pop     edx
         pop     eax
         mov     ecx, [eax + AXElement.firstChild]
