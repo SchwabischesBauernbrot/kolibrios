@@ -171,6 +171,16 @@ button:
         mcall   SF_GET_BUTTON
         cmp     ah, 1
         jne     event_loop
+        mov     ecx, [xml_ptr]
+        test    ecx, ecx
+        jz      .schema_free
+        mcall   SF_SYS_MISC, SSF_MEM_FREE,
+.schema_free:
+        mov     ecx, [schema_ptr]
+        test    ecx, ecx
+        jz      .terminate
+        mcall   SF_SYS_MISC, SSF_MEM_FREE,
+.terminate:
         mcall   SF_TERMINATE_PROCESS
 
 ;---------------------------------------------------------------------
