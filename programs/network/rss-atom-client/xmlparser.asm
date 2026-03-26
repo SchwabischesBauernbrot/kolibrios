@@ -24,7 +24,7 @@ START:
         mcall   SF_SET_EVENTS_MASK, 5
         mcall   SF_SYS_MISC, SSF_HEAP_INIT
 
-        ; load test.xml
+        ; load rss feed file
         mcall   SF_FILE, xml_file_info
         cmp     eax, 0
         jne     .xml_error
@@ -39,7 +39,7 @@ START:
         cmp     eax, 0
         jne     .xml_error
 
-        ; load schema.xml
+        ; load rss schema
         mcall   SF_FILE, rss_schema_info
         cmp     eax, 0
         jne     .schema_error
@@ -52,7 +52,6 @@ START:
         mcall   SF_FILE, rss_schema
         cmp     eax, 0
         jne     .schema_error
-        mov     [status_text], msg_ok
 
         ; initialize asm-xml
         mov     eax, mem_alloc
@@ -196,7 +195,7 @@ draw_window:
         jz      .desc
         add     bx, 10
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
- .desc:
+.desc:
         mov     eax, [esp]
         mov     ecx, DESC
         call    extract_text
@@ -247,25 +246,6 @@ msg_empty_err      db 'No Content Found In The RSS Feed', 0
 
 status_text             dd      0
 empty_rss               dd      msg_empty_err
-
-channel_title           dd      0
-channel_title_len       dd      0
-channel_link            dd      0
-channel_link_len        dd      0
-channel_desc            dd      0
-channel_desc_len        dd      0
-channel_lang            dd      0
-channel_lang_len        dd      0
-
-item_title              dd      0
-item_title_len          dd      0
-item_link               dd      0
-item_link_len           dd      0
-item_desc               dd      0
-item_desc_len           dd      0
-item_pub                dd      0
-item_pub_len            dd      0
-
 schema_class            dd      0
 
         align   4
