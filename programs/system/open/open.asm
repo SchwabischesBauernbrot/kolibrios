@@ -29,10 +29,10 @@ end if
  ;===============================
 
 if lang eq ru_RU
- title db "Открыть с помощью", 0
- browse_txt db "Обзор...", 0
+ title db "ЭЭЭЭЭЭ Э ЭЭЭЭЭЭЭ", 0
+ browse_txt db "ЭЭЭЭЭ...", 0
  notify_txt db "'Incorrect ", '"', "/sys/settings/assoc.ini", '"', " file' -tE", 0
- checkbox_txt db "Использовать всегда", 0
+ checkbox_txt db "Э?Э?ЭЭЭЭ Э?ЭЭ", 0
 else if lang eq et_EE
  title db "Open with", 0
  browse_txt db "Browse...", 0
@@ -204,13 +204,14 @@ end if
 
  ;; if dialog
     mov     eax, [param_s]
-    mov     [is_openas + 8], eax
     cmpne   [eax], byte '~', @f
     inc     [param_s]
-    mov     eax, [param_s]
-    mov     [is_openas + 8], eax
     jmp     start_dialog
   @@:
+
+;; prepare quoted single argument for child process calls
+    stdcall prepare_single_arg, [param_s], paramarg
+    mov     [is_openas + 8], paramarg
 
  ;; if without '.' - execute
     stdcall string.last_index_of, [param_s], '.', 1
@@ -396,8 +397,8 @@ end if
     jmp     .letter
   @@:
 
-    cmpl    ah, "а", @f
-    cmpg    ah, "я", @f
+    cmpl    ah, "Э", @f
+    cmpg    ah, "Э", @f
     jmp     .letter
   @@:
 
@@ -406,8 +407,8 @@ end if
     jmp     .letter_big
   @@:
 
-    cmpl    ah, "А", @f
-    cmpg    ah, "Я", @f
+    cmpl    ah, "Э", @f
+    cmpg    ah, "Э", @f
     jmp     .letter_big
   @@:
 
@@ -674,6 +675,26 @@ end if
 
  ;----------------------
 
+proc prepare_single_arg uses eax ebx ecx edx esi edi, _src, _dst
+    mov     edi, [_dst]
+    mov     byte [edi], '"'
+    inc     edi
+    mov     esi, [_src]
+  @@:
+    mov     al, [esi]
+    mov     [edi], al
+    inc     esi
+    inc     edi
+    cmpne   al, 0, @b
+    dec     edi
+    mov     byte [edi], '"'
+    inc     edi
+    mov     byte [edi], 0
+    ret
+endp
+
+;----------------------
+
  proc draw_window
     mcall   12, 1
 
@@ -861,9 +882,9 @@ end if
     jmp     .ret
   @@:
 
-    cmpl    bl, "А", @f
-    cmpg    bl, "Я", @f
-    sub     bl, "А" - "а"
+    cmpl    bl, "Э", @f
+    cmpg    bl, "Э", @f
+    sub     bl, "Э" - "Э"
   @@:
 
  .ret:
@@ -1051,6 +1072,7 @@ end if
  param_e rd 1
  param_a rd 1
  param_s rd 1
+paramarg rb 2048
  undefined rb 1
  buffer  rb 2048
  buffer2 rb 2048 ;OD
