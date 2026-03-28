@@ -345,12 +345,12 @@ draw_channel_text:
         or      ecx, 0x40000000
   .no_colors:
 
-; Some non-printable, just skip it
-        inc     edx
-        jmp     .line
+; IRC formatting and other C0 controls (0x01-0x1F except NUL/LF/CR/ETX): keep in
+; the draw pipeline as single-column glyphs; do not drop them.
+        jmp     .printable
 
 ;-------------------------------------------
-; Count characters until 0, 10, 13 or 3 byte
+; Count character width until line full, or NUL/LF/CR/ETX (ETX handled at .line)
 
   .printable:
         push    edx
@@ -362,9 +362,21 @@ draw_channel_text:
         je      .cnt_done
         mov     al, byte[edx]
         cmp     al, 0x20
-        jb      .cnt_done
-
+        jb      .ctrl_width
         inc     edx
+        jmp     .utf8_cont
+  .ctrl_width:
+        test    al, al
+        jz      .cnt_done
+        cmp     al, 10
+        je      .cnt_done
+        cmp     al, 13
+        je      .cnt_done
+        cmp     al, 3
+        je      .cnt_done
+        inc     edx
+        jmp     .next_char
+  .utf8_cont:
         test    al, 10000000b
         jz      .next_char              ; 1 byte wide
 

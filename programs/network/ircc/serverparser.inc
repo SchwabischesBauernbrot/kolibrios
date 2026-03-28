@@ -158,15 +158,10 @@ skip_parameter:
         cmp     al, ':'
         jne     .part1
 
-; Skip all trailing spaces
+; ':' starts the trailing parameter; do not trim spaces after it
   .part3:
-        lodsb
-        cmp     al, ' '
-        je      .part3
-        dec     esi
         ret
 
-; Now, skip all trailing spaces and first semicolon
   .part2:
         lodsb
         cmp     al, ' '

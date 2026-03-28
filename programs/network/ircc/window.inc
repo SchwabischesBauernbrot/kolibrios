@@ -224,13 +224,16 @@ window_open:
         call    window_set_name
 
   .got_it:
+; Spaces may appear between the window name and ':'; spaces after ':' are part
+; of the IRC trailing parameter and must be preserved.
+  .got_delim:
         lodsb
         cmp     al, ' '
-        je      .got_it
+        je      .got_delim
         cmp     al, ':'
-        je      .got_it
+        je      .got_it_done
         dec     esi
-
+  .got_it_done:
         mov     [window_print], ebx
         ret
 
