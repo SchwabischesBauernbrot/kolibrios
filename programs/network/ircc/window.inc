@@ -62,6 +62,12 @@ window_create_textbox:
 
 window_set_name:
 
+  .trim_spaces:
+        cmp     byte[esi], ' '
+        jne     .trim_done
+        inc     esi
+        jmp     .trim_spaces
+  .trim_done:
         lea     edi, [ebx + window.name]
         mov     ecx, MAX_WINDOWNAME_LEN
   .loop:
@@ -155,6 +161,12 @@ window_find:
         mov     eax, MAX_WINDOWS
   .scanloop:
         push    esi
+  .trim_spaces:
+        cmp     byte[esi], ' '
+        jne     .trim_done
+        inc     esi
+        jmp     .trim_spaces
+  .trim_done:
         cmp     [ebx + window.type], WINDOWTYPE_NONE
         je      .try_next
         lea     edi, [ebx + window.name]
@@ -191,10 +203,8 @@ window_find:
 
 window_open:
 
-; Skip heading spaces
+; Skip heading ':' only; leading spaces are preserved in the buffer (matching uses trim in window_find / window_set_name).
         lodsb
-        cmp     al, ' '
-        je      window_open
         cmp     al, ':'
         je      window_open
         dec     esi
@@ -224,15 +234,15 @@ window_open:
         call    window_set_name
 
   .got_it:
-; Spaces may appear between the window name and ':'; spaces after ':' are part
-; of the IRC trailing parameter and must be preserved.
+; Advance to ':' without treating spaces specially (same scan as any char until ':' or end).
+; Bytes after ':' remain the trailing parameter unchanged.
   .got_delim:
         lodsb
-        cmp     al, ' '
-        je      .got_delim
         cmp     al, ':'
         je      .got_it_done
-        dec     esi
+        test    al, al
+        jz      .got_it_done
+        jmp     .got_delim
   .got_it_done:
         mov     [window_print], ebx
         ret

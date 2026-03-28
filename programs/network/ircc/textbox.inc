@@ -33,6 +33,12 @@ text_insert_newlines:                   ; esi = ASCIIZ string
         je      .soft_nl
         cmp     al, 10                  ; it's a newline, continue onto the next line
         je      .newline
+        cmp     al, 2                   ; IRC bold (ignore width)
+        je      .next_byte
+        cmp     al, 3                   ; IRC color marker (ignore width)
+        je      .next_byte
+        cmp     al, 15                  ; IRC format reset (ignore width)
+        je      .next_byte
         and     al, 0xc0                ; Is it a multi byte UTF8 char?
         cmp     al, 0x80
         je      .next_byte
@@ -77,6 +83,12 @@ text_nextline:
         je      .done
         cmp     al, 13
         je      .done
+        cmp     al, 2
+        je      .loop
+        cmp     al, 3
+        je      .loop
+        cmp     al, 15
+        je      .loop
         and     al, 0xc0
         cmp     al, 0x80
         je      .loop           ; This byte is the second, third or fourth byte of a multi-byte UTF8 char
@@ -269,37 +281,6 @@ draw_channel_text:
         or      ecx, 0x30000000
         mov     edx, [edi + window.text_print]  ; start of text to print
 
-; Scan backwards on line for color escape codes
-        mov     esi, edx
-        push    edx
-        std
-  @@:
-        lodsb
-        cmp     al, 0           ; end of text
-        je      @f
-        cmp     al, 10          ; hard newline
-        je      @f
-        cmp     al, 3           ; mIRC escape code
-        jne     @b
-
-        cld
-        lea     edx, [esi+2]
-        call    dec_to_esi
-        jz      @f
-        mov     ecx, [irc_colors + 4*esi]
-        or      ecx, 0x30000000                 ; UTF-8 text
-
-        cmp     byte[edx], ','                  ; background color?
-        jne     @f
-        inc     edx
-        call    dec_to_esi
-        jz      @f
-        mov     edi, [irc_colors + 4*esi]
-        or      ecx, 0x40000000                 ; enable background color
-  @@:
-        cld
-
-        pop     edx
         mov     eax, [textbox_height]           ; max number of lines to draw
   .drawloop:
         cmp     byte[edx], 0
@@ -319,6 +300,12 @@ draw_channel_text:
 
         push    eax
   .line:
+        cmp     byte[edx], 2
+        je      .irc_skip_line
+        cmp     byte[edx], 3
+        je      .irc_skip_line
+        cmp     byte[edx], 15
+        je      .irc_skip_line
         cmp     byte[edx], 0x20
         jae     .printable
         cmp     byte[edx], 0
@@ -328,51 +315,44 @@ draw_channel_text:
         cmp     byte[edx], 10
         je      .newline_hard
 
-        cmp     byte[edx], 3                    ; escape code for mIRC colors
-        jne     .no_colors
-        inc     edx
-        call    dec_to_esi
-        jz      .line
-        mov     ecx, [irc_colors + 4*esi]
-        or      ecx, 0x30000000
-
-        cmp     byte[edx], ','                  ; background color?
-        jne     .line
-        inc     edx
-        call    dec_to_esi
-        jz      .line
-        mov     edi, [irc_colors + 4*esi]
-        or      ecx, 0x40000000
-  .no_colors:
-
-; IRC formatting and other C0 controls (0x01-0x1F except NUL/LF/CR/ETX): keep in
-; the draw pipeline as single-column glyphs; do not drop them.
+; Other C0 controls (0x01-0x1F except NUL/LF/CR and IRC 02/03/0F): keep as single-column glyphs.
         jmp     .printable
 
+  .irc_skip_line:
+        inc     edx
+        jmp     .line
+
 ;-------------------------------------------
-; Count character width until line full, or NUL/LF/CR/ETX (ETX handled at .line)
+; Count character width until line full, or NUL/LF/CR (IRC 02/03/0F: zero width)
 
   .printable:
         push    edx
         xor     esi, esi
         dec     esi
   .next_char:
+        mov     al, byte[edx]
+        cmp     al, 2
+        je      .irc_skip_width
+        cmp     al, 3
+        je      .irc_skip_width
+        cmp     al, 15
+        je      .irc_skip_width
         inc     esi
         cmp     esi, [textbox_width]
         je      .cnt_done
-        mov     al, byte[edx]
         cmp     al, 0x20
         jb      .ctrl_width
         inc     edx
         jmp     .utf8_cont
+  .irc_skip_width:
+        inc     edx
+        jmp     .next_char
   .ctrl_width:
         test    al, al
         jz      .cnt_done
         cmp     al, 10
         je      .cnt_done
         cmp     al, 13
-        je      .cnt_done
-        cmp     al, 3
         je      .cnt_done
         inc     edx
         jmp     .next_char
@@ -417,31 +397,6 @@ draw_channel_text:
         jnz     .drawloop
   .end_of_text:
 
-        ret
-
-
-
-
-dec_to_esi:
-
-        xor     esi, esi
-  .loop:
-        movzx   eax, byte[edx]
-        sub     al, '0'
-        jb      .done
-        cmp     al, 9
-        ja      .done
-        inc     edx
-        lea     esi, [esi*4 + esi]      ; esi * 5
-        lea     esi, [esi*2 + eax]      ; esi * 2 + eax
-        jmp     .loop
-  .done:
-        cmp     esi, 16
-        jae     .fail
-        ret
-
-  .fail:
-        xor     esi, esi
         ret
 
 
