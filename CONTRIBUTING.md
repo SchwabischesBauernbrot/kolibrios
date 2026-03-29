@@ -1,5 +1,7 @@
 # Contributing guide
 
+For more information about the project, visit the [official KolibriOS website](https://kolibrios.org).
+
 ## Type of contributing
 
 There are two main types of contributions accepted to the main KolibriOS repository:
