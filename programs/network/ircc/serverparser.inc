@@ -158,12 +158,8 @@ skip_parameter:
         cmp     al, ':'
         jne     .part1
 
-; Skip all trailing spaces
+; esi already points to first char after ':', preserve leading spaces
   .part3:
-        lodsb
-        cmp     al, ' '
-        je      .part3
-        dec     esi
         ret
 
 ; Now, skip all trailing spaces and first semicolon

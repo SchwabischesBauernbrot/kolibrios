@@ -226,11 +226,11 @@ window_open:
   .got_it:
         lodsb
         cmp     al, ' '
-        je      .got_it
+        je      .got_it                 ; skip spaces before the colon
         cmp     al, ':'
-        je      .got_it
-        dec     esi
-
+        je      .set_window             ; found colon, stop here - preserve leading spaces of message
+        dec     esi                     ; not space or colon, put it back
+  .set_window:
         mov     [window_print], ebx
         ret
 
