@@ -7,8 +7,8 @@ format binary as 'run'
 use32
 org 0x0
 
-include 'macros.inc'
-include 'KOSfuncs.inc'
+include '../../macros.inc'
+include '../../KOSfuncs.inc'
 
     ; --- CONSTANTS ---
 SF_GET_SYSTEM_TIME equ 3
