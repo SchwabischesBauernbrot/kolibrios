@@ -16,6 +16,7 @@ include "../../dll.inc"
 include "../../encoding.inc"
 include "asm-xml.inc"
 
+RSS_ATTR_COUNT equ 4
 
 @IMPORT:
         library asmXml, "xml.obj"
@@ -191,7 +192,7 @@ draw_window:
 .extract_loop:
         push    eax
         push    edx
-rept 4 counter
+rept RSS_ATTR_COUNT counter
 {
         mov     eax, [esp+4]
         mov     ecx, (counter-1)*sizeof.AXAttribute
