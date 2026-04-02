@@ -136,11 +136,14 @@ EXTENTS_USED = 80000h
 TYPE_MASK = 0F000h
 FLAG_FILE = 8000h
 DIRECTORY = 4000h
+FLAG_SYMLINK = 0A000h
 DIR_FLAG_FILE = 1
 DIR_DIRECTORY = 2
+DIR_SYMLINK = 7
 KOS_HIDDEN = 2
 KOS_DIRECTORY = 10h
 READ_ONLY = 1
+SYMLINK_MAX_DEPTH = 8
 
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
@@ -175,6 +178,7 @@ inodeBuffer         INODE
 align3  rb  800h-EXTFS.align3
 ends
 
+symlink_workspace rb 4096 ; TODO: CHANGE
 ; mount if it's a valid EXT partition
 ext2_create_partition:
 ;   in:
@@ -1599,6 +1603,7 @@ findInode:
 ; [ebp+EXTFS.inodeBuffer] = last inode
 ; ecx = parent inode number
 ; CF=1 -> file not found, edi=0 -> error
+        push    SYMLINK_MAX_DEPTH
         push    esi
         lea     esi, [ebp+EXTFS.rootInodeBuffer]
         lea     edi, [ebp+EXTFS.inodeBuffer]
@@ -1614,6 +1619,7 @@ findInode:
         jnz     .next_path_part
         xor     eax, eax
         pop     esi ecx ebx
+        add     esp, 4
         ret
 
 @@:
@@ -1622,6 +1628,7 @@ findInode:
         pop     esi ecx ebx
         xor     edi, edi
         stc
+        add     esp, 4
         ret
 
 .next_path_part:
@@ -1682,11 +1689,15 @@ findInode:
         push    eax
         call    readInode
         jc      .error
+        movzx   eax, [ebx+INODE.accessMode]
+        and     eax, TYPE_MASK
+; check if symlink
+        cmp     eax, FLAG_SYMLINK
+        jz      .resolve_symlink
+
         cmp     byte [esi], 0
         je      .ret
         mov     edx, ebx
-        movzx   eax, [ebx+INODE.accessMode]
-        and     eax, TYPE_MASK
         cmp     eax, DIRECTORY
         jz      .next_path_part
         xor     edi, edi    ; path folder is a file
@@ -1705,7 +1716,77 @@ findInode:
         stc
 .ret:
         pop     esi ecx ebx
+        add     esp, 4
         ret
+
+.resolve_symlink:
+        dec     dword [esp+12]          ; Decrement symlink depth counter
+        jz      .error                  ; Too many symlinks
+
+        cmp     dword [ebx+INODE.fileSize], 60
+        ja      .slow_symlink
+
+.fast_symlink:
+        push    esi
+
+        mov     edi, symlink_workspace
+        lea     esi, [ebx+INODE.blockNumbers]
+        mov     ecx, [ebx+INODE.fileSize]
+        rep movsb
+        ; Recover and add remaining path
+        pop     esi
+        cmp     byte [esi], 0
+        jne     .symlink_copy_remaining
+        mov     byte [edi], 0           ; Null terminate
+        jmp     .symlink_check_type
+
+.symlink_copy_remaining:
+        mov     byte [edi], '/'
+        inc     edi
+@@:
+        lodsb
+        stosb
+        test    al, al
+        jnz     @b
+
+.symlink_check_type:
+        mov     esi, symlink_workspace
+        cmp     byte [esi], '/'
+        jne     .relative_symlink
+; .absolute_symlink:
+        inc     esi                     ; Skip leading '/'
+        mov     dword [esp], ROOT_INODE
+        mov     dword [esp+4], ROOT_INODE
+        ; Copy root inode to working buffer
+        push    esi
+        lea     esi, [ebp+EXTFS.rootInodeBuffer]
+        lea     edi, [ebp+EXTFS.inodeBuffer]
+        movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
+        rep movsb
+        pop     esi
+        lea     edx, [ebp+EXTFS.inodeBuffer]
+        ; Check if path is empty
+        cmp     byte [esi], 0
+        jz      .ret
+        jmp     .next_path_part
+
+.relative_symlink:
+        mov     eax, [esp+4]
+        mov     [esp], eax              ; Current = parent
+
+        lea     ebx, [ebp+EXTFS.inodeBuffer]
+        push    eax                     ; inode number for readInode
+        call    readInode
+        add     esp, 4                  ; clean up pushed arg
+        jc      .error
+
+        mov     edx, ebx
+        jmp     .next_path_part
+
+.slow_symlink:
+        ; TODO: Read symlink target from data blocks
+        ; For now, return error
+        jmp     .error
 
 writeSuperblock:
         push    ebx
