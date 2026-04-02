@@ -97,6 +97,7 @@ START:
         test    eax, eax
         jz     .parse_error
         mov     [status_text], msg_ok
+        mov     [parsed_ok], 1
         jmp     event_loop
 
 ;---------------------------------------------------------------------
@@ -173,7 +174,7 @@ draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_CREATE_WINDOW, <200, 300>, <200, 400>, 0x34EEEEEE, 0x80000000, window_title
         mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [status_text]
-        cmp     [status_text], msg_ok
+        cmp     [parsed_ok], 1
         jne     .end_draw
 
          ; climb the parsed tree and extract the text
@@ -242,6 +243,7 @@ msg_loading        db 'Loading...', 0
 status_text             dd      msg_loading
 empty_rss               dd      msg_empty_err
 schema_class            dd      0
+parsed_ok               db      0
 
         align   4
 rss_schema:
