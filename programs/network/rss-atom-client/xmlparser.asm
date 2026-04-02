@@ -173,7 +173,13 @@ button:
 
 draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
-        mcall   SF_CREATE_WINDOW, <200, 300>, <200, 400>, 0x34EEEEEE, 0x80000000, window_title
+        mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
+        mcall   , SSF_GET_SKIN_HEIGHT
+        mov     ecx, eax
+        add     ecx, WIN.Y shl 16 + WIN.H
+        mov     edx, [win_cols.work]
+        add     edx, 0x34000000
+        mcall   SF_CREATE_WINDOW, <WIN.X, WIN.W>, , , , window_title
         mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [status_text]
         cmp     [parsed_ok], 1
         jne     .end_draw
@@ -203,6 +209,8 @@ rept RSS_ATTR_COUNT counter
         jz      .skip#counter
         if counter > 1
                 add   bx, 10
+                cmp   bx, WIN.H - 20
+                jge     .cleanup_stack
         end if
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
         mov     byte [ebp-8], 1   ; set attribute_printed flag
@@ -217,6 +225,8 @@ rept RSS_ATTR_COUNT counter
         test    dl, dl          ; if no attribute has been printed
         je      .extract_loop
         add     bx, 20
+        cmp     bx, WIN.H - 20
+        jge     .cleanup_stack
         jmp     .extract_loop
 
 .next_sibling:
@@ -224,6 +234,8 @@ rept RSS_ATTR_COUNT counter
         test    eax, eax
         je      .cleanup_stack
         add     bx, 20
+        cmp     bx, WIN.H - 20
+        jge     .cleanup_stack
         jmp     .extract_loop
 
 .cleanup_stack:
@@ -239,6 +251,9 @@ rept RSS_ATTR_COUNT counter
 
 ;---------------------------------------------------------------------
 
+win_cols        system_colors
+WIN             RECT 200,200,300,400
+
 window_title       db 'RSS Feed Parser',0
 msg_ok             db 'XML Parsed Successfully', 0
 msg_mem_err        db 'Error: Memory Allocation Failed', 0
@@ -248,7 +263,6 @@ msg_parse_err      db 'Error: XML Parsing Failed', 0
 msg_empty_err      db 'No Content Found In The RSS Feed', 0
 msg_init_lib_err   db 'Error: asmXml Initialization Failed', 0
 msg_loading        db 'Loading...', 0
-
 status_text             dd      msg_loading
 empty_rss               dd      msg_empty_err
 schema_class            dd      0
