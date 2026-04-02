@@ -189,12 +189,15 @@ draw_window:
 
         xor     dl, dl          ; attribute_printed flag
         add     bx, 20
+        push    ebp
+        mov     ebp, esp
+        sub     esp, 8
 .extract_loop:
-        push    eax
-        push    edx
+        mov     dword [ebp-4], eax
+        mov     dword [ebp-8], edx
 rept RSS_ATTR_COUNT counter
 {
-        mov     eax, [esp+4]
+        mov     eax, [ebp-4]
         mov     ecx, (counter-1)*sizeof.AXAttribute
         call    extract_text
         jz      .skip#counter
@@ -202,11 +205,11 @@ rept RSS_ATTR_COUNT counter
                 add   bx, 10
         end if
         mcall   SF_DRAW_TEXT, , 0x00000000, ,
-        mov     byte [esp], 1   ; set attribute_printed flag
+        mov     byte [ebp-8], 1   ; set attribute_printed flag
 .skip#counter:
 }
-        pop     edx
-        pop     eax
+        mov     eax, [ebp-4]
+        mov     edx, [ebp-8]
         mov     ecx, [eax + AXElement.firstChild]
         test    ecx, ecx
         je      .next_sibling
@@ -219,9 +222,14 @@ rept RSS_ATTR_COUNT counter
 .next_sibling:
         mov     eax, [eax + AXElement.nextSibling]
         test    eax, eax
-        je      .end_draw
+        je      .cleanup_stack
         add     bx, 20
         jmp     .extract_loop
+
+.cleanup_stack:
+        mov     esp, ebp
+        pop     ebp
+        jmp     .end_draw
 
 .empty_error:
         mcall   SF_DRAW_TEXT, <20, 60>, 0x80000000, [empty_rss]
