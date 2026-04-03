@@ -176,9 +176,9 @@ rootInodeBuffer     INODE
 align2  rb  600h-EXTFS.align2
 inodeBuffer         INODE
 align3  rb  800h-EXTFS.align3
+symlink_workspace   rb 4096
 ends
 
-symlink_workspace rb 4096 ; TODO: CHANGE
 ; mount if it's a valid EXT partition
 ext2_create_partition:
 ;   in:
@@ -1720,21 +1720,54 @@ findInode:
         ret
 
 .resolve_symlink:
-        dec     dword [esp+12]          ; Decrement symlink depth counter
+        dec     dword [esp+12]
         jz      .error                  ; Too many symlinks
 
+        push    esi                     ; Save the remaining path
+        mov     edi, symlink_workspace  ; TEMPORARY
+
         cmp     dword [ebx+INODE.fileSize], 60
-        ja      .slow_symlink
+        jbe     .fast_symlink
+
+.slow_symlink:
+        xor     ecx, ecx
+        mov     edx, [ebx+INODE.fileSize] ; Remaining bytes to copy
+
+.read_block_loop:
+        push    ecx edx edi
+        
+        call    extfsGetExtent
+        jc      .error_slow
+        mov     ebx, [ebp+EXTFS.tempBlockBuffer] ; TODO: Does this cause errors in case we're overriding ebx??
+        call    extfsReadBlock
+        jc      .error_slow
+        
+        pop     edi edx ecx
+        
+        ; eax = min(bytesPerBlock, remainingBytes)
+        mov     eax, [ebp+EXTFS.bytesPerBlock]
+        cmp     eax, edx
+        cmova   eax, edx
+
+        push    esi ecx
+        mov     esi, [ebp+EXTFS.tempBlockBuffer]
+        mov     ecx, eax
+        rep movsb
+        pop     ecx esi
+        
+        inc     ecx
+        sub     edx, eax
+        jnz     .read_block_loop        ; If bytes remain, fetch next block
+        jmp     .symlink_merge
 
 .fast_symlink:
-        push    esi
-
-        mov     edi, symlink_workspace
         lea     esi, [ebx+INODE.blockNumbers]
         mov     ecx, [ebx+INODE.fileSize]
         rep movsb
-        ; Recover and add remaining path
-        pop     esi
+
+.symlink_merge:
+        pop     esi                     ; Restore the remaining path
+        
         cmp     byte [esi], 0
         jne     .symlink_copy_remaining
         mov     byte [edi], 0           ; Null terminate
@@ -1753,10 +1786,12 @@ findInode:
         mov     esi, symlink_workspace
         cmp     byte [esi], '/'
         jne     .relative_symlink
+
 ; .absolute_symlink:
         inc     esi                     ; Skip leading '/'
         mov     dword [esp], ROOT_INODE
         mov     dword [esp+4], ROOT_INODE
+        
         ; Copy root inode to working buffer
         push    esi
         lea     esi, [ebp+EXTFS.rootInodeBuffer]
@@ -1764,7 +1799,9 @@ findInode:
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
         rep movsb
         pop     esi
+        
         lea     edx, [ebp+EXTFS.inodeBuffer]
+        
         ; Check if path is empty
         cmp     byte [esi], 0
         jz      .ret
@@ -1783,9 +1820,9 @@ findInode:
         mov     edx, ebx
         jmp     .next_path_part
 
-.slow_symlink:
-        ; TODO: Read symlink target from data blocks
-        ; For now, return error
+.error_slow:
+        add     esp, 12                 ; Clean up pushed ecx/edx/edi from the loop
+        pop     esi                     ; Clean up the 'push esi' from the COMMON SETUP
         jmp     .error
 
 writeSuperblock:
