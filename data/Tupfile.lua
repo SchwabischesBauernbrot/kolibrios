@@ -621,6 +621,7 @@ tup.append_table(extra_files, {
  {"kolibrios/games/codemaster/kolibri_puzzle", VAR_PROGS .. "/games/codemaster/kolibri_puzzle"},
  {"kolibrios/games/megamaze", VAR_PROGS .. "/games/megamaze/megamaze"},
  {"kolibrios/games/invaders", VAR_PROGS .. "/games/invaders/invaders"},
+ {"kolibrios/games/frecell", VAR_PROGS .. "/games/frecell/frecell"},
  {"kolibrios/games/phenix", VAR_PROGS .. "/games/phenix/phenix"},
  {"kolibrios/games/soko/soko", VAR_PROGS .. "/games/soko/SOKO"},
  {"kolibrios/media/img_transform", VAR_PROGS .. "/media/img_transform/img_transform"},
