@@ -41,9 +41,7 @@ proc dll.Load, import_table:dword
         xor     eax, eax
         ret
   .fail_load:
-        add     esp, 4
         mov     eax, ERROR_LIBRARY_NOT_LOAD
-        ret
   .fail_link:
         add     esp, 4
         ret
@@ -118,15 +116,11 @@ proc dll.LoadLibrary, lib_path:dword
         or      eax, eax
         jz      .fail
 
-        push    eax
         mov     edx, [eax]
         cmp     dword[edx], 'lib_'
         jnz     .done
         stdcall dll.Init, [eax + 4]
   .done:
-        pop     eax
-        pop     edi esi ebx
-        ret
   .fail:
         pop     edi esi ebx
         ret
