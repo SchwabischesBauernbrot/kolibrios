@@ -9,3 +9,16 @@ ehthumbs_vista.db
 ._*
 programs/cmm/cmm.code-workspace
 programs/cmm/menu/.gitignore
+
+### Build files ###
+.tup/
+build-*/
+tup.config
+programs/other/kpack/kerpack_linux/*.o
+programs/other/kpack/kerpack_linux/kerpack
+programs/other/kpack/kerpack_linux/kpack
+programs/other/kpack/linux/kpack
+
+### Local scripts ###
+rebuild_and_run.sh
+
