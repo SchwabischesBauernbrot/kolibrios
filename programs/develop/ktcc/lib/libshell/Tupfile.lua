@@ -1,5 +1,11 @@
+if tup.getconfig("NO_TCC") ~= "" then return end
 
-CFLAGS = "-c -I. -I../../libc.obj/include"
+
+HELPERDIR = (tup.getconfig("HELPERDIR") == "") and "../../../../.." or tup.getconfig("HELPERDIR")
+tup.include(HELPERDIR .. "/use_tcc.lua")
+
+
+CFLAGS += "-c -I. -I../../libc.obj/include"
 
 SOURCES = {
     "shell_cls.c",
@@ -14,6 +20,6 @@ SOURCES = {
     "shell_puts.c",
 }
 
-tup.foreach_rule(SOURCES, "kos32-tcc " .. CFLAGS .. " %f", "%B.o")
+compile_tcc(SOURCES)
 
-tup.rule("*.o", "ar -rcs %o %f", "libshell.a")
+tup.rule(OBJS, "ar -rcs %o %f", "libshell.a")

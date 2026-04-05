@@ -1,8 +1,8 @@
 KTCC_TRUNK = tup.getcwd() .. "/develop/ktcc/trunk/"
 
-TCC = "kos32-tcc -B" .. KTCC_TRUNK .. "bin"
+TCC = "kos32-tcc -B" .. tup.getvariantdir() .. "/develop/ktcc/trunk/bin"
 
-CFLAGS = "-I" .. KTCC_TRUNK .. "libc.obj/include "
+CFLAGS = "-I" .. KTCC_TRUNK .. "libc.obj/include -L" .. KTCC_TRUNK .. "bin/lib"
 LFLAGS = ""
 LIBS = ""
 
@@ -26,7 +26,8 @@ function link_tcc(input, output)
     input.extra_inputs = {}
   end
 
-  table.insert(input.extra_inputs, KTCC_TRUNK .. "<tcc_base_libs>")
+  table.insert(input.extra_inputs, KTCC_TRUNK .. "<crt0.o>")
+  table.insert(input.extra_inputs, KTCC_TRUNK .. "<libcryptal.a>")
 
   tup.rule(input,
     TCC .. " " .. CFLAGS .. " " .. LFLAGS .. " " .. "%f -o %o " .. LIBS .. " " .. tup.getconfig("KPACK_CMD"),

@@ -1,5 +1,9 @@
+if tup.getconfig("NO_TCC") ~= "" then return end
 
-CFLAGS = "-c -I. -I../../libc.obj/include"
+HELPERDIR = (tup.getconfig("HELPERDIR") == "") and "../../../../.." or tup.getconfig("HELPERDIR")
+tup.include(HELPERDIR .. "/use_tcc.lua")
+
+CFLAGS += "-c -I. -I../../libc.obj/include"
 
 SOURCES = {
     "aes.c",
@@ -10,9 +14,9 @@ SOURCES = {
     "md5.c",
     "rot-13.c",
     "sha1.c",
-    "sha256.c",    
+    "sha256.c"
 }
 
-tup.foreach_rule(SOURCES, "kos32-tcc " .. CFLAGS .. " %f", "%B.o")
+compile_tcc(SOURCES)
 
-tup.rule("*.o", "ar -rcs %o %f", "libcryptal.a")
+tup.rule(OBJS, "ar -rcs %o %f", "libcryptal.a")
