@@ -17,6 +17,10 @@ include "../../encoding.inc"
 include "asm-xml.inc"
 
 RSS_ATTR_COUNT equ 4
+FONT_WIDTH = 6
+LINE_MARGIN = 5
+RSS_SCHEMA_PATH equ './rss_schema.xml', 0
+RSS_FEED_PATH equ './rss_feed.xml', 0
 
 @IMPORT:
         library asmXml, "xml.obj"
@@ -99,7 +103,7 @@ START:
         jz     .parse_error
         mov     [status_text], msg_ok
         mov     [parsed_ok], 1
-        jmp     event_loop
+        jmp     redraw
 
 ;---------------------------------------------------------------------
 
@@ -122,20 +126,6 @@ START:
 .parse_error:
         mov     [status_text], msg_parse_err
         jmp     event_loop
-
-;---------------------------------------------------------------------
-
-; parameters:
-; * eax = pointer to the xml tag
-; * ecx = attribute offset
-; returned values:
-; * edx = pointer to the beginning of the string
-; * esi = string length
-extract_text:
-        mov     edx, [eax + AXElement.attributes + ecx + AXAttribute.begin]
-        mov     esi, [eax + AXElement.attributes + ecx + AXAttribute.limit]
-        sub     esi, edx
-        ret
 
 ;---------------------------------------------------------------------
 
@@ -174,15 +164,25 @@ button:
 draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
-        mcall   , SSF_GET_SKIN_HEIGHT
+        mcall   , SSF_GET_FONT_SIZE
+        add     eax, LINE_MARGIN
+        mov     dword [line_height], eax
+        mcall   SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
         mov     ecx, eax
         add     ecx, WIN.Y shl 16 + WIN.H
         mov     edx, [win_cols.work]
         add     edx, 0x34000000
         mcall   SF_CREATE_WINDOW, <WIN.X, WIN.W>, , , , window_title
-        mcall   SF_DRAW_TEXT, <20, 40>, 0x80000000, [status_text]
+        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y>, 0x80000000, [status_text]
         cmp     [parsed_ok], 1
         jne     .end_draw
+
+        ; compute max_chars
+        mov     eax, TEXT.W
+        xor     edx, edx
+        mov     ecx, FONT_WIDTH
+        div     ecx
+        mov     [max_chars], eax
 
          ; climb the parsed tree and extract the text
         mov     eax, [parseContext + AXParseContext.root]
@@ -193,66 +193,144 @@ draw_window:
         test    eax, eax
         je      .empty_error
 
-        xor     dl, dl          ; attribute_printed flag
-        add     bx, 20
-        push    ebp
-        mov     ebp, esp
-        sub     esp, 8
-.extract_loop:
-        mov     dword [ebp-4], eax
-        mov     dword [ebp-8], edx
-rept RSS_ATTR_COUNT counter
-{
-        mov     eax, [ebp-4]
-        mov     ecx, (counter-1)*sizeof.AXAttribute
-        call    extract_text
-        jz      .skip#counter
-        if counter > 1
-                add   bx, 10
-                cmp   bx, WIN.H - 20
-                jge     .cleanup_stack
-        end if
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
-        mov     byte [ebp-8], 1   ; set attribute_printed flag
-.skip#counter:
-}
-        mov     eax, [ebp-4]
-        mov     edx, [ebp-8]
+        mov     ecx, [line_height]
+        add     bx, cx
+        call    draw_attribute
+
+.loop:
         mov     ecx, [eax + AXElement.firstChild]
         test    ecx, ecx
         je      .next_sibling
         mov     eax, ecx
-        test    dl, dl          ; if no attribute has been printed
-        je      .extract_loop
-        add     bx, 20
-        cmp     bx, WIN.H - 20
-        jge     .cleanup_stack
-        jmp     .extract_loop
+        jmp     .process_node
 
 .next_sibling:
         mov     eax, [eax + AXElement.nextSibling]
         test    eax, eax
-        je      .cleanup_stack
-        add     bx, 20
-        cmp     bx, WIN.H - 20
-        jge     .cleanup_stack
-        jmp     .extract_loop
+        je      .end_draw
 
-.cleanup_stack:
-        mov     esp, ebp
-        pop     ebp
-        jmp     .end_draw
+.process_node:
+        test    dl, dl          ; if no attribute has been printed
+        je      .skip_spacing
+        mov     ecx, [line_height]
+        add     bx, cx
+        cmp     bx, TEXT.H
+        jge     .end_draw
+.skip_spacing:
+        call    draw_attribute
+        jmp     .loop
 
 .empty_error:
-        mcall   SF_DRAW_TEXT, <20, 60>, 0x80000000, [empty_rss]
+        mov     eax,[line_height]
+        shl     eax, 1
+        add     bx, ax
+        mcall   SF_DRAW_TEXT, , 0x80000000, [empty_rss]
 .end_draw:
         mcall   SF_REDRAW, SSF_END_DRAW
+        ret
+
+;---------------------------------------------------------------------
+; Extracts the memory pointer and length of a specific text
+; attribute from a parsed XML node.
+; parameters:
+; * eax = XML node pointer
+; * ecx = attribute offset
+; returned values:
+; * edx = pointer to the beginning of the string
+; * esi = string length
+; * zf = set if text attribute is empty, clear otherwise
+extract_text:
+        mov     edx, [eax + AXElement.attributes + ecx + AXAttribute.begin]
+        mov     esi, [eax + AXElement.attributes + ecx + AXAttribute.limit]
+        sub     esi, edx
+        ret
+
+;---------------------------------------------------------------------
+; Draws text to the screen with horizontal text-wrapping
+; and vertical bounds checking.
+; parameters:
+; * ebx = X*65536+Y, coordinates in the window
+; * edx = pointer to the beginning of the string
+; * esi = string length
+; returned values:
+; * ebx = coordinates, Y advanced if wrapping occurred
+; Note: edx and esi are consumed during execution
+draw_bounded_text:
+        cmp     esi, [max_chars]
+        jle     .draw
+.draw_max_chars:
+        push    esi
+        mov     esi, [max_chars]
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mov     eax, [line_height]
+        add     bx, ax
+        cmp     bx, TEXT.H
+        jge     .stack_cleanup
+        add     edx, [max_chars]
+        pop     esi
+        sub     esi, [max_chars]
+        cmp     esi, [max_chars]
+        jg      .draw_max_chars
+        jmp     .draw
+
+.stack_cleanup:
+        pop     esi
+        jmp     .end
+.draw:
+        test    esi, esi
+        jz      .end
+        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+.end:
+        ret
+
+;---------------------------------------------------------------------
+; Extracts and draws up to RSS_ATTR_COUNT attributes for a given node.
+; parameters:
+; * eax = XML node pointer
+; * ebx = X*65536+Y, coordinates in the window at which start drawing
+; returned values:
+; * eax = XML node pointer
+; * dl = attribute_printed flag
+; * ebx = X*65536+Y, with Y coordinate updated
+draw_attribute:
+        push    ebp
+        mov     ebp, esp
+        sub     esp, 12
+        mov     dword [ebp-4], eax
+        mov     dword [ebp-8], 0      ; attribute_printed flag
+        mov     dword [ebp-12], 0
+.attr_loop:
+        mov     edi, [ebp-12]
+        cmp     edi, RSS_ATTR_COUNT
+        jge     .end_loop
+
+        mov     eax, [ebp-4]
+        mov     ecx, edi
+        imul    ecx, sizeof.AXAttribute
+        call    extract_text
+        jz      .skip_attr
+
+        mov     eax, [line_height]
+        add     bx, ax
+        cmp     bx, TEXT.H
+        jge     .end_loop
+        call    draw_bounded_text
+        mov     byte [ebp-8], 1   ; set attribute_printed flag
+.skip_attr:
+        inc     dword[ebp-12]
+        jmp     .attr_loop
+.end_loop:
+        mov     eax, [ebp-4]
+        mov     dl, [ebp-8]
+        mov     esp, ebp
+        pop     ebp
         ret
 
 ;---------------------------------------------------------------------
 
 win_cols        system_colors
 WIN             RECT 200,200,300,400
+TEXT            RECT 20,20,260,360
 
 window_title       db 'RSS Feed Parser',0
 msg_ok             db 'XML Parsed Successfully', 0
@@ -263,10 +341,12 @@ msg_parse_err      db 'Error: XML Parsing Failed', 0
 msg_empty_err      db 'No Content Found In The RSS Feed', 0
 msg_init_lib_err   db 'Error: asmXml Initialization Failed', 0
 msg_loading        db 'Loading...', 0
-status_text             dd      msg_loading
-empty_rss               dd      msg_empty_err
-schema_class            dd      0
-parsed_ok               db      0
+status_text        dd      msg_loading
+empty_rss          dd      msg_empty_err
+schema_class       dd      0
+parsed_ok          db      0
+max_chars          dd      0
+line_height        dd      0
 
         align   4
 rss_schema:
@@ -277,7 +357,7 @@ schema_bytes:
         dd      0
 schema_ptr:
         dd      0
-        db      './rss_schema.xml', 0
+        db      RSS_SCHEMA_PATH
 
         align   4
 rss_schema_info:
@@ -286,7 +366,7 @@ rss_schema_info:
         dd      0
         dd      0
         dd      schema_info_buffer
-        db      './rss_schema.xml', 0
+        db      RSS_SCHEMA_PATH
 
         align   4
 xml_file:
@@ -297,7 +377,7 @@ xml_bytes:
         dd      0
 xml_ptr:
         dd      0
-        db      './rss_feed.xml', 0
+        db      RSS_FEED_PATH
 
         align   4
 xml_file_info:
@@ -306,7 +386,7 @@ xml_file_info:
         dd      0
         dd      0
         dd      file_info_buffer
-        db      './rss_feed.xml', 0
+        db      RSS_FEED_PATH
 
 
 I_END:
