@@ -1,4 +1,3 @@
-#include <string.h>
 #include <sys/ksys.h>
 
 char* __reverse(char* str, size_t len)
