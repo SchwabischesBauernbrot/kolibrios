@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #ifndef LONG_BIT
 #define LONG_BIT (CHAR_BIT * sizeof(long))
@@ -73,6 +74,7 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
     const char* q = buffer;
     const char* qq;
     uintmax_t val = 0;
+    double val_d = 0.0;
     int rank = rank_int; /* Default rank */
     unsigned int width = UINT_MAX;
     int base;
@@ -221,6 +223,10 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                     val = (q - buffer);
                     goto set_integer;
 
+                case 'f': /* Float or Double*/
+                    sign = 1;
+                    goto scan_float;
+
                 scan_int:
                     q = skipspace(q);
                     if (!*q) {
@@ -270,6 +276,34 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                             *va_arg(ap, void**) = (void*)(uintptr_t)val;
                             break;
                         }
+                    }
+                    break;
+
+                scan_float:
+                    q = skipspace(q);
+                    if (!*q) {
+                        bail = bail_eof;
+                        break;
+                    }
+                    val_d = strtod(q, (char**)&qq);
+                    if (qq == q) {
+                        bail = bail_err;
+                        break;
+                    }
+                    q = qq;
+                    if (!(flags & FL_SPLAT))
+                        converted++;
+                set_float:
+                    if (!(flags & FL_SPLAT)) {
+                       if(rank > rank_int) {
+                        *va_arg(ap,
+                                double*)
+                                = val_d;
+                       } else {
+                        *va_arg(ap,
+                                float*)
+                                = (float)val_d;
+                       }
                     }
                     break;
 
