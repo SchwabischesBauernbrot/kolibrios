@@ -143,7 +143,8 @@ DIR_SYMLINK = 7
 KOS_HIDDEN = 2
 KOS_DIRECTORY = 10h
 READ_ONLY = 1
-SYMLINK_MAX_DEPTH = 8
+SYMLINK_MAX_DEPTH = 40
+FAST_SYMLINK_MAX_SIZE = 60
 
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
@@ -1616,6 +1617,12 @@ findInode:
         mov     edi, esi
         cmp     [edx+INODE.fileSize], 0
         jz      .not_found
+.skip_root_slashes:
+        cmp     byte [esi], '/'
+        jne     @f
+        inc     esi
+        jmp     .skip_root_slashes
+@@:
         cmp     byte [esi], 0
         jnz     .next_path_part
         xor     eax, eax
@@ -1666,7 +1673,10 @@ findInode:
         je      @f
         cmp     byte [esi], '/'
         jne     @b
+.skip_slashes:
         inc     esi
+        cmp     byte [esi], '/'
+        je      .skip_slashes
 @@:
         pop     edx
 .stop:
@@ -1727,14 +1737,15 @@ findInode:
         je      .setup_extraction       ; First hop - esi in shell memory
 
 .nested_symlink:
-        ; esi points to tail inside symlink_workspace, shift right by fileSize bytes
+; Symlink path is in symlink_workspace. esi points to the remaining path (tail).
+; Shift tail by symlink size to prevent overwriting during insertion.
         push    edi ecx eax
         
         ; Find tail length
         mov     edi, esi
         mov     ecx, -1
         xor     al, al
-        repnz   scasb
+        repnz scasb
         not     ecx                     ; ecx = tail length including null
         
         ; Boundary overflow check
@@ -1752,7 +1763,7 @@ findInode:
         lea     esi, [esi + ecx - 1]
         
         std
-        rep     movsb
+        rep movsb
         cld
 
         lea     esi, [edi + 1]
@@ -1762,9 +1773,10 @@ findInode:
         push    esi                     ; Save the remaining path
         lea     edi, [ebp+EXTFS.symlink_workspace]
 
-        cmp     dword [ebx+INODE.fileSize], 60
+        cmp     [ebx+INODE.fileSize], FAST_SYMLINK_MAX_SIZE
         jbe     .fast_symlink
 
+; The target path is longer than 60 bytes, so it's stored in the file's data blocks.
 .slow_symlink:
         xor     ecx, ecx                  ; Logical block 0 for extfsGetExtent
         mov     edx, [ebx+INODE.fileSize]
@@ -1783,26 +1795,31 @@ findInode:
         
         push    esi 
         mov     esi, [ebp+EXTFS.tempBlockBuffer]
-        mov     ecx, edx                  ; fileSize goes straight into ecx for the copy
+        mov     ecx, edx
         rep movsb
         pop     esi
         
         jmp     .symlink_merge
 
+; The target path is short enough, it's stored in the inode's block numbers.
 .fast_symlink:
         lea     esi, [ebx+INODE.blockNumbers]
         mov     ecx, [ebx+INODE.fileSize]
         rep movsb
 
 .symlink_merge:
-        pop     esi                     ; Restore the remaining path
+        pop     esi                  ; Restore the remaining path
         
         cmp     byte [esi], 0
         jne     .symlink_copy_remaining
         mov     byte [edi], 0
         jmp     .symlink_check_type
 
+; Copy the remaining path to the symlink workspace
 .symlink_copy_remaining:
+; Skip adding '/' if the symlink already ends with it
+        cmp     byte [edi-1], '/'
+        je      @f
         mov     byte [edi], '/'
         inc     edi
 @@:
@@ -1816,6 +1833,7 @@ findInode:
         cmp     byte [esi], '/'
         jne     .relative_symlink
 
+; The target path starts with '/', it is absolute.
         inc     esi
         mov     dword [esp], ROOT_INODE
         mov     dword [esp+4], ROOT_INODE
@@ -1833,6 +1851,7 @@ findInode:
         jz      .ret
         jmp     .next_path_part
 
+; The target path does not start with '/', it is relative to the current directory.
 .relative_symlink:
         mov     eax, [esp+4]
         mov     [esp], eax
