@@ -5,6 +5,19 @@
 ; data/core/structs.inc
 
 
+struct DISPLAY_STATE
+    width           dd ?
+    height          dd ?
+    bpp             dd ?
+    lfb             dd ?
+    pitch           dd ?
+    refresh_rate    dd ?
+    active          dd ?
+    pending_change  dd ?
+    x               dd ?
+    y               dd ?
+ends
+
 struct DISPLAY
     x                   dd ?
     y                   dd ?

@@ -10,7 +10,7 @@ vbox_timer_handle dd 0
 TIMER_DELAY_START equ 10        ; 100ms до первого вызова
 TIMER_INTERVAL    equ 10        ; 100ms между вызовами
 
-; timer_init — Запуск таймера
+; timer_init - Запуск таймера
 proc timer_init
     DEBUGF 2, "[VBoxGuest] [Timer] Initializing...\n"
 
@@ -36,7 +36,7 @@ proc timer_init
     ret
 endp
 
-; timer_stop — Остановка таймера
+; timer_stop - Остановка таймера
 proc timer_stop
     mov eax, [vbox_timer_handle]
     test eax, eax
@@ -50,7 +50,7 @@ proc timer_stop
     ret
 endp
 
-; Callback таймера — вызывает fn_on_tick у всех включенных сервисов
+; Callback таймера - вызывает fn_on_tick у всех включенных сервисов
 proc timer_cb stdcall, userdata:dword
     stdcall dispatcher_tick_all
     ret

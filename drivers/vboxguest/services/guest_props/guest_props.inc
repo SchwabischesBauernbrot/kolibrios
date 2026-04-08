@@ -44,7 +44,7 @@ gp_val_version      db '1.0.0', 0
 gp_key_revision     db '/VirtualBox/GuestAdd/Revision', 0
 gp_val_revision     db '1', 0
 
-; guestprop_init — Инициализация сервиса Guest Properties
+; guestprop_init - Инициализация сервиса Guest Properties
 proc guestprop_init uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [GuestProp] Initializing...\n"
 
@@ -122,7 +122,7 @@ proc guestprop_init uses ebx ecx edx esi edi
     ret
 endp
 
-; guestprop_set_initial_props — Установить стандартные свойства ОС
+; guestprop_set_initial_props - Установить стандартные свойства ОС
 proc guestprop_set_initial_props uses eax
     DEBUGF 2, "[VBoxGuest] [GuestProp] Setting initial properties...\n"
 
@@ -135,7 +135,7 @@ proc guestprop_set_initial_props uses eax
     ret
 endp
 
-; guestprop_set — Установить свойство (SET_PROP_VALUE, fn=4)
+; guestprop_set - Установить свойство (SET_PROP_VALUE, fn=4)
 proc guestprop_set stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:dword
     cmp dword [gp_state.connected], 0
     je .not_connected
@@ -171,10 +171,10 @@ proc guestprop_set stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:d
     DEBUGF 2, "[VBoxGuest] [GuestProp] SET failed: 0x%x\n", eax
     ret
 
-; strlen(esi) → eax
+; strlen(esi) -> eax
 endp
 
-; guestprop_set_with_flags — Установить свойство с флагами (SET_PROP, fn=2)
+; guestprop_set_with_flags - Установить свойство с флагами (SET_PROP, fn=2)
 proc guestprop_set_with_flags stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:dword, flags_ptr:dword
     cmp dword [gp_state.connected], 0
     je .not_connected
@@ -218,7 +218,7 @@ proc hgcm_strlen uses esi, str_ptr:dword
 @@: ret
 endp
 
-; guestprop_disable — Отключение сервиса
+; guestprop_disable - Отключение сервиса
 proc guestprop_disable uses edi
     DEBUGF 2, "[VBoxGuest] [GuestProp] Disabling...\n"
 
@@ -239,7 +239,7 @@ proc guestprop_disable uses edi
     ret
 endp
 
-; guestprop_free_bufs — Освободить буферы Guest Properties
+; guestprop_free_bufs - Освободить буферы Guest Properties
 proc guestprop_free_bufs
     cmp dword [gp_state.enum_buf_ptr], 0
     je @f

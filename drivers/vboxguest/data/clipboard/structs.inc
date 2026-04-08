@@ -31,7 +31,7 @@ ends
 ; Clipboard Structures
 ;
 ; ПРИМЕЧАНИЕ: Старые структуры SHCL_MSG_GET, SHCL_FORMATS_REPORT,
-; SHCL_DATA_READ, SHCL_DATA_WRITE УДАЛЕНЫ — они не нужны.
+; SHCL_DATA_READ, SHCL_DATA_WRITE УДАЛЕНЫ - они не нужны.
 ;
 ; Новый код использует плоский массив HGCM_PARM + hgcm_call32_pagelist,
 ; как в guest_props. Структуры с встроенным HGCM_CALL заголовком

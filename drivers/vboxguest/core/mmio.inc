@@ -33,7 +33,7 @@ proc mmio_map_vmmdev
 endp
 
 
-; mmio_check_version — Проверка версии VMMDev структуры в MMIO
+; mmio_check_version - Проверка версии VMMDev структуры в MMIO
 proc mmio_check_version
 	mov edi, [vbox_device.mmio_virt]
 

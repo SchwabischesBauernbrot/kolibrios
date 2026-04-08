@@ -189,45 +189,6 @@ struct VMMDEV_CHANGE_MEM_BALLOON
     aPhysPage           rd VMMDEV_MEMORY_BALLOON_CHUNK_PAGES
 ends
 
-
-
-; =============================================================================
-; Вспомогательные структуры
-; =============================================================================
-
-; SHFLSTRING - строка с длиной (UTF-8 или UTF-16)
-struct SHFLSTRING
-    size                dw ?        ; Размер буфера в байтах
-    length              dw ?        ; Длина строки в байтах (без null terminator)
-    string              rb 0        ; Начало строки (переменный размер)
-ends
-
-; SHFLFSOBJINFO - информация о файле/директории (92 байта)
-; Источник: include/iprt/types.h — RTFSOBJINFO
-struct SHFLFSOBJINFO
-    size_low            dd ?        ; +0:  cbObject low (int64_t)
-    size_high           dd ?        ; +4:  cbObject high
-    allocated_low       dd ?        ; +8:  cbAllocated low (int64_t)
-    allocated_high      dd ?        ; +12: cbAllocated high
-    access_time_low     dd ?        ; +16: AccessTime low (RTTIMESPEC, nanoseconds)
-    access_time_high    dd ?        ; +20: AccessTime high
-    modification_time_low dd ?      ; +24: ModificationTime low
-    modification_time_high dd ?     ; +28: ModificationTime high
-    change_time_low     dd ?        ; +32: ChangeTime low
-    change_time_high    dd ?        ; +36: ChangeTime high
-    birth_time_low      dd ?        ; +40: BirthTime low
-    birth_time_high     dd ?        ; +44: BirthTime high
-    fMode               dd ?        ; +48: RTFMODE (тип+права: 0x4000=dir, 0x8000=file)
-    attr_reserved       rb 40       ; +52: остаток RTFSOBJATTR (enmAdditional + union)
-ends ; = 48 + 4 + 40 = 92 байт
-
-; SHFLMAPPING - информация о mapping (для QUERY_MAPPINGS)
-struct SHFLMAPPING
-    flags               dd ?        ; Флаги
-    root                dd ?        ; Root handle
-    ; После этого идет SHFLSTRING с именем
-ends
-
 ; =============================================================================
 ; Internal Driver Structures
 ; =============================================================================
@@ -281,17 +242,4 @@ ends
 struct VBOXGUEST_BITUSAGE_TRACKER
     acPerBitUsage       rd 32       ; счетчики использования битов (0..31)
     fMask               dd ?        ; итоговая маска
-ends
-
-struct DISPLAY_STATE
-    width           dd ?
-    height          dd ?
-    bpp             dd ?
-    lfb             dd ?
-    pitch           dd ?
-    refresh_rate    dd ?
-    active          dd ?
-    pending_change  dd ?
-    x               dd ?
-    y               dd ?
 ends

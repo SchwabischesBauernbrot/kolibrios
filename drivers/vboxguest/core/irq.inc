@@ -7,7 +7,7 @@
 align 4
 vbox_irq_count      dd 0
 
-; vbox_irq_handler — Top-half обработчик IRQ
+; vbox_irq_handler - Top-half обработчик IRQ
 proc vbox_irq_handler stdcall
     push ebx edx
 
@@ -47,7 +47,7 @@ proc vbox_irq_handler stdcall
     ret
 endp
 
-; hgcm_irq_dispatch — Разбудить все HGCM-треды из IRQ контекста
+; hgcm_irq_dispatch - Разбудить все HGCM-треды из IRQ контекста
 proc hgcm_irq_dispatch
     push eax ebx ecx edx esi edi
 
@@ -80,7 +80,7 @@ proc hgcm_irq_dispatch
     ret
 endp
 
-; vmmdev_irq_install — Установить обработчик IRQ
+; vmmdev_irq_install - Установить обработчик IRQ
 proc vmmdev_irq_install
     mov eax, [vbox_device.irq]
     test eax, eax

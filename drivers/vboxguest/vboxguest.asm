@@ -6,7 +6,7 @@
 ; Автор      : lex_coder(lex_coder@mail.ru), Алексей Михайлов
 ;              При моральной поддержке сообщества KolibriOS
 ;
-; cp /usbhd0/1/vboxguest/vboxguest /sys/Drivers/vboxguest.sys
+; cp /usbhd0/1/kolibrios/drivers/vboxguest/vboxguest /sys/Drivers/vboxguest.sys
 ; loaddrv vboxguest
 ;
 ; =============================================================================
@@ -15,12 +15,12 @@ entry START
 
 section '.flat' code readable writable executable
 
-include '/usbhd0/1/ksrc_n/DRIVERS/proc32.inc'
-include '/usbhd0/1/ksrc_n/DRIVERS/struct.inc'
-include '/usbhd0/1/ksrc_n/DRIVERS/macros.inc'
-include '/usbhd0/1/ksrc_n/DRIVERS/peimport.inc'
-include '/usbhd0/1/ksrc_n/DRIVERS/fdo.inc'
-include '/usbhd0/1/ksrc_n/DRIVERS/pci.inc'
+include '../proc32.inc'
+include '../struct.inc'
+include '../macros.inc'
+include '../peimport.inc'
+include '../fdo.inc'
+include '../pci.inc'
 
 include 'config.inc'
 include 'common/common.inc'

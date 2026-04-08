@@ -33,7 +33,7 @@ proc sys_shutdown
     call vmmdev_update_capabilities
     DEBUGF 2, "[VBoxGuest] Capabilities cleared\n"
 
-    ; 5. Освободить пакеты (ПОСЛЕ IRQ detach — ISR больше не пишет в них)
+    ; 5. Освободить пакеты (ПОСЛЕ IRQ detach - ISR больше не пишет в них)
     call hgcm_free_packets
     DEBUGF 2, "[VBoxGuest] HGCM packets freed\n"
 

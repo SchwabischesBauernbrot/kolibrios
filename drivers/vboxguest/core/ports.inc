@@ -5,10 +5,10 @@
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; vmmdev_send_request — отправка физического адреса VMMDev-запроса в I/O порт
+; vmmdev_send_request - отправка физического адреса VMMDev-запроса в I/O порт
 ;
-; Вход : phys_addr — физ. адрес VMMDev-пакета
-; Выход: —
+; Вход : phys_addr - физ. адрес VMMDev-пакета
+; Выход: -
 ; -----------------------------------------------------------------------------
 proc vmmdev_send_request uses edx, phys_addr:dword
     mov eax, [phys_addr]
@@ -26,7 +26,7 @@ proc vmmdev_send_request uses edx, phys_addr:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; ports_init — проверка, что порт задан
+; ports_init - проверка, что порт задан
 ;
 ; Выход: eax = 0 успех / VERR_INVALID_PARAMETER
 ; -----------------------------------------------------------------------------
@@ -38,16 +38,6 @@ proc ports_init
     ret
 .bad:
     mov eax, VERR_INVALID_PARAMETER
-    ret
-endp
-
-; ports_read_fast_events — прочитать pending mask через FAST порт
-;
-; Выход: eax = маска событий
-proc ports_read_fast_events uses edx
-    mov dx, [vbox_device.port]
-    add dx, VMMDEV_PORT_OFF_REQUEST_FAST
-    in  eax, dx
     ret
 endp
 

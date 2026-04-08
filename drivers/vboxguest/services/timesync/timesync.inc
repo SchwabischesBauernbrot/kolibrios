@@ -6,7 +6,7 @@
 ; VBox возвращает 64-bit миллисекунды с Unix epoch (1970-01-01).
 ; Драйвер пишет время напрямую в CMOS RTC (порты 0x70/0x71).
 ; int 0x40 нельзя из kernel-mode: обработчик syscall предполагает ring 3
-; (переключение стеков user→kernel), из ring 0 это разрушает стек.
+; (переключение стеков user->kernel), из ring 0 это разрушает стек.
 ; =============================================================================
 
 svc_timesync_name db "TIMESYNC", 0
@@ -32,7 +32,7 @@ timesync_time_phys  dd 0
 CMOS_ADDR   equ 0x70
 CMOS_DATA   equ 0x71
 
-; timesync_init — Инициализация
+; timesync_init - Инициализация
 proc timesync_init
     DEBUGF 2, "[VBoxGuest] [TimeSync] Initializing...\n"
 
@@ -52,7 +52,7 @@ proc timesync_init
     ret
 endp
 
-; timesync_tick — Проверка интервала и синхронизация
+; timesync_tick - Проверка интервала и синхронизация
 proc timesync_tick
     cmp dword [vbox_timesync_enabled], 0
     je .done
@@ -67,7 +67,7 @@ proc timesync_tick
     ret
 endp
 
-; timesync_do_sync — Получить время хоста и записать в CMOS RTC
+; timesync_do_sync - Получить время хоста и записать в CMOS RTC
 proc timesync_do_sync uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [TimeSync] Syncing...\n"
 
@@ -95,7 +95,7 @@ proc timesync_do_sync uses ebx ecx edx esi edi
     or ecx, edx
     jz .bad_time
 
-    ; edx:eax / 1000 → eax = unix seconds
+    ; edx:eax / 1000 -> eax = unix seconds
     mov ecx, 1000
     div ecx
 
@@ -118,7 +118,7 @@ proc timesync_do_sync uses ebx ecx edx esi edi
     ret
 endp
 
-; timesync_set_cmos — Вычисляет дату/время и записывает в CMOS RTC
+; timesync_set_cmos - Вычисляет дату/время и записывает в CMOS RTC
 proc timesync_set_cmos uses ebx ecx edx esi edi
     locals
         ts_sec      dd ?
@@ -130,7 +130,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
         ts_dow      dd ?
     endl
 
-    ; ── Разложить на дни и время дня ──
+    ; -- Разложить на дни и время дня --
     xor edx, edx
     mov ecx, 86400
     div ecx
@@ -151,7 +151,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov [ts_min], eax
     mov [ts_sec], edx
 
-    ; ── День недели: (days + 3) % 7 + 1 ──
+    ; -- День недели: (days + 3) % 7 + 1 --
     lea eax, [esi + 3]
     xor edx, edx
     mov ecx, 7
@@ -159,8 +159,8 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     inc edx
     mov [ts_dow], edx
 
-    ; ── civil_from_days (Howard Hinnant) ──
-    ; eax = days → дата
+    ; -- civil_from_days (Howard Hinnant) --
+    ; eax = days -> дата
     mov eax, esi
     call .civil_from_days
     mov [ts_day], eax
@@ -170,10 +170,10 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [TimeSync] Date: %d-%d-%d %d:%d:%d DoW=%d\n", \
         [ts_year], [ts_month], [ts_day], [ts_hour], [ts_min], [ts_sec], [ts_dow]
 
-    ; ── Ждать окончания обновления RTC ──
+    ; -- Ждать окончания обновления RTC --
     call .cmos_wait
 
-    ; ── Запретить обновления (SET bit в Status B) ──
+    ; -- Запретить обновления (SET bit в Status B) --
     mov al, 0x0B
     out CMOS_ADDR, al
     in al, CMOS_DATA
@@ -184,7 +184,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     pop eax
     out CMOS_DATA, al
 
-    ; ── Записать все поля (BCD) ──
+    ; -- Записать все поля (BCD) --
     mov eax, [ts_sec]
     call .to_bcd
     mov ah, al
@@ -239,7 +239,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov al, 0x32                    ; century register
     call .cmos_wr
 
-    ; ── Разрешить обновления ──
+    ; -- Разрешить обновления --
     mov al, 0x0B
     out CMOS_ADDR, al
     in al, CMOS_DATA
@@ -252,7 +252,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
 
     ret
 
-; ── Helpers ──
+; -- Helpers --
 
 .cmos_wr:
     ; al = register, ah = value
@@ -277,7 +277,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     ret
 
 .to_bcd:
-    ; eax (0-99) → eax BCD
+    ; eax (0-99) -> eax BCD
     push ecx edx
     and eax, 0xFF
     xor edx, edx
@@ -288,7 +288,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     pop edx ecx
     ret
 
-; .civil_from_days — Howard Hinnant algorithm
+; .civil_from_days - Howard Hinnant algorithm
 .civil_from_days:
     ; z = days + 719468
     add eax, 719468
@@ -298,7 +298,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov ecx, 146097
     div ecx
     mov esi, eax                    ; era
-    ; doe = z - era * 146097  (но z уже потерян → используем edx = remainder)
+    ; doe = z - era * 146097  (но z уже потерян -> используем edx = remainder)
     mov ecx, edx                    ; ecx = doe
 
     ; yoe = (doe - doe/1460 + doe/36524 - doe/146096) / 365
@@ -420,7 +420,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
 .month_done2:
     ; edi = month, ecx = day
 
-    ; if month <= 2 → year++
+    ; if month <= 2 -> year++
     pop eax                         ; year
     cmp edi, 2
     ja .year_ok2
@@ -432,7 +432,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     ret
 endp
 
-; timesync_disable — Выключить timesync
+; timesync_disable - Выключить timesync
 proc timesync_disable
     DEBUGF 2, "[VBoxGuest] [TimeSync] Disabling...\n"
     mov dword [vbox_timesync_enabled], 0

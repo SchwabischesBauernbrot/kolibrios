@@ -14,9 +14,9 @@ dispatcher_active_events dd 0       ; OR всех event_mask включенны�
 dispatcher_active_caps   dd 0       ; OR всех caps_mask включенных сервисов
 
 
-; dispatcher_find_by_id — Найти сервис по ID
+; dispatcher_find_by_id - Найти сервис по ID
 ;
-; Вход : svc_id — числовой идентификатор сервиса
+; Вход : svc_id - числовой идентификатор сервиса
 ; Выход: eax = SERVICE_ENTRY* или 0 если не найден
 proc dispatcher_find_by_id stdcall uses ecx esi, svc_id:dword
     mov ecx, [services_count]
@@ -144,7 +144,7 @@ proc dispatcher_disable_entry stdcall uses ebx esi, entry_ptr:dword
     ret
 endp
 
-; dispatcher_disable_all — Выключить все сервисы
+; dispatcher_disable_all - Выключить все сервисы
 proc dispatcher_disable_all uses ecx esi
     DEBUGF 2, "[VBoxGuest] [Dispatcher] Disabling all services\n"
 

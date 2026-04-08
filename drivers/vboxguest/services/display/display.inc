@@ -4,8 +4,8 @@
 ; Файл        : services/display/display.inc
 ;
 ; Логика задержки (паттерн heartbeat):
-;   Event → запомнить время, поставить флаг pending
-;   Tick  → если pending и прошло 2 секунды → display_change
+;   Event -> запомнить время, поставить флаг pending
+;   Tick  -> если pending и прошло 2 секунды -> display_change
 ;   Каждое новое событие сбрасывает таймер (debounce)
 ; =============================================================================
 
@@ -49,7 +49,7 @@ macro bga_set_mode w, h, bpp {
     bga_write VBE_DISPI_INDEX_ENABLE, VBE_DISPI_ENABLED or VBE_DISPI_LFB_ENABLED
 }
 
-; vmmdev_display_init — Инициализация подсистемы дисплея
+; vmmdev_display_init - Инициализация подсистемы дисплея
 proc vmmdev_display_init
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Initializing...\n"
 
@@ -76,7 +76,7 @@ proc vmmdev_display_init
     ret
 endp
 
-; display_handle_event — Обработка события (из IRQ)
+; display_handle_event - Обработка события (из IRQ)
 proc display_handle_event
     test eax, VMMDEV_EVENT_DISPLAY_CHANGE_REQUEST
     jz .done
@@ -96,7 +96,7 @@ proc display_handle_event
     ret
 endp
 
-; display_tick — Вызывается периодически из timer tick
+; display_tick - Вызывается периодически из timer tick
 proc display_tick
     cmp dword [vbox_display_pending], 0
     je .done
@@ -107,7 +107,7 @@ proc display_tick
     jb .done
 
     ; Сбросить флаг ДО обработки (новое событие во время display_change
-    ; не потеряется — оно поставит pending заново)
+    ; не потеряется - оно поставит pending заново)
     mov dword [vbox_display_pending], 0
 
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Delay elapsed, applying...\n"
@@ -117,7 +117,7 @@ proc display_tick
     ret
 endp
 
-; display_change — Запросить и применить новое разрешение
+; display_change - Запросить и применить новое разрешение
 proc display_change uses ebx ecx edx esi edi
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] display_change\n"
 
@@ -193,7 +193,7 @@ proc display_change uses ebx ecx edx esi edi
     ret
 endp
 
-; display_disable — Отключить подсистему дисплея
+; display_disable - Отключить подсистему дисплея
 proc display_disable
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Disabling...\n"
     mov dword [vbox_display_enabled], 0

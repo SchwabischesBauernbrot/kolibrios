@@ -1,11 +1,16 @@
-; VBoxCtrl - утилита для управления драйвером VBoxGuest.
+; =============================================================================
+; Модуль      : VBoxCtrl
+; Назначение  : Утилита для управления драйвером VBoxGuest.
+; Файл        : vboxctrl/vboxctrl.asm
+;
 ; Показывает версию, список сервисов и синхронизирует буфер обмена
 ; между хостом и гостем (KolibriOS)
 ;
 ; Окно опрашивает драйвер раз в секунду этого хватает.
 ; Clipboard гоняется в обе стороны автоматически, раз в секунду.
 ;
-; ; Слоты не показатель, что текст обновился, разные программы по разному работают
+; Слоты не показатель, что текст обновился, разные программы по разному работают
+; =============================================================================
 
 format  binary as ""
 use32
@@ -22,11 +27,11 @@ org     0
 __DEBUG__        = 1
 __DEBUG_LEVEL__  = 1
 
-include '../../../PROGRAMS/macros.inc'
-include '../../../PROGRAMS/KOSfuncs.inc'
-include '../../../PROGRAMS/proc32.inc'
-include '../../../PROGRAMS/debug-fdo.inc'
-include '../../../PROGRAMS/dll.inc'
+include '../../macros.inc'
+include '../../KOSfuncs.inc'
+include '../../proc32.inc'
+include '../../debug-fdo.inc'
+include '../../dll.inc'
 
 ; IOCTL-коды драйвера
 IOCTL_GET_VERSION    = 0
@@ -212,7 +217,7 @@ draw_window:
         cmp     byte [driver_loaded], 1
         je      .draw_normal
 
-        ; Драйвер не загрузился — показываем ошибку и выходим
+        ; Драйвер не загрузился - показываем ошибку и выходим
         mcall   4, <10, 30>, 0x90FF0000, str_no_driver
         jmp     .draw_end
 
@@ -287,7 +292,7 @@ draw_window:
         cmp     dword [eax + SVC_ENABLED], 0
         je      .svc_btn_en
 
-        ; сервис включён — кнопка "Disable" (красноватая)
+        ; сервис включён - кнопка "Disable" (красноватая)
         mcall   8, , , , COLOR_DISABLED
         mov     ebx, (WINDOW_WIDTH - 108) shl 16
         mov     eax, [tmp_y]
@@ -297,7 +302,7 @@ draw_window:
         jmp     .svc_next
 
 .svc_btn_en:
-        ; сервис выключен — кнопка "Enable" (зеленоватая)
+        ; сервис выключен - кнопка "Enable" (зеленоватая)
         mcall   8, , , , COLOR_ENABLED
         mov     ebx, (WINDOW_WIDTH - 108) shl 16
         mov     eax, [tmp_y]
@@ -363,7 +368,7 @@ draw_window:
         repne   scasb
         jne     .no_lf
 
-        ; нашли LF — печатаем до него (без LF и без CR перед ним)
+        ; нашли LF - печатаем до него (без LF и без CR перед ним)
         mov     eax, edi
         sub     eax, [tmp_ptr]
         mov     [tmp_skip], eax
@@ -378,7 +383,7 @@ draw_window:
         jmp     .print_line
 
 .no_lf:
-        ; LF не нашли — берём всё что есть
+        ; LF не нашли - берём всё что есть
         mov     [tmp_skip], esi
 
 .print_line:
@@ -501,7 +506,7 @@ poll_host_clipboard:
 read_host_clipboard:
         pushad
 
-        ; Начинаем с буфера 64KB. Если не влезло — попробуем больше.
+        ; Начинаем с буфера 64KB. Если не влезло - попробуем больше.
         mov     dword [rhc_bufsize], MAX_CLIP_BUF
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC, 4 + MAX_CLIP_BUF
         test    eax, eax
@@ -520,7 +525,7 @@ read_host_clipboard:
         test    eax, eax
         jz      .rhc_ok
 
-        ; eax=1 означает overflow — нужен буфер побольше
+        ; eax=1 означает overflow - нужен буфер побольше
         cmp     eax, 1
         jne     .free
         mov     esi, [rhc_buf]
@@ -530,7 +535,7 @@ read_host_clipboard:
         cmp     ecx, [rhc_bufsize]
         jbe     .free
 
-        ; ограничиваем 100MB — больше смысла нет
+        ; ограничиваем 100MB - больше смысла нет
         cmp     ecx, 100*1024*1024
         jbe     @f
         mov     ecx, 100*1024*1024
@@ -544,7 +549,7 @@ read_host_clipboard:
         test    eax, eax
         jnz     .rhc_alloc_ok
 
-        ; не хватает памяти — уменьшаем запрос вдвое и пробуем снова
+        ; не хватает памяти - уменьшаем запрос вдвое и пробуем снова
         mov     ecx, [rhc_target_size]
         shr     ecx, 1
         cmp     ecx, 1024*1024              ; ниже 1MB не опускаемся
@@ -739,7 +744,7 @@ guest_to_host_clipboard:
         mov     [gth_data_len], ecx
         DEBUGF 1, "[VBoxCtrl] guest->host: data_len=%u enc=%u\n", ecx, ebx
 
-        ; обновляем превью сразу (без конвертации — cp866 и так читается)
+        ; обновляем превью сразу (без конвертации - cp866 и так читается)
         push    ecx eax
         lea     esi, [eax + 12]
         mov     edi, preview_buf
@@ -761,7 +766,7 @@ guest_to_host_clipboard:
         jz      .alloc_fail
         mov     [gth_u16buf], eax
 
-        ; format tag в начале — нужен для IOCTL_CLIP_WRITE
+        ; format tag в начале - нужен для IOCTL_CLIP_WRITE
         mov     dword [eax], VBOX_SHCL_FMT_UNICODETEXT
         lea     edi, [eax + 4]
 
@@ -832,7 +837,7 @@ guest_to_host_clipboard:
 
 ; --- fingerprint последнего слота clipboard ---
 ; Возвращает: eax = FNV-1a хэш (0 если clipboard пуст или ошибка)
-; Хэшируем total_size + первые 64 байта данных — этого достаточно
+; Хэшируем total_size + первые 64 байта данных - этого достаточно
 ; чтобы отличить разные данные и не гонять clipboard туда-обратно.
 get_clip_fingerprint:
         push    ebx
@@ -917,7 +922,7 @@ iconv_do:
         mov     ebx, edx                        ; запоминаем исходный размер выхода
         mov     ebp, eax                        ; дескриптор
 
-        ; iconv(cd, &in_ptr, &in_left, &out_ptr, &out_left) — stdcall
+        ; iconv(cd, &in_ptr, &in_left, &out_ptr, &out_left) - stdcall
         lea     eax, [ic_out_left]
         push    eax
         lea     eax, [ic_out_ptr]

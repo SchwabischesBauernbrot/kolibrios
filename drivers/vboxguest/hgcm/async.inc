@@ -17,7 +17,6 @@ proc hgcm_wait_async uses ebx ecx edx esi, request_ptr:dword
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Waiting for async completion (timeout=%d iterations)\n", HGCM_TIMEOUT_ITERS
 
 .wait_loop:
-    mfence
     mov eax, [esi + HGCM_HEADER.flags]
 
     test eax, VBOX_HGCM_REQ_DONE
@@ -40,7 +39,6 @@ proc hgcm_wait_async uses ebx ecx edx esi, request_ptr:dword
     jmp .wait_loop
 
 .completed:
-    mfence
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Async request completed\n"
     xor eax, eax
     ret

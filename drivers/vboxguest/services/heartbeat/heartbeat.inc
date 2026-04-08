@@ -30,7 +30,7 @@ vmmdev_heartbeat_s VMMDEV_GUEST_HEARTBEAT \
         VMMDEV_REQ_GUEST_HEARTBEAT, \
         0, 0, 0>
 
-; vmmdev_heartbeat_init — Инициализация heartbeat подсистемы
+; vmmdev_heartbeat_init - Инициализация heartbeat подсистемы
 proc vmmdev_heartbeat_init
     DEBUGF 2, "[VBoxGuest] [Heartbeat] Initializing...\n"
 
@@ -63,7 +63,7 @@ proc vmmdev_heartbeat_init
     ret
 endp
 
-; vmmdev_heartbeat_configure — Запросить настройки heartbeat у хоста и включить мониторинг
+; vmmdev_heartbeat_configure - Запросить настройки heartbeat у хоста и включить мониторинг
 proc vmmdev_heartbeat_configure uses ebx edi
     DEBUGF __DEBUG_HB__, "[VBoxGuest] [Heartbeat] Configuring...\n"
 
@@ -140,7 +140,7 @@ proc vmmdev_heartbeat_configure uses ebx edi
     ret
 endp
 
-; vmmdev_heartbeat_send — Отправить heartbeat хосту
+; vmmdev_heartbeat_send - Отправить heartbeat хосту
 proc vmmdev_heartbeat_send uses ebx edi
     mov edi, [vbox_device.heartbeat_virt]
     mov ebx, [vbox_device.heartbeat_phys]
@@ -198,7 +198,7 @@ proc vmmdev_heartbeat_tick
     ret
 endp
 
-; vmmdev_heartbeat_disable — Отключить heartbeat (при выгрузке драйвера)
+; vmmdev_heartbeat_disable - Отключить heartbeat (при выгрузке драйвера)
 proc vmmdev_heartbeat_disable uses ebx edi
 
     DEBUGF 2, "[VBoxGuest] [Heartbeat] Disabling...\n"

@@ -45,7 +45,7 @@ proc guest_info_2_report uses ebx esi edi
     ; Заполнить версию GA из полученной версии хоста
     mov edi, [vbox_device.host_version_virt]
     test edi, edi
-    jz .send              ; нет данных — отправляем как есть (нули)
+    jz .send              ; нет данных - отправляем как есть (нули)
 
     movzx eax, word [edi + VMMDEV_GET_HOST_VERSION.major]
     mov word  [esi + VMMDEV_REPORT_GUEST_INFO2.guest_info.additions_major], ax

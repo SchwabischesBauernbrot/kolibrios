@@ -4,8 +4,8 @@
 ; Файл        : services/mouse/mouse.inc
 ;
 ; Использует расширенный протокол GetMouseStatusEx (type=223) если хост
-; поддерживает FULL_STATE_PROTOCOL — кнопки и скролл приходят от VMMDev.
-; Если хост не поддерживает — fallback на стандартный протокол + PS/2.
+; поддерживает FULL_STATE_PROTOCOL - кнопки и скролл приходят от VMMDev.
+; Если хост не поддерживает - fallback на стандартный протокол + PS/2.
 ; =============================================================================
 
 svc_mouse_name db "MOUSE", 0
@@ -40,7 +40,7 @@ MOUSE_EXT_OFS_DZ       = sizeof.VMMDEV_REQ_MOUSE_STATUS
 MOUSE_EXT_OFS_DW       = sizeof.VMMDEV_REQ_MOUSE_STATUS + 4
 MOUSE_EXT_OFS_BUTTONS  = sizeof.VMMDEV_REQ_MOUSE_STATUS + 8
 
-; vmmdev_mouse_init — Инициализация подсистемы мыши
+; vmmdev_mouse_init - Инициализация подсистемы мыши
 proc vmmdev_mouse_init
     ; Guard against double initialization (fn_init = fn_enable in REGISTER_SERVICE)
     cmp dword [vbox_mouse_enabled], 1
@@ -71,13 +71,13 @@ proc vmmdev_mouse_init
 
     ; === Расширенный протокол ===
     mov dword [vbox_mouse_use_ext], 1
-    DEBUGF 2, "[VBoxGuest] [Mouse] Host supports FULL_STATE_PROTOCOL — using extended mode\n"
+    DEBUGF 2, "[VBoxGuest] [Mouse] Host supports FULL_STATE_PROTOCOL - using extended mode\n"
 
     call mouse_send_status
     test eax, eax
     jnz .failed
 
-    ; Отключить PS/2 IRQ12 — VMMDev сам сообщает кнопки+скролл.
+    ; Отключить PS/2 IRQ12 - VMMDev сам сообщает кнопки+скролл.
     ; Если PS/2 остаётся активным, SetMouseData(buttons=0) от VMMDev
     ; сбрасывает нажатые кнопки из PS/2 на каждом движении (glitch при drag).
     stdcall i8042_mouse_control, 0
@@ -110,7 +110,7 @@ proc vmmdev_mouse_init
     ret
 endp
 
-; mouse_query_status — Запросить статус у хоста
+; mouse_query_status - Запросить статус у хоста
 proc mouse_query_status
     push ebx edi
 
@@ -153,7 +153,7 @@ proc mouse_query_status
     mov eax, [edi + VMMDEV_REQ_MOUSE_STATUS.pointer_y_pos]
     mov [vbox_mouse_y], eax
 
-    ; === Если extended — сохранить кнопки и скролл ===
+    ; === Если extended - сохранить кнопки и скролл ===
     cmp dword [vbox_mouse_use_ext], 0
     je .no_ext
 
@@ -194,7 +194,7 @@ proc mouse_query_status
     ret
 endp
 
-; mouse_send_status — Отправить guest capabilities хосту
+; mouse_send_status - Отправить guest capabilities хосту
 proc mouse_send_status
     push ebx edi
 
@@ -241,13 +241,13 @@ proc mouse_send_status
     ret
 endp
 
-; mouse_handle_event — Обработка событий мыши (вызывается из IRQ)
+; mouse_handle_event - Обработка событий мыши (вызывается из IRQ)
 proc mouse_handle_event
     push eax
 
     DEBUGF __DEBUG_MOUSE__, "[VBoxGuest] [Mouse] Event: mask=0x%x\n", eax
 
-    ; Любое из двух событий — нужен свежий статус
+    ; Любое из двух событий - нужен свежий статус
     call mouse_query_status
     test eax, eax
     jnz .query_fail
@@ -255,7 +255,7 @@ proc mouse_handle_event
     pop eax
     push eax
 
-    ; Для position changed — обновить координаты в системе
+    ; Для position changed - обновить координаты в системе
     test eax, VMMDEV_EVENT_MOUSE_POSITION_CHANGED
     jz .done
 
@@ -270,7 +270,7 @@ proc mouse_handle_event
     ret
 endp
 
-; mouse_update_system_position — Отправить позицию + кнопки + скролл в KolibriOS
+; mouse_update_system_position - Отправить позицию + кнопки + скролл в KolibriOS
 proc mouse_update_system_position
     push eax ebx ecx edx
 
@@ -298,7 +298,7 @@ proc mouse_update_system_position
     ret
 endp
 
-; mouse_disable — Отключить мышь
+; mouse_disable - Отключить мышь
 proc mouse_disable
     push ebx edi
 
@@ -326,7 +326,7 @@ proc mouse_disable
 endp
 
 
-; i8042_mouse_control — Включить/выключить IRQ12 PS/2 мыши
+; i8042_mouse_control - Включить/выключить IRQ12 PS/2 мыши
 proc i8042_mouse_control stdcall, enable:dword
     call .wait_input
     mov al, 0x20

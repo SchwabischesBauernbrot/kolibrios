@@ -53,7 +53,6 @@ macro REGISTER_SERVICE svc_name, event_mask, caps_mask, fn_init, fn_enable, fn_d
 ;   services_table      - массив SERVICE_ENTRY
 ;   services_table_end  - метка конца
 ;   services_count      - количество сервисов (dd)
-;   SVC_ID_xxx          - константы ID для каждого сервиса
 ; =============================================================================
 macro BUILD_SERVICE_TABLE
 {
@@ -101,14 +100,4 @@ macro __BUILD_ENTRIES__ [entry]
             dd 0             ; hgcm_wakeup_event (заполняется сервисом в runtime)
             dd 0             ; hgcm_wakeup_event_id
         \}
-}
-
-; =============================================================================
-; Макрос для получения ID по имени переменной (опционально)
-; Использование: SVC_ID svc_name_var
-; =============================================================================
-macro SVC_ID name
-{
-    ; Поиск ID в рантайме через dispatcher_find_by_name
-    ; Или использовать константу если известна
 }

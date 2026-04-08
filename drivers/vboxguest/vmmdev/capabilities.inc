@@ -4,7 +4,7 @@
 ; Файл        : vmmdev/capabilities.inc
 ; =============================================================================
 
-; vmmdev_update_capabilities — Обновить caps по runtime-маске из dispatcher
+; vmmdev_update_capabilities - Обновить caps по runtime-маске из dispatcher
 proc vmmdev_update_capabilities
     mov edi, [vbox_device.caps_virt]
     test edi, edi

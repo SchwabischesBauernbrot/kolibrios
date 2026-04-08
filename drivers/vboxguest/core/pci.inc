@@ -7,7 +7,7 @@
 align 4
 pci_device dd ?     ; Указатель на структуру PCI устройства VBox
 
-; vmmdev_probe — Поиск PCI устройства VirtualBox в системе
+; vmmdev_probe - Поиск PCI устройства VirtualBox в системе
 proc vmmdev_probe
     call pci_find_vmmdev
     test eax, eax
@@ -54,7 +54,7 @@ proc pci_find_vmmdev
     ret
 endp
 
-; pci_init_vmmdev_irq — Чтение IRQ линии из PCI конфигурации
+; pci_init_vmmdev_irq - Чтение IRQ линии из PCI конфигурации
 proc pci_init_vmmdev_irq
     mov ebx, [pci_device]
     DEBUGF 2, "[VBoxGuest] [PCI] pci_device=0x%x\n", [pci_device]
@@ -88,7 +88,7 @@ proc pci_init_vmmdev_irq
 
 endp
 
-; pci_init_vmmdev_bar — Чтение BAR0 (I/O) и BAR1 (MMIO) из PCI конфигурации
+; pci_init_vmmdev_bar - Чтение BAR0 (I/O) и BAR1 (MMIO) из PCI конфигурации
 proc pci_init_vmmdev_bar
     mov ebx, [pci_device]
     test ebx, ebx

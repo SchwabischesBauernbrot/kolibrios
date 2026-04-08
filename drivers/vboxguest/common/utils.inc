@@ -3,7 +3,7 @@
 ; Файл: common/utils.inc
 ; =============================================================================
 
-; sf_utf8_to_cp866 — Конвертировать UTF-8 строку в CP866 (кириллица)
+; sf_utf8_to_cp866 - Конвертировать UTF-8 строку в CP866 (кириллица)
 proc sf_utf8_to_cp866 uses ebx ecx edx esi edi, src:dword, dst:dword, src_len:dword
     mov esi, [src]
     mov edi, [dst]

@@ -1,5 +1,5 @@
 ; =============================================================================
-; Seamless Structures — VBox 7.2.6
+; Seamless Structures - VBox 7.2.6
 ; Источник: include/VBox/VMMDev.h
 ; =============================================================================
 
@@ -11,7 +11,7 @@ struct VMMDEV_SEAMLESS_CHANGE_REQUEST
     eventAck    dd ?    ; IN:  VMMDEV_EVENT_SEAMLESS_MODE_CHANGE для ACK
 ends
 
-; RTRECT — прямоугольник (для VideoSetVisibleRegion)
+; RTRECT - прямоугольник (для VideoSetVisibleRegion)
 struct RTRECT
     xLeft       dd ?
     yTop        dd ?
@@ -21,7 +21,7 @@ ends
 
 ; VMMDevVideoSetVisibleRegion (VMMDevReq_VideoSetVisibleRegion = 72)
 ; Переменная длина: header(24) + cRect(4) + Rect[cRect] (16 каждый)
-; Для KolibriOS — один прямоугольник (весь экран)
+; Для KolibriOS - один прямоугольник (весь экран)
 struct VMMDEV_VIDEO_SET_VISIBLE_REGION
     header      VMMDEV_HEADER
     cRect       dd ?            ; Количество прямоугольников

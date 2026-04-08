@@ -21,7 +21,7 @@ macro hgcm_prepare_header req_ptr, req_size, req_type
 }
 
 ; -----------------------------------------------------------------------------
-; hgcm_init_packets — выделить и привязать буферы HGCM (KernelAlloc)
+; hgcm_init_packets - выделить и привязать буферы HGCM (KernelAlloc)
 ;
 ; Выделяем:
 ;   1 страница (4096) для connect + disconnect (помещаются вместе)
@@ -82,7 +82,7 @@ proc hgcm_init_packets uses ebx
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_free_packets — освободить буферы HGCM
+; hgcm_free_packets - освободить буферы HGCM
 ; -----------------------------------------------------------------------------
 proc hgcm_free_packets
     ; Pagelist call buffer
@@ -120,7 +120,7 @@ proc hgcm_init
     ret
 endp
 
-; hgcm_send_request — отправить HGCM request через VMMDev + обработать ASYNC
+; hgcm_send_request - отправить HGCM request через VMMDev + обработать ASYNC
 proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     mov esi, [request_ptr]
     test esi, esi
@@ -145,7 +145,7 @@ proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     cmp eax, VINF_HGCM_ASYNC_EXECUTE
     je .async
 
-    ; если rc < 0 — ошибка транспорта
+    ; если rc < 0 - ошибка транспорта
     test eax, eax
     js .transport_error
 
@@ -195,7 +195,7 @@ proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     ret
 endp
 
-; hgcm_connect — подключение к HGCM сервису
+; hgcm_connect - подключение к HGCM сервису
 proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Connecting to service: %s\n", [service_name]
 
@@ -254,7 +254,7 @@ proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     ret
 endp
 
-; hgcm_disconnect — отключение клиента HGCM
+; hgcm_disconnect - отключение клиента HGCM
 proc hgcm_disconnect uses edi, client_id:dword
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Disconnecting client: 0x%x\n", [client_id]
 

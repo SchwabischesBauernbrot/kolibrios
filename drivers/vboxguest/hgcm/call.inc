@@ -6,7 +6,7 @@
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; hgcm_call32_pagelist — вызов HGCM_CALL32 с auto-pagelist
+; hgcm_call32_pagelist - вызов HGCM_CALL32 с auto-pagelist
 ;
 ; Вход : client_id, function, parms_ptr, parm_count
 ; Выход: eax = 0 успех / VERR_*
@@ -120,7 +120,7 @@ endl
     cmp eax, HGCM_PARM_TYPE_LINADDR
     je .conv_inout
 
-    ; Не LINADDR — пропускаем
+    ; Не LINADDR - пропускаем
     jmp .next_param
 
 .conv_in:
@@ -178,7 +178,7 @@ endl
     mov eax, [conv_flags]
     mov dword [edi + HGCM_PLI_FLAGS], eax
 
-    ; offFirstPage (word) — смещение данных внутри первой страницы
+    ; offFirstPage (word) - смещение данных внутри первой страницы
     mov eax, [conv_off_first]
     mov word [edi + HGCM_PLI_OFF_FIRST_PAGE], ax
 
@@ -313,7 +313,7 @@ endl
     jnz .send_failed
 
     ; =================================================================
-    ; 6. Copyback — только размеры и скалярные параметры
+    ; 6. Copyback - только размеры и скалярные параметры
     ;    Данные OUT/INOUT уже на месте в памяти гостя.
     ; =================================================================
     mov dword [param_idx], 0
@@ -345,13 +345,13 @@ endl
     jmp .cb_next
 
 .cb_32bit:
-    ; 32-bit значение — копируем обратно
+    ; 32-bit значение - копируем обратно
     mov eax, dword [esi + HGCM_PARM.u]
     mov dword [edi + HGCM_PARM.u], eax
     jmp .cb_next
 
 .cb_64bit:
-    ; 64-bit значение — копируем обратно
+    ; 64-bit значение - копируем обратно
     mov eax, dword [esi + HGCM_PARM.u]
     mov dword [edi + HGCM_PARM.u], eax
     mov eax, dword [esi + HGCM_PARM.u + 4]
@@ -384,12 +384,12 @@ endl
     ret
 
 .busy:
-    DEBUGF 2, "[VBoxGuest] [HGCM] [PageList] BUSY — reentrancy blocked\n"
+    DEBUGF 2, "[VBoxGuest] [HGCM] [PageList] BUSY - reentrancy blocked\n"
     mov eax, VERR_TRY_AGAIN
     ret
 
 .send_no_params:
-    ; Без параметров — размер и отправка как в .convert_done
+    ; Без параметров - размер и отправка как в .convert_done
     jmp .convert_done
 
 endp

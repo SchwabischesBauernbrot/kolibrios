@@ -1,5 +1,7 @@
 ; =============================================================================
-; VirtualBox SharedFolder Structures
+; Модуль      : SharedFolder Constants
+; Файл        : data/shared_folder/structs.inc
+; Назначение  : HGCM сервис "SharedFolderSVC" структуры
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
@@ -28,6 +30,40 @@ struct SF_STATE
     fs_pathbuf2_ptr     dd ?    ; vboxsf_fs_pathbuf2
     fs_tmpname_ptr      dd ?    ; vboxsf_fs_tmpname
     fs_small_bufs_ptr   dd ?    ; единый блок мелких FS-буферов (KernelAlloc 4096)
+ends
+
+
+; SHFLSTRING - строка с длиной (UTF-8 или UTF-16)
+struct SHFLSTRING
+    size                dw ?        ; Размер буфера в байтах
+    length              dw ?        ; Длина строки в байтах (без null terminator)
+    string              rb 0        ; Начало строки (переменный размер)
+ends
+
+; SHFLFSOBJINFO - информация о файле/директории (92 байта)
+; Источник: include/iprt/types.h - RTFSOBJINFO
+struct SHFLFSOBJINFO
+    size_low            dd ?        ; +0:  cbObject low (int64_t)
+    size_high           dd ?        ; +4:  cbObject high
+    allocated_low       dd ?        ; +8:  cbAllocated low (int64_t)
+    allocated_high      dd ?        ; +12: cbAllocated high
+    access_time_low     dd ?        ; +16: AccessTime low (RTTIMESPEC, nanoseconds)
+    access_time_high    dd ?        ; +20: AccessTime high
+    modification_time_low dd ?      ; +24: ModificationTime low
+    modification_time_high dd ?     ; +28: ModificationTime high
+    change_time_low     dd ?        ; +32: ChangeTime low
+    change_time_high    dd ?        ; +36: ChangeTime high
+    birth_time_low      dd ?        ; +40: BirthTime low
+    birth_time_high     dd ?        ; +44: BirthTime high
+    fMode               dd ?        ; +48: RTFMODE (тип+права: 0x4000=dir, 0x8000=file)
+    attr_reserved       rb 40       ; +52: остаток RTFSOBJATTR (enmAdditional + union)
+ends ; = 48 + 4 + 40 = 92 байт
+
+; SHFLMAPPING - информация о mapping (для QUERY_MAPPINGS)
+struct SHFLMAPPING
+    flags               dd ?        ; Флаги
+    root                dd ?        ; Root handle
+    ; После этого идет SHFLSTRING с именем
 ends
 
 ; -----------------------------------------------------------------------------
@@ -66,7 +102,7 @@ KPARTITION_OFS_FSUSERFUNCTIONS  = 20    ; PARTITION.FSUserFunctions -> UserFuncs
 KDISK_OFS_USERDATA              = 16    ; DISK.UserData -> void*
 
 ; =============================================================================
-; BDFE (Block Data File Entry) — формат записи в директории KolibriOS
+; BDFE (Block Data File Entry) - формат записи в директории KolibriOS
 ; =============================================================================
 BDFE_SIZE               = 304   ; Размер одной BDFE записи (CP866)
 BDFE_HEADER_SIZE        = 32    ; Размер заголовка ответа ReadFolder

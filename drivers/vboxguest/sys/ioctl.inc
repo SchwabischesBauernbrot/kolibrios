@@ -23,7 +23,7 @@ SVC_INFO_SIZE           equ 24
 SVC_INFO_NAME_LEN       equ 16
 
 ; =============================================================================
-; Service Procedure — IOCTL dispatch
+; Service Procedure - IOCTL dispatch
 ; =============================================================================
 proc service_proc stdcall, ioctl:dword
     mov ebx, [ioctl]
@@ -111,7 +111,7 @@ proc service_proc stdcall, ioctl:dword
 endp
 
 ; =============================================================================
-; ioctl_get_services — Заполнить список сервисов
+; ioctl_get_services - Заполнить список сервисов
 ; =============================================================================
 proc ioctl_get_services stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     mov ebx, [ioctl_ptr]
@@ -141,7 +141,7 @@ proc ioctl_get_services stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     mov [edi], eax
     add edi, 4
 
-    ; rb name[16] — null-padded
+    ; rb name[16] - null-padded
     push ecx esi edi
     mov ecx, SVC_INFO_NAME_LEN
     ; Заполнить нулями

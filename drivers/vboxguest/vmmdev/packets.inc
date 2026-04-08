@@ -16,7 +16,7 @@ vmmdev_version_string db '1.0.0_KolibriOS', 0
 VMMDEV_VERSION_STRING_LEN = $ - vmmdev_version_string
 
 ; =============================================================================
-; vmmdev_init_packets — Выделить страницу и инициализировать все VMMDev пакеты
+; vmmdev_init_packets - Выделить страницу и инициализировать все VMMDev пакеты
 ; =============================================================================
 proc vmmdev_init_packets uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [VMMDev] Init packets (dynamic)\n"
@@ -78,7 +78,7 @@ proc vmmdev_init_packets uses ebx ecx edx esi edi
     ; rc, reserved1, f_requestor уже 0 (обнулено)
     ; payload: версия заполняется из host_version в guest_info_2_report()
     mov dword [edi + VMMDEV_REPORT_GUEST_INFO2.guest_info + VMMDEV_GUEST_INFO2.additions_features], VBOXGSTINFO2_F_REQUESTOR_INFO
-    ; szName[128] — копируем строку версии
+    ; szName[128] - копируем строку версии
     push edi ecx
     lea edi, [edi + VMMDEV_REPORT_GUEST_INFO2.guest_info + VMMDEV_GUEST_INFO2.szName]
     mov esi, vmmdev_version_string
@@ -157,7 +157,7 @@ proc vmmdev_init_packets uses ebx ecx edx esi edi
 endp
 
 ; =============================================================================
-; vmmdev_free_packets — Освободить страницу VMMDev пакетов
+; vmmdev_free_packets - Освободить страницу VMMDev пакетов
 ; =============================================================================
 proc vmmdev_free_packets
     cmp dword [vbox_device.vmmdev_packets_page], 0

@@ -66,5 +66,5 @@ HGCM_PARM.offset_or_addr   equ HGCM_PARM.u+4
 ; };
 
 ; Размер буфера для PageList HGCM вызовов
-; = sizeof.HGCM_CALL(44) + 32*sizeof.HGCM_PARM(12) + 8192 = 8620 → 3 страницы
+; = sizeof.HGCM_CALL(44) + 32*sizeof.HGCM_PARM(12) + 8192 = 8620 -> 3 страницы
 HGCM_PL_BUF_SIZE             equ sizeof.HGCM_CALL + (VMMDEV_MAX_HGCM_PARMS * sizeof.HGCM_PARM) + HGCM_MAX_PAGELIST_TAIL

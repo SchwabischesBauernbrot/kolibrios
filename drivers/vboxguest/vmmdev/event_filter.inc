@@ -4,7 +4,7 @@
 ; Файл        : vmmdev/event_filter.inc
 ; =============================================================================
 
-; vmmdev_update_event_filter — Обновить фильтр по маске из dispatcher
+; vmmdev_update_event_filter - Обновить фильтр по маске из dispatcher
 proc vmmdev_update_event_filter
     mov edi, [vbox_device.filter_virt]
     test edi, edi
