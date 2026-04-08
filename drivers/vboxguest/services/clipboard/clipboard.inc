@@ -1,18 +1,18 @@
 ; =============================================================================
-; Модуль      : VBox Shared Clipboard Service
-; Файл        : services/clipboard/clipboard.inc
+; Module      : VBox Shared Clipboard Service
+; File        : services/clipboard/clipboard.inc
 ;
-; Архитектура : Async state machine + IOCTL ABI
-;   clipboard_init   - HGCM connect + аллокация listener пакета
-;   clipboard_enable - отправка первого MSG_OLD_GET_WAIT (async)
-;   clipboard_on_tick - проверка завершения async запроса + resubmit
+; Architecture: Async state machine + IOCTL ABI
+;   clipboard_init   - HGCM connect + listener packet allocation
+;   clipboard_enable - send first MSG_OLD_GET_WAIT (async)
+;   clipboard_on_tick - check async request completion + resubmit
 ;
-; Данные хоста и гостя передаются через IOCTL (приложение):
-;   CLIP_STATUS (10) - статус (formats, host_new)
-;   CLIP_READ   (11) - чтение данных хоста (HGCM DATA_READ)
-;   CLIP_WRITE  (12) - запись данных гостя (буферизация + HGCM REPORT_FORMATS)
+; Host and guest data transferred via IOCTL (application):
+;   CLIP_STATUS (10) - status (formats, host_new)
+;   CLIP_READ   (11) - read host data (HGCM DATA_READ)
+;   CLIP_WRITE  (12) - write guest data (buffering + HGCM REPORT_FORMATS)
 ;
-; Источник протокола: VBox 7.2.6
+; Protocol source: VBox 7.2.6
 ;   include/VBox/HostServices/VBoxClipboardSvc.h
 ; =============================================================================
 
@@ -24,7 +24,7 @@ sz_clipboard_hgcm_service db 'VBoxSharedClipboard', 0
 align 4
 clip_state CLIPBOARD_STATE
 
-; clipboard_init - Подключиться к HGCM + выделить listener пакет
+; clipboard_init - Connect to HGCM + allocate listener packet
 proc clipboard_init uses ebx
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Initializing...\n"
 
@@ -35,7 +35,7 @@ proc clipboard_init uses ebx
     cmp dword [clip_state.connected], 1
     je .already_connected
 
-    ; --- Подключиться к HGCM ---
+    ; --- Connect to HGCM ---
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Connecting to '%s'...\n", sz_clipboard_hgcm_service
     stdcall hgcm_connect, sz_clipboard_hgcm_service
     test eax, eax
@@ -50,9 +50,9 @@ proc clipboard_init uses ebx
     mov dword [clip_state.has_data], 0
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Connected, client_id=%d\n", eax
 
-    ; --- Выделить listener пакет (или переиспользовать существующий) ---
-    ; При fire-and-forget disconnect пакет не освобождается (хост может
-    ; ещё DMA-писать DONE flag), поэтому переиспользуем при re-enable.
+    ; --- Allocate listener packet (or reuse existing) ---
+    ; On fire-and-forget disconnect, packet is not freed (host may
+    ; still DMA-write DONE flag), so we reuse on re-enable.
     cmp dword [clip_state.listen_pkt_virt], 0
     jne .pkt_ready
 
@@ -93,21 +93,21 @@ proc clipboard_init uses ebx
     ret
 endp
 
-; clipboard_enable - Отправить первый MSG_OLD_GET_WAIT
+; clipboard_enable - Send first MSG_OLD_GET_WAIT
 proc clipboard_enable
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Enabling (async listener)...\n"
 
     cmp dword [clip_state.connected], 0
     jne .connected
 
-    ; После disable HGCM отключен - переподключиться
+    ; After disable HGCM is disconnected - reconnect
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Not connected, re-initializing...\n"
     call clipboard_init
     test eax, eax
     jnz .init_failed
 
 .connected:
-    ; Отправить первый listener запрос
+    ; Send first listener request
     call clipboard_listener_submit
     test eax, eax
     jnz .submit_failed
@@ -126,15 +126,15 @@ proc clipboard_enable
     ret
 endp
 
-; clipboard_on_event - Вызывается из IRQ (dispatcher_dispatch)
-; ПРИМЕЧАНИЕ: IRQ обработка полностью делегирована on_tick,
-; поэтому здесь просто возвращаем (событие уже обработано в tick)
+; clipboard_on_event - Called from IRQ (dispatcher_dispatch)
+; NOTE: IRQ handling is fully delegated to on_tick,
+; so we just return here (event already handled in tick)
 proc clipboard_on_event
     xor eax, eax
     ret
 endp
 
-; clipboard_on_tick - Вызывается из таймера
+; clipboard_on_tick - Called from timer
 proc clipboard_on_tick
     cmp dword [clip_state.connected], 0
     je .done
@@ -147,7 +147,7 @@ proc clipboard_on_tick
     cmp eax, CLIP_LISTEN_SUBMITTED
     je .check
 
-    ; IDLE - отправить новый запрос
+    ; IDLE - send new request
     call clipboard_listener_submit
     jmp .done
 
@@ -158,21 +158,21 @@ proc clipboard_on_tick
     ret
 endp
 
-; clipboard_disable - Остановить listener, disconnect HGCM
+; clipboard_disable - Stop listener, disconnect HGCM
 proc clipboard_disable uses edi
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Disabling...\n"
 
     cmp dword [clip_state.connected], 0
     je .done
 
-    ; Если listener pending - disconnect fire-and-forget (без busy-wait).
-    ; При shutdown VBox не может быстро обработать disconnect из-за pending
-    ; MSG_OLD_GET_WAIT, и hgcm_send_request зависает в hgcm_wait_async
-    ; на ~30-60 сек (HGCM_TIMEOUT_MS = 500000 итераций busy-loop).
+    ; If listener pending - fire-and-forget disconnect (no busy-wait).
+    ; During shutdown VBox cannot quickly process disconnect due to pending
+    ; MSG_OLD_GET_WAIT, and hgcm_send_request hangs in hgcm_wait_async
+    ; for ~30-60 sec (HGCM_TIMEOUT_MS = 500000 busy-loop iterations).
     cmp dword [clip_state.listen_state], CLIP_LISTEN_SUBMITTED
     je .fast_disconnect
 
-    ; Нет pending запроса - обычный disconnect (sync, быстрый)
+    ; No pending request - normal disconnect (sync, fast)
     stdcall hgcm_disconnect, [clip_state.client_id]
     jmp .cleanup
 
@@ -187,15 +187,15 @@ proc clipboard_disable uses edi
     mov eax, [clip_state.client_id]
     mov [edi + HGCM_DISCONNECT.client_id], eax
 
-    ; Отправить через VMMDev напрямую (non-blocking out dx, eax)
-    ; НЕ вызываем hgcm_send_request чтобы избежать hgcm_wait_async
+    ; Send via VMMDev directly (non-blocking out dx, eax)
+    ; Do NOT call hgcm_send_request to avoid hgcm_wait_async
     stdcall vmmdev_send_request, [vbox_device.hgcm_disconnect_phys]
 
 .cleanup:
-    ; НЕ освобождаем listener пакет - хост может ещё DMA-писать DONE flag
-    ; в эту страницу. Пакет будет переиспользован при следующем enable.
+    ; Do NOT free listener packet - host may still DMA-write DONE flag
+    ; to this page. Packet will be reused on next enable.
 
-    ; Освободить буфер guest->host данных
+    ; Free guest->host data buffer
     cmp dword [clip_guest_buf_ptr], 0
     je .no_guest_buf
     invoke KernelFree, [clip_guest_buf_ptr]

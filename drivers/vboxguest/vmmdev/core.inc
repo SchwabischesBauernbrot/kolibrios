@@ -1,10 +1,10 @@
 ; =============================================================================
-; Модуль      : VMMDev Core
-; Назначение  : Базовые операции VMMDev: send_request, init протокола
-; Файл        : vmmdev/core.inc
+; Module      : VMMDev Core
+; Purpose     : Basic VMMDev operations: send_request, protocol init
+; File        : vmmdev/core.inc
 ; =============================================================================
 
-; Базовая настройка протокола VMMDev
+; Basic VMMDev protocol setup
 proc vmmdev_init_protocol
 
     ; GuestInfo
@@ -12,7 +12,7 @@ proc vmmdev_init_protocol
     test eax, eax
     jnz .fail
 
-    ; GuestInfo2 (non-fatal - не все версии VBox поддерживают)
+    ; GuestInfo2 (non-fatal - not all VBox versions support it)
     call guest_info_2_report
     test eax, eax
     jz @f

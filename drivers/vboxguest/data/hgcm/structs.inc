@@ -10,12 +10,12 @@ struct HGCM_HEADER
     header              VMMDEV_HEADER
     flags               dd ?
     result              dd ?
-ends ; 32 байта
+ends ; 32 bytes
 
 struct HGCM_CONNECT
     header              HGCM_HEADER
     location_type       dd ?
-    service_name        rb HGCM_SERVICE_NAME_MAX ; имя сервиса
+    service_name        rb HGCM_SERVICE_NAME_MAX ; service name
     client_id           dd ?
 ends
 
@@ -26,15 +26,15 @@ ends
 
 struct HGCM_CALL
     header              HGCM_HEADER  ; 32
-    client_id           dd ?         ; +4 = 36 // ID клиента
-    function            dd ?         ; +4 = 40 // Номер функции (1=MSG_OLD_GET_WAIT и т.д.)
-    param_count         dd ?         ; +4 = 44 // Количество параметров
-    ; params[0] начинаются с offset 44
-    ; Далее идут параметры: struct vmmdev_hgcm_function_parameter params[parm_count];
+    client_id           dd ?         ; +4 = 36 // Client ID
+    function            dd ?         ; +4 = 40 // Function number (1=MSG_OLD_GET_WAIT etc.)
+    param_count         dd ?         ; +4 = 44 // Parameter count
+    ; params[0] start at offset 44
+    ; Parameters follow: struct vmmdev_hgcm_function_parameter params[parm_count];
 ends
 
 struct HGCM_PARM
-    type  dd ?    ; тип параметра (VMMDevHGCMParmType)
+    type  dd ?    ; parameter type (VMMDevHGCMParmType)
     u     rb 8    ; union { uint32_t value32; RTGCPTR pointer; }
 ends
 
@@ -60,11 +60,11 @@ HGCM_PARM.offset_or_addr   equ HGCM_PARM.u+4
 
 ; struct vmmdev_hgcm_pagelist {
 ;     u32 flags;              // Direction flags (1,2,3)
-;     u16 offFirstPage;       // Смещение в первой странице
-;     u16 cPages;             // Количество страниц
-;     u64 pages[1];           // Массив физических адресов страниц (RTGCPHYS64)
+;     u16 offFirstPage;       // Offset in first page
+;     u16 cPages;             // Page count
+;     u64 pages[1];           // Array of physical page addresses (RTGCPHYS64)
 ; };
 
-; Размер буфера для PageList HGCM вызовов
-; = sizeof.HGCM_CALL(44) + 32*sizeof.HGCM_PARM(12) + 8192 = 8620 -> 3 страницы
+; Buffer size for PageList HGCM calls
+; = sizeof.HGCM_CALL(44) + 32*sizeof.HGCM_PARM(12) + 8192 = 8620 -> 3 pages
 HGCM_PL_BUF_SIZE             equ sizeof.HGCM_CALL + (VMMDEV_MAX_HGCM_PARMS * sizeof.HGCM_PARM) + HGCM_MAX_PAGELIST_TAIL

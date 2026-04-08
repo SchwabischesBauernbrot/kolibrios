@@ -1,27 +1,27 @@
 ; =============================================================================
-; VBoxGuest : Data / VMMDev структуры
-; Назначение: ABI структуры протокола VMMDev (точное соответствие заголовкам VBox)
-; Файл      : data/core/structs.inc
+; VBoxGuest : Data / VMMDev structures
+; Purpose   : VMMDev protocol ABI structures (exact match to VBox headers)
+; File      : data/core/structs.inc
 ; =============================================================================
 
 ; =============================================================================
-; Базовый заголовок запросов VMMDev (VMMDevRequestHeader)
+; Base VMMDev request header (VMMDevRequestHeader)
 ; =============================================================================
 struct VMMDEV_HEADER
-    size            dd ?    ; 0  - размер пакета
-    version         dd ?    ; 4  - версия, = VMMDEV_REQUEST_HEADER_VERSION
-    request_type    dd ?    ; 8  - тип запроса
-    rc              dd ?    ; 12 - код возврата
-    reserved1       dd ?    ; 16 - ВАЖНО! Это поле ДОЛЖНО быть, значение 0
-    f_requestor     dd ?    ; 20 - флаги requestor
-ends ; Размер = 24 БАЙТА
+    size            dd ?    ; 0  - packet size
+    version         dd ?    ; 4  - version, = VMMDEV_REQUEST_HEADER_VERSION
+    request_type    dd ?    ; 8  - request type
+    rc              dd ?    ; 12 - return code
+    reserved1       dd ?    ; 16 - IMPORTANT! This field MUST be present, value 0
+    f_requestor     dd ?    ; 20 - requestor flags
+ends ; Size = 24 BYTES
 
 ; =============================================================================
-; Структура VMMDevMemory v1_04
+; VMMDevMemory structure v1_04
 ; =============================================================================
 struct VMMDEV_MEMORY
-    size             dd ?    ; 0x00 размер области (в байтах)
-    version          dd ?    ; 0x04 версия структуры (u32Version)
+    size             dd ?    ; 0x00 region size (in bytes)
+    version          dd ?    ; 0x04 structure version (u32Version)
     have_events      dd ?
 ;    vb_va_memory     VB_VA_MEMORY
 ends
@@ -36,15 +36,15 @@ struct VB_VA_MEMORY
 ;    index_record_first    dd ?
 ;    index_record_free     dd ?
 ;    fu32_supported_orders dd?
-    ; reserved1        dd ?    ; 0x0C: Зарезервировано
-    ; host_features    dd ?    ; 0x10: Возможности хоста
-    ; guest_features   dd ?    ; 0x14: Возможности гостя
-    ; mouse_features   dd ?    ; 0x18: Возможности мыши
-    ; mouse_pos_x      dd ?    ; 0x1C: Позиция мыши X
-    ; mouse_pos_y      dd ?    ; 0x20: Позиция мыши Y
+    ; reserved1        dd ?    ; 0x0C: Reserved
+    ; host_features    dd ?    ; 0x10: Host capabilities
+    ; guest_features   dd ?    ; 0x14: Guest capabilities
+    ; mouse_features   dd ?    ; 0x18: Mouse capabilities
+    ; mouse_pos_x      dd ?    ; 0x1C: Mouse position X
+    ; mouse_pos_y      dd ?    ; 0x20: Mouse position Y
 ends
 ; =============================================================================
-; Запрос: Version Request
+; Request: Version Request
 ; =============================================================================
 struct VMMDEV_GET_HOST_VERSION
     header     VMMDEV_HEADER
@@ -56,7 +56,7 @@ struct VMMDEV_GET_HOST_VERSION
 ends
 
 ; =============================================================================
-; Запрос: ReportGuestInfo (VMMDevReq_ReportGuestInfo = 50)
+; Request: ReportGuestInfo (VMMDevReq_ReportGuestInfo = 50)
 ; =============================================================================
 struct VMMDEV_REPORT_GUEST_INFO
     header              VMMDEV_HEADER
@@ -65,8 +65,8 @@ struct VMMDEV_REPORT_GUEST_INFO
 ends
 
 ; =============================================================================
-; Запрос: ReportGuestInfo2 (VMMDevReq_ReportGuestInfo2 = 58)
-; Используется в vgdrvReportGuestInfo
+; Request: ReportGuestInfo2 (VMMDevReq_ReportGuestInfo2 = 58)
+; Used in vgdrvReportGuestInfo
 ; =============================================================================
 struct VMMDEV_GUEST_INFO2
     additions_major      dw ?    ; VBOX_VERSION_MAJOR
@@ -83,7 +83,7 @@ struct VMMDEV_REPORT_GUEST_INFO2
 ends
 
 ; =============================================================================
-; Запрос: GetHypervisorInfo (VMMDevReq_GetHypervisorInfo = 2)
+; Request: GetHypervisorInfo (VMMDevReq_GetHypervisorInfo = 2)
 ; =============================================================================
 struct VMMDEV_REQ_HYPERVISOR_INFO
     header              VMMDEV_HEADER
@@ -92,7 +92,7 @@ struct VMMDEV_REQ_HYPERVISOR_INFO
 ends
 
 ; =============================================================================
-; Запрос: SetHypervisorInfo (VMMDevReq_SetHypervisorInfo = 3)
+; Request: SetHypervisorInfo (VMMDevReq_SetHypervisorInfo = 3)
 ; =============================================================================
 struct VMMDEV_SET_HYPERVISOR_INFO
     header              VMMDEV_HEADER
@@ -101,42 +101,42 @@ struct VMMDEV_SET_HYPERVISOR_INFO
 ends
 
 ; =============================================================================
-; Запрос: AcknowledgeEvents (VMMDevReq_AcknowledgeEvents = 41)
-; В коде: VMMDevEvents
+; Request: AcknowledgeEvents (VMMDevReq_AcknowledgeEvents = 41)
+; In code: VMMDevEvents
 ; =============================================================================
 struct VMMDEV_EVENTS
     header              VMMDEV_HEADER
-    events              dd ?    ; IN/OUT: маска событий
+    events              dd ?    ; IN/OUT: event mask
 ends
 
-; Алиас для совместимости
+; Alias for compatibility
 struct VMMDEV_ACKNOWLEDGE_EVENTS
     header              VMMDEV_HEADER
     events              dd ?
 ends
 
 ; =============================================================================
-; Запрос: CtlGuestFilterMask (VMMDevReq_CtlGuestFilterMask = 42)
+; Request: CtlGuestFilterMask (VMMDevReq_CtlGuestFilterMask = 42)
 ; guestEventFilter = (guestEventFilter | u32OrMask) & ~u32NotMask
 ; =============================================================================
 struct VMMDEV_CTL_GUEST_FILTER_MASK
     header            VMMDEV_HEADER
-    or_mask           dd ?    ; маска OR
-    not_mask          dd ?    ; маска NOT
+    or_mask           dd ?    ; OR mask
+    not_mask          dd ?    ; NOT mask
 ends
 
 ; =============================================================================
-; Запрос: SetGuestCapabilities (VMMDevReq_SetGuestCapabilities = 55)
+; Request: SetGuestCapabilities (VMMDevReq_SetGuestCapabilities = 55)
 ; guestCaps = (guestCaps | u32OrMask) & ~u32NotMask
 ; VMMDevReqGuestCapabilities2 = VMMDevReq_SetGuestCapabilities
 ; =============================================================================
 struct VMMDEV_SET_GUEST_CAPABILITIES2
     header              VMMDEV_HEADER
-    or_mask             dd ?    ; маска OR
-    not_mask            dd ?    ; маска NOT
+    or_mask             dd ?    ; OR mask
+    not_mask            dd ?    ; NOT mask
 ends
 
-; Алиас для совместимости
+; Alias for compatibility
 struct VMMDEV_GUEST_CAPS2
     header              VMMDEV_HEADER
     or_mask             dd ?
@@ -144,7 +144,7 @@ struct VMMDEV_GUEST_CAPS2
 ends
 
 ; =============================================================================
-; Запрос: GetDisplayChangeRequest2 (VMMDevReq_GetDisplayChangeRequest2 = 54)
+; Request: GetDisplayChangeRequest2 (VMMDevReq_GetDisplayChangeRequest2 = 54)
 ; =============================================================================
 struct VMMDEV_GET_DISPLAY_CHANGE_REQUEST2
     header    VMMDEV_HEADER
@@ -152,11 +152,11 @@ struct VMMDEV_GET_DISPLAY_CHANGE_REQUEST2
     y_res     dd ?
     bpp       dd ?
     event_ack dd ?   ; BOOL: 0/1 (false/true)
-    display   dd ?   ; индекс дисплея (0 для основного)
+    display   dd ?   ; display index (0 for primary)
 ends
 
 ; =============================================================================
-; Запрос: ReportGuestStatus (VMMDevReq_ReportGuestStatus = 61)
+; Request: ReportGuestStatus (VMMDevReq_ReportGuestStatus = 61)
 ; =============================================================================
 struct VBOXGUEST_STATUS
     facility            dd ?    ; VBoxGuestFacilityType_*
@@ -173,7 +173,7 @@ ends
 ; Memory Ballooning Structures
 ; =============================================================================
 
-; Запрос: GetMemBalloonChangeRequest
+; Request: GetMemBalloonChangeRequest
 struct VMMDEV_GET_MEM_BALLOON_CHANGE_REQUEST
     header              VMMDEV_HEADER
     eventAck            dd ?
@@ -181,7 +181,7 @@ struct VMMDEV_GET_MEM_BALLOON_CHANGE_REQUEST
     cPhysMemChunks      dd ?
 ends
 
-; Запрос: ChangeMemBalloon
+; Request: ChangeMemBalloon
 struct VMMDEV_CHANGE_MEM_BALLOON
     header              VMMDEV_HEADER
     cPages              dd ?
@@ -197,30 +197,30 @@ struct VBOXGUEST_WAIT
     Event               dd ?        ; RTSEMEVENTMULTI handle
     ListNode_next       dd ?        ; RTListNode::pNext
     ListNode_prev       dd ?        ; RTListNode::pPrev
-    fReqEvents          dd ?        ; запрашиваемые события
-    fResEvents          dd ?        ; полученные события
-    pSession            dd ?        ; сессия
-    pHGCMReq            dd ?        ; HGCM запрос (если есть)
-    fPendingWakeUp      dd ?        ; флаг отложенного пробуждения
-    fFreeMe             dd ?        ; флаг для освобождения
+    fReqEvents          dd ?        ; requested events
+    fResEvents          dd ?        ; received events
+    pSession            dd ?        ; session
+    pHGCMReq            dd ?        ; HGCM request (if any)
+    fPendingWakeUp      dd ?        ; deferred wakeup flag
+    fFreeMe             dd ?        ; free-me flag
 ends
 
 struct VBOXGUEST_SESSION
     Process             dd ?        ; RTPROCESS
     R0Process           dd ?        ; RTR0PROCESS
-    pDevExt             dd ?        ; устройство
+    pDevExt             dd ?        ; device
     fRequestor          dd ?        ; VMMDEV_REQUESTOR_*
     fUserSession        dd ?        ; bool
-    SessionSpinlock     dd ?        ; спинлок для синхронизации сессии
+    SessionSpinlock     dd ?        ; spinlock for session synchronization
     ListNode_next       dd ?        ; RTListNode::pNext
     ListNode_prev       dd ?        ; RTListNode::pPrev
-    fEventFilter        dd ?        ; маска фильтра событий
-    fMouseStatus        dd ?        ; статус мыши
-    fCapabilities       dd ?        ; возможности
-    fAcquiredGuestCaps  dd ?        ; приобретенные возможности
+    fEventFilter        dd ?        ; event filter mask
+    fMouseStatus        dd ?        ; mouse status
+    fCapabilities       dd ?        ; capabilities
+    fAcquiredGuestCaps  dd ?        ; acquired capabilities
     aHGCMClientIds      rd 32       ; HGCM client IDs
     fPendingCancelWaitEvents dd ?   ; bool
-    u32MousePosChangedSeq dd ?      ; последовательность изменения позиции мыши
+    u32MousePosChangedSeq dd ?      ; mouse position change sequence
 ends
 
 ; =============================================================================
@@ -228,18 +228,18 @@ ends
 ; =============================================================================
 
 struct VBOXGUEST_MEMBALLOON
-    hMtx                dd ?        ; мьютекс
-    cChunks             dd ?        ; текущее количество чанков
-    cMaxChunks          dd ?        ; максимальное количество чанков
-    fUseKernelAPI       dd ?        ; использовать ли API ядра
-    paMemObj            dd ?        ; указатель на массив объектов памяти
-    pOwner              dd ?        ; владелец (сессия)
+    hMtx                dd ?        ; mutex
+    cChunks             dd ?        ; current chunk count
+    cMaxChunks          dd ?        ; maximum chunk count
+    fUseKernelAPI       dd ?        ; whether to use kernel API
+    paMemObj            dd ?        ; pointer to memory object array
+    pOwner              dd ?        ; owner (session)
 ends
 
 ; =============================================================================
 ; Bit Usage Tracker Structure
 ; =============================================================================
 struct VBOXGUEST_BITUSAGE_TRACKER
-    acPerBitUsage       rd 32       ; счетчики использования битов (0..31)
-    fMask               dd ?        ; итоговая маска
+    acPerBitUsage       rd 32       ; bit usage counters (0..31)
+    fMask               dd ?        ; resulting mask
 ends

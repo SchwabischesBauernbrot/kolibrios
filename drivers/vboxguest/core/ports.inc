@@ -1,14 +1,14 @@
 ; =============================================================================
-; Модуль      : VMMDev I/O Ports
-; Назначение  : Операции через I/O порты VMMDev (fast request/events)
-; Файл        : core/ports.inc
+; Module      : VMMDev I/O Ports
+; Purpose     : VMMDev I/O port operations (fast request/events)
+; File        : core/ports.inc
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; vmmdev_send_request - отправка физического адреса VMMDev-запроса в I/O порт
+; vmmdev_send_request - send physical address of VMMDev request to I/O port
 ;
-; Вход : phys_addr - физ. адрес VMMDev-пакета
-; Выход: -
+; Input : phys_addr - physical address of VMMDev packet
+; Output: -
 ; -----------------------------------------------------------------------------
 proc vmmdev_send_request uses edx, phys_addr:dword
     mov eax, [phys_addr]
@@ -16,7 +16,7 @@ proc vmmdev_send_request uses edx, phys_addr:dword
     mov dx,  [vbox_device.port]
     out dx,  eax
 
-    ; Спин-ожидание (~1ms): даёт хосту время на обработку запроса
+    ; Spin-wait (~1ms): gives the host time to process the request
     mov ecx, 1000000
 .wait:
 	xor eax, eax
@@ -26,9 +26,9 @@ proc vmmdev_send_request uses edx, phys_addr:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; ports_init - проверка, что порт задан
+; ports_init - verify that port is set
 ;
-; Выход: eax = 0 успех / VERR_INVALID_PARAMETER
+; Output: eax = 0 success / VERR_INVALID_PARAMETER
 ; -----------------------------------------------------------------------------
 proc ports_init
     movzx eax, word [vbox_device.port]

@@ -1,9 +1,9 @@
 ; =============================================================================
-; Модуль      : HGCM Async
-; Назначение  : Ожидание завершения async HGCM запросов
-; Файл        : hgcm/async.inc
-; Версия      : 1.0
-; Дата        : 2025.01.15
+; Module      : HGCM Async
+; Purpose     : Wait for async HGCM request completion
+; File        : hgcm/async.inc
+; Version     : 1.0
+; Date        : 2025.01.15
 ; =============================================================================
 
 ; hgcm_wait_async
@@ -28,7 +28,7 @@ proc hgcm_wait_async uses ebx ecx edx esi, request_ptr:dword
     dec ecx
     jz .timeout
 
-    ; короткая задержка
+    ; short delay
     push ecx
     mov ecx, 1000
 .delay:

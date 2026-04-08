@@ -1,6 +1,6 @@
 ; =============================================================================
-; Запрос: GetMouseStatus (VMMDevReq_GetMouseStatus = 1)
-; Запрос: SetMouseStatus (VMMDevReq_SetMouseStatus = 2)
+; Request: GetMouseStatus (VMMDevReq_GetMouseStatus = 1)
+; Request: SetMouseStatus (VMMDevReq_SetMouseStatus = 2)
 ; =============================================================================
 struct VMMDEV_REQ_MOUSE_STATUS
     header              VMMDEV_HEADER
@@ -10,7 +10,7 @@ struct VMMDEV_REQ_MOUSE_STATUS
 ends
 
 ; =============================================================================
-; Mouse pointer shape (для изменения курсора)
+; Mouse pointer shape (for changing cursor)
 ; =============================================================================
 struct VMMDEV_REQ_POINTER_SHAPE
     header              VMMDEV_HEADER
@@ -19,11 +19,11 @@ struct VMMDEV_REQ_POINTER_SHAPE
     y_hot               dd ?    ; Y hotspot
     width               dd ?    ; Width in pixels
     height              dd ?    ; Height in pixels
-    ; За которыми следуют данные маски
+    ; Followed by mask data
 ends
 ; =============================================================================
 ; Extended mouse status (VMMDevReq_GetMouseStatusEx = 223)
-; Включает кнопки и скролл. Требует VMMDEV_MOUSE_GUEST_USES_FULL_STATE_PROTOCOL.
+; Includes buttons and scroll. Requires VMMDEV_MOUSE_GUEST_USES_FULL_STATE_PROTOCOL.
 ; =============================================================================
 struct VMMDEV_REQ_MOUSE_STATUS_EX
     core                VMMDEV_REQ_MOUSE_STATUS

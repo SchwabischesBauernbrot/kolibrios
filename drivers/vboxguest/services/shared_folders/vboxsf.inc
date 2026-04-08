@@ -1,24 +1,24 @@
 ; =============================================================================
-; Модуль      : VBox SharedFolder FS Callbacks
-; Назначение  : DiskAdd DISKFUNC + FsAdd UserFuncs для ФС VBox Shared Folders
-; Файл        : services/shared_folders/vboxsf.inc
+; Module      : VBox SharedFolder FS Callbacks
+; Purpose     : DiskAdd DISKFUNC + FsAdd UserFuncs for VBox Shared Folders FS
+; File        : services/shared_folders/vboxsf.inc
 ;
-; Архитектура:
-;   FsAdd регистрирует тип ФС "vboxsf" с create_partition callback.
-;   DiskAdd создаёт виртуальный диск "vbox".
-;   Ядро вызывает create_partition - мы ставим наши UserFuncs.
-;   ReadFolder обслуживает листинг через SHFL HGCM.
+; Architecture:
+;   FsAdd registers FS type "vboxsf" with create_partition callback.
+;   DiskAdd creates virtual disk "vbox".
+;   Kernel calls create_partition - we set our UserFuncs.
+;   ReadFolder serves directory listing via SHFL HGCM.
 ;
-; Путь доступа: /vbox/1/FolderName/path/to/file
-;   FolderName = имя shared folder из VirtualBox
-;   path/to/file = путь внутри shared folder
+; Access path: /vbox/1/FolderName/path/to/file
+;   FolderName = shared folder name from VirtualBox
+;   path/to/file = path within shared folder
 ; =============================================================================
 
-; --- Строки ---
+; --- Strings ---
 sz_vboxsf_diskname  db 'vbox', 0
 sz_vboxsf_fsname    db 'vboxsf', 0
 
-; Таблица DISKFUNC для DiskAdd
+; DISKFUNC table for DiskAdd
 align 4
 vboxsf_disk_functions:
     dd  vboxsf_disk_functions_end - vboxsf_disk_functions
@@ -31,7 +31,7 @@ vboxsf_disk_functions:
     dd  vboxsf_adjust_cache         ; adjust_cache_size
 vboxsf_disk_functions_end:
 
-; Таблица UserFuncs для FsAdd (ФС callbacks, dispatch по номеру subfn)
+; UserFuncs table for FsAdd (FS callbacks, dispatch by subfn number)
 align 4
 vboxsf_user_functions:
     dd  vboxsf_fs_free
@@ -49,16 +49,16 @@ vboxsf_user_functions:
     dd  vboxsf_fs_Rename            ; subfn 10
 vboxsf_user_functions_end:
 
-; FS буферы выделяются динамически в shfl_init, указатели в sf_state.fs_*_ptr
+; FS buffers allocated dynamically in shfl_init, pointers in sf_state.fs_*_ptr
 
-; Спинлок для сериализации FS-операций (HGCM буферы общие)
+; Spinlock for FS operation serialization (HGCM buffers are shared)
 align 4
 vboxsf_fs_lock      dd 0
 
-; Таблица дней в месяце (для конвертации timestamp)
+; Days in month table (for timestamp conversion)
 vboxsf_month_days   db 31,28,31,30,31,30,31,31,30,31,30,31
 
-; vboxsf_lock_fs / vboxsf_unlock_fs - простой спинлок
+; vboxsf_lock_fs / vboxsf_unlock_fs - simple spinlock
 vboxsf_lock_fs:
     lock bts dword [vboxsf_fs_lock], 0
     jc vboxsf_lock_fs
@@ -70,26 +70,26 @@ vboxsf_unlock_fs:
 
 ; --- DISKFUNC CALLBACKS ---
 
-; vboxsf_querymedia - информация о виртуальном диске
+; vboxsf_querymedia - virtual disk information
 proc vboxsf_querymedia stdcall, userdata:dword, info:dword
     mov ecx, [info]
     mov dword [ecx + DISKMEDIAINFO.flags], 0
     mov dword [ecx + DISKMEDIAINFO.sectorsize], 512
-    ; Виртуальная ёмкость - 1 сектор (нам не нужны реальные секторы)
+    ; Virtual capacity - 1 sector (we don't need real sectors)
     mov dword [ecx + DISKMEDIAINFO.capacity], 1
     mov dword [ecx + DISKMEDIAINFO.capacity + 4], 0
     xor eax, eax
     ret
 endp
 
-; vboxsf_read_sectors - чтение секторов (возвращает нули, чтобы ядро создало raw-раздел)
+; vboxsf_read_sectors - read sectors (returns zeros so kernel creates raw partition)
 proc vboxsf_read_sectors stdcall uses edi, userdata:dword, buffer:dword, \
                          startsector_lo:dword, startsector_hi:dword, numsectors:dword
-    ; Заполнить буфер нулями - ядро не найдёт MBR и создаст raw-раздел
-    ; ВАЖНО: numsectors - это int* (указатель), не значение!
+    ; Fill buffer with zeros - kernel won't find MBR and will create raw partition
+    ; IMPORTANT: numsectors is int* (pointer), not value!
     mov edi, [buffer]
-    mov ecx, [numsectors]          ; ecx = указатель на количество секторов
-    mov ecx, [ecx]                 ; ecx = само количество секторов
+    mov ecx, [numsectors]          ; ecx = pointer to sector count
+    mov ecx, [ecx]                 ; ecx = actual sector count
     shl ecx, 7                     ; * 128 = 512/4 dwords per sector
     xor eax, eax
     rep stosd
@@ -97,21 +97,21 @@ proc vboxsf_read_sectors stdcall uses edi, userdata:dword, buffer:dword, \
     ret
 endp
 
-; vboxsf_write_sectors - запись секторов (не поддерживается)
+; vboxsf_write_sectors - write sectors (not supported)
 proc vboxsf_write_sectors stdcall, userdata:dword, buffer:dword, \
                           startsector_lo:dword, startsector_hi:dword, numsectors:dword
     mov eax, -1                     ; error: read-only
     ret
 endp
 
-; vboxsf_disk_close - закрыть диск
+; vboxsf_disk_close - close disk
 proc vboxsf_disk_close stdcall, userdata:dword
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] disk_close\n"
     xor eax, eax
     ret
 endp
 
-; vboxsf_adjust_cache - настройка кэша (не используем)
+; vboxsf_adjust_cache - cache adjustment (not used)
 proc vboxsf_adjust_cache stdcall, userdata:dword, suggested:dword
     xor eax, eax
     ret
@@ -119,15 +119,15 @@ endp
 
 ; --- FsAdd CREATE_PARTITION CALLBACK ---
 
-; vboxsf_create_partition - проверить, наш ли это диск, и установить UserFuncs
+; vboxsf_create_partition - check if this is our disk and set UserFuncs
 vboxsf_create_partition:
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] create_partition CALLED: ebp=0x%x ebx=0x%x\n", ebp, ebx
 
-    ; Проверить ebp != 0
+    ; Check ebp != 0
     test ebp, ebp
     jz .bad_ebp
 
-    ; Проверить: PARTITION.Disk -> DISK.UserData == vboxsf_data?
+    ; Check: PARTITION.Disk -> DISK.UserData == vboxsf_data?
     mov eax, [ebp + KPARTITION_OFS_DISK]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] create_partition: PARTITION.Disk=0x%x\n", eax
 
@@ -140,7 +140,7 @@ vboxsf_create_partition:
     cmp eax, vboxsf_data
     jne .not_ours
 
-    ; Это наш виртуальный диск - установить FS callbacks
+    ; This is our virtual disk - set FS callbacks
     mov dword [ebp + KPARTITION_OFS_FSUSERFUNCTIONS], vboxsf_user_functions
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] create_partition: OUR disk! partition=0x%x\n", ebp
     mov eax, ebp
@@ -168,15 +168,15 @@ vboxsf_fs_free:
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] fs_free called\n"
     ret
 
-; Guard: если HGCM отключен - вернуть ERROR_DEVICE (safety net)
-; Вызывается ДО push регистров, поэтому просто ret.
+; Guard: if HGCM disconnected - return ERROR_DEVICE (safety net)
+; Called BEFORE register push, so just ret.
 vboxsf_not_connected:
     DEBUGF 2, "[VBoxGuest] [SF] FS callback: HGCM not connected!\n"
     mov eax, ERROR_DEVICE
     xor ebx, ebx
     ret
 
-; vboxsf_fs_ReadFolder - листинг директории (subfn 1)
+; vboxsf_fs_ReadFolder - directory listing (subfn 1)
 vboxsf_fs_ReadFolder:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -184,10 +184,10 @@ vboxsf_fs_ReadFolder:
 
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] ReadFolder: path='%s'\n", esi
 
-    ; ebx = params ptr (сохраняем в edx для безопасности)
+    ; ebx = params ptr (save in edx for safety)
     mov edx, ebx
 
-    ; Определить тип пути
+    ; Determine path type
     cmp byte [esi], 0
     je .rf_root
     cmp byte [esi], '/'
@@ -195,12 +195,12 @@ vboxsf_fs_ReadFolder:
     cmp byte [esi + 1], 0
     je .rf_root
 
-    ; Пропустить начальный '/'
+    ; Skip leading '/'
     inc esi
 
 .rf_subdir:
-    ; --- Листинг поддиректории через SHFL ---
-    ; Найти имя shared folder (первый компонент пути)
+    ; --- Subdirectory listing via SHFL ---
+    ; Find shared folder name (first path component)
     mov edi, esi
     xor ecx, ecx
 .rf_find_slash:
@@ -214,22 +214,22 @@ vboxsf_fs_ReadFolder:
     jmp .rf_error_notfound
 
 .rf_folder_root:
-    ; Путь = "FolderName" (корень shared folder)
+    ; Path = "FolderName" (shared folder root)
     stdcall vboxsf_find_folder_by_name, esi, ecx
     test eax, eax
     jz .rf_error_notfound
 
-    ; eax = SF_FOLDER*, листим "/"
+    ; eax = SF_FOLDER*, list "/"
     push dword [edx + 16]          ; buffer
     push dword [edx + 12]          ; count
     push dword [edx + 4]           ; start
-    push 0                          ; subpath = NULL (корень)
+    push 0                          ; subpath = NULL (root)
     push dword [eax + SF_FOLDER.root_handle]
     call vboxsf_do_list
     jmp .rf_done
 
 .rf_has_subpath:
-    ; Путь = "FolderName/sub/path"
+    ; Path = "FolderName/sub/path"
     push ecx                        ; save name_len
     stdcall vboxsf_find_folder_by_name, esi, ecx
     pop ecx
@@ -246,7 +246,7 @@ vboxsf_fs_ReadFolder:
     jmp .rf_done
 
 .rf_root:
-    ; --- Листинг корня: список shared folders ---
+    ; --- Root listing: shared folders list ---
     stdcall vboxsf_list_root_folders, [edx + 4], [edx + 12], [edx + 16]
     ; eax = error, ebx = count
     jmp .rf_done
@@ -256,11 +256,11 @@ vboxsf_fs_ReadFolder:
     xor ebx, ebx
 
 .rf_done:
-    ; eax = error code, ebx = count (установлены вызванными функциями)
+    ; eax = error code, ebx = count (set by called functions)
     pop esi edi ebp
     ret
 
-; vboxsf_list_root_folders - вывести список shared folders как директории
+; vboxsf_list_root_folders - list shared folders as directories
 proc vboxsf_list_root_folders stdcall uses ecx edx esi edi, \
         start:dword, count:dword, buffer:dword
 locals
@@ -270,9 +270,9 @@ endl
 
     mov edi, [buffer]
 
-    ; Заголовок (32 байта)
+    ; Header (32 bytes)
     mov dword [edi + BDFE_HEADER.version], 1
-    mov dword [edi + BDFE_HEADER.entries_placed], 0    ; обновим позже
+    mov dword [edi + BDFE_HEADER.entries_placed], 0    ; update later
     mov eax, [vboxsf_data.count]
     mov dword [edi + BDFE_HEADER.total_entries], eax
     ; Reserved 20 bytes
@@ -296,17 +296,17 @@ endl
     test ecx, ecx
     jz .done
 
-    ; Получить SF_FOLDER*
+    ; Get SF_FOLDER*
     mov eax, [vboxsf_data.folders + esi*4]
     test eax, eax
     jz .skip
 
-    ; --- Заполнить BDFE запись (304 байта) ---
+    ; --- Fill BDFE entry (304 bytes) ---
     ; Attributes = FA_FOLDER (0x10)
     mov dword [edi + BDFE_OFS_ATTR], FA_FOLDER
     ; Encoding = CP866 (0)
     mov dword [edi + BDFE_OFS_ENCODING], 0
-    ; Timestamps = 0 (виртуальные папки, дата неизвестна)
+    ; Timestamps = 0 (virtual folders, date unknown)
     push edi
     add edi, BDFE_OFS_CTIME
     xor eax, eax
@@ -320,11 +320,11 @@ endl
     stosd
     pop edi
 
-    ; Имя: конвертировать UTF-8 -> CP866
+    ; Name: convert UTF-8 -> CP866
     push ecx esi
     mov esi, [vboxsf_data.folders + esi*4]
     lea esi, [esi + SF_FOLDER.name]
-    ; Определить длину UTF-8 имени
+    ; Determine UTF-8 name length
     xor ecx, ecx
 .namelen:
     cmp byte [esi + ecx], 0
@@ -346,7 +346,7 @@ endl
     jmp .next
 
 .done:
-    ; Обновить количество записей в заголовке
+    ; Update entry count in header
     mov eax, [buffer]
     mov edx, [written]
     mov [eax + BDFE_HEADER.entries_placed], edx
@@ -356,7 +356,7 @@ endl
     ret
 endp
 
-; vboxsf_do_list - листинг директории через SHFL HGCM
+; vboxsf_do_list - directory listing via SHFL HGCM
 proc vboxsf_do_list stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword, start:dword, count:dword, buffer:dword
 locals
@@ -378,11 +378,11 @@ endl
     mov dword [written], 0
     mov dword [resume_pt], 0
 
-    ; --- Заполнить заголовок буфера ---
+    ; --- Fill buffer header ---
     mov edi, [buffer]
     mov dword [edi + BDFE_HEADER.version], 1
     mov dword [edi + BDFE_HEADER.entries_placed], 0
-    mov dword [edi + BDFE_HEADER.total_entries], 0    ; обновим позже
+    mov dword [edi + BDFE_HEADER.total_entries], 0    ; update later
     xor eax, eax
     mov dword [edi + BDFE_HEADER.reserved + 0], eax
     mov dword [edi + BDFE_HEADER.reserved + 4], eax
@@ -390,19 +390,19 @@ endl
     mov dword [edi + BDFE_HEADER.reserved + 12], eax
     mov dword [edi + BDFE_HEADER.reserved + 16], eax
 
-    ; --- Построить SHFLSTRING для пути ---
+    ; --- Build SHFLSTRING for path ---
     cmp dword [subpath], 0
     je .build_root_path
 
-    ; Путь = "/" + subpath
+    ; Path = "/" + subpath
     mov edi, [sf_state.fs_pathbuf_ptr]
-    mov word [edi + 0], 0                   ; u16Size (заполним)
-    mov word [edi + 2], 0                   ; u16Length (заполним)
+    mov word [edi + 0], 0                   ; u16Size (fill later)
+    mov word [edi + 2], 0                   ; u16Length (fill later)
     lea edi, [edi + 4]
     mov byte [edi], '/'
     inc edi
 
-    ; Копировать subpath (ASCII часть CP866 == UTF-8 для ASCII)
+    ; Copy subpath (ASCII portion of CP866 == UTF-8 for ASCII)
     mov esi, [subpath]
     xor ecx, ecx
 .copy_subpath:
@@ -423,7 +423,7 @@ endl
     jmp .open_dir
 
 .build_root_path:
-    ; Путь = "/"
+    ; Path = "/"
     mov edx, [sf_state.fs_pathbuf_ptr]
     mov word [edx + 0], 2                   ; u16Size
     mov word [edx + 2], 1                   ; u16Length
@@ -431,7 +431,7 @@ endl
     mov byte [edx + 5], 0
 
 .open_dir:
-    ; --- SHFL_FN_CREATE - открыть директорию ---
+    ; --- SHFL_FN_CREATE - open directory ---
     mov edi, [sf_state.fs_cparms_ptr]
     xor eax, eax
     mov ecx, 128/4
@@ -440,7 +440,7 @@ endl
     mov ecx, [sf_state.fs_cparms_ptr]
     mov dword [ecx + 12], 0x00001104
 
-    ; Собрать HGCM пакет CREATE
+    ; Build HGCM CREATE packet
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 512/4
@@ -516,7 +516,7 @@ endl
     test eax, eax
     jnz .create_failed
 
-    ; Сохранить dir handle
+    ; Save dir handle
     mov ecx, [sf_state.fs_cparms_ptr]
     mov eax, dword [ecx + 0]
     mov [dir_handle_lo], eax
@@ -525,7 +525,7 @@ endl
     mov ebx, dword [ecx + 8]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] do_list: handle=%d:%d create_result=%d\n", [dir_handle_hi], [dir_handle_lo], ebx
 
-    ; --- SHFL_FN_LIST - построить базовый пакет ---
+    ; --- SHFL_FN_LIST - build base packet ---
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 512/4
@@ -610,9 +610,9 @@ endl
     mov dword [edi + 164], ebx
     mov dword [edi + 168], 0
 
-    ; --- Цикл пагинации LIST ---
+    ; --- LIST pagination loop ---
 .list_page:
-    ; Очистить listbuf
+    ; Clear listbuf
     push edi
     mov edi, [sf_state.fs_listbuf_ptr]
     xor eax, eax
@@ -620,7 +620,7 @@ endl
     rep stosd
     pop edi
 
-    ; Обновить пакет
+    ; Update packet
     mov edi, [sf_state.fs_packet_ptr]
     mov dword [edi + 12], 0xFFFFFFFF
     mov dword [edi + 24], 0
@@ -637,7 +637,7 @@ endl
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] do_list: LIST rc=0x%x result=%d cb=%d files=%d\n", \
         [edi + 12], eax, [edi + 84], [edi + 132]
 
-    ; VERR_NO_MORE_FILES = -18 или -201 (VBox 7.x вариант)
+    ; VERR_NO_MORE_FILES = -18 or -201 (VBox 7.x variant)
     cmp eax, -18
     je .list_end
     cmp eax, -201
@@ -646,7 +646,7 @@ endl
     test eax, eax
     js .list_error
 
-    ; Прочитать результаты (edi всё ещё = packet ptr)
+    ; Read results (edi still = packet ptr)
     mov eax, dword [edi + 84]
     mov [list_bytes], eax
     mov eax, dword [edi + 132]
@@ -655,7 +655,7 @@ endl
     test eax, eax
     jz .list_end
 
-    ; --- Разбор SHFLDIRINFO записей, конвертация в BDFE ---
+    ; --- Parse SHFLDIRINFO entries, convert to BDFE ---
     mov esi, [sf_state.fs_listbuf_ptr]
     xor ecx, ecx                            ; entry index in page
 
@@ -663,23 +663,23 @@ endl
     cmp ecx, [list_files]
     jae .page_done
 
-    ; Проверка границ
+    ; Bounds check
     mov eax, esi
     sub eax, [sf_state.fs_listbuf_ptr]
     cmp eax, [list_bytes]
     jae .page_done
 
-    ; Проверяем: cur_index >= start && written < count?
+    ; Check: cur_index >= start && written < count?
     mov eax, [cur_index]
     cmp eax, [start]
     jb .skip_entry
 
     mov eax, [written]
     cmp eax, [count]
-    jae .skip_entry                         ; достаточно записей, но продолжаем считать total
+    jae .skip_entry                         ; enough entries, but continue counting total
 
-    ; --- Конвертировать SHFLDIRINFO в BDFE ---
-    ; Вычислить адрес BDFE в выходном буфере
+    ; --- Convert SHFLDIRINFO to BDFE ---
+    ; Calculate BDFE address in output buffer
     mov edi, [buffer]
     add edi, BDFE_HEADER_SIZE
     mov eax, [written]
@@ -690,7 +690,7 @@ endl
     mov eax, dword [esi + SHFLDIRINFO_OFS_FMODE]
     test eax, S_IFDIR
     jnz .entry_is_dir
-    ; Обычный файл
+    ; Regular file
     mov dword [edi + BDFE_OFS_ATTR], FA_ARCHIVED
     jmp .entry_attr_done
 .entry_is_dir:
@@ -740,7 +740,7 @@ endl
 .skip_entry:
     inc dword [cur_index]
 
-    ; Перейти к следующей записи
+    ; Move to next entry
     movzx eax, word [esi + SHFLDIRINFO_OFS_NAME_SIZE]
     add eax, SHFLDIRINFO_OFS_NAME_STRING
     add esi, eax
@@ -752,29 +752,29 @@ endl
     ; Reload packet ptr (edi was used for BDFE output in parse loop)
     mov edi, [sf_state.fs_packet_ptr]
 
-    ; Обновить resume point
+    ; Update resume point
     mov eax, dword [edi + 120]
     mov [resume_pt], eax
 
-    ; Всегда продолжать пагинацию для подсчёта total_entries
-    ; (файловый менеджер делает probe с count=0 чтобы узнать total)
+    ; Always continue pagination for total_entries count
+    ; (file manager probes with count=0 to get total)
     mov eax, dword [edi + 28]
     test eax, eax
-    jg .list_page                           ; VINF_BUFFER_OVERFLOW -> ещё есть
+    jg .list_page                           ; VINF_BUFFER_OVERFLOW -> more available
 
     mov eax, [list_files]
     test eax, eax
-    jnz .list_page                          ; файлы есть -> продолжаем
+    jnz .list_page                          ; files exist -> continue
 
 .list_end:
-    ; Обновить заголовок
+    ; Update header
     mov edi, [buffer]
     mov eax, [written]
     mov [edi + BDFE_HEADER.entries_placed], eax
     mov eax, [cur_index]
     mov [edi + BDFE_HEADER.total_entries], eax
 
-    ; Закрыть директорию
+    ; Close directory
     stdcall vboxsf_close_handle, [root], [dir_handle_lo], [dir_handle_hi]
 
     call vboxsf_unlock_fs
@@ -799,7 +799,7 @@ endl
     ret
 endp
 
-; vboxsf_fs_Read - чтение файла (subfn 0)
+; vboxsf_fs_Read - read file (subfn 0)
 vboxsf_fs_Read:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -859,7 +859,7 @@ vboxsf_fs_Read:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_GetFileInfo - получить информацию о файле (subfn 5)
+; vboxsf_fs_GetFileInfo - get file information (subfn 5)
 vboxsf_fs_GetFileInfo:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -913,7 +913,7 @@ vboxsf_fs_GetFileInfo:
     jmp .gfi_done
 
 .gfi_volume:
-    ; Пустой путь = корень раздела, файла нет
+    ; Empty path = partition root, no file
     mov eax, ERROR_FILE_NOT_FOUND
     xor ebx, ebx
     jmp .gfi_done
@@ -926,7 +926,7 @@ vboxsf_fs_GetFileInfo:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_CreateFile - создание/перезапись файла (subfn 2)
+; vboxsf_fs_CreateFile - create/overwrite file (subfn 2)
 vboxsf_fs_CreateFile:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -949,7 +949,7 @@ vboxsf_fs_CreateFile:
     cmp byte [edi + ecx], '/'
     je .cf_has_subpath
     cmp byte [edi + ecx], 0
-    je .cf_error_notfound           ; Нельзя создать файл на уровне корня
+    je .cf_error_notfound           ; Cannot create file at root level
     inc ecx
     cmp ecx, 256
     jb .cf_find_slash
@@ -982,7 +982,7 @@ vboxsf_fs_CreateFile:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_Write - запись в файл (subfn 3)
+; vboxsf_fs_Write - write to file (subfn 3)
 vboxsf_fs_Write:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -1012,7 +1012,7 @@ vboxsf_fs_Write:
     jmp .wr_error_notfound
 
 .wr_folder_only:
-    ; Нельзя писать в папку
+    ; Cannot write to folder
     mov eax, ERROR_ACCESS_DENIED
     xor ebx, ebx
     jmp .wr_done
@@ -1044,7 +1044,7 @@ vboxsf_fs_Write:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_CreateFolder - создание папки (subfn 9)
+; vboxsf_fs_CreateFolder - create folder (subfn 9)
 vboxsf_fs_CreateFolder:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -1065,7 +1065,7 @@ vboxsf_fs_CreateFolder:
     cmp byte [edi + ecx], '/'
     je .mkdir_has_subpath
     cmp byte [edi + ecx], 0
-    je .mkdir_error_notfound         ; Нельзя создать папку на уровне корня
+    je .mkdir_error_notfound         ; Cannot create folder at root level
     inc ecx
     cmp ecx, 256
     jb .mkdir_find_slash
@@ -1092,7 +1092,7 @@ vboxsf_fs_CreateFolder:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_Delete - удаление файла/каталога (subfn 8)
+; vboxsf_fs_Delete - delete file/directory (subfn 8)
 vboxsf_fs_Delete:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -1113,7 +1113,7 @@ vboxsf_fs_Delete:
     cmp byte [edi + ecx], '/'
     je .del_has_subpath
     cmp byte [edi + ecx], 0
-    je .del_error_notfound           ; Нельзя удалить shared folder
+    je .del_error_notfound           ; Cannot delete shared folder
     inc ecx
     cmp ecx, 256
     jb .del_find_slash
@@ -1140,7 +1140,7 @@ vboxsf_fs_Delete:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_Rename - переименование файла/каталога (subfn 10)
+; vboxsf_fs_Rename - rename file/directory (subfn 10)
 vboxsf_fs_Rename:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -1259,7 +1259,7 @@ vboxsf_fs_Rename:
     pop esi edi ebp
     ret
 
-; vboxsf_fs_SetFileEnd - установка размера файла (subfn 4)
+; vboxsf_fs_SetFileEnd - set file size (subfn 4)
 vboxsf_fs_SetFileEnd:
     cmp dword [sf_state.connected], 0
     je vboxsf_not_connected
@@ -1311,7 +1311,7 @@ vboxsf_fs_SetFileEnd:
     pop esi edi ebp
     ret
 
-; vboxsf_do_getfileinfo - SHFL_FN_CREATE с SHFL_CF_LOOKUP для получения атрибутов
+; vboxsf_do_getfileinfo - SHFL_FN_CREATE with SHFL_CF_LOOKUP to get attributes
 proc vboxsf_do_getfileinfo stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword, buffer:dword
 
@@ -1513,7 +1513,7 @@ proc vboxsf_do_getfileinfo stdcall uses ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_do_read - чтение файла через SHFL_FN_CREATE + SHFL_FN_READ + CLOSE
+; vboxsf_do_read - read file via SHFL_FN_CREATE + SHFL_FN_READ + CLOSE
 proc vboxsf_do_read stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword, offset_lo:dword, offset_hi:dword, \
         req_size:dword, user_buffer:dword
@@ -1856,7 +1856,7 @@ endl
     ret
 endp
 
-; vboxsf_do_write_common - запись в файл через SHFL_FN_CREATE + SHFL_FN_WRITE
+; vboxsf_do_write_common - write to file via SHFL_FN_CREATE + SHFL_FN_WRITE
 proc vboxsf_do_write_common stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword, create_flags:dword, \
         offset_lo:dword, offset_hi:dword, req_size:dword, user_buffer:dword
@@ -1884,7 +1884,7 @@ endl
     mov eax, [req_size]
     mov [remaining], eax
 
-    ; --- Построить SHFLSTRING для пути ---
+    ; --- Build SHFLSTRING for path ---
     mov edi, [sf_state.fs_pathbuf_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -1910,7 +1910,7 @@ endl
     inc ecx                                 ; +1 for null
     mov word [edx + 0], cx                  ; u16Size
 
-    ; --- SHFL_FN_CREATE - открыть/создать файл ---
+    ; --- SHFL_FN_CREATE - open/create file ---
     mov edi, [sf_state.fs_cparms_ptr]
     xor eax, eax
     mov ecx, 128/4
@@ -1920,7 +1920,7 @@ endl
     mov ecx, [sf_state.fs_cparms_ptr]
     mov dword [ecx + 12], eax
 
-    ; Собрать HGCM CREATE пакет
+    ; Build HGCM CREATE packet
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 512/4
@@ -2002,7 +2002,7 @@ endl
     mov eax, dword [ecx + 4]
     mov [file_handle_hi], eax
 
-    ; Проверить результат CREATE
+    ; Check CREATE result
     mov eax, dword [ecx + 8]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Write: handle=%d:%d create_result=%d\n", \
         [file_handle_hi], [file_handle_lo], eax
@@ -2015,11 +2015,11 @@ endl
     jmp .wr_open_not_found
 
 .wr_file_ok:
-    ; Если нечего писать - просто закрываем (создание пустого файла)
+    ; If nothing to write - just close (creating empty file)
     cmp dword [remaining], 0
     je .wr_write_done
 
-    ; --- Цикл записи: 64KB через bounce buffer (vboxsf_fs_iobuf) ---
+    ; --- Write loop: 64KB via bounce buffer (vboxsf_fs_iobuf) ---
 .wr_write_loop:
     cmp dword [remaining], 0
     je .wr_write_done
@@ -2050,7 +2050,7 @@ endl
     shr eax, 12
     mov [num_pages], eax
 
-    ; Очистить пакет
+    ; Clear packet
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     push ecx
@@ -2058,13 +2058,13 @@ endl
     rep stosd
     pop ecx
 
-    ; Собрать SHFL_FN_WRITE пакет (5 параметров, multi-page PLI на iobuf)
+    ; Build SHFL_FN_WRITE packet (5 parameters, multi-page PLI for iobuf)
     mov edi, [sf_state.fs_packet_ptr]
     ; packet_size = 112 + num_pages * 8
     mov eax, [num_pages]
     shl eax, 3
     add eax, 112
-    mov dword [edi + 0], eax                ; размер пакета (динамический)
+    mov dword [edi + 0], eax                ; packet size (dynamic)
     mov dword [edi + 4], 0x00010001
     mov dword [edi + 8], 62
     mov dword [edi + 12], 0xFFFFFFFF
@@ -2103,19 +2103,19 @@ endl
     mov dword [edi + 84], eax
     mov dword [edi + 88], 0
 
-    ; parm[4]: buffer (PageList IN, из iobuf)
+    ; parm[4]: buffer (PageList IN, from iobuf)
     mov dword [edi + 92], 10
     mov eax, [chunk_size]
     mov dword [edi + 96], eax
-    mov dword [edi + 100], 104              ; смещение до PLI в пакете
+    mov dword [edi + 100], 104              ; offset to PLI in packet
 
     ; PLI header @ +104: iobuf page-aligned -> offFirstPage = 0
-    mov dword [edi + 104], 1                ; flags = IN (хост читает из гостя)
+    mov dword [edi + 104], 1                ; flags = IN (host reads from guest)
     mov word  [edi + 108], 0                ; offFirstPage = 0
     mov eax, [num_pages]
     mov word  [edi + 110], ax               ; cPages
 
-    ; Построить PLI записи из vboxsf_fs_iobuf (kernel memory, всегда committed)
+    ; Build PLI entries from vboxsf_fs_iobuf (kernel memory, always committed)
     mov ecx, [num_pages]
     mov esi, [sf_state.fs_iobuf_ptr]
     lea ebx, [edi + 112]
@@ -2126,45 +2126,45 @@ endl
     invoke GetPhysAddr
     pop esi ecx ebx
 
-    mov [ebx], eax                          ; phys_addr (kernel - всегда валиден)
+    mov [ebx], eax                          ; phys_addr (kernel - always valid)
     mov dword [ebx + 4], 0                  ; pad (upper 32 bits)
     add ebx, 8
     add esi, 0x1000
     dec ecx
     jnz .wr_build_pli
 
-    ; Отправить HGCM запрос
+    ; Send HGCM request
     stdcall hgcm_send_request, edi
 
-    ; Проверить транспортную ошибку
+    ; Check transport error
     test eax, eax
     jnz .wr_transport_error
 
-    ; Проверить результат сервиса
+    ; Check service result
     mov eax, dword [edi +28]
     test eax, eax
     jnz .wr_write_error
 
-    ; Реально записанные байты (parm[3] обновляется хостом)
+    ; Actually written bytes (parm[3] updated by host)
     mov ecx, dword [edi +84]
     test ecx, ecx
     jz .wr_write_done
 
-    ; Обновить счётчики
+    ; Update counters
     add [total_written], ecx
     add [cur_buffer], ecx
     add [cur_offset_lo], ecx
     adc dword [cur_offset_hi], 0
     sub [remaining], ecx
 
-    ; Short write -> стоп
+    ; Short write -> stop
     cmp ecx, [chunk_size]
     jb .wr_write_done
 
     jmp .wr_write_loop
 
 .wr_write_done:
-    ; Закрыть файл
+    ; Close file
     stdcall vboxsf_close_handle, [root], [file_handle_lo], [file_handle_hi]
 
     call vboxsf_unlock_fs
@@ -2208,13 +2208,13 @@ endl
     ret
 endp
 
-; vboxsf_do_createfolder - создание папки через SHFL_FN_CREATE + SHFL_CF_DIRECTORY
+; vboxsf_do_createfolder - create folder via SHFL_FN_CREATE + SHFL_CF_DIRECTORY
 proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword
 
     call vboxsf_lock_fs
 
-    ; --- Построить SHFLSTRING для пути ---
+    ; --- Build SHFLSTRING for path ---
     mov edi, [sf_state.fs_pathbuf_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -2240,7 +2240,7 @@ proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
     inc ecx                                 ; +1 for null
     mov word [edx + 0], cx                  ; u16Size
 
-    ; --- SHFL_FN_CREATE с DIRECTORY ---
+    ; --- SHFL_FN_CREATE with DIRECTORY ---
     mov edi, [sf_state.fs_cparms_ptr]
     xor eax, eax
     mov ecx, 128/4
@@ -2250,7 +2250,7 @@ proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
     mov ecx, [sf_state.fs_cparms_ptr]
     mov dword [ecx + 12], SHFL_CF_DIRECTORY or SHFL_CF_ACCESS_READ
 
-    ; Собрать HGCM CREATE пакет
+    ; Build HGCM CREATE packet
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 512/4
@@ -2326,7 +2326,7 @@ proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
     test eax, eax
     jnz .mf_failed
 
-    ; Проверить результат
+    ; Check result
     mov ecx, [sf_state.fs_cparms_ptr]
     mov eax, dword [ecx + 8]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] CreateFolder: create_result=%d\n", eax
@@ -2337,7 +2337,7 @@ proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
     jmp .mf_failed_result
 
 .mf_ok:
-    ; Закрыть handle (папка создана/открыта)
+    ; Close handle (folder created/opened)
     mov ecx, [sf_state.fs_cparms_ptr]
     mov eax, dword [ecx + 0]
     mov ebx, dword [ecx + 4]
@@ -2364,13 +2364,13 @@ proc vboxsf_do_createfolder stdcall uses ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_do_delete - удаление файла/каталога через SHFL_FN_REMOVE
+; vboxsf_do_delete - delete file/directory via SHFL_FN_REMOVE
 proc vboxsf_do_delete stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword
 
     call vboxsf_lock_fs
 
-    ; --- Построить SHFLSTRING для пути ---
+    ; --- Build SHFLSTRING for path ---
     mov edi, [sf_state.fs_pathbuf_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -2396,7 +2396,7 @@ proc vboxsf_do_delete stdcall uses ecx edx esi edi, \
     inc ecx                                 ; +1 for null
     mov word [edx + 0], cx                  ; u16Size
 
-    ; --- Собрать SHFL_FN_REMOVE пакет (3 параметра, 1 PLI) ---
+    ; --- Build SHFL_FN_REMOVE packet (3 parameters, 1 PLI) ---
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 256/4
@@ -2450,7 +2450,7 @@ proc vboxsf_do_delete stdcall uses ecx edx esi edi, \
     mov dword [edi + 88], ebx
     mov dword [edi + 92], 0
 
-    ; Попытка 1: удалить как файл
+    ; Attempt 1: delete as file
     stdcall hgcm_send_request, edi
 
     mov eax, dword [edi +28]
@@ -2458,7 +2458,7 @@ proc vboxsf_do_delete stdcall uses ecx edx esi edi, \
     test eax, eax
     jz .del_ok
 
-    ; Попытка 2: удалить как каталог
+    ; Attempt 2: delete as directory
     mov edi, [sf_state.fs_packet_ptr]
     mov dword [edi + 12], 0xFFFFFFFF
     mov dword [edi + 24], 0
@@ -2486,13 +2486,13 @@ proc vboxsf_do_delete stdcall uses ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_do_rename - переименование через SHFL_FN_RENAME
+; vboxsf_do_rename - rename via SHFL_FN_RENAME
 proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
         root:dword, src_subpath:dword, dst_subpath:dword
 
     call vboxsf_lock_fs
 
-    ; --- Построить SHFLSTRING для src в pathbuf ---
+    ; --- Build SHFLSTRING for src in pathbuf ---
     mov edi, [sf_state.fs_pathbuf_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -2518,7 +2518,7 @@ proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
     inc ecx
     mov word [edx + 0], cx
 
-    ; --- Построить SHFLSTRING для dst в pathbuf2 ---
+    ; --- Build SHFLSTRING for dst in pathbuf2 ---
     mov edi, [sf_state.fs_pathbuf2_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -2544,7 +2544,7 @@ proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
     inc ecx
     mov word [edx + 0], cx
 
-    ; --- Собрать SHFL_FN_RENAME пакет (4 параметра, 2 PLI) ---
+    ; --- Build SHFL_FN_RENAME packet (4 parameters, 2 PLI) ---
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 512/4
@@ -2621,7 +2621,7 @@ proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
     mov dword [edi + 116], ebx
     mov dword [edi + 120], 0
 
-    ; Попытка 1: переименовать как файл
+    ; Attempt 1: rename as file
     stdcall hgcm_send_request, edi
 
     mov eax, dword [edi +28]
@@ -2629,7 +2629,7 @@ proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
     test eax, eax
     jz .rn_ok
 
-    ; Попытка 2: переименовать как каталог
+    ; Attempt 2: rename as directory
     mov edi, [sf_state.fs_packet_ptr]
     mov dword [edi + 12], 0xFFFFFFFF
     mov dword [edi + 24], 0
@@ -2657,7 +2657,7 @@ proc vboxsf_do_rename stdcall uses ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_do_setfileend - установка размера файла через SHFL_FN_SET_FILE_SIZE
+; vboxsf_do_setfileend - set file size via SHFL_FN_SET_FILE_SIZE
 proc vboxsf_do_setfileend stdcall uses ecx edx esi edi, \
         root:dword, subpath:dword, size_lo:dword, size_hi:dword
 locals
@@ -2667,7 +2667,7 @@ endl
 
     call vboxsf_lock_fs
 
-    ; --- Построить SHFLSTRING для пути ---
+    ; --- Build SHFLSTRING for path ---
     mov edi, [sf_state.fs_pathbuf_ptr]
     mov word [edi + 0], 0
     mov word [edi + 2], 0
@@ -2693,7 +2693,7 @@ endl
     inc ecx
     mov word [edx + 0], cx
 
-    ; --- SHFL_FN_CREATE - открыть файл для записи ---
+    ; --- SHFL_FN_CREATE - open file for writing ---
     mov edi, [sf_state.fs_cparms_ptr]
     xor eax, eax
     mov ecx, 128/4
@@ -2783,7 +2783,7 @@ endl
     cmp eax, SHFL_FILE_EXISTS
     jne .sfe_not_found
 
-    ; --- SHFL_FN_SET_FILE_SIZE (3 параметра, без PLI) ---
+    ; --- SHFL_FN_SET_FILE_SIZE (3 parameters, no PLI) ---
     mov edi, [sf_state.fs_packet_ptr]
     xor eax, eax
     mov ecx, 256/4
@@ -2827,14 +2827,14 @@ endl
 
     mov eax, dword [edi +28]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] SetFileEnd: SET_FILE_SIZE result=%d\n", eax
-    push eax                                ; сохранить результат
+    push eax                                ; save result
 
-    ; Закрыть файл
+    ; Close file
     stdcall vboxsf_close_handle, [root], [file_handle_lo], [file_handle_hi]
 
     call vboxsf_unlock_fs
 
-    ; Если SET_FILE_SIZE вернул ошибку - сообщаем
+    ; If SET_FILE_SIZE returned error - report it
     pop eax
     test eax, eax
     jnz .sfe_resize_failed
@@ -2867,7 +2867,7 @@ endp
 
 ; --- HELPER FUNCTIONS ---
 
-; vboxsf_find_folder_by_name - найти SF_FOLDER по имени (CP866/ASCII)
+; vboxsf_find_folder_by_name - find SF_FOLDER by name (CP866/ASCII)
 proc vboxsf_find_folder_by_name stdcall uses ebx ecx edx esi edi, \
         name_ptr:dword, name_len:dword
     mov ecx, [vboxsf_data.count]
@@ -2881,7 +2881,7 @@ proc vboxsf_find_folder_by_name stdcall uses ebx ecx edx esi edi, \
     test eax, eax
     jz .next
 
-    ; Сравнить имя
+    ; Compare name
     lea edi, [eax + SF_FOLDER.name]
     mov esi, [name_ptr]
     mov edx, [name_len]
@@ -2899,7 +2899,7 @@ proc vboxsf_find_folder_by_name stdcall uses ebx ecx edx esi edi, \
     jmp .cmp_loop
 
 .cmp_end_check:
-    ; Проверить что строка в SF_FOLDER тоже закончилась
+    ; Check that string in SF_FOLDER also ended
     cmp byte [edi], 0
     jne .cmp_fail
     pop eax ecx
@@ -2918,7 +2918,7 @@ proc vboxsf_find_folder_by_name stdcall uses ebx ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_close_handle - закрыть SHFL handle
+; vboxsf_close_handle - close SHFL handle
 proc vboxsf_close_handle stdcall uses ebx ecx edx esi edi, \
         root:dword, handle_lo:dword, handle_hi:dword
 
@@ -2960,7 +2960,7 @@ proc vboxsf_close_handle stdcall uses ebx ecx edx esi edi, \
     ret
 endp
 
-; vboxsf_is_leap_year - проверка високосного года
+; vboxsf_is_leap_year - leap year check
 vboxsf_is_leap_year:
     push ecx edx
     mov ecx, eax                    ; ecx = year
@@ -2998,7 +2998,7 @@ vboxsf_is_leap_year:
     pop edx ecx
     ret
 
-; vboxsf_ns_to_bdfe - конвертация VBox наносекунд в KolibriOS BDFE time+date
+; vboxsf_ns_to_bdfe - convert VBox nanoseconds to KolibriOS BDFE time+date
 proc vboxsf_ns_to_bdfe stdcall uses ebx ecx edx esi edi, \
         src:dword, dst_time:dword, dst_date:dword
 locals
@@ -3006,31 +3006,31 @@ locals
     year        dd ?
 endl
 
-    ; Прочитать 64-bit наносекунды
+    ; Read 64-bit nanoseconds
     mov esi, [src]
     mov eax, [esi]                  ; ns_lo
     mov edx, [esi + 4]             ; ns_hi
 
-    ; Проверка на ноль или отрицательное
+    ; Check for zero or negative
     test edx, edx
     js .ns_zero
     mov ecx, eax
     or ecx, edx
     jz .ns_zero
 
-    ; Делим ns / 10^9 = unix_seconds
+    ; Divide ns / 10^9 = unix_seconds
     mov ecx, 1000000000
     div ecx
     ; eax = unix_seconds
 
-    ; Делим на 86400: days и остаток (секунды в дне)
+    ; Divide by 86400: days and remainder (seconds in day)
     xor edx, edx
     mov ecx, 86400
     div ecx
     mov [days], eax                 ; total days since epoch
     ; edx = seconds within day
 
-    ; Извлечь часы, минуты, секунды из edx
+    ; Extract hours, minutes, seconds from edx
     mov eax, edx
     xor edx, edx
     mov ecx, 3600
@@ -3042,7 +3042,7 @@ endl
     div ecx
     ; eax = minutes, edx = seconds
 
-    ; Собрать time: sec | (min << 8) | (hr << 16)
+    ; Build time: sec | (min << 8) | (hr << 16)
     mov ecx, eax                    ; ecx = minutes
     shl ecx, 8
     or edx, ecx                     ; edx = sec | (min << 8)
@@ -3052,7 +3052,7 @@ endl
     mov ecx, [dst_time]
     mov [ecx], edx
 
-    ; --- Конвертация days -> year/month/day ---
+    ; --- Convert days -> year/month/day ---
     mov dword [year], 1970
 
 .ns_year_loop:
@@ -3069,17 +3069,17 @@ endl
     mov ebx, 1                      ; ebx = month (1-based)
 
 .ns_month_loop:
-    ; Дней в текущем месяце
+    ; Days in current month
     movzx ecx, byte [vboxsf_month_days + ebx - 1]
 
-    ; Февраль в високосный год
+    ; February in leap year
     cmp ebx, 2
     jne @f
     mov eax, [year]
     call vboxsf_is_leap_year
     cmp eax, 366
     jne @f
-    inc ecx                         ; 29 дней
+    inc ecx                         ; 29 days
 @@:
     cmp [days], ecx
     jb .ns_month_done
@@ -3093,7 +3093,7 @@ endl
     mov eax, [days]
     inc eax                         ; eax = day
 
-    ; Собрать date: day | (month << 8) | (year << 16)
+    ; Build date: day | (month << 8) | (year << 16)
     mov ecx, ebx
     shl ecx, 8
     or eax, ecx
@@ -3113,33 +3113,33 @@ endl
     ret
 endp
 
-; get_page_list - Получить список физических страниц для буфера
+; get_page_list - Get physical page list for buffer
 proc get_page_list stdcall uses ebx ecx edx esi edi, vaddr:dword, size:dword, pages:dword
     mov esi, [vaddr]
     mov edi, [pages]
-    xor ebx, ebx                    ; счетчик страниц
+    xor ebx, ebx                    ; page counter
 
-    ; Вычислить первую страницу
+    ; Calculate first page
     mov edx, esi
-    and edx, PAGE_BASE_MASK              ; начало первой страницы (virt addr)
+    and edx, PAGE_BASE_MASK              ; first page start (virt addr)
     mov ecx, [size]
 
 .next_page:
-    ; Получить физический адрес страницы
+    ; Get page physical address
     push ecx
-    mov eax, edx                     ; eax = виртуальный адрес страницы
+    mov eax, edx                     ; eax = page virtual address
     invoke GetPhysAddr
     pop ecx
     test eax, eax
     jz .error
 
-    ; Сохранить физический адрес (RTGCPHYS64)
-    stosd                            ; младшие 32 бита
+    ; Save physical address (RTGCPHYS64)
+    stosd                            ; lower 32 bits
     xor eax, eax
-    stosd                            ; старшие 32 бита = 0
+    stosd                            ; upper 32 bits = 0
     inc ebx
 
-    ; Перейти к следующей странице
+    ; Move to next page
     add edx, 0x1000
     sub ecx, 0x1000
     ja .next_page

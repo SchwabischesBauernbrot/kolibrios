@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль      : Display Service Constants
-; Файл        : data/display/constants.inc
-; Назначение  : Параметры автоизменения разрешения экрана VMMDev Display Change
+; Module      : Display Service Constants
+; File        : data/display/constants.inc
+; Purpose     : VMMDev Display Change auto-resize parameters
 ; =============================================================================
 
 ; Display resolution limits

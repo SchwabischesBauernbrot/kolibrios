@@ -1,26 +1,26 @@
 ; =============================================================================
 ; Clipboard Listener + IOCTL handlers
 ;
-; Файл: services/clipboard/clipboard_listener.inc
+; File: services/clipboard/clipboard_listener.inc
 ;
-; Listener: async MSG_OLD_GET_WAIT для получения сообщений от хоста
+; Listener: async MSG_OLD_GET_WAIT for receiving host messages
 ; IOCTL: clip_ioctl_status, clip_ioctl_read, clip_ioctl_write
 ; =============================================================================
 
-; Размер пакета: HGCM_CALL(44) + 2 * HGCM_PARM(12) = 68
+; Packet size: HGCM_CALL(44) + 2 * HGCM_PARM(12) = 68
 CLIP_LISTEN_PKT_SIZE = sizeof.HGCM_CALL + (VBOX_SHCL_CPARMS_MSG_OLD_GET_WAIT * sizeof.HGCM_PARM)
 
-; Смещения параметров от начала пакета
+; Parameter offsets from packet start
 CLIP_LISTEN_PARM0 = sizeof.HGCM_CALL                       ; offset 44: msg_type
 CLIP_LISTEN_PARM1 = sizeof.HGCM_CALL + sizeof.HGCM_PARM   ; offset 56: formats
 
-; Начальный размер буфера для HGCM DATA_READ (retry с большим если не хватит)
+; Initial buffer size for HGCM DATA_READ (retry with larger if insufficient)
 CLIP_INITIAL_BUF_SIZE = 65536   ; 64KB
 
-; Максимум символов для debug вывода
+; Maximum characters for debug output
 CLIP_DEBUG_MAX_CHARS = 200
 
-; Статический буфер для cp866-вывода (UTF-16LE -> cp866)
+; Static buffer for cp866 output (UTF-16LE -> cp866)
 align 4
 clip_ascii_buf rb CLIP_DEBUG_MAX_CHARS + 4
 
@@ -34,13 +34,13 @@ clip_guest_buf_ptr  dd 0        ; KernelAlloc'd buffer, or 0
 clip_guest_buf_size dd 0        ; data size in bytes
 clip_guest_buf_fmt  dd 0        ; VBOX_SHCL_FMT_*
 
-; clipboard_listener_submit - Отправить MSG_OLD_GET_WAIT (async)
+; clipboard_listener_submit - Send MSG_OLD_GET_WAIT (async)
 proc clipboard_listener_submit uses ebx edx edi
     mov edi, [clip_state.listen_pkt_virt]
     test edi, edi
     jz .bad_ptr
 
-    ; --- Заполнить HGCM_CALL заголовок ---
+    ; --- Fill HGCM_CALL header ---
     hgcm_prepare_header edi, CLIP_LISTEN_PKT_SIZE, VMMDEV_HGCM_CALL32
 
     mov eax, [clip_state.client_id]
@@ -92,7 +92,7 @@ proc clipboard_listener_submit uses ebx edx edi
     ret
 endp
 
-; clipboard_listener_check - Проверить завершение async запроса
+; clipboard_listener_check - Check async request completion
 proc clipboard_listener_check uses ebx edx edi
     mov edi, [clip_state.listen_pkt_virt]
 
@@ -144,7 +144,7 @@ proc clipboard_listener_check uses ebx edx edi
     ret
 endp
 
-; clipboard_listener_dispatch - Обработать сообщение хоста
+; clipboard_listener_dispatch - Handle host message
 proc clipboard_listener_dispatch stdcall, msg_type:dword, formats:dword
 
     mov eax, [msg_type]
@@ -162,7 +162,7 @@ proc clipboard_listener_dispatch stdcall, msg_type:dword, formats:dword
     ret
 
 .formats_report:
-    ; Хост сообщает что у него новые данные в клипборде
+    ; Host reports new clipboard data
     mov eax, [formats]
     mov [clip_state.formats_host], eax
     mov dword [clip_host_new], 1
@@ -170,7 +170,7 @@ proc clipboard_listener_dispatch stdcall, msg_type:dword, formats:dword
     ret
 
 .read_data:
-    ; Хост хочет прочитать данные гостя - отправляем буферизованные
+    ; Host wants to read guest data - send buffered data
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] Host requests READ_DATA (formats=0x%x, buf=%d bytes)\n", \
         [formats], [clip_guest_buf_size]
 
@@ -190,7 +190,7 @@ proc clipboard_listener_dispatch stdcall, msg_type:dword, formats:dword
     ret
 endp
 
-; clipboard_respond_read_data - Отправить буферизованные данные хосту
+; clipboard_respond_read_data - Send buffered data to host
 proc clipboard_respond_read_data stdcall uses ebx ecx edx esi edi
 locals
     parms rb sizeof.HGCM_PARM * 2
@@ -229,7 +229,7 @@ endl
     ret
 endp
 
-; clipboard_report_formats - Сообщить хосту о форматах гостевого clipboard
+; clipboard_report_formats - Report guest clipboard formats to host
 proc clipboard_report_formats stdcall uses ebx ecx edx esi edi, formats:dword
 locals
     parms rb sizeof.HGCM_PARM
@@ -254,7 +254,7 @@ endl
     ret
 endp
 
-; clip_ioctl_status - IOCTL 10: Статус clipboard
+; clip_ioctl_status - IOCTL 10: Clipboard status
 proc clip_ioctl_status stdcall uses ebx, ioctl_ptr:dword
     mov ebx, [ioctl_ptr]
     cmp [ebx + IOCTL.out_size], 12
@@ -279,7 +279,7 @@ proc clip_ioctl_status stdcall uses ebx, ioctl_ptr:dword
     ret
 endp
 
-; clip_ioctl_read - IOCTL 11: Прочитать clipboard хоста
+; clip_ioctl_read - IOCTL 11: Read host clipboard
 proc clip_ioctl_read stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
 locals
     parms       rb sizeof.HGCM_PARM * 3
@@ -297,9 +297,9 @@ endl
     cmp dword [clip_state.connected], 0
     je .fail
 
-    ; Сбросить host_new СРАЗУ - чтобы при ошибке HGCM приложение
-    ; не повторяло CLIP_READ бесконечно (retry storm).
-    ; Новое изменение хоста снова выставит host_new=1 через listener.
+    ; Reset host_new IMMEDIATELY - so on HGCM error the application
+    ; won't repeat CLIP_READ endlessly (retry storm).
+    ; New host change will set host_new=1 again via listener.
     mov dword [clip_host_new], 0
 
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] CLIP_READ: out_size=%d\n", [ebx + IOCTL.out_size]
@@ -328,7 +328,7 @@ endl
     mov [kern_buf], eax
 
 .do_read:
-    ; --- Заполнить HGCM DATA_READ параметры ---
+    ; --- Fill HGCM DATA_READ parameters ---
     lea edi, [parms]
 
     ; parm[0]: format (32BIT, IN)
@@ -351,34 +351,34 @@ endl
     mov dword [edi + HGCM_PARM.u.value32], 0
     mov dword [edi + HGCM_PARM.u.value32 + 4], 0
 
-    ; --- Вызвать HGCM DATA_READ ---
+    ; --- Call HGCM DATA_READ ---
     lea eax, [parms]
     stdcall hgcm_call32_pagelist, [clip_state.client_id], \
         VBOX_SHCL_GUEST_FN_DATA_READ, eax, VBOX_SHCL_CPARMS_DATA_READ
 
-    ; Прочитать actual_size из parm[2]
+    ; Read actual_size from parm[2]
     lea edi, [parms]
     mov ecx, dword [edi + 2 * sizeof.HGCM_PARM + HGCM_PARM.u.value32]
 
-    ; Проверить результат HGCM
+    ; Check HGCM result
     test eax, eax
     jnz .check_overflow
 
-    ; Успех - данные прочитаны
+    ; Success - data read
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] CLIP_READ: OK, %d bytes (fmt=0x%x)\n", ecx, [req_format]
 
-    ; Записать actual_size в output[0]
+    ; Write actual_size to output[0]
     mov ebx, [ioctl_ptr]
     mov edi, [ebx + IOCTL.output]
     mov [edi], ecx
 
-    ; Хватает ли места в output для данных?
+    ; Is there enough space in output for data?
     mov eax, [ebx + IOCTL.out_size]
     sub eax, 4
     cmp eax, ecx
     jb .app_overflow
 
-    ; Скопировать данные из kern_buf в output + 4
+    ; Copy data from kern_buf to output + 4
     push ecx
     mov esi, [kern_buf]
     add edi, 4
@@ -386,7 +386,7 @@ endl
     rep movsb
     pop ecx
 
-    ; Debug: вывести текст если это UNICODETEXT
+    ; Debug: output text if this is UNICODETEXT
     cmp dword [req_format], VBOX_SHCL_FMT_UNICODETEXT
     jne .read_ok
     cmp ecx, 4
@@ -399,23 +399,23 @@ endl
     ret
 
 .app_overflow:
-    ; Буфер приложения мал - actual_size записан, данных нет
+    ; Application buffer too small - actual_size written, no data
     invoke KernelFree, [kern_buf]
     mov eax, 1              ; buffer overflow
     ret
 
 .check_overflow:
-    ; HGCM вернул ошибку - если actual_size > kern_size, это overflow
-    ; Попробовать с большим буфером
+    ; HGCM returned error - if actual_size > kern_size, it's overflow
+    ; Try with larger buffer
     cmp ecx, [kern_size]
-    jbe .hgcm_error         ; не overflow, реальная ошибка
+    jbe .hgcm_error         ; not overflow, real error
 
-    ; actual_size > kern_size - нужен буфер побольше
+    ; actual_size > kern_size - need larger buffer
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] CLIP_READ: overflow, need %d bytes\n", ecx
 
     invoke KernelFree, [kern_buf]
 
-    ; Выделить буфер нужного размера (round up to page)
+    ; Allocate buffer of needed size (round up to page)
     add ecx, (PAGE_SIZE - 1)
     and ecx, PAGE_BASE_MASK
     mov [kern_size], ecx
@@ -428,7 +428,7 @@ endl
 
 .hgcm_error:
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] CLIP_READ: HGCM error 0x%x\n", eax
-    ; Записать actual_size если возможно
+    ; Write actual_size if possible
     mov ebx, [ioctl_ptr]
     cmp [ebx + IOCTL.out_size], 4
     jb .hgcm_err_ret
@@ -449,16 +449,16 @@ endl
     ret
 endp
 
-; clip_ioctl_write - IOCTL 12: Записать данные в clipboard хоста
+; clip_ioctl_write - IOCTL 12: Write data to host clipboard
 proc clip_ioctl_write stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     mov ebx, [ioctl_ptr]
 
-    cmp [ebx + IOCTL.inp_size], 8      ; минимум: dd format + хотя бы 4 байта данных
+    cmp [ebx + IOCTL.inp_size], 8      ; minimum: dd format + at least 4 bytes of data
     jb .fail
     cmp dword [clip_state.connected], 0
     je .fail
 
-    ; Прочитать format и data size
+    ; Read format and data size
     mov esi, [ebx + IOCTL.input]
     mov ecx, [esi]                      ; format
     mov edx, [ebx + IOCTL.inp_size]
@@ -466,7 +466,7 @@ proc clip_ioctl_write stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
 
     DEBUGF __DEBUG_CB__, "[VBoxGuest] [Clipboard] CLIP_WRITE: %d bytes, fmt=0x%x\n", edx, ecx
 
-    ; Освободить предыдущий буфер
+    ; Free previous buffer
     cmp dword [clip_guest_buf_ptr], 0
     je .no_old
     push ecx edx esi
@@ -475,7 +475,7 @@ proc clip_ioctl_write stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     pop esi edx ecx
 .no_old:
 
-    ; Выделить новый буфер (round up to page, min 4096)
+    ; Allocate new buffer (round up to page, min 4096)
     push ecx edx esi
     mov eax, edx
     add eax, (PAGE_SIZE - 1)
@@ -493,14 +493,14 @@ proc clip_ioctl_write stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     mov [clip_guest_buf_size], edx
     mov [clip_guest_buf_fmt], ecx
 
-    ; Скопировать данные из input + 4 в ядерный буфер
+    ; Copy data from input + 4 to kernel buffer
     add esi, 4                          ; skip format field
     mov edi, [clip_guest_buf_ptr]
     mov ecx, edx
     cld
     rep movsb
 
-    ; Сообщить хосту что у гостя есть данные
+    ; Notify host that guest has data
     stdcall clipboard_report_formats, [clip_guest_buf_fmt]
 
     xor eax, eax
@@ -517,15 +517,15 @@ proc clip_ioctl_write stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     ret
 endp
 
-; clipboard_utf16_to_debug - Конвертировать UTF-16LE -> cp866 и вывести
+; clipboard_utf16_to_debug - Convert UTF-16LE -> cp866 and output
 proc clipboard_utf16_to_debug stdcall uses ebx ecx edx esi edi, buf_ptr:dword, buf_size:dword
 
     mov esi, [buf_ptr]
     mov edi, clip_ascii_buf
     mov ecx, [buf_size]
-    shr ecx, 1              ; количество UTF-16 символов (size / 2)
+    shr ecx, 1              ; number of UTF-16 characters (size / 2)
 
-    ; Ограничить до CLIP_DEBUG_MAX_CHARS - 1
+    ; Limit to CLIP_DEBUG_MAX_CHARS - 1
     cmp ecx, CLIP_DEBUG_MAX_CHARS - 1
     jbe .len_ok
     mov ecx, CLIP_DEBUG_MAX_CHARS - 1
@@ -565,9 +565,9 @@ proc clipboard_utf16_to_debug stdcall uses ebx ecx edx esi edi, buf_ptr:dword, b
     jmp .store
 
 .check_yo:
-    cmp ax, 0x0401           ; Ё -> cp866 0xF0
+    cmp ax, 0x0401           ; Yo (upper) -> cp866 0xF0
     je .yo_upper
-    cmp ax, 0x0451           ; ё -> cp866 0xF1
+    cmp ax, 0x0451           ; yo (lower) -> cp866 0xF1
     je .yo_lower
 
     ; Unknown non-ASCII -> '?'
@@ -583,7 +583,7 @@ proc clipboard_utf16_to_debug stdcall uses ebx ecx edx esi edi, buf_ptr:dword, b
     jmp .store
 
 .ascii:
-    ; Контрольные символы (< 0x20) кроме \n, \r, \t -> пропускаем
+    ; Control characters (< 0x20) except \n, \r, \t -> skip
     cmp al, 0x20
     jae .store
     cmp al, 0x0A

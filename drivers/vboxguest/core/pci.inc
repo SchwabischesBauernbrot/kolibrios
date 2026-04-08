@@ -1,13 +1,13 @@
 ; =============================================================================
-; Модуль     : PCI Device Detection
-; Назначение : Обнаружение и идентификация PCI устройства VirtualBox
-; Файл       : core/pci.inc
+; Module     : PCI Device Detection
+; Purpose    : VirtualBox PCI device detection and identification
+; File       : core/pci.inc
 ; =============================================================================
 
 align 4
-pci_device dd ?     ; Указатель на структуру PCI устройства VBox
+pci_device dd ?     ; Pointer to VBox PCI device structure
 
-; vmmdev_probe - Поиск PCI устройства VirtualBox в системе
+; vmmdev_probe - Find VirtualBox PCI device in system
 proc vmmdev_probe
     call pci_find_vmmdev
     test eax, eax
@@ -27,16 +27,16 @@ proc vmmdev_probe
 endp
 
 proc pci_find_vmmdev
-    ; Получаем список PCI устройств
+    ; Get PCI device list
     invoke GetPCIList
-    mov ebx, eax       ; EBX = начало списка (якорь)
+    mov ebx, eax       ; EBX = list head (anchor)
 
 .search_loop:
     mov eax, [eax + PCIDEV.fd]
     cmp eax, ebx
     je .not_found
 
-    ; Сравниваем Vendor/Device ID
+    ; Compare Vendor/Device ID
     mov edx, [eax + PCIDEV.vendor_device_id]
     cmp edx, (VBOX_DEVICE_ID shl 16) + VBOX_VENDOR_ID
     jne .search_loop
@@ -54,22 +54,22 @@ proc pci_find_vmmdev
     ret
 endp
 
-; pci_init_vmmdev_irq - Чтение IRQ линии из PCI конфигурации
+; pci_init_vmmdev_irq - Read IRQ line from PCI configuration
 proc pci_init_vmmdev_irq
     mov ebx, [pci_device]
     DEBUGF 2, "[VBoxGuest] [PCI] pci_device=0x%x\n", [pci_device]
     test ebx, ebx
     jz .no_device
 
-    ; Читаем IRQ линию из PCI конфигурации
+    ; Read IRQ line from PCI configuration
     invoke PciRead32, dword [ebx + PCIDEV.bus], dword [ebx + PCIDEV.devfn], PCI_header00.interrupt_line
-    movzx eax, al  ; IRQ линия - младший байт
+    movzx eax, al  ; IRQ line - low byte
 
-    ; Проверяем валидность IRQ (должна быть 0-15)
+    ; Validate IRQ (must be 0-15)
     cmp eax, 16
     jae .invalid_irq
 
-    ; Сохраняем IRQ в структуре устройства
+    ; Save IRQ in device structure
     mov [vbox_device.irq], eax
     DEBUGF 2, "[VBoxGuest] [PCI] IRQ line: %d\n", eax
 
@@ -88,19 +88,19 @@ proc pci_init_vmmdev_irq
 
 endp
 
-; pci_init_vmmdev_bar - Чтение BAR0 (I/O) и BAR1 (MMIO) из PCI конфигурации
+; pci_init_vmmdev_bar - Read BAR0 (I/O) and BAR1 (MMIO) from PCI configuration
 proc pci_init_vmmdev_bar
     mov ebx, [pci_device]
     test ebx, ebx
     jz .no_device
 
-    ; Читаем BAR0 (I/O port)
+    ; Read BAR0 (I/O port)
     invoke PciRead32, dword [ebx + PCIDEV.bus], dword [ebx + PCIDEV.devfn], PCI_header00.base_addr_0
     and eax, not 0xF
     mov [vbox_device.port], ax
     DEBUGF 2, "[VBoxGuest] [PCI] BAR0 (I/O Port): 0x%x\n", eax
 
-    ; Читаем BAR1 (MMIO)
+    ; Read BAR1 (MMIO)
     invoke PciRead32, dword [ebx + PCIDEV.bus], dword [ebx + PCIDEV.devfn], PCI_header00.base_addr_1
     and eax, not 0xF
     mov [vbox_device.mmio_phys], eax

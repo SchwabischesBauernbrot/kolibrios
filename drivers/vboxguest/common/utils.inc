@@ -1,9 +1,9 @@
 ; =============================================================================
 ; VBoxGuest Driver for KolibriOS - Common Utilities
-; Файл: common/utils.inc
+; File: common/utils.inc
 ; =============================================================================
 
-; sf_utf8_to_cp866 - Конвертировать UTF-8 строку в CP866 (кириллица)
+; sf_utf8_to_cp866 - Convert UTF-8 string to CP866 (Cyrillic)
 proc sf_utf8_to_cp866 uses ebx ecx edx esi edi, src:dword, dst:dword, src_len:dword
     mov esi, [src]
     mov edi, [dst]

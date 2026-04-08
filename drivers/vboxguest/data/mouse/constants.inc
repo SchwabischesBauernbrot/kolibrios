@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль      : Mouse Service Constants
-; Файл        : data/mouse/constants.inc
-; Назначение  : VMMDev запросы мыши (абсолютные координаты, кнопки, скролл)
+; Module      : Mouse Service Constants
+; File        : data/mouse/constants.inc
+; Purpose     : VMMDev mouse requests (absolute coordinates, buttons, scroll)
 ; =============================================================================
 VMMDEV_REQ_GET_MOUSE_STATUS      equ 1
 VMMDEV_REQ_SET_MOUSE_STATUS      equ 2
@@ -10,7 +10,7 @@ VMMDEV_REQ_GET_MOUSE_STATUS_EX   equ 223   ; Extended: + buttons, scroll
 
 ; VMMDEV_REQ_GET_POINTER_SHAPE     equ 58
 
-; Новые (v1_04):
+; New (v1_04):
 VMMDEV_MOUSE_GUEST_CAN_ABSOLUTE      equ 0x00000001
 VMMDEV_MOUSE_GUEST_NEEDS_HOST_CURSOR equ 0x00000002
 VMMDEV_MOUSE_GUEST_HAS_ABSOLUTE      equ 0x00000004
@@ -20,7 +20,7 @@ VMMDEV_MOUSE_HOST_WANTS_ABSOLUTE     equ 0x00000100
 VMMDEV_MOUSE_HOST_HAS_ABSOLUTE       equ 0x00000200
 VMMDEV_MOUSE_HOST_NEW_PROTOCOL       equ 0x00000400
 
-; Full state protocol (VBox 6.1+): кнопки + скролл в одном запросе
+; Full state protocol (VBox 6.1+): buttons + scroll in one request
 VMMDEV_MOUSE_GUEST_USES_FULL_STATE_PROTOCOL  equ 0x00000080
 VMMDEV_MOUSE_HOST_SUPPORTS_FULL_STATE_PROTOCOL equ 0x00000100
 

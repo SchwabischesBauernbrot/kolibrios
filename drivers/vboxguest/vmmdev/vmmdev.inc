@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль      : VMMDev Aggregator
-; Назначение  : Подключение модулей протокола VMMDev
-; Файл        : vmmdev/vmmdev.inc
+; Module      : VMMDev Aggregator
+; Purpose     : Include VMMDev protocol modules
+; File        : vmmdev/vmmdev.inc
 ; =============================================================================
 
 include 'vmmdev/packets.inc'

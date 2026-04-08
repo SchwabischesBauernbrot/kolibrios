@@ -1,4 +1,4 @@
-; HGCM подсистема
+; HGCM subsystem
 include 'hgcm/async.inc'
 include 'hgcm/params.inc'
 include 'hgcm/hgcm.inc'

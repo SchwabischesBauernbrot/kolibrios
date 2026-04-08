@@ -1,7 +1,7 @@
 ; =============================================================================
-; VBoxGuest : Data / VMMDev константы структуры
-; Назначение: Агрегатор все констант и структур
-; Файл      : data/data.inc
+; VBoxGuest : Data / VMMDev constants and structures
+; Purpose   : Aggregator for all constants and structures
+; File      : data/data.inc
 ; =============================================================================
 include 'core\constants.inc'
 include 'core\structs.inc'

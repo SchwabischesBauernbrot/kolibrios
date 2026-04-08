@@ -1,14 +1,14 @@
 ; =============================================================================
-; Модуль      : VBoxGuest Core Constants
-; Файл        : data/core/constants.inc
-; Назначение  : VMMDev константы и определения (PCI, версия, маски событий)
+; Module      : VBoxGuest Core Constants
+; File        : data/core/constants.inc
+; Purpose     : VMMDev constants and definitions (PCI, version, event masks)
 ; =============================================================================
 
 ; PCI
 VBOX_VENDOR_ID          equ 0x80EE
 VBOX_DEVICE_ID          equ 0xCAFE
 
-; VMMDev протокол v1_04
+; VMMDev protocol v1_04
 VMMDEV_VERSION_MAJOR   equ 1
 VMMDEV_VERSION_MINOR   equ 4
 VMMDEV_VERSION         equ (VMMDEV_VERSION_MAJOR shl 16) or VMMDEV_VERSION_MINOR
@@ -63,7 +63,7 @@ VMMDEV_GUEST_SUPPORTS_VIDEO_ACCEL            equ 0x00080000
 VMMDEV_GUEST_SUPPORTS_AUDIO                  equ 0x00100000
 VMMDEV_GUEST_SUPPORTS_TSC_EMULATION          equ 0x00200000
 
-; VMMDev события (биты)
+; VMMDev events (bits)
 VMMDEV_EVENT_MOUSE_CAPABILITIES_CHANGED  equ 0x00000001  ; bit 0
 VMMDEV_EVENT_HGCM                        equ 0x00000002  ; bit 1
 VMMDEV_EVENT_DISPLAY_CHANGE_REQUEST      equ 0x00000004  ; bit 2
@@ -80,19 +80,19 @@ VMMDEV_EVENT_GUEST_HEARTBEAT             equ 0x00040000
 VMMDEV_EVENT_GUEST_HEARTBEAT_TIMEOUT     equ 0x00080000
 VMMDEV_EVENT_HGCM_ASYNC_CALL            equ 0x00100000
 
-; Накопительные маски событий и capabilities (сервисы добавляют через OR)
+; Cumulative event and capabilities masks (services add via OR)
 VBOXGUEST_EVENTS_OR_MASK equ 0
 VBOXGUEST_EVENTS_NOT_MASK equ 0
 VBOXGUEST_GUEST_CAPS_OR_MASK   equ 0
 VBOXGUEST_GUEST_CAPS_NOT_MASK  equ 0
 
-; Маска "шумных" событий - НЕ логировать
+; "Noisy" event mask - do NOT log
 DISPATCHER_NOISY_EVENTS equ (VMMDEV_EVENT_MOUSE_CAPABILITIES_CHANGED or VMMDEV_EVENT_MOUSE_POSITION_CHANGED)
 
 ; OS Type
 VBOXOSTYPE_KOLIBRIOS      equ 0x00090000
 
-; HGCM размеры пакетов
+; HGCM packet sizes
 HGCM_CALL_HEADER_SIZE       equ 32
 HGCM_CALL_BASE_SIZE         equ 44
 HGCM_PARAM_SIZE             equ 12
@@ -130,6 +130,6 @@ VMMDEV_REQUESTOR_GRP_VBOX       equ 0x00000080
 VMMDEV_REQUESTOR_TRUST_NOT_GIVEN equ 0x00000000
 VMMDEV_REQUESTOR_VBOXGUEST     equ (VMMDEV_REQUESTOR_USR_DRV or VMMDEV_REQUESTOR_GRP_VBOX)
 
-; MMIO смещения
+; MMIO offsets
 VMMDEV_MEMORY_HAVE_EVENTS_V1_04 equ 0x14
 VMMDEV_MEMORY_HAVE_EVENTS_V1_03 equ 0x0C

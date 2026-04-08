@@ -1,12 +1,12 @@
 ; =============================================================================
-; Модуль      : VMMDev Time Sync Service
-; Назначение  : Синхронизация часов гостевой ОС с хостом VirtualBox
-; Файл        : services/timesync/timesync.inc
+; Module      : VMMDev Time Sync Service
+; Purpose     : Guest OS clock synchronization with VirtualBox host
+; File        : services/timesync/timesync.inc
 ;
-; VBox возвращает 64-bit миллисекунды с Unix epoch (1970-01-01).
-; Драйвер пишет время напрямую в CMOS RTC (порты 0x70/0x71).
-; int 0x40 нельзя из kernel-mode: обработчик syscall предполагает ring 3
-; (переключение стеков user->kernel), из ring 0 это разрушает стек.
+; VBox returns 64-bit milliseconds since Unix epoch (1970-01-01).
+; Driver writes time directly to CMOS RTC (ports 0x70/0x71).
+; int 0x40 cannot be used from kernel-mode: syscall handler assumes ring 3
+; (user->kernel stack switching), from ring 0 this corrupts the stack.
 ; =============================================================================
 
 svc_timesync_name db "TIMESYNC", 0
@@ -32,7 +32,7 @@ timesync_time_phys  dd 0
 CMOS_ADDR   equ 0x70
 CMOS_DATA   equ 0x71
 
-; timesync_init - Инициализация
+; timesync_init - Initialize
 proc timesync_init
     DEBUGF 2, "[VBoxGuest] [TimeSync] Initializing...\n"
 
@@ -52,7 +52,7 @@ proc timesync_init
     ret
 endp
 
-; timesync_tick - Проверка интервала и синхронизация
+; timesync_tick - Check interval and synchronize
 proc timesync_tick
     cmp dword [vbox_timesync_enabled], 0
     je .done
@@ -67,7 +67,7 @@ proc timesync_tick
     ret
 endp
 
-; timesync_do_sync - Получить время хоста и записать в CMOS RTC
+; timesync_do_sync - Get host time and write to CMOS RTC
 proc timesync_do_sync uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [TimeSync] Syncing...\n"
 
@@ -85,7 +85,7 @@ proc timesync_do_sync uses ebx ecx edx esi edi
     test eax, eax
     js .error
 
-    ; 64-bit миллисекунды с epoch
+    ; 64-bit milliseconds since epoch
     mov eax, [edi + VMMDEV_GET_HOST_TIME.time_low]
     mov edx, [edi + VMMDEV_GET_HOST_TIME.time_high]
 
@@ -118,7 +118,7 @@ proc timesync_do_sync uses ebx ecx edx esi edi
     ret
 endp
 
-; timesync_set_cmos - Вычисляет дату/время и записывает в CMOS RTC
+; timesync_set_cmos - Calculate date/time and write to CMOS RTC
 proc timesync_set_cmos uses ebx ecx edx esi edi
     locals
         ts_sec      dd ?
@@ -130,14 +130,14 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
         ts_dow      dd ?
     endl
 
-    ; -- Разложить на дни и время дня --
+    ; -- Split into days and time of day --
     xor edx, edx
     mov ecx, 86400
     div ecx
     ; eax = total_days, edx = time_of_day_seconds
     mov esi, eax                    ; total_days
 
-    ; Время суток
+    ; Time of day
     mov eax, edx
     xor edx, edx
     mov ecx, 3600
@@ -151,7 +151,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov [ts_min], eax
     mov [ts_sec], edx
 
-    ; -- День недели: (days + 3) % 7 + 1 --
+    ; -- Day of week: (days + 3) % 7 + 1 --
     lea eax, [esi + 3]
     xor edx, edx
     mov ecx, 7
@@ -160,7 +160,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov [ts_dow], edx
 
     ; -- civil_from_days (Howard Hinnant) --
-    ; eax = days -> дата
+    ; eax = days -> date
     mov eax, esi
     call .civil_from_days
     mov [ts_day], eax
@@ -170,10 +170,10 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [TimeSync] Date: %d-%d-%d %d:%d:%d DoW=%d\n", \
         [ts_year], [ts_month], [ts_day], [ts_hour], [ts_min], [ts_sec], [ts_dow]
 
-    ; -- Ждать окончания обновления RTC --
+    ; -- Wait for RTC update to finish --
     call .cmos_wait
 
-    ; -- Запретить обновления (SET bit в Status B) --
+    ; -- Disable updates (SET bit in Status B) --
     mov al, 0x0B
     out CMOS_ADDR, al
     in al, CMOS_DATA
@@ -184,7 +184,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     pop eax
     out CMOS_DATA, al
 
-    ; -- Записать все поля (BCD) --
+    ; -- Write all fields (BCD) --
     mov eax, [ts_sec]
     call .to_bcd
     mov ah, al
@@ -239,7 +239,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov al, 0x32                    ; century register
     call .cmos_wr
 
-    ; -- Разрешить обновления --
+    ; -- Enable updates --
     mov al, 0x0B
     out CMOS_ADDR, al
     in al, CMOS_DATA
@@ -298,7 +298,7 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     mov ecx, 146097
     div ecx
     mov esi, eax                    ; era
-    ; doe = z - era * 146097  (но z уже потерян -> используем edx = remainder)
+    ; doe = z - era * 146097  (but z already lost -> use edx = remainder)
     mov ecx, edx                    ; ecx = doe
 
     ; yoe = (doe - doe/1460 + doe/36524 - doe/146096) / 365
@@ -426,13 +426,13 @@ proc timesync_set_cmos uses ebx ecx edx esi edi
     ja .year_ok2
     inc eax
 .year_ok2:
-    ; Формируем результат: eax=day, ebx=month, ecx=year
+    ; Form result: eax=day, ebx=month, ecx=year
     mov ebx, edi                    ; month
     xchg eax, ecx                   ; eax=day, ecx=year
     ret
 endp
 
-; timesync_disable - Выключить timesync
+; timesync_disable - Disable timesync
 proc timesync_disable
     DEBUGF 2, "[VBoxGuest] [TimeSync] Disabling...\n"
     mov dword [vbox_timesync_enabled], 0

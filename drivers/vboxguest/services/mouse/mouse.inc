@@ -1,11 +1,11 @@
 ; =============================================================================
-; Модуль      : VMMDev Mouse Service (Absolute Pointer)
-; Назначение  : Поддержка абсолютных координат мыши VirtualBox
-; Файл        : services/mouse/mouse.inc
+; Module      : VMMDev Mouse Service (Absolute Pointer)
+; Purpose     : VirtualBox absolute mouse coordinates support
+; File        : services/mouse/mouse.inc
 ;
-; Использует расширенный протокол GetMouseStatusEx (type=223) если хост
-; поддерживает FULL_STATE_PROTOCOL - кнопки и скролл приходят от VMMDev.
-; Если хост не поддерживает - fallback на стандартный протокол + PS/2.
+; Uses extended GetMouseStatusEx protocol (type=223) if host
+; supports FULL_STATE_PROTOCOL - buttons and scroll come from VMMDev.
+; If host does not support it - fallback to standard protocol + PS/2.
 ; =============================================================================
 
 svc_mouse_name db "MOUSE", 0
@@ -21,7 +21,7 @@ vbox_mouse_dw            dd 0   ; horizontal scroll delta
 vbox_mouse_host_features dd 0
 vbox_mouse_use_ext       dd 0   ; 1 = extended protocol (buttons+scroll from VMMDev)
 
-; Статический буфер для запроса (48 байт: 36 standard + 12 extended fields)
+; Static buffer for request (48 bytes: 36 standard + 12 extended fields)
 align 4
 vmmdev_mouse_status_s VMMDEV_REQ_MOUSE_STATUS \
     <sizeof.VMMDEV_REQ_MOUSE_STATUS, \
@@ -30,7 +30,7 @@ vmmdev_mouse_status_s VMMDEV_REQ_MOUSE_STATUS \
         0, 0, VMMDEV_REQUESTOR_KERNEL>, \
     VBOX_MOUSE_GUEST_FEATURES, 0, 0
 ; Extended fields (immediately after VMMDEV_REQ_MOUSE_STATUS in memory)
-; VMMDev заполнит их при GET_MOUSE_STATUS_EX (type=223)
+; VMMDev fills these on GET_MOUSE_STATUS_EX (type=223)
 vmmdev_mouse_ext_dz      dd 0   ; offset +36: vertical scroll
 vmmdev_mouse_ext_dw      dd 0   ; offset +40: horizontal scroll
 vmmdev_mouse_ext_buttons dd 0   ; offset +44: button state
@@ -40,7 +40,7 @@ MOUSE_EXT_OFS_DZ       = sizeof.VMMDEV_REQ_MOUSE_STATUS
 MOUSE_EXT_OFS_DW       = sizeof.VMMDEV_REQ_MOUSE_STATUS + 4
 MOUSE_EXT_OFS_BUTTONS  = sizeof.VMMDEV_REQ_MOUSE_STATUS + 8
 
-; vmmdev_mouse_init - Инициализация подсистемы мыши
+; vmmdev_mouse_init - Initialize mouse subsystem
 proc vmmdev_mouse_init
     ; Guard against double initialization (fn_init = fn_enable in REGISTER_SERVICE)
     cmp dword [vbox_mouse_enabled], 1
@@ -48,7 +48,7 @@ proc vmmdev_mouse_init
 
     DEBUGF 2, "[VBoxGuest] [Mouse] Initializing...\n"
 
-    ; Получить физический адрес буфера
+    ; Get buffer physical address
     mov eax, vmmdev_mouse_status_s
     mov [vbox_device.mouse_virt], eax
     invoke GetPhysAddr
@@ -57,7 +57,7 @@ proc vmmdev_mouse_init
     DEBUGF 2, "[VBoxGuest] [Mouse] Buffer: virt=0x%x, phys=0x%x, ext_size=%d\n", \
         vmmdev_mouse_status_s, eax, SIZEOF_MOUSE_STATUS_EX
 
-    ; Запросить текущий статус (стандартный GET, т.к. use_ext=0)
+    ; Query current status (standard GET, since use_ext=0)
     call mouse_query_status
     test eax, eax
     jnz .failed
@@ -65,11 +65,11 @@ proc vmmdev_mouse_init
     DEBUGF 2, "[VBoxGuest] [Mouse] Host features: 0x%x\n", [vbox_mouse_host_features]
     DEBUGF 2, "[VBoxGuest] [Mouse] Host position: X=%d, Y=%d\n", [vbox_mouse_x], [vbox_mouse_y]
 
-    ; Проверить поддержку расширенного протокола
+    ; Check extended protocol support
     test dword [vbox_mouse_host_features], VMMDEV_MOUSE_HOST_SUPPORTS_FULL_STATE_PROTOCOL
     jz .no_ext
 
-    ; === Расширенный протокол ===
+    ; === Extended protocol ===
     mov dword [vbox_mouse_use_ext], 1
     DEBUGF 2, "[VBoxGuest] [Mouse] Host supports FULL_STATE_PROTOCOL - using extended mode\n"
 
@@ -77,16 +77,16 @@ proc vmmdev_mouse_init
     test eax, eax
     jnz .failed
 
-    ; Отключить PS/2 IRQ12 - VMMDev сам сообщает кнопки+скролл.
-    ; Если PS/2 остаётся активным, SetMouseData(buttons=0) от VMMDev
-    ; сбрасывает нажатые кнопки из PS/2 на каждом движении (glitch при drag).
+    ; Disable PS/2 IRQ12 - VMMDev itself reports buttons+scroll.
+    ; If PS/2 stays active, SetMouseData(buttons=0) from VMMDev
+    ; resets pressed buttons from PS/2 on every move (glitch during drag).
     stdcall i8042_mouse_control, 0
     DEBUGF 2, "[VBoxGuest] [Mouse] PS/2 IRQ12 disabled (buttons from VMMDev)\n"
 
     jmp .ok
 
 .no_ext:
-    ; === Стандартный протокол (fallback) ===
+    ; === Standard protocol (fallback) ===
     mov dword [vbox_mouse_use_ext], 0
     DEBUGF 2, "[VBoxGuest] [Mouse] WARNING: Host does NOT support FULL_STATE_PROTOCOL\n"
     DEBUGF 2, "[VBoxGuest] [Mouse] Fallback: standard protocol, PS/2 stays enabled for buttons\n"
@@ -110,7 +110,7 @@ proc vmmdev_mouse_init
     ret
 endp
 
-; mouse_query_status - Запросить статус у хоста
+; mouse_query_status - Query status from host
 proc mouse_query_status
     push ebx edi
 
@@ -118,10 +118,10 @@ proc mouse_query_status
     test edi, edi
     jz .bad_ptr
 
-    ; Очистить rc
+    ; Clear rc
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.header.rc], 0
 
-    ; Выбрать тип запроса
+    ; Select request type
     cmp dword [vbox_mouse_use_ext], 0
     je .setup_standard
 
@@ -143,7 +143,7 @@ proc mouse_query_status
     test eax, eax
     js .error
 
-    ; === Сохранить общие данные ===
+    ; === Save common data ===
     mov eax, [edi + VMMDEV_REQ_MOUSE_STATUS.mouse_features]
     mov [vbox_mouse_host_features], eax
 
@@ -153,12 +153,12 @@ proc mouse_query_status
     mov eax, [edi + VMMDEV_REQ_MOUSE_STATUS.pointer_y_pos]
     mov [vbox_mouse_y], eax
 
-    ; === Если extended - сохранить кнопки и скролл ===
+    ; === If extended - save buttons and scroll ===
     cmp dword [vbox_mouse_use_ext], 0
     je .no_ext
 
     mov eax, [edi + MOUSE_EXT_OFS_BUTTONS]
-    and eax, 0x1F              ; биты 0-4: left, right, middle, X1, X2
+    and eax, 0x1F              ; bits 0-4: left, right, middle, X1, X2
     mov [vbox_mouse_buttons], eax
 
     mov eax, [edi + MOUSE_EXT_OFS_DZ]
@@ -172,7 +172,7 @@ proc mouse_query_status
         [vbox_mouse_host_features], [vbox_mouse_x], [vbox_mouse_y], \
         [vbox_mouse_buttons], [vbox_mouse_dz]
 
-    ; Восстановить header для SET запросов
+    ; Restore header for SET requests
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.header.size], sizeof.VMMDEV_REQ_MOUSE_STATUS
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.header.request_type], VMMDEV_REQ_SET_MOUSE_STATUS
 
@@ -182,7 +182,7 @@ proc mouse_query_status
 
 .error:
     DEBUGF 2, "[VBoxGuest] [Mouse] Query failed: rc=0x%x\n", eax
-    ; Восстановить header даже при ошибке
+    ; Restore header even on error
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.header.size], sizeof.VMMDEV_REQ_MOUSE_STATUS
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.header.request_type], VMMDEV_REQ_SET_MOUSE_STATUS
     pop edi ebx
@@ -194,7 +194,7 @@ proc mouse_query_status
     ret
 endp
 
-; mouse_send_status - Отправить guest capabilities хосту
+; mouse_send_status - Send guest capabilities to host
 proc mouse_send_status
     push ebx edi
 
@@ -209,7 +209,7 @@ proc mouse_send_status
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.pointer_x_pos], 0
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.pointer_y_pos], 0
 
-    ; Выбрать guest features
+    ; Select guest features
     cmp dword [vbox_mouse_use_ext], 0
     je .std_feats
     mov dword [edi + VMMDEV_REQ_MOUSE_STATUS.mouse_features], VBOX_MOUSE_GUEST_FEATURES_EXT
@@ -241,13 +241,13 @@ proc mouse_send_status
     ret
 endp
 
-; mouse_handle_event - Обработка событий мыши (вызывается из IRQ)
+; mouse_handle_event - Handle mouse events (called from IRQ)
 proc mouse_handle_event
     push eax
 
     DEBUGF __DEBUG_MOUSE__, "[VBoxGuest] [Mouse] Event: mask=0x%x\n", eax
 
-    ; Любое из двух событий - нужен свежий статус
+    ; Any of the two events - need fresh status
     call mouse_query_status
     test eax, eax
     jnz .query_fail
@@ -255,7 +255,7 @@ proc mouse_handle_event
     pop eax
     push eax
 
-    ; Для position changed - обновить координаты в системе
+    ; For position changed - update coordinates in system
     test eax, VMMDEV_EVENT_MOUSE_POSITION_CHANGED
     jz .done
 
@@ -270,7 +270,7 @@ proc mouse_handle_event
     ret
 endp
 
-; mouse_update_system_position - Отправить позицию + кнопки + скролл в KolibriOS
+; mouse_update_system_position - Send position + buttons + scroll to KolibriOS
 proc mouse_update_system_position
     push eax ebx ecx edx
 
@@ -281,7 +281,7 @@ proc mouse_update_system_position
     mov edx, [vbox_mouse_y]
     shr edx, 1                      ; Y / 2
 
-    ; Флаги: bit31=X_abs, bit30=Y_abs + кнопки (bits 0-4)
+    ; Flags: bit31=X_abs, bit30=Y_abs + buttons (bits 0-4)
     mov eax, 0xC0000000
     or eax, [vbox_mouse_buttons]
 
@@ -290,7 +290,7 @@ proc mouse_update_system_position
 
     invoke SetMouseData, eax, ecx, edx, [vbox_mouse_dz], [vbox_mouse_dw]
 
-    ; Сбросить дельты скролла (это дельты, не состояние)
+    ; Reset scroll deltas (these are deltas, not state)
     mov dword [vbox_mouse_dz], 0
     mov dword [vbox_mouse_dw], 0
 
@@ -298,7 +298,7 @@ proc mouse_update_system_position
     ret
 endp
 
-; mouse_disable - Отключить мышь
+; mouse_disable - Disable mouse
 proc mouse_disable
     push ebx edi
 
@@ -316,7 +316,7 @@ proc mouse_disable
     mov ebx, [vbox_device.mouse_phys]
     stdcall vmmdev_send_request, ebx
 
-    ; Восстановить PS/2 при выключении
+    ; Restore PS/2 on disable
     stdcall i8042_mouse_control, 1
 
 .done:
@@ -326,7 +326,7 @@ proc mouse_disable
 endp
 
 
-; i8042_mouse_control - Включить/выключить IRQ12 PS/2 мыши
+; i8042_mouse_control - Enable/disable PS/2 mouse IRQ12
 proc i8042_mouse_control stdcall, enable:dword
     call .wait_input
     mov al, 0x20

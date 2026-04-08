@@ -1,21 +1,21 @@
 ; =============================================================================
-; Модуль      : VBox Guest Properties Service
-; Назначение  : Обмен ключ-значение свойствами между хостом и гостем
-; Файл        : services/guest_props/guest_props.inc
-; Протокол    : HGCM (VBoxGuestPropSvc)
+; Module      : VBox Guest Properties Service
+; Purpose     : Key-value property exchange between host and guest
+; File        : services/guest_props/guest_props.inc
+; Protocol    : HGCM (VBoxGuestPropSvc)
 ;
-; Функционал:
-;   - Подключение к HGCM сервису VBoxGuestPropSvc
-;   - Установка начальных свойств гостевой ОС
+; Features:
+;   - Connect to HGCM service VBoxGuestPropSvc
+;   - Set initial guest OS properties
 ;   - GET_PROP / SET_PROP_VALUE / DEL_PROP / ENUM_PROPS
 ;
-; Стандартные свойства (устанавливаются при инициализации):
+; Standard properties (set during initialization):
 ;   /VirtualBox/GuestInfo/OS/Product     = "KolibriOS"
 ;   /VirtualBox/GuestInfo/OS/Release     = "1.0"
 ;   /VirtualBox/GuestAdd/VersionExt      = "1.0.0"
 ;   /VirtualBox/GuestAdd/Revision        = "1"
 ;
-; Аналог в Linux: VBoxService --property
+; Linux equivalent: VBoxService --property
 ; =============================================================================
 
 svc_guestprop_name db "GUEST_PROPS", 0
@@ -28,9 +28,9 @@ sz_guestprop_hgcm_service db 'VBoxGuestPropSvc', 0
 align 4
 gp_state GUEST_PROP_STATE
 
-; Буферы выделяются динамически в guestprop_init, указатели в gp_state
+; Buffers allocated dynamically in guestprop_init, pointers in gp_state
 
-; --- Строки стандартных свойств ---
+; --- Standard property strings ---
 align 4
 gp_key_os_product   db '/VirtualBox/GuestInfo/OS/Product', 0
 gp_val_os_product   db 'KolibriOS', 0
@@ -44,21 +44,21 @@ gp_val_version      db '1.0.0', 0
 gp_key_revision     db '/VirtualBox/GuestAdd/Revision', 0
 gp_val_revision     db '1', 0
 
-; guestprop_init - Инициализация сервиса Guest Properties
+; guestprop_init - Initialize Guest Properties service
 proc guestprop_init uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [GuestProp] Initializing...\n"
 
-    ; Проверка что HGCM готов
+    ; Check that HGCM is ready
     mov eax, [vbox_device.hgcm_connect_virt]
     test eax, eax
     jz .hgcm_not_ready
 
-    ; Уже подключены?
+    ; Already connected?
     cmp dword [gp_state.connected], 1
     je .already_connected
 
-    ; --- Выделить буферы ---
-    invoke KernelAlloc, 4096                ; gp_enum_buf (page-aligned для HGCM)
+    ; --- Allocate buffers ---
+    invoke KernelAlloc, 4096                ; gp_enum_buf (page-aligned for HGCM)
     test eax, eax
     jz .alloc_fail
     mov [gp_state.enum_buf_ptr], eax
@@ -68,19 +68,19 @@ proc guestprop_init uses ebx ecx edx esi edi
     jz .alloc_fail_free1
     mov [gp_state.small_bufs_ptr], eax
 
-    ; Вычислить указатели внутри small_bufs
+    ; Calculate pointers within small_bufs
     lea ecx, [eax + 0]
-    mov [gp_state.parms_ptr], ecx           ; +0:    48 байт (sizeof.HGCM_PARM * 4)
+    mov [gp_state.parms_ptr], ecx           ; +0:    48 bytes (sizeof.HGCM_PARM * 4)
     lea ecx, [eax + 48]
-    mov [gp_state.name_buf_ptr], ecx        ; +48:  256 байт
+    mov [gp_state.name_buf_ptr], ecx        ; +48:  256 bytes
     lea ecx, [eax + 304]
-    mov [gp_state.value_buf_ptr], ecx       ; +304: 1024 байт
+    mov [gp_state.value_buf_ptr], ecx       ; +304: 1024 bytes
     lea ecx, [eax + 1328]
-    mov [gp_state.flags_buf_ptr], ecx       ; +1328: 128 байт
+    mov [gp_state.flags_buf_ptr], ecx       ; +1328: 128 bytes
 
     DEBUGF 2, "[VBoxGuest] [GuestProp] Buffers allocated\n"
 
-    ; Подключиться к HGCM сервису
+    ; Connect to HGCM service
     DEBUGF 2, "[VBoxGuest] [GuestProp] Connecting to '%s'...\n", sz_guestprop_hgcm_service
     stdcall hgcm_connect, sz_guestprop_hgcm_service
     test eax, eax
@@ -90,7 +90,7 @@ proc guestprop_init uses ebx ecx edx esi edi
     mov dword [gp_state.connected], 1
     DEBUGF 2, "[VBoxGuest] [GuestProp] Connected, client_id=%d\n", eax
 
-    ; Установить начальные свойства
+    ; Set initial properties
     call guestprop_set_initial_props
 
     DEBUGF 2, "[VBoxGuest] [GuestProp] Initialized OK\n"
@@ -122,7 +122,7 @@ proc guestprop_init uses ebx ecx edx esi edi
     ret
 endp
 
-; guestprop_set_initial_props - Установить стандартные свойства ОС
+; guestprop_set_initial_props - Set standard OS properties
 proc guestprop_set_initial_props uses eax
     DEBUGF 2, "[VBoxGuest] [GuestProp] Setting initial properties...\n"
 
@@ -135,7 +135,7 @@ proc guestprop_set_initial_props uses eax
     ret
 endp
 
-; guestprop_set - Установить свойство (SET_PROP_VALUE, fn=4)
+; guestprop_set - Set property (SET_PROP_VALUE, fn=4)
 proc guestprop_set stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:dword
     cmp dword [gp_state.connected], 0
     je .not_connected
@@ -155,7 +155,7 @@ proc guestprop_set stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:d
     inc eax                         ; +null
     stdcall hgcm_param_linaddr_in, edi, [value_ptr], eax
 
-    ; Вызвать HGCM
+    ; Call HGCM
     stdcall hgcm_call32_pagelist, [gp_state.client_id], GUEST_PROP_FN_SET_PROP_VALUE, [gp_state.parms_ptr], GUEST_PROP_SET_VALUE_PARM_COUNT
     test eax, eax
     jnz .failed
@@ -174,7 +174,7 @@ proc guestprop_set stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:d
 ; strlen(esi) -> eax
 endp
 
-; guestprop_set_with_flags - Установить свойство с флагами (SET_PROP, fn=2)
+; guestprop_set_with_flags - Set property with flags (SET_PROP, fn=2)
 proc guestprop_set_with_flags stdcall uses ebx ecx edx esi edi, name_ptr:dword, value_ptr:dword, flags_ptr:dword
     cmp dword [gp_state.connected], 0
     je .not_connected
@@ -218,7 +218,7 @@ proc hgcm_strlen uses esi, str_ptr:dword
 @@: ret
 endp
 
-; guestprop_disable - Отключение сервиса
+; guestprop_disable - Disable service
 proc guestprop_disable uses edi
     DEBUGF 2, "[VBoxGuest] [GuestProp] Disabling...\n"
 
@@ -230,7 +230,7 @@ proc guestprop_disable uses edi
     mov dword [gp_state.connected], 0
     mov dword [gp_state.client_id], 0
 
-    ; Освободить буферы
+    ; Free buffers
     call guestprop_free_bufs
 
     DEBUGF 2, "[VBoxGuest] [GuestProp] Disabled\n"
@@ -239,7 +239,7 @@ proc guestprop_disable uses edi
     ret
 endp
 
-; guestprop_free_bufs - Освободить буферы Guest Properties
+; guestprop_free_bufs - Free Guest Properties buffers
 proc guestprop_free_bufs
     cmp dword [gp_state.enum_buf_ptr], 0
     je @f
@@ -250,7 +250,7 @@ proc guestprop_free_bufs
     je @f
     invoke KernelFree, [gp_state.small_bufs_ptr]
     mov dword [gp_state.small_bufs_ptr], 0
-    ; Обнулить указатели-потомки
+    ; Zero child pointers
     mov dword [gp_state.parms_ptr], 0
     mov dword [gp_state.name_buf_ptr], 0
     mov dword [gp_state.value_buf_ptr], 0

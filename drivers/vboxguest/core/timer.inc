@@ -1,16 +1,16 @@
 ; =============================================================================
-; Модуль      : Timer
-; Назначение  : Периодический вызов fn_on_tick сервисов
-; Файл        : core/timer.inc
+; Module      : Timer
+; Purpose     : Periodic fn_on_tick calls for services
+; File        : core/timer.inc
 ; =============================================================================
 
 align 4
 vbox_timer_handle dd 0
 
-TIMER_DELAY_START equ 10        ; 100ms до первого вызова
-TIMER_INTERVAL    equ 10        ; 100ms между вызовами
+TIMER_DELAY_START equ 10        ; 100ms till first call
+TIMER_INTERVAL    equ 10        ; 100ms between calls
 
-; timer_init - Запуск таймера
+; timer_init - Start timer
 proc timer_init
     DEBUGF 2, "[VBoxGuest] [Timer] Initializing...\n"
 
@@ -36,7 +36,7 @@ proc timer_init
     ret
 endp
 
-; timer_stop - Остановка таймера
+; timer_stop - Stop timer
 proc timer_stop
     mov eax, [vbox_timer_handle]
     test eax, eax
@@ -50,7 +50,7 @@ proc timer_stop
     ret
 endp
 
-; Callback таймера - вызывает fn_on_tick у всех включенных сервисов
+; Timer callback - calls fn_on_tick for all enabled services
 proc timer_cb stdcall, userdata:dword
     stdcall dispatcher_tick_all
     ret

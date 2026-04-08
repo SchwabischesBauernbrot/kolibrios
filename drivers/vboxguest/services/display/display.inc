@@ -1,12 +1,12 @@
 ; =============================================================================
-; Модуль      : VMMDev Display Service (Auto-resize)
-; Назначение  : Автоматическое изменение разрешения экрана при resize окна VBox
-; Файл        : services/display/display.inc
+; Module      : VMMDev Display Service (Auto-resize)
+; Purpose     : Automatic screen resolution change on VBox window resize
+; File        : services/display/display.inc
 ;
-; Логика задержки (паттерн heartbeat):
-;   Event -> запомнить время, поставить флаг pending
-;   Tick  -> если pending и прошло 2 секунды -> display_change
-;   Каждое новое событие сбрасывает таймер (debounce)
+; Delay logic (heartbeat pattern):
+;   Event -> remember time, set pending flag
+;   Tick  -> if pending and 2 seconds elapsed -> display_change
+;   Each new event resets the timer (debounce)
 ; =============================================================================
 
 svc_display_name db "DISPLAY", 0
@@ -16,12 +16,12 @@ align 4
 vbox_display_enabled     dd 0
 kos_display_ptr          dd 0
 
-; Отложенное обновление (debounce)
-vbox_display_pending     dd 0       ; 1 = есть отложенный запрос
-vbox_display_event_time  dd 0       ; timer_ticks момента последнего события
+; Deferred update (debounce)
+vbox_display_pending     dd 0       ; 1 = pending request exists
+vbox_display_event_time  dd 0       ; timer_ticks of last event moment
 DISPLAY_DELAY_TICKS      equ 50     ; 500ms (50 * 10ms)
 
-; Статический буфер для запроса GetDisplayChangeRequest2
+; Static buffer for GetDisplayChangeRequest2 request
 align 4
 vmmdev_display_change_s VMMDEV_GET_DISPLAY_CHANGE_REQUEST2 \
     <sizeof.VMMDEV_GET_DISPLAY_CHANGE_REQUEST2, \
@@ -49,16 +49,16 @@ macro bga_set_mode w, h, bpp {
     bga_write VBE_DISPI_INDEX_ENABLE, VBE_DISPI_ENABLED or VBE_DISPI_LFB_ENABLED
 }
 
-; vmmdev_display_init - Инициализация подсистемы дисплея
+; vmmdev_display_init - Initialize display subsystem
 proc vmmdev_display_init
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Initializing...\n"
 
-    ; Получить указатель на DISPLAY структуру ядра KolibriOS
+    ; Get pointer to KolibriOS kernel DISPLAY structure
     invoke GetDisplay
     mov [kos_display_ptr], eax
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] KOS display struct: 0x%x\n", eax
 
-    ; Получить физический адрес буфера запроса
+    ; Get request buffer physical address
     mov eax, vmmdev_display_change_s
     mov [vbox_device.display_virt], eax
     invoke GetPhysAddr
@@ -68,7 +68,7 @@ proc vmmdev_display_init
 
     mov dword [vbox_display_enabled], 1
 
-    ; Сразу обработать текущее разрешение (без задержки)
+    ; Immediately process current resolution (no delay)
     call display_change
 
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Initialized OK\n"
@@ -76,18 +76,18 @@ proc vmmdev_display_init
     ret
 endp
 
-; display_handle_event - Обработка события (из IRQ)
+; display_handle_event - Handle event (from IRQ)
 proc display_handle_event
     test eax, VMMDEV_EVENT_DISPLAY_CHANGE_REQUEST
     jz .done
     cmp dword [vbox_display_enabled], 0
     je .done
 
-    ; Запомнить время события (сбросить таймер при повторных)
+    ; Remember event time (reset timer on repeats)
     invoke GetTimerTicks
     mov [vbox_display_event_time], eax
 
-    ; Поставить флаг
+    ; Set flag
     mov dword [vbox_display_pending], 1
 
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Event queued, will apply in 2s\n"
@@ -96,7 +96,7 @@ proc display_handle_event
     ret
 endp
 
-; display_tick - Вызывается периодически из timer tick
+; display_tick - Called periodically from timer tick
 proc display_tick
     cmp dword [vbox_display_pending], 0
     je .done
@@ -106,8 +106,8 @@ proc display_tick
     cmp eax, DISPLAY_DELAY_TICKS
     jb .done
 
-    ; Сбросить флаг ДО обработки (новое событие во время display_change
-    ; не потеряется - оно поставит pending заново)
+    ; Clear flag BEFORE processing (new event during display_change
+    ; won't be lost - it will set pending again)
     mov dword [vbox_display_pending], 0
 
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Delay elapsed, applying...\n"
@@ -117,7 +117,7 @@ proc display_tick
     ret
 endp
 
-; display_change - Запросить и применить новое разрешение
+; display_change - Request and apply new resolution
 proc display_change uses ebx ecx edx esi edi
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] display_change\n"
 
@@ -139,7 +139,7 @@ proc display_change uses ebx ecx edx esi edi
 
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Requested: %dx%d %dbpp\n", edi, esi, ecx
 
-    ; Валидация
+    ; Validation
     cmp edi, DISP_W_MIN
     jb .skip
     cmp esi, DISP_H_MIN
@@ -161,12 +161,12 @@ proc display_change uses ebx ecx edx esi edi
 .valid:
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Setting %dx%d %dbpp\n", edi, esi, ecx
 
-    ; BGA под cli (как в v5)
+    ; BGA under cli (as in v5)
     cli
     bga_set_mode edi, esi, ecx
     sti
 
-    ; Обновить DISPLAY структуру ядра
+    ; Update kernel DISPLAY structure
     mov eax, [kos_display_ptr]
     mov [eax + DISPLAY.width], edi
     mov [eax + DISPLAY.height], esi
@@ -193,7 +193,7 @@ proc display_change uses ebx ecx edx esi edi
     ret
 endp
 
-; display_disable - Отключить подсистему дисплея
+; display_disable - Disable display subsystem
 proc display_disable
     DEBUGF __DEBUG_DISPLAY__, "[VBoxGuest] [Display] Disabling...\n"
     mov dword [vbox_display_enabled], 0

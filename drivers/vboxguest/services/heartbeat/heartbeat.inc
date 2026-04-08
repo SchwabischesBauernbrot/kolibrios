@@ -1,8 +1,8 @@
 ; =============================================================================
-; Модуль      : VMMDev Heartbeat Service
-; Назначение  : Периодическая отправка heartbeat сигналов хосту для мониторинга
-; Файл        : vmmdev/heartbeat.inc
-; Протокол    : Прямые VMMDev запросы (БЕЗ HGCM)
+; Module      : VMMDev Heartbeat Service
+; Purpose     : Periodic heartbeat signal sending to host for monitoring
+; File        : vmmdev/heartbeat.inc
+; Protocol    : Direct VMMDev requests (NO HGCM)
 ; =============================================================================
 
 svc_heartbeat_name db "HEARTBEAT", 0
@@ -10,18 +10,18 @@ svc_heartbeat_name db "HEARTBEAT", 0
 ; --- Heartbeat Data ---
 align 4
 
-vbox_hb_last_send_time  dd 0    ; timer_ticks последней отправки
+vbox_hb_last_send_time  dd 0    ; timer_ticks of last send
 vbox_hb_tick_interval   dd 100
 vbox_hb_enabled         dd 0
 
-; Статические буферы для запросов
+; Static buffers for requests
 align 4
 vmmdev_heartbeat_configure_s VMMDEV_HEARTBEAT_CONFIGURE \
     <sizeof.VMMDEV_HEARTBEAT_CONFIGURE, \
         VMMDEV_REQUEST_HEADER_VERSION, \
         VMMDEV_REQ_HEARTBEAT_CONFIGURE, \
         0, 0, 0>, \
-    0, 0, 0; интервал и enabled заполняются при вызове
+    0, 0, 0; interval and enabled filled at call time
 
 align 4
 vmmdev_heartbeat_s VMMDEV_GUEST_HEARTBEAT \
@@ -30,11 +30,11 @@ vmmdev_heartbeat_s VMMDEV_GUEST_HEARTBEAT \
         VMMDEV_REQ_GUEST_HEARTBEAT, \
         0, 0, 0>
 
-; vmmdev_heartbeat_init - Инициализация heartbeat подсистемы
+; vmmdev_heartbeat_init - Initialize heartbeat subsystem
 proc vmmdev_heartbeat_init
     DEBUGF 2, "[VBoxGuest] [Heartbeat] Initializing...\n"
 
-    ; Получить физические адреса буферов
+    ; Get physical addresses of buffers
     mov eax, vmmdev_heartbeat_configure_s
     mov [vbox_device.heartbeat_config_virt], eax
     invoke GetPhysAddr
@@ -49,7 +49,7 @@ proc vmmdev_heartbeat_init
     DEBUGF __DEBUG_HB__, "[VBoxGuest] [Heartbeat] Send packet  : virt=0x%x, phys=0x%x\n", \
         vmmdev_heartbeat_s, eax
 
-    ; Запросить конфигурацию у хоста
+    ; Request configuration from host
     call vmmdev_heartbeat_configure
     test eax, eax
     jnz .failed
@@ -63,7 +63,7 @@ proc vmmdev_heartbeat_init
     ret
 endp
 
-; vmmdev_heartbeat_configure - Запросить настройки heartbeat у хоста и включить мониторинг
+; vmmdev_heartbeat_configure - Request heartbeat settings from host and enable monitoring
 proc vmmdev_heartbeat_configure uses ebx edi
     DEBUGF __DEBUG_HB__, "[VBoxGuest] [Heartbeat] Configuring...\n"
 
@@ -71,47 +71,47 @@ proc vmmdev_heartbeat_configure uses ebx edi
     test edi, edi
     jz .bad_ptr
 
-    ; Заполнить запрос (header уже инициализирован статически)
-    ; Обнулить rc перед отправкой
+    ; Fill request (header already initialized statically)
+    ; Zero rc before sending
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.header.rc], 0
 
-    ; Запросить у хоста интервал (0 = использовать дефолтный)
+    ; Request interval from host (0 = use default)
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval], 0
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval_high], 0
 
-    ; Включить heartbeat
+    ; Enable heartbeat
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.f_enabled], 1
 
-    ; Отправить запрос
+    ; Send request
     mov ebx, [vbox_device.heartbeat_config_phys]
     stdcall vmmdev_send_request, ebx
 
-    ; Проверить результат
+    ; Check result
     mov eax, [edi + VMMDEV_HEARTBEAT_CONFIGURE.header.rc]
     test eax, eax
     js .error
 
-    ; Получить интервал от хоста (если вернул)
+    ; Get interval from host (if returned)
     mov eax, [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval]
     mov edx, [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval_high]
 
-    ; Конвертировать наносекунды в тики
-    ; Предположим timer tick = 10ms = 10,000,000 ns
-    ; Делим ns на 10,000,000 чтобы получить тики
+    ; Convert nanoseconds to ticks
+    ; Assume timer tick = 10ms = 10,000,000 ns
+    ; Divide ns by 10,000,000 to get ticks
     test eax, eax
     jz .use_default
     test edx, edx
-    jnz .use_default  ; Если интервал > 4.2 секунды, используем дефолт
+    jnz .use_default  ; If interval > 4.2 seconds, use default
 
-    ; eax = наносекунды, конвертируем в тики (10ms)
+    ; eax = nanoseconds, convert to ticks (10ms)
     ; ticks = ns / 10,000,000
-    ; правильное деление: 10,000,000 / 10,000 = 1000 (тики в 10ms)
+    ; proper division: 10,000,000 / 10,000 = 1000 (ticks in 10ms)
     mov ebx, 10000
     xor edx, edx
-    div ebx              ; eax = eax / 10000 (микросекунды)
+    div ebx              ; eax = eax / 10000 (microseconds)
     mov ebx, 1000
     xor edx, edx
-    div ebx              ; eax = eax / 1000 (тики 10ms)
+    div ebx              ; eax = eax / 1000 (ticks 10ms)
     test eax, eax
     jz .use_default
 
@@ -124,7 +124,7 @@ proc vmmdev_heartbeat_configure uses ebx edi
         [vbox_hb_tick_interval]
 
 .enabled:
-    ; Включить heartbeat
+    ; Enable heartbeat
     mov dword [vbox_hb_enabled], 1
     DEBUGF 2, "[VBoxGuest] [Heartbeat] Enabled\n"
     xor eax, eax
@@ -140,7 +140,7 @@ proc vmmdev_heartbeat_configure uses ebx edi
     ret
 endp
 
-; vmmdev_heartbeat_send - Отправить heartbeat хосту
+; vmmdev_heartbeat_send - Send heartbeat to host
 proc vmmdev_heartbeat_send uses ebx edi
     mov edi, [vbox_device.heartbeat_virt]
     mov ebx, [vbox_device.heartbeat_phys]
@@ -149,15 +149,15 @@ proc vmmdev_heartbeat_send uses ebx edi
     test ebx, ebx
     jz .bad_ptr
 
-    ; Обнулить rc перед отправкой
+    ; Zero rc before sending
     mov dword [edi + VMMDEV_GUEST_HEARTBEAT.header.rc], 0
 
     ; DEBUGF __DEBUG_HB__, "[VBoxGuest] [Heartbeat] Sending...\n"
 
-    ; Отправить запрос
+    ; Send request
     stdcall vmmdev_send_request, ebx
 
-    ; Проверить результат
+    ; Check result
     mov eax, [edi + VMMDEV_GUEST_HEARTBEAT.header.rc]
     test eax, eax
     js .error
@@ -185,7 +185,7 @@ proc vmmdev_heartbeat_tick
     cmp eax, [vbox_hb_tick_interval]
     jb .done
 
-    invoke GetTimerTicks            ; eax = текущее время для обновления last_send_time
+    invoke GetTimerTicks            ; eax = current time to update last_send_time
     mov [vbox_hb_last_send_time], eax
 
     call vmmdev_heartbeat_send
@@ -198,27 +198,27 @@ proc vmmdev_heartbeat_tick
     ret
 endp
 
-; vmmdev_heartbeat_disable - Отключить heartbeat (при выгрузке драйвера)
+; vmmdev_heartbeat_disable - Disable heartbeat (on driver unload)
 proc vmmdev_heartbeat_disable uses ebx edi
 
     DEBUGF 2, "[VBoxGuest] [Heartbeat] Disabling...\n"
 
-    ; Выключить локальный флаг
+    ; Clear local flag
     mov dword [vbox_hb_enabled], 0
 
     mov edi, [vbox_device.heartbeat_config_virt]
     test edi, edi
     jz .bad_ptr
 
-    ; Обнулить rc
+    ; Zero rc
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.header.rc], 0
 
-    ; Отключить на хосте
+    ; Disable on host
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.f_enabled], 0
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval], 0
     mov dword [edi + VMMDEV_HEARTBEAT_CONFIGURE.c_ns_interval_high], 0
 
-    ; Отправить запрос
+    ; Send request
     mov ebx, [vbox_device.heartbeat_config_phys]
     stdcall vmmdev_send_request, ebx
 

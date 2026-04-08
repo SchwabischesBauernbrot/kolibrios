@@ -1,11 +1,11 @@
 ; =============================================================================
-; Модуль     : Инициализация драйвера VBoxGuest
-; Назначение : Инициализация всех подсистем драйвера, подключение к VMMDev,
-;              настройка сервисов, установка обработчиков
-; Файл       : sys/init.inc
+; Module     : VBoxGuest Driver Initialization
+; Purpose    : Initialize all driver subsystems, connect to VMMDev,
+;              configure services, install handlers
+; File       : sys/init.inc
 ; =============================================================================
 
-; Полная инициализация драйвера VBoxGuest
+; Full VBoxGuest driver initialization
 proc sys_init
 
     call vmmdev_probe
@@ -16,7 +16,7 @@ proc sys_init
     test eax, eax
     jnz .fail
 
-    call ports_init ; чекалка
+    call ports_init ; port check
     test eax, eax
     jnz .fail
 
@@ -24,13 +24,13 @@ proc sys_init
     test eax, eax
     jnz .fail
 
-    call vmmdev_check_version          ; получить версию хоста (для guest_info2)
+    call vmmdev_check_version          ; get host version (for guest_info2)
 
     call vmmdev_init_protocol          ; guest_info + caps + event_filter
     test eax, eax
     jnz .fail
 
-    call hgcm_init                     ; подготовка пакетов/таймаутов
+    call hgcm_init                     ; prepare packets/timeouts
     test eax, eax
     jnz .fail
 

@@ -1,43 +1,43 @@
 ; =============================================================================
-; Модуль      : HGCM Call32 с поддержкой PageList параметров
-; Назначение  : HGCM вызовы (CALL32) поверх hgcm_send_request
-;               Автоматическая конвертация LINADDR -> PAGE_LIST (type=10)
-; Файл        : hgcm/call.inc
+; Module      : HGCM Call32 with PageList parameter support
+; Purpose     : HGCM calls (CALL32) on top of hgcm_send_request
+;               Automatic LINADDR -> PAGE_LIST (type=10) conversion
+; File        : hgcm/call.inc
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; hgcm_call32_pagelist - вызов HGCM_CALL32 с auto-pagelist
+; hgcm_call32_pagelist - HGCM_CALL32 call with auto-pagelist
 ;
-; Вход : client_id, function, parms_ptr, parm_count
-; Выход: eax = 0 успех / VERR_*
+; Input : client_id, function, parms_ptr, parm_count
+; Output: eax = 0 success / VERR_*
 ;
-; LINADDR_IN/OUT/INOUT автоматически конвертируются в PAGE_LIST (type=10).
-; 32BIT/64BIT передаются как есть.
-; После вызова: данные OUT/INOUT уже в памяти гостя (хост писал напрямую
-; в физ. страницы). Обновляется поле size в оригинальных параметрах.
+; LINADDR_IN/OUT/INOUT are automatically converted to PAGE_LIST (type=10).
+; 32BIT/64BIT are passed as-is.
+; After call: OUT/INOUT data is already in guest memory (host wrote directly
+; to physical pages). The size field in original parameters is updated.
 ; -----------------------------------------------------------------------------
 proc hgcm_call32_pagelist uses ebx ecx edx esi edi, client_id:dword, function:dword, parms:dword, parm_count:dword
 locals
     packet_base     dd ?
-    data_tail       dd ?        ; текущее смещение хвоста (для PageListInfo)
+    data_tail       dd ?        ; current tail offset (for PageListInfo)
     param_idx       dd ?
-    ; Временные переменные для конвертации одного параметра
-    conv_cbdata     dd ?        ; размер буфера
-    conv_vaddr      dd ?        ; виртуальный адрес буфера
-    conv_flags      dd ?        ; флаги направления
-    conv_off_first  dd ?        ; смещение в первой странице
-    conv_cpages     dd ?        ; количество страниц
-    conv_page_virt  dd ?        ; текущий virt addr страницы (для цикла)
+    ; Temporary variables for converting one parameter
+    conv_cbdata     dd ?        ; buffer size
+    conv_vaddr      dd ?        ; virtual address of buffer
+    conv_flags      dd ?        ; direction flags
+    conv_off_first  dd ?        ; offset in first page
+    conv_cpages     dd ?        ; page count
+    conv_page_virt  dd ?        ; current page virt addr (for loop)
 endl
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList] CALL32: client=0x%x fn=%d cnt=%d\n", \
         [client_id], [function], [parm_count]
 
-    ; --- Проверка: буфер не занят (защита от реентрантности) ---
+    ; --- Check: buffer not busy (reentrancy protection) ---
 ;    lock bts dword [hgcm_pl_busy], 0
 ;    jc .busy
 
-    ; --- Проверки ---
+    ; --- Validation ---
     mov eax, [parm_count]
     cmp eax, VMMDEV_MAX_HGCM_PARMS
     jbe .count_ok
@@ -53,7 +53,7 @@ endl
     mov [packet_base], edi
 
     ; =================================================================
-    ; 1. Заголовок HGCM_CALL
+    ; 1. HGCM_CALL header
     ; =================================================================
     mov eax, [parm_count]
     imul eax, sizeof.HGCM_PARM
@@ -69,7 +69,7 @@ endl
     mov [edi + HGCM_CALL.param_count], eax
 
     ; =================================================================
-    ; 2. Копируем параметры из parms[] в пакет
+    ; 2. Copy parameters from parms[] into packet
     ; =================================================================
     mov ecx, [parm_count]
     test ecx, ecx
@@ -83,7 +83,7 @@ endl
     pop ecx
 
     ; =================================================================
-    ; 3. data_tail = начало области для PageListInfo
+    ; 3. data_tail = start of PageListInfo area
     ; =================================================================
     mov eax, [parm_count]
     imul eax, sizeof.HGCM_PARM
@@ -93,7 +93,7 @@ endl
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList] PageList tail starts at offset %d\n", eax
 
     ; =================================================================
-    ; 4. Конвертация LINADDR -> PAGE_LIST
+    ; 4. Convert LINADDR -> PAGE_LIST
     ; =================================================================
     mov dword [param_idx], 0
 
@@ -102,7 +102,7 @@ endl
     cmp ecx, [parm_count]
     jae .convert_done
 
-    ; esi -> текущий параметр в пакете
+    ; esi -> current parameter in packet
     mov esi, [packet_base]
     add esi, sizeof.HGCM_CALL
     mov eax, ecx
@@ -120,7 +120,7 @@ endl
     cmp eax, HGCM_PARM_TYPE_LINADDR
     je .conv_inout
 
-    ; Не LINADDR - пропускаем
+    ; Not LINADDR - skip
     jmp .next_param
 
 .conv_in:
@@ -132,10 +132,10 @@ endl
 .conv_inout:
     mov dword [conv_flags], HGCM_PL_FLAG_BOTH
 
-; ---- Конвертация одного параметра в PAGE_LIST ----
-; esi = указатель на HGCM_PARM в пакете (сохраняется)
+; ---- Convert one parameter to PAGE_LIST ----
+; esi = pointer to HGCM_PARM in packet (preserved)
 .do_convert:
-    ; Сохраняем cbData и vaddr в локальные переменные
+    ; Save cbData and vaddr to local variables
     mov eax, dword [esi + HGCM_PARM.u.LinAddr.size]
     mov [conv_cbdata], eax
     mov eax, dword [esi + HGCM_PARM.u.LinAddr.offset]
@@ -144,7 +144,7 @@ endl
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList] parm[%d]: LINADDR->PL vaddr=0x%x cb=%d fl=%d\n", \
         [param_idx], [conv_vaddr], [conv_cbdata], [conv_flags]
 
-    ; --- cbData == 0 -> пустой PageList ---
+    ; --- cbData == 0 -> empty PageList ---
     cmp dword [conv_cbdata], 0
     je .empty_pagelist
 
@@ -160,17 +160,17 @@ endl
     shr eax, 12
     mov [conv_cpages], eax
 
-    ; --- Проверка: хватает ли места в хвосте? ---
-    ; Нужно: HGCM_PLI_APAGES (=8) + conv_cpages * 8
+    ; --- Check: enough space in tail? ---
+    ; Need: HGCM_PLI_APAGES (=8) + conv_cpages * 8
     mov eax, [conv_cpages]
-    shl eax, 3                          ; * 8 (размер одного RTGCPHYS64)
-    add eax, HGCM_PLI_APAGES           ; + 8 (заголовок PageListInfo)
+    shl eax, 3                          ; * 8 (size of one RTGCPHYS64)
+    add eax, HGCM_PLI_APAGES           ; + 8 (PageListInfo header)
     add eax, [data_tail]
     cmp eax, HGCM_PL_BUF_SIZE
     ja .buffer_overflow
 
-    ; --- Заполняем заголовок HGCMPageListInfo ---
-    ; edi -> PageListInfo в хвосте пакета
+    ; --- Fill HGCMPageListInfo header ---
+    ; edi -> PageListInfo in packet tail
     mov edi, [packet_base]
     add edi, [data_tail]
 
@@ -178,7 +178,7 @@ endl
     mov eax, [conv_flags]
     mov dword [edi + HGCM_PLI_FLAGS], eax
 
-    ; offFirstPage (word) - смещение данных внутри первой страницы
+    ; offFirstPage (word) - data offset within first page
     mov eax, [conv_off_first]
     mov word [edi + HGCM_PLI_OFF_FIRST_PAGE], ax
 
@@ -189,41 +189,41 @@ endl
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList]   PLI at +%d: fl=%d offFirst=%d cPages=%d\n", \
         [data_tail], [conv_flags], [conv_off_first], [conv_cpages]
 
-    ; --- Заполняем массив aPages[] физическими адресами ---
-    ; Подготовка: стартовый виртуальный адрес страницы
+    ; --- Fill aPages[] array with physical addresses ---
+    ; Preparation: starting virtual page address
     mov eax, [conv_vaddr]
     and eax, PAGE_BASE_MASK
-    mov [conv_page_virt], eax           ; virt base первой страницы
+    mov [conv_page_virt], eax           ; virt base of first page
 
-    xor ecx, ecx                        ; ecx = индекс страницы
+    xor ecx, ecx                        ; ecx = page index
 
 .page_loop:
     cmp ecx, [conv_cpages]
     jae .pages_done
 
-    ; Получаем физический адрес текущей страницы
-    ; GetPhysAddr: eax(вход) = virt addr, eax(выход) = phys addr
-    ; Сохраняем всё, что может быть затёрто invoke
+    ; Get physical address of current page
+    ; GetPhysAddr: eax(in) = virt addr, eax(out) = phys addr
+    ; Save everything that invoke may clobber
     push ecx esi edi
     mov eax, [conv_page_virt]
     invoke GetPhysAddr
     mov ebx, eax                        ; ebx = phys addr
     pop edi esi ecx
 
-    ; Записываем aPages[ecx] как RTGCPHYS64 (8 байт, little-endian)
+    ; Write aPages[ecx] as RTGCPHYS64 (8 bytes, little-endian)
     mov dword [edi + HGCM_PLI_APAGES + ecx*8],     ebx   ; low 32 bits
     mov dword [edi + HGCM_PLI_APAGES + ecx*8 + 4], 0     ; high 32 bits = 0
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList]   aPages[%d]: virt=0x%x phys=0x%x\n", \
         ecx, [conv_page_virt], ebx
 
-    ; Следующая страница
+    ; Next page
     add dword [conv_page_virt], PAGE_SIZE
     inc ecx
     jmp .page_loop
 
 .pages_done:
-    ; --- Перезаписываем параметр в пакете как PAGE_LIST ---
+    ; --- Overwrite parameter in packet as PAGE_LIST ---
     ; type = 10 (PAGE_LIST)
     mov dword [esi + HGCM_PARM.type], HGCM_PARM_TYPE_PAGELIST
 
@@ -231,49 +231,49 @@ endl
     mov eax, [conv_cbdata]
     mov dword [esi + HGCM_PARM.u], eax
 
-    ; u[4..7] = смещение к PageListInfo от начала пакета
+    ; u[4..7] = offset to PageListInfo from packet start
     mov eax, [data_tail]
     mov dword [esi + HGCM_PARM.u + 4], eax
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList]   => type=10 cb=%d offPLI=%d\n", \
         [conv_cbdata], [data_tail]
 
-    ; Сдвигаем data_tail: += HGCM_PLI_APAGES + cPages * 8
+    ; Advance data_tail: += HGCM_PLI_APAGES + cPages * 8
     mov eax, [conv_cpages]
     shl eax, 3                          ; * 8
-    add eax, HGCM_PLI_APAGES           ; + 8 (заголовок)
+    add eax, HGCM_PLI_APAGES           ; + 8 (header)
     add [data_tail], eax
 
     jmp .next_param
 
-; --- Пустой PageList (cbData == 0) ---
-; ВАЖНО: VMMDev проверяет cPages > 0 даже при cbData=0!
-; Ставим cPages=1 с фиктивной страницей, чтобы пройти валидацию.
-; cbData=0 гарантирует что данные не передаются.
+; --- Empty PageList (cbData == 0) ---
+; IMPORTANT: VMMDev checks cPages > 0 even when cbData=0!
+; Set cPages=1 with a dummy page to pass validation.
+; cbData=0 guarantees no data is transferred.
 .empty_pagelist:
-    ; Проверка места: 16 байт (8 заголовок + 8 одна фиктивная страница)
+    ; Check space: 16 bytes (8 header + 8 one dummy page)
     mov eax, [data_tail]
     add eax, HGCM_PLI_APAGES + 8       ; 8 + 8 = 16
     cmp eax, HGCM_PL_BUF_SIZE
     ja .buffer_overflow
 
-    ; Заполняем PageListInfo с 1 фиктивной страницей
+    ; Fill PageListInfo with 1 dummy page
     mov edi, [packet_base]
     add edi, [data_tail]
     mov eax, [conv_flags]
     mov dword [edi + HGCM_PLI_FLAGS], eax
     mov word  [edi + HGCM_PLI_OFF_FIRST_PAGE], 0
-    mov word  [edi + HGCM_PLI_CPAGES], 1           ; cPages=1 (не 0!)
+    mov word  [edi + HGCM_PLI_CPAGES], 1           ; cPages=1 (not 0!)
     mov dword [edi + HGCM_PLI_APAGES], 0           ; dummy phys lo
     mov dword [edi + HGCM_PLI_APAGES + 4], 0       ; dummy phys hi
 
-    ; Записываем параметр
+    ; Write parameter
     mov dword [esi + HGCM_PARM.type], HGCM_PARM_TYPE_PAGELIST
     mov dword [esi + HGCM_PARM.u], 0           ; cbData = 0
     mov eax, [data_tail]
-    mov dword [esi + HGCM_PARM.u + 4], eax     ; offset к PLI
+    mov dword [esi + HGCM_PARM.u + 4], eax     ; offset to PLI
 
-    ; data_tail += 16 (8 заголовок + 8 одна страница)
+    ; data_tail += 16 (8 header + 8 one page)
     add dword [data_tail], HGCM_PLI_APAGES + 8
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList]   parm[%d]: empty pagelist (cPages=1 dummy)\n", [param_idx]
@@ -290,7 +290,7 @@ endl
     jmp .convert_loop
 
 ; =================================================================
-; 5. Обновляем размер пакета и отправляем
+; 5. Update packet size and send
 ; =================================================================
 .convert_done:
     mov edi, [packet_base]
@@ -299,7 +299,7 @@ endl
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList] Final packet size: %d bytes\n", eax
 
-    ; Отправляем
+    ; Send
     stdcall hgcm_send_request, [packet_base]
 
     ; Debug post-send
@@ -313,8 +313,8 @@ endl
     jnz .send_failed
 
     ; =================================================================
-    ; 6. Copyback - только размеры и скалярные параметры
-    ;    Данные OUT/INOUT уже на месте в памяти гостя.
+    ; 6. Copyback - only sizes and scalar parameters
+    ;    OUT/INOUT data is already in place in guest memory.
     ; =================================================================
     mov dword [param_idx], 0
 
@@ -323,14 +323,14 @@ endl
     cmp ecx, [parm_count]
     jae .cb_done
 
-    ; esi -> параметр в пакете
+    ; esi -> parameter in packet
     mov esi, [packet_base]
     add esi, sizeof.HGCM_CALL
     mov eax, ecx
     imul eax, sizeof.HGCM_PARM
     add esi, eax
 
-    ; edi -> оригинальный параметр в parms[]
+    ; edi -> original parameter in parms[]
     mov edi, [parms]
     add edi, eax
 
@@ -345,13 +345,13 @@ endl
     jmp .cb_next
 
 .cb_32bit:
-    ; 32-bit значение - копируем обратно
+    ; 32-bit value - copy back
     mov eax, dword [esi + HGCM_PARM.u]
     mov dword [edi + HGCM_PARM.u], eax
     jmp .cb_next
 
 .cb_64bit:
-    ; 64-bit значение - копируем обратно
+    ; 64-bit value - copy back
     mov eax, dword [esi + HGCM_PARM.u]
     mov dword [edi + HGCM_PARM.u], eax
     mov eax, dword [esi + HGCM_PARM.u + 4]
@@ -359,9 +359,9 @@ endl
     jmp .cb_next
 
 .cb_pagelist:
-    ; Для PAGE_LIST: хост мог обновить cbData (u[0..3]).
-    ; Копируем обновлённый размер в оригинальный параметр (LinAddr.size).
-    ; Адрес буфера (LinAddr.offset) не меняется.
+    ; For PAGE_LIST: host may have updated cbData (u[0..3]).
+    ; Copy updated size to original parameter (LinAddr.size).
+    ; Buffer address (LinAddr.offset) does not change.
     mov eax, dword [esi + HGCM_PARM.u]
     mov dword [edi + HGCM_PARM.u.LinAddr.size], eax
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] [PageList] cb[%d]: size=%d\n", ecx, eax
@@ -389,7 +389,7 @@ endl
     ret
 
 .send_no_params:
-    ; Без параметров - размер и отправка как в .convert_done
+    ; No parameters - size and send as in .convert_done
     jmp .convert_done
 
 endp

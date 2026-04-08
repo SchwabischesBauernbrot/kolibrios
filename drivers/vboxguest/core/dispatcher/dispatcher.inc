@@ -1,23 +1,23 @@
 ; =============================================================================
-; Модуль      : Service Dispatcher
-; Файл        : core/dispatcher.inc
-; Назначение  : Функции диспетчера сервисов
+; Module      : Service Dispatcher
+; File        : core/dispatcher.inc
+; Purpose     : Service dispatcher functions
 ; =============================================================================
 
 include 'dispatcher_macros.inc'
 
 ; =============================================================================
-; Данные диспетчера
+; Dispatcher data
 ; =============================================================================
 align 4
-dispatcher_active_events dd 0       ; OR всех event_mask включенных сервисов
-dispatcher_active_caps   dd 0       ; OR всех caps_mask включенных сервисов
+dispatcher_active_events dd 0       ; OR of all event_mask of enabled services
+dispatcher_active_caps   dd 0       ; OR of all caps_mask of enabled services
 
 
-; dispatcher_find_by_id - Найти сервис по ID
+; dispatcher_find_by_id - Find service by ID
 ;
-; Вход : svc_id - числовой идентификатор сервиса
-; Выход: eax = SERVICE_ENTRY* или 0 если не найден
+; Input : svc_id - numeric service identifier
+; Output: eax = SERVICE_ENTRY* or 0 if not found
 proc dispatcher_find_by_id stdcall uses ecx esi, svc_id:dword
     mov ecx, [services_count]
     test ecx, ecx
@@ -43,7 +43,7 @@ proc dispatcher_find_by_id stdcall uses ecx esi, svc_id:dword
     ret
 endp
 
-; Включить сервис по ID
+; Enable service by ID
 proc dispatcher_enable_by_id stdcall, svc_id:dword
     stdcall dispatcher_find_by_id, [svc_id]
     test eax, eax
@@ -57,7 +57,7 @@ proc dispatcher_enable_by_id stdcall, svc_id:dword
     ret
 endp
 
-; Выключить сервис по ID
+; Disable service by ID
 proc dispatcher_disable_by_id stdcall, svc_id:dword
     stdcall dispatcher_find_by_id, [svc_id]
     test eax, eax
@@ -71,15 +71,15 @@ proc dispatcher_disable_by_id stdcall, svc_id:dword
     ret
 endp
 
-; Включить сервис по указателю на SERVICE_ENTRY
+; Enable service by pointer to SERVICE_ENTRY
 proc dispatcher_enable_entry stdcall uses ebx esi, entry_ptr:dword
     mov esi, [entry_ptr]
 
-    ; Уже включен?
+    ; Already enabled?
     cmp dword [esi + SERVICE_ENTRY.enabled], 1
     je .already_enabled
 
-    ; Вызвать fn_enable если есть
+    ; Call fn_enable if present
     mov eax, [esi + SERVICE_ENTRY.fn_enable]
     test eax, eax
     jz .no_enable_fn
@@ -92,10 +92,10 @@ proc dispatcher_enable_entry stdcall uses ebx esi, entry_ptr:dword
     jnz .enable_failed
 
 .no_enable_fn:
-    ; Включить
+    ; Enable
     mov dword [esi + SERVICE_ENTRY.enabled], 1
 
-    ; Добавить маски
+    ; Add masks
     mov eax, [esi + SERVICE_ENTRY.event_mask]
     or [dispatcher_active_events], eax
 
@@ -113,15 +113,15 @@ proc dispatcher_enable_entry stdcall uses ebx esi, entry_ptr:dword
     ret
 endp
 
-; Выключить сервис по указателю
+; Disable service by pointer
 proc dispatcher_disable_entry stdcall uses ebx esi, entry_ptr:dword
     mov esi, [entry_ptr]
 
-    ; Уже выключен?
+    ; Already disabled?
     cmp dword [esi + SERVICE_ENTRY.enabled], 0
     je .already_disabled
 
-    ; Вызвать fn_disable если есть
+    ; Call fn_disable if present
     mov eax, [esi + SERVICE_ENTRY.fn_disable]
     test eax, eax
     jz .no_disable_fn
@@ -131,10 +131,10 @@ proc dispatcher_disable_entry stdcall uses ebx esi, entry_ptr:dword
     pop esi
 
 .no_disable_fn:
-    ; Выключить
+    ; Disable
     mov dword [esi + SERVICE_ENTRY.enabled], 0
 
-    ; Пересчитать активные маски
+    ; Recalculate active masks
     call dispatcher_recalc_masks
 
     DEBUGF 2, "[VBoxGuest] [Dispatcher] Disabled service ID=%d\n", [esi + SERVICE_ENTRY.id]
@@ -144,7 +144,7 @@ proc dispatcher_disable_entry stdcall uses ebx esi, entry_ptr:dword
     ret
 endp
 
-; dispatcher_disable_all - Выключить все сервисы
+; dispatcher_disable_all - Disable all services
 proc dispatcher_disable_all uses ecx esi
     DEBUGF 2, "[VBoxGuest] [Dispatcher] Disabling all services\n"
 
@@ -164,7 +164,7 @@ proc dispatcher_disable_all uses ecx esi
     ret
 endp
 
-; Инициализация всех сервисов
+; Initialize all services
 proc dispatcher_init_all uses ebx ecx esi
     DEBUGF 2, "[VBoxGuest] [Dispatcher] Initializing %d services...\n", [services_count]
 
@@ -202,7 +202,7 @@ proc dispatcher_init_all uses ebx ecx esi
     jmp .next
 endp
 
-; Включить сервисы с autostart=1
+; Enable services with autostart=1
 proc dispatcher_enable_autostart uses ecx esi
     DEBUGF 2, "[VBoxGuest] [Dispatcher] Enabling autostart services...\n"
 
@@ -231,7 +231,7 @@ proc dispatcher_enable_autostart uses ecx esi
     ret
 endp
 
-; Пересчитать активные маски
+; Recalculate active masks
 proc dispatcher_recalc_masks uses ebx ecx edx esi
     xor edx, edx                    ; events
     xor ebx, ebx                    ; caps
@@ -260,7 +260,7 @@ proc dispatcher_recalc_masks uses ebx ecx edx esi
     ret
 endp
 
-; Разослать события включенным сервисам
+; Dispatch events to enabled services
 proc dispatcher_dispatch stdcall uses ebx ecx edx esi, event_mask:dword
     mov edx, [event_mask]
     test edx, edx
@@ -273,21 +273,21 @@ proc dispatcher_dispatch stdcall uses ebx ecx edx esi, event_mask:dword
     mov esi, services_table
 
 .loop:
-    ; Включен?
+    ; Enabled?
     cmp dword [esi + SERVICE_ENTRY.enabled], 0
     je .next
 
-    ; Есть совпадение событий?
+    ; Event mask match?
     mov eax, [esi + SERVICE_ENTRY.event_mask]
     test eax, edx
     jz .next
 
-    ; Есть обработчик?
+    ; Has handler?
     mov eax, [esi + SERVICE_ENTRY.fn_on_event]
     test eax, eax
     jz .next
 
-    ; Вызвать fn_on_event(event_mask)
+    ; Call fn_on_event(event_mask)
     push ecx edx esi
     mov eax, edx
     call [esi + SERVICE_ENTRY.fn_on_event]
@@ -302,7 +302,7 @@ proc dispatcher_dispatch stdcall uses ebx ecx edx esi, event_mask:dword
     ret
 endp
 
-; Вызвать fn_on_tick у включенных сервисов
+; Call fn_on_tick for enabled services
 proc dispatcher_tick_all uses eax ecx esi
     mov ecx, [services_count]
     test ecx, ecx
@@ -332,13 +332,13 @@ proc dispatcher_tick_all uses eax ecx esi
 endp
 
 
-; Получить активную маску событий
+; Get active event mask
 proc dispatcher_get_active_events
     mov eax, [dispatcher_active_events]
     ret
 endp
 
-; Получить активную маску capabilities
+; Get active capabilities mask
 proc dispatcher_get_active_caps
     mov eax, [dispatcher_active_caps]
     ret

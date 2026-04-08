@@ -3,14 +3,14 @@
 ; =============================================================================
 VMMDEV_REQ_GET_HOST_TIME        equ 10  ; VMMDevReq_GetHostTime
 
-; Интервал синхронизации: 6000 тиков * 10ms = 60 сек
+; Sync interval: 6000 ticks * 10ms = 60 sec
 TIMESYNC_INTERVAL_TICKS         equ 6000
 
-; Максимальное допустимое расхождение (100ms в наносекундах / 100)
+; Maximum allowed drift (100ms in nanoseconds / 100)
 TIMESYNC_MAX_DRIFT_NS100        equ 1000000
 
-; Флаг: нет событий VMMDev, чисто по таймеру
+; Flag: no VMMDev events, purely timer-based
 TIMESYNC_EVENT_MASK             equ 0
 
-; Накопительные маски (timesync не требует событий и caps)
+; Cumulative masks (timesync requires no events or caps)
 VBOXGUEST_EVENTS_OR_MASK equ ( VBOXGUEST_EVENTS_OR_MASK or TIMESYNC_EVENT_MASK )

@@ -1,44 +1,44 @@
 ; =============================================================================
-; Модуль      : Dispatcher Macros
-; Файл        : core/dispatcher_macros.inc
-; Назначение  : Макросы для авторегистрации сервисов VBoxGuest
+; Module      : Dispatcher Macros
+; File        : core/dispatcher_macros.inc
+; Purpose     : Macros for auto-registration of VBoxGuest services
 ; =============================================================================
 
-; Структура SERVICE_ENTRY (52 байта = 13 DWORD)
+; SERVICE_ENTRY structure (52 bytes = 13 DWORD)
 struct SERVICE_ENTRY
-    id              dd ?    ; +0:  Уникальный ID (auto-increment)
-    name_ptr        dd ?    ; +4:  Указатель на строку имени
-    event_mask      dd ?    ; +8:  Маска событий VMMDev
-    caps_mask       dd ?    ; +12: Маска guest capabilities
-    enabled         dd ?    ; +16: 0=выключен, 1=включен
-    autostart       dd ?    ; +20: 1=запуск с драйвером, 0=через vboxctrl
-    fn_init         dd ?    ; +24: Инициализация (или 0)
-    fn_enable       dd ?    ; +28: Включение (или 0)
-    fn_disable      dd ?    ; +32: Выключение (или 0)
-    fn_on_event     dd ?    ; +36: Обработчик IRQ (или 0)
-    fn_on_tick      dd ?    ; +40: Обработчик тика (или 0)
-    hgcm_wakeup_event    dd ? ; +44: Event handle для пробуждения HGCM-треда из IRQ
-    hgcm_wakeup_event_id dd ? ; +48: Event euid  для пробуждения HGCM-треда из IRQ
+    id              dd ?    ; +0:  Unique ID (auto-increment)
+    name_ptr        dd ?    ; +4:  Pointer to name string
+    event_mask      dd ?    ; +8:  VMMDev event mask
+    caps_mask       dd ?    ; +12: Guest capabilities mask
+    enabled         dd ?    ; +16: 0=disabled, 1=enabled
+    autostart       dd ?    ; +20: 1=start with driver, 0=via vboxctrl
+    fn_init         dd ?    ; +24: Initialization (or 0)
+    fn_enable       dd ?    ; +28: Enable (or 0)
+    fn_disable      dd ?    ; +32: Disable (or 0)
+    fn_on_event     dd ?    ; +36: IRQ handler (or 0)
+    fn_on_tick      dd ?    ; +40: Tick handler (or 0)
+    hgcm_wakeup_event    dd ? ; +44: Event handle for waking HGCM thread from IRQ
+    hgcm_wakeup_event_id dd ? ; +48: Event euid for waking HGCM thread from IRQ
 ends
 
-; Алиас для кода использующего SERVICE_ENTRY_SIZE
+; Alias for code using SERVICE_ENTRY_SIZE
 SERVICE_ENTRY_SIZE = sizeof.SERVICE_ENTRY
 
 ; =============================================================================
-; Инициализация списка сервисов (пустой)
+; Initialize service list (empty)
 ; =============================================================================
 __SERVICES_LIST__ equ
 
 ; =============================================================================
-; REGISTER_SERVICE - Регистрация сервиса
-; ID назначается автоматически (1, 2, 3, ...)
+; REGISTER_SERVICE - Register a service
+; ID is assigned automatically (1, 2, 3, ...)
 ; =============================================================================
-; Это позволяет корректно работать с IRP/forward
+; This allows correct IRP/forward operation
 ; =============================================================================
 macro REGISTER_SERVICE svc_name, event_mask, caps_mask, fn_init, fn_enable, fn_disable, fn_on_event, fn_on_tick, autostart
 {
-    ; Добавляем в список с | как разделителем
-    ; Формат: name|evmask|capmask|init|enable|disable|onevent|ontick|autostart
+    ; Add to list with | as separator
+    ; Format: name|evmask|capmask|init|enable|disable|onevent|ontick|autostart
     match any, __SERVICES_LIST__ \{
         __SERVICES_LIST__ equ __SERVICES_LIST__,svc_name|event_mask|caps_mask|fn_init|fn_enable|fn_disable|fn_on_event|fn_on_tick|autostart
     \}
@@ -48,23 +48,23 @@ macro REGISTER_SERVICE svc_name, event_mask, caps_mask, fn_init, fn_enable, fn_d
 }
 
 ; =============================================================================
-; BUILD_SERVICE_TABLE - Генерация таблицы сервисов
-; Создаёт:
-;   services_table      - массив SERVICE_ENTRY
-;   services_table_end  - метка конца
-;   services_count      - количество сервисов (dd)
+; BUILD_SERVICE_TABLE - Generate service table
+; Creates:
+;   services_table      - SERVICE_ENTRY array
+;   services_table_end  - end label
+;   services_count      - number of services (dd)
 ; =============================================================================
 macro BUILD_SERVICE_TABLE
 {
     align 4
     services_table:
 
-    ; Проверка: есть ли сервисы?
+    ; Check: are there any services?
     match , __SERVICES_LIST__ \{
         display 'WARNING: No services registered!', 13, 10
     \}
 
-    ; Генерация записей
+    ; Generate entries
     match list, __SERVICES_LIST__ \{
         __BUILD_ENTRIES__ list
     \}
@@ -74,7 +74,7 @@ macro BUILD_SERVICE_TABLE
 }
 
 ; =============================================================================
-; Вспомогательный макрос для построения записей
+; Helper macro for building entries
 ; =============================================================================
 
 __BUILD_ID__ = 0
@@ -83,8 +83,8 @@ macro __BUILD_ENTRIES__ [entry]
 {
     forward
         __BUILD_ID__ = __BUILD_ID__ + 1
-        ; Парсим entry с разделителем |
-        ; Формат: name|evmask|capmask|init|enable|disable|onevent|ontick|autostart
+        ; Parse entry with | delimiter
+        ; Format: name|evmask|capmask|init|enable|disable|onevent|ontick|autostart
         match _name|_evmask|_capmask|_init|_enable|_disable|_onevent|_ontick|_auto, entry \{
             dd __BUILD_ID__  ; id
             dd _name         ; name_ptr
@@ -97,7 +97,7 @@ macro __BUILD_ENTRIES__ [entry]
             dd _disable      ; fn_disable
             dd _onevent      ; fn_on_event
             dd _ontick       ; fn_on_tick
-            dd 0             ; hgcm_wakeup_event (заполняется сервисом в runtime)
+            dd 0             ; hgcm_wakeup_event (filled by service at runtime)
             dd 0             ; hgcm_wakeup_event_id
         \}
 }

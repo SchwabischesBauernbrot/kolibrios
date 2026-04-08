@@ -1,16 +1,16 @@
 ; =============================================================================
-; Модуль      : VMMDev Guest Capabilities
-; Назначение  : Настройка возможностей гостя (REQ 56)
-; Файл        : vmmdev/capabilities.inc
+; Module      : VMMDev Guest Capabilities
+; Purpose     : Guest capabilities setup (REQ 56)
+; File        : vmmdev/capabilities.inc
 ; =============================================================================
 
-; vmmdev_update_capabilities - Обновить caps по runtime-маске из dispatcher
+; vmmdev_update_capabilities - Update caps using runtime mask from dispatcher
 proc vmmdev_update_capabilities
     mov edi, [vbox_device.caps_virt]
     test edi, edi
     jz .bad
 
-    ; Обновить or_mask в пакете
+    ; Update or_mask in packet
     mov [edi + VMMDEV_SET_GUEST_CAPABILITIES2.or_mask], eax
     mov dword [edi + VMMDEV_SET_GUEST_CAPABILITIES2.header.rc], 0
 

@@ -1,7 +1,7 @@
 ; =============================================================================
 ; VBoxGuest Driver for KolibriOS - Dual-level Error Handling
 ; VMMDev transport errors + HGCM service errors
-; На базе версии v1_04
+; Based on version v1_04
 ; =============================================================================
 
 ; =============================================================================
@@ -11,9 +11,9 @@
 
 ; Success codes (positive or zero)
 VINF_SUCCESS                    equ 0
-VINF_HGCM_ASYNC_EXECUTE         equ 2903       ; Запрос выполняется асинхронно
-VBOX_HGCM_REQ_DONE              equ 0x00000001 ; Флаг завершения в поле flags
-HGCM_TIMEOUT_DEFAULT            equ 500000     ; Базовый таймаут
+VINF_HGCM_ASYNC_EXECUTE         equ 2903       ; Request is executing asynchronously
+VBOX_HGCM_REQ_DONE              equ 0x00000001 ; Completion flag in flags field
+HGCM_TIMEOUT_DEFAULT            equ 500000     ; Base timeout
 
 ; err.h
 VINF_NOT_SUPPORTED              equ 37
@@ -47,7 +47,7 @@ VERR_INTERNAL_ERROR             equ -225
 ; VERR_WRONG_TYPE-22409
 ; VERR_WRONG_PARAMETER_TYPE-22416
 
-VERR_NO_DATA                        equ -125  ; Нэт доступных данных
+VERR_NO_DATA                        equ -125  ; No data available
 
 
 ; =============================================================================

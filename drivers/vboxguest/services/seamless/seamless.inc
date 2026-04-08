@@ -1,25 +1,25 @@
 ; =============================================================================
-; Модуль      : VMMDev Seamless Mode Service
-; Назначение  : Получение запросов на seamless mode от хоста
-; Файл        : services/seamless/seamless.inc
-; Протокол    : VMMDevReq_GetSeamlessChangeRequest (73)
+; Module      : VMMDev Seamless Mode Service
+; Purpose     : Receive seamless mode requests from host
+; File        : services/seamless/seamless.inc
+; Protocol    : VMMDevReq_GetSeamlessChangeRequest (73)
 ;
-; Seamless mode = "бесшовные окна": окна гостя рисуются как окна хоста,
-; без рамки VM. Хост периодически спрашивает гостя: "какие области экрана
-; заняты окнами?" (visible region).
+; Seamless mode = "seamless windows": guest windows render as host windows,
+; without VM frame. Host periodically asks guest: "which screen areas
+; are occupied by windows?" (visible region).
 ;
-; Для KolibriOS полный seamless пока невозможен (нет API получения
-; регионов окон), но мы:
-;   1. Сообщаем хосту VMMDEV_GUEST_SUPPORTS_SEAMLESS -> кнопка
-;      "View -> Seamless Mode" в VBox GUI станет активной
-;   2. Получаем события SEAMLESS_MODE_CHANGE через IRQ
-;   3. Запрашиваем текущий режим через GetSeamlessChangeRequest
-;   4. При включении seamless -> отправляем visible region = весь экран
-;      (один прямоугольник 0,0 -> width,height)
+; For KolibriOS full seamless is not yet possible (no API to get
+; window regions), but we:
+;   1. Report VMMDEV_GUEST_SUPPORTS_SEAMLESS to host -> the
+;      "View -> Seamless Mode" button in VBox GUI becomes active
+;   2. Receive SEAMLESS_MODE_CHANGE events via IRQ
+;   3. Query current mode via GetSeamlessChangeRequest
+;   4. When seamless enabled -> send visible region = full screen
+;      (single rectangle 0,0 -> width,height)
 ;
-; Архитектура (как display):
+; Architecture (like display):
 ;   IRQ event -> seamless_handle_event -> pending=1, timestamp
-;   Timer tick -> seamless_tick -> если pending и debounce прошёл -> обработать
+;   Timer tick -> seamless_tick -> if pending and debounce elapsed -> process
 ; =============================================================================
 
 svc_seamless_name db "SEAMLESS", 0
@@ -31,10 +31,10 @@ vbox_seamless_current_mode  dd 0        ; VMMDEV_SEAMLESS_*
 vbox_seamless_pending       dd 0
 vbox_seamless_event_time    dd 0
 
-; Debounce: 500ms (50 тиков * 10ms)
+; Debounce: 500ms (50 ticks * 10ms)
 SEAMLESS_DELAY_TICKS        equ 50
 
-; --- Пакет GetSeamlessChangeRequest ---
+; --- GetSeamlessChangeRequest packet ---
 align 4
 vmmdev_seamless_change_s VMMDEV_SEAMLESS_CHANGE_REQUEST \
     <sizeof.VMMDEV_SEAMLESS_CHANGE_REQUEST, \
@@ -48,7 +48,7 @@ align 4
 seamless_change_virt    dd 0
 seamless_change_phys    dd 0
 
-; --- Пакет VideoSetVisibleRegion (1 прямоугольник) ---
+; --- VideoSetVisibleRegion packet (1 rectangle) ---
 align 4
 vmmdev_visible_region_s VMMDEV_VIDEO_SET_VISIBLE_REGION \
     <sizeof.VMMDEV_VIDEO_SET_VISIBLE_REGION, \
@@ -56,17 +56,17 @@ vmmdev_visible_region_s VMMDEV_VIDEO_SET_VISIBLE_REGION \
         VMMDEV_REQ_VIDEO_SET_VISIBLE_REGION, \
         0, 0, 0>, \
     1, \
-    <0, 0, 0, 0>   ; rect0: заполняется при вызове
+    <0, 0, 0, 0>   ; rect0: filled at call time
 
 align 4
 visible_region_virt     dd 0
 visible_region_phys     dd 0
 
-; seamless_init - Инициализация
+; seamless_init - Initialize
 proc seamless_init uses ebx
     DEBUGF 2, "[VBoxGuest] [Seamless] Initializing...\n"
 
-    ; --- Физические адреса пакетов ---
+    ; --- Packet physical addresses ---
     mov eax, vmmdev_seamless_change_s
     mov [seamless_change_virt], eax
     invoke GetPhysAddr
@@ -89,7 +89,7 @@ proc seamless_init uses ebx
     mov dword [vbox_seamless_enabled], 1
     mov dword [vbox_seamless_current_mode], VMMDEV_SEAMLESS_DISABLED
 
-    ; Сразу запросить текущий режим (может быть уже включен)
+    ; Query current mode immediately (might already be enabled)
     call seamless_query_mode
 
     DEBUGF 2, "[VBoxGuest] [Seamless] Initialized OK (mode=%d)\n", \
@@ -103,7 +103,7 @@ proc seamless_init uses ebx
     ret
 endp
 
-; seamless_handle_event - Из IRQ контекста
+; seamless_handle_event - From IRQ context
 proc seamless_handle_event
     test eax, VMMDEV_EVENT_SEAMLESS_MODE_CHANGE
     jz .done
@@ -119,7 +119,7 @@ proc seamless_handle_event
     ret
 endp
 
-; seamless_tick - Из таймера, debounce
+; seamless_tick - From timer, debounce
 proc seamless_tick
     cmp dword [vbox_seamless_pending], 0
     je .done
@@ -138,34 +138,34 @@ proc seamless_tick
     ret
 endp
 
-; seamless_query_mode - Запросить текущий seamless mode у хоста (req 73)
+; seamless_query_mode - Query current seamless mode from host (req 73)
 proc seamless_query_mode uses ebx edi
     mov edi, [seamless_change_virt]
     test edi, edi
     jz .bad_ptr
 
-    ; Заполнить запрос
+    ; Fill request
     mov dword [edi + VMMDEV_SEAMLESS_CHANGE_REQUEST.header.rc], 0
     mov dword [edi + VMMDEV_SEAMLESS_CHANGE_REQUEST.mode], 0
     mov dword [edi + VMMDEV_SEAMLESS_CHANGE_REQUEST.eventAck], \
         VMMDEV_EVENT_SEAMLESS_MODE_CHANGE
 
-    ; Отправить
+    ; Send
     stdcall vmmdev_send_request, [seamless_change_phys]
 
-    ; Проверить rc
+    ; Check rc
     mov eax, [edi + VMMDEV_SEAMLESS_CHANGE_REQUEST.header.rc]
     test eax, eax
     jnz .error
 
-    ; Прочитать режим
+    ; Read mode
     mov eax, [edi + VMMDEV_SEAMLESS_CHANGE_REQUEST.mode]
     mov ebx, [vbox_seamless_current_mode]
     mov [vbox_seamless_current_mode], eax
 
     DEBUGF 2, "[VBoxGuest] [Seamless] Mode: %d -> %d\n", ebx, eax
 
-    ; Обработать смену режима
+    ; Handle mode change
     cmp eax, VMMDEV_SEAMLESS_DISABLED
     je .mode_disabled
 
@@ -184,7 +184,7 @@ proc seamless_query_mode uses ebx edi
 
 .mode_visible_region:
     DEBUGF 2, "[VBoxGuest] [Seamless] Seamless ENABLED (visible region)\n"
-    ; Отправить видимую область = весь экран
+    ; Send visible area = full screen
     call seamless_send_fullscreen_region
     ret
 
@@ -202,13 +202,13 @@ proc seamless_query_mode uses ebx edi
     ret
 endp
 
-; seamless_send_fullscreen_region - Отправить visible region = весь экран
+; seamless_send_fullscreen_region - Send visible region = full screen
 proc seamless_send_fullscreen_region uses ebx edi
     mov edi, [visible_region_virt]
     test edi, edi
     jz .bad_ptr
 
-    ; Получить текущее разрешение из KOS
+    ; Get current resolution from KOS
     invoke GetDisplay
     test eax, eax
     jz .no_display
@@ -219,17 +219,17 @@ proc seamless_send_fullscreen_region uses ebx edi
 
     DEBUGF 1, "[VBoxGuest] [Seamless] Sending region: 0,0 -> %d,%d\n", ecx, edx
 
-    ; Заполнить заголовок
+    ; Fill header
     mov dword [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.header.rc], 0
 
-    ; Заполнить прямоугольник
+    ; Fill rectangle
     mov dword [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.cRect], 1
     mov dword [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.rect0.xLeft],   0
     mov dword [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.rect0.yTop],    0
     mov       [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.rect0.xRight],  ecx
     mov       [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.rect0.yBottom], edx
 
-    ; Отправить
+    ; Send
     stdcall vmmdev_send_request, [visible_region_phys]
 
     mov eax, [edi + VMMDEV_VIDEO_SET_VISIBLE_REGION.header.rc]
@@ -251,7 +251,7 @@ proc seamless_send_fullscreen_region uses ebx edi
     ret
 endp
 
-; seamless_disable - Выключить seamless
+; seamless_disable - Disable seamless
 proc seamless_disable
     DEBUGF 2, "[VBoxGuest] [Seamless] Disabling...\n"
     mov dword [vbox_seamless_enabled], 0

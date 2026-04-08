@@ -1,15 +1,15 @@
 ; =============================================================================
-; Модуль      : VBoxCtrl
-; Назначение  : Утилита для управления драйвером VBoxGuest.
-; Файл        : vboxctrl/vboxctrl.asm
+; Module      : VBoxCtrl
+; Purpose     : Utility for managing the VBoxGuest driver.
+; File        : vboxctrl/vboxctrl.asm
 ;
-; Показывает версию, список сервисов и синхронизирует буфер обмена
-; между хостом и гостем (KolibriOS)
+; Shows version, service list and synchronizes clipboard
+; between host and guest (KolibriOS)
 ;
-; Окно опрашивает драйвер раз в секунду этого хватает.
-; Clipboard гоняется в обе стороны автоматически, раз в секунду.
+; Window polls the driver once per second which is sufficient.
+; Clipboard is synced both ways automatically, once per second.
 ;
-; Слоты не показатель, что текст обновился, разные программы по разному работают
+; Slots are not an indicator that text was updated, different programs work differently
 ; =============================================================================
 
 format  binary as ""
@@ -33,7 +33,7 @@ include '../../proc32.inc'
 include '../../debug-fdo.inc'
 include '../../dll.inc'
 
-; IOCTL-коды драйвера
+; Driver IOCTL codes
 IOCTL_GET_VERSION    = 0
 IOCTL_GET_SERVICES   = 1
 IOCTL_SVC_ENABLE     = 2
@@ -53,13 +53,13 @@ PREVIEW_COLS   = 55
 PREVIEW_LINES  = 5
 
 BTN_CLOSE      = 1
-BTN_SVC_BASE   = 20        ; кнопки сервисов идут с 20
+BTN_SVC_BASE   = 20        ; service buttons start at 20
 
-; цвета кнопок Enable/Disable (бледно-зелёный / бледно-красный)
+; Enable/Disable button colors (pale green / pale red)
 COLOR_ENABLED  = 0xAADDAA
 COLOR_DISABLED = 0xDDAAAA
 
-; структура IOCTL-запроса
+; IOCTL request structure
 virtual at 0
 IOCTL:
 .handle   dd ?
@@ -71,18 +71,18 @@ IOCTL:
 .size = $
 end virtual
 
-; смещения внутри SERVICE_INFO (24 байта на запись)
+; offsets within SERVICE_INFO (24 bytes per entry)
 SVC_ID       = 0
 SVC_NAME     = 4
 SVC_ENABLED  = 20
 SVC_SIZE     = 24
 
-; ========== Старт ==========
+; ========== Start ==========
 START:
         mcall   SF_SYS_MISC, SSF_HEAP_INIT
 
-        ; Грузим iconv, он нужен для перекодировки clipboard.
-        ; Если не загрузился, то работаем без него (clipboard не будет работать).
+        ; Load iconv, needed for clipboard encoding conversion.
+        ; If not loaded, work without it (clipboard won't work).
         stdcall dll.Load, @IMPORT
         test    eax, eax
         jnz     .no_iconv
@@ -109,14 +109,14 @@ START:
         mov     byte [iconv_loaded], 0
 .iconv_ok:
 
-        ; Загружаем драйвер VBOXGUEST
+        ; Load VBOXGUEST driver
         mcall   SF_SYS_MISC, SSF_LOAD_DRIVER, drv_name
         test    eax, eax
         jz      .no_driver
         mov     [driver_handle], eax
         mov     byte [driver_loaded], 1
 
-        ; Хэндл нужно вбить во все IOCTL-структуры, они статические
+        ; Handle needs to be set in all IOCTL structures, they are static
         mov     [ioctl_ver    + IOCTL.handle], eax
         mov     [ioctl_svcl   + IOCTL.handle], eax
         mov     [ioctl_svc_en + IOCTL.handle], eax
@@ -134,11 +134,11 @@ START:
 .events:
         mcall   SF_SET_EVENTS_MASK, 0x07
 
-; ========== главный цикл ==========
+; ========== main loop ==========
 red:
         call    draw_window
 still:
-        mcall   SF_WAIT_EVENT_TIMEOUT, 100 ; таймаут ~1 сек
+        mcall   SF_WAIT_EVENT_TIMEOUT, 100 ; timeout ~1 sec
         test    eax, eax
         jz      .timeout
         dec     eax
@@ -150,12 +150,12 @@ still:
         jmp     still
 
 .timeout:
-        ; Раз в секунду обновляем список сервисов и дёргаем clipboard хоста
+        ; Once per second refresh service list and poll host clipboard
         cmp     byte [driver_loaded], 1
         jne     still
         call    refresh_services
         call    poll_host_clipboard
-        ; Проверяем по fingerprint, не изменился ли clipboard гостя
+        ; Check by fingerprint if guest clipboard changed
         call    get_clip_fingerprint
         test    eax, eax
         jz      .skip_guest_check
@@ -167,21 +167,21 @@ still:
         call    draw_window
         jmp     still
 
-; --- обработка клавиш ---
+; --- key handling ---
 key:
-        mcall   SF_GET_KEY                      ; съедаем клавишу
+        mcall   SF_GET_KEY                      ; consume key
         cmp     byte [driver_loaded], 1
         jne     still
         call    guest_to_host_clipboard
         jmp     still
 
-; --- обработка кнопок ---
+; --- button handling ---
 button:
         mcall   SF_GET_BUTTON
         shr     eax, 8
         cmp     eax, BTN_CLOSE
         je      .close
-        ; Кнопки переключения сервисов
+        ; Service toggle buttons
         sub     eax, BTN_SVC_BASE
         jl      still
         cmp     eax, [svc_count]
@@ -193,11 +193,11 @@ button:
 .close:
         mcall   -1
 
-; ========== займемся художеством =) ==========
+; ========== let's draw ==========
 draw_window:
         mcall   12, 1
 
-        ; Берём системные цвета и делаем из них варианты с альфой для текста
+        ; Get system colors and make alpha variants for text
         mcall   48, 3, sc, sizeof.system_colors
         mov     eax, [sc.work_text]
         mov     [wc_work_text], eax
@@ -211,22 +211,22 @@ draw_window:
         mov     [wc_btn_text], eax
 
         mov     edx, [sc.work]
-        or      edx, 0x13000000                 ; тип окна 3 = skinned
+        or      edx, 0x13000000                 ; window type 3 = skinned
         mcall   0, <100, WINDOW_WIDTH>, <100, WINDOW_HEIGHT>, , 0, title_str
 
         cmp     byte [driver_loaded], 1
         je      .draw_normal
 
-        ; Драйвер не загрузился - показываем ошибку и выходим
+        ; Driver failed to load - show error and exit
         mcall   4, <10, 30>, 0x90FF0000, str_no_driver
         jmp     .draw_end
 
 .draw_normal:
-        ; строка "Version: N"
+        ; "Version: N" string
         mcall   4, <10, 30>, [wc_text_80], str_version
         mcall   47, 0x00020000, [driver_version], <65, 30>, [wc_work_text]
 
-        ; строка "Connected: Yes/No"
+        ; "Connected: Yes/No" string
         mcall   4, <120, 30>, [wc_text_80], str_connected
         cmp     dword [clip_connected], 0
         je      .not_connected
@@ -235,11 +235,11 @@ draw_window:
 .not_connected:
         mcall   4, <185, 30>, 0x80FF0000, str_no
 .show_fmt:
-        ; формат clipboard хоста
+        ; host clipboard format
         mcall   4, <260, 30>, [wc_text_80], str_formats
         mcall   47, 0x00040100, [clip_host_fmt], <302, 30>, [wc_work_text]
 
-        ; заголовок списка сервисов
+        ; service list header
         mcall   4, <10, 60>, [wc_text_90], str_services
 
         mov     dword [tmp_idx], 0
@@ -257,7 +257,7 @@ draw_window:
         add     eax, svc_out_buf + 4
         mov     [tmp_ptr], eax
 
-        ; имя сервиса
+        ; service name
         mov     ebx, 15 shl 16
         mov     eax, [tmp_y]
         add     eax, 4
@@ -266,7 +266,7 @@ draw_window:
         lea     edx, [eax + SVC_NAME]
         mcall   4, , [wc_text_80]
 
-        ; статус (Enabled/Disabled)
+        ; status (Enabled/Disabled)
         mov     ebx, 170 shl 16
         mov     eax, [tmp_y]
         add     eax, 4
@@ -280,7 +280,7 @@ draw_window:
         mcall   4, , 0x80800000, str_disabled
 
 .svc_btn:
-        ; кнопка Enable/Disable справа
+        ; Enable/Disable button on the right
         mov     ebx, (WINDOW_WIDTH - 115) shl 16 + 85
         mov     ecx, [tmp_y]
         shl     ecx, 16
@@ -292,7 +292,7 @@ draw_window:
         cmp     dword [eax + SVC_ENABLED], 0
         je      .svc_btn_en
 
-        ; сервис включён - кнопка "Disable" (красноватая)
+        ; service enabled - "Disable" button (reddish)
         mcall   8, , , , COLOR_DISABLED
         mov     ebx, (WINDOW_WIDTH - 108) shl 16
         mov     eax, [tmp_y]
@@ -302,7 +302,7 @@ draw_window:
         jmp     .svc_next
 
 .svc_btn_en:
-        ; сервис выключен - кнопка "Enable" (зеленоватая)
+        ; service disabled - "Enable" button (greenish)
         mcall   8, , , , COLOR_ENABLED
         mov     ebx, (WINDOW_WIDTH - 108) shl 16
         mov     eax, [tmp_y]
@@ -315,7 +315,7 @@ draw_window:
         jmp     .svc_loop
 
 .svc_done:
-        ; --- блок превью clipboard ---
+        ; --- clipboard preview block ---
         mov     eax, [svc_count]
         imul    eax, 26
         add     eax, 100
@@ -325,7 +325,7 @@ draw_window:
         add     ebx, eax
         mcall   4, , [wc_text_90], str_clipboard
 
-        ; размер данных, если есть что показать
+        ; data size, if there is something to show
         cmp     dword [rhc_conv_len], 0
         je      .skip_size
         call    format_size_str
@@ -334,7 +334,7 @@ draw_window:
         mcall   4, , [wc_text_90], size_str_buf
 .skip_size:
 
-        ; фоновый прямоугольник под текст превью
+        ; background rectangle for preview text
         add     dword [tmp_y], 20
         mov     ecx, [tmp_y]
         shl     ecx, 16
@@ -344,7 +344,7 @@ draw_window:
         cmp     dword [preview_len], 0
         je      .no_preview
 
-        mov     dword [tmp_idx], 0              ; счётчик строк
+        mov     dword [tmp_idx], 0              ; line counter
         mov     dword [tmp_ptr], preview_buf
         mov     eax, [preview_len]
         mov     [tmp_rem], eax
@@ -355,20 +355,20 @@ draw_window:
         cmp     dword [tmp_rem], 0
         jbe     .draw_end
 
-        ; сколько символов смотрим: min(tmp_rem, PREVIEW_COLS)
+        ; how many chars to look at: min(tmp_rem, PREVIEW_COLS)
         mov     esi, [tmp_rem]
         cmp     esi, PREVIEW_COLS
         jbe     @f
         mov     esi, PREVIEW_COLS
 @@:
-        ; ищем перевод строки в текущем фрагменте
+        ; search for line break in current fragment
         mov     edi, [tmp_ptr]
         mov     ecx, esi
         mov     al, 0x0A
         repne   scasb
         jne     .no_lf
 
-        ; нашли LF - печатаем до него (без LF и без CR перед ним)
+        ; found LF - print up to it (without LF and without preceding CR)
         mov     eax, edi
         sub     eax, [tmp_ptr]
         mov     [tmp_skip], eax
@@ -383,7 +383,7 @@ draw_window:
         jmp     .print_line
 
 .no_lf:
-        ; LF не нашли - берём всё что есть
+        ; LF not found - take everything available
         mov     [tmp_skip], esi
 
 .print_line:
@@ -415,13 +415,13 @@ draw_window:
         mcall   SF_REDRAW, SSF_END_DRAW
         ret
 
-; --- обёртка над mcall 68,17 (вызов ioctl драйвера) ---
-; ecx = указатель на IOCTL-структуру, возвращает eax = код результата
+; --- wrapper for mcall 68,17 (driver ioctl call) ---
+; ecx = pointer to IOCTL structure, returns eax = result code
 call_ioctl:
         mcall   SF_SYS_MISC, SSF_CONTROL_DRIVER
         ret
 
-; --- запрашиваем версию драйвера ---
+; --- query driver version ---
 get_driver_version:
         mov     ecx, ioctl_ver
         call    call_ioctl
@@ -434,16 +434,16 @@ get_driver_version:
         mov     dword [driver_version], 0
         ret
 
-; --- обновляем список сервисов из драйвера ---
+; --- refresh service list from driver ---
 refresh_services:
         mov     ecx, ioctl_svcl
         call    call_ioctl
         test    eax, eax
         jnz     .err
-        mov     eax, dword [svc_out_buf]        ; первый dd = количество
+        mov     eax, dword [svc_out_buf]        ; first dd = count
         cmp     eax, MAX_SERVICES
         jbe     @f
-        mov     eax, MAX_SERVICES               ; больше MAX_SERVICES не бывает
+        mov     eax, MAX_SERVICES               ; never more than MAX_SERVICES
 @@:
         mov     [svc_count], eax
         ret
@@ -451,7 +451,7 @@ refresh_services:
         mov     dword [svc_count], 0
         ret
 
-; --- включить/выключить сервис; eax = индекс сервиса ---
+; --- enable/disable service; eax = service index ---
 toggle_service:
         push    ebx ecx
         cmp     byte [driver_loaded], 1
@@ -478,21 +478,21 @@ toggle_service:
         pop     ecx ebx
         ret
 
-; --- опрос буфера обмена хоста (вызывается раз в секунду) ---
+; --- poll host clipboard (called once per second) ---
 poll_host_clipboard:
         mov     ecx, ioctl_clstat
         call    call_ioctl
         test    eax, eax
         jnz     .done
 
-        ; разбираем ответ: connected, host_formats, host_new
+        ; parse response: connected, host_formats, host_new
         mov     eax, dword [clip_status_buf]
         mov     [clip_connected], eax
         mov     eax, dword [clip_status_buf + 4]
         mov     [clip_host_fmt], eax
         mov     eax, dword [clip_status_buf + 8]
 
-        ; читаем только если есть новые данные и это текст
+        ; read only if there is new data and it's text
         test    eax, eax
         jz      .done
         test    dword [clip_host_fmt], VBOX_SHCL_FMT_UNICODETEXT
@@ -501,12 +501,12 @@ poll_host_clipboard:
 .done:
         ret
 
-; --- читаем clipboard хоста через IOCTL и пишем в гостевой clipboard ---
-; Данные приходят в UTF-16LE, мы конвертируем в CP866.
+; --- read host clipboard via IOCTL and write to guest clipboard ---
+; Data comes in UTF-16LE, we convert to CP866.
 read_host_clipboard:
         pushad
 
-        ; Начинаем с буфера 64KB. Если не влезло - попробуем больше.
+        ; Start with 64KB buffer. If insufficient - try larger.
         mov     dword [rhc_bufsize], MAX_CLIP_BUF
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC, 4 + MAX_CLIP_BUF
         test    eax, eax
@@ -525,17 +525,17 @@ read_host_clipboard:
         test    eax, eax
         jz      .rhc_ok
 
-        ; eax=1 означает overflow - нужен буфер побольше
+        ; eax=1 means overflow - need larger buffer
         cmp     eax, 1
         jne     .free
         mov     esi, [rhc_buf]
-        mov     ecx, [esi]                     ; сколько реально нужно
+        mov     ecx, [esi]                     ; how much is actually needed
         test    ecx, ecx
         jz      .free
         cmp     ecx, [rhc_bufsize]
         jbe     .free
 
-        ; ограничиваем 100MB - больше смысла нет
+        ; limit to 100MB - no point in more
         cmp     ecx, 100*1024*1024
         jbe     @f
         mov     ecx, 100*1024*1024
@@ -549,10 +549,10 @@ read_host_clipboard:
         test    eax, eax
         jnz     .rhc_alloc_ok
 
-        ; не хватает памяти - уменьшаем запрос вдвое и пробуем снова
+        ; not enough memory - halve request and try again
         mov     ecx, [rhc_target_size]
         shr     ecx, 1
-        cmp     ecx, 1024*1024              ; ниже 1MB не опускаемся
+        cmp     ecx, 1024*1024              ; don't go below 1MB
         jb      .rhc_alloc_failed
 
         mov     [rhc_target_size], ecx
@@ -564,15 +564,15 @@ read_host_clipboard:
         jmp     .free
 
 .rhc_alloc_ok:
-        push    eax                                             ; сохраняем новый буфер (free затирает eax)
+        push    eax                                             ; save new buffer (free clobbers eax)
         mov     ecx, [rhc_buf]
-        mcall   SF_SYS_MISC, SSF_MEM_FREE                      ; освобождаем старый буфер
+        mcall   SF_SYS_MISC, SSF_MEM_FREE                      ; free old buffer
         pop     eax
         mov     [rhc_buf], eax
         jmp     .rhc_retry
 
 .rhc_ok:
-        ; [buf+0] = реальный размер, [buf+4..] = данные в UTF-16LE
+        ; [buf+0] = actual size, [buf+4..] = data in UTF-16LE
         mov     esi, [rhc_buf]
         mov     ecx, [esi]
         DEBUGF 2, "[VBoxCtrl] read_host: actual_size=%u\n", ecx
@@ -588,7 +588,7 @@ read_host_clipboard:
         add     esi, 4
         mov     [rhc_u16_ptr], esi
 
-        ; превью: конвертируем в CP866 только первые PREVIEW_SIZE байт
+        ; preview: convert only first PREVIEW_SIZE bytes to CP866
         mov     eax, [cd_u16_cp866]
         mov     edi, preview_buf
         mov     edx, PREVIEW_SIZE
@@ -596,8 +596,8 @@ read_host_clipboard:
         mov     [preview_len], eax
         mov     byte [preview_buf + eax], 0
 
-        ; для гостевого clipboard конвертируем всё целиком
-        ; CP866-буфер нужен максимум u16_size/2 байт
+        ; for guest clipboard convert everything
+        ; CP866 buffer needs at most u16_size/2 bytes
         mov     ecx, [rhc_u16_size]
         shr     ecx, 1
         add     ecx, 4
@@ -628,7 +628,7 @@ read_host_clipboard:
         test    eax, eax
         jz      .conv_failed
 
-        ; пишем CP866 в гостевой clipboard
+        ; write CP866 to guest clipboard
         mov     esi, [rhc_conv_buf]
         mov     ecx, [rhc_conv_len]
         mov     edx, 1                          ; encoding = 1 (CP866)
@@ -639,13 +639,13 @@ read_host_clipboard:
         DEBUGF 2, "[VBoxCtrl] read_host: CP866 conversion FAILED, skipping clipboard write\n"
 .conv_ok:
 
-        ; обновляем fingerprint чтобы не словить feedback loop
+        ; update fingerprint to avoid feedback loop
         call    get_clip_fingerprint
         mov     [guest_clip_fp], eax
 
         mov     ecx, [rhc_conv_buf]
         mcall   SF_SYS_MISC, SSF_MEM_FREE
-        mov     dword [rhc_conv_buf], 0         ; обнуляем, чтоб при следующем вызове не было мусора
+        mov     dword [rhc_conv_buf], 0         ; zero out so next call doesn't have garbage
 
 .free:
         mov     ecx, [rhc_buf]
@@ -654,8 +654,8 @@ read_host_clipboard:
         popad
         ret
 
-; --- записать текст в гостевой clipboard (fn54.2) ---
-; esi = указатель на данные, ecx = длина, edx = кодировка (0=UTF-8, 1=cp866, 2=cp1251)
+; --- write text to guest clipboard (fn54.2) ---
+; esi = pointer to data, ecx = length, edx = encoding (0=UTF-8, 1=cp866, 2=cp1251)
 write_to_guest_clipboard:
         pushad
         DEBUGF 2, "[VBoxCtrl] write_guest_cb: len=%u enc=%u\n", ecx, edx
@@ -663,7 +663,7 @@ write_to_guest_clipboard:
         mov     [wgc_len], ecx
         mov     [wgc_enc], edx
 
-        ; буфер = 12 байт заголовка + данные
+        ; buffer = 12 bytes header + data
         lea     ecx, [ecx + 12]
         mov     [wgc_total], ecx
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC
@@ -674,20 +674,20 @@ write_to_guest_clipboard:
 .alloc_ok:
         mov     [wgc_buf], eax
 
-        ; заполняем заголовок слота clipboard
+        ; fill clipboard slot header
         mov     ecx, [wgc_total]
         mov     dword [eax], ecx               ; total_size
         mov     dword [eax + 4], 0             ; type = text
         mov     ecx, [wgc_enc]
         mov     dword [eax + 8], ecx           ; encoding
 
-        ; копируем данные
+        ; copy data
         lea     edi, [eax + 12]
         mov     esi, [wgc_ptr]
         mov     ecx, [wgc_len]
         rep     movsb
 
-        ; удаляем предыдущий слот чтобы не копилось
+        ; delete previous slot to prevent accumulation
         mcall   SF_CLIPBOARD, SSF_DEL_SLOT
         DEBUGF 2, "[VBoxCtrl] write_guest_cb: DEL_SLOT rc=%d\n", eax
 
@@ -700,19 +700,19 @@ write_to_guest_clipboard:
         popad
         ret
 
-; --- отправить гостевой clipboard на хост через IOCTL ---
+; --- send guest clipboard to host via IOCTL ---
 guest_to_host_clipboard:
         pushad
         DEBUGF 1, "[VBoxCtrl] guest->host: enter\n"
 
-        mcall   SF_CLIPBOARD, 0                           ; сколько слотов в clipboard?
+        mcall   SF_CLIPBOARD, 0                           ; how many slots in clipboard?
         cmp     eax, -1
         je      .done_noslots
         test    eax, eax
         jz      .done_noslots
         DEBUGF 1, "[VBoxCtrl] guest->host: slot_count=%u\n", eax
 
-        ; читаем последний слот
+        ; read last slot
         dec     eax
         mov     ecx, eax
         mcall   SF_CLIPBOARD, 1
@@ -724,7 +724,7 @@ guest_to_host_clipboard:
         je      .done
         mov     [gth_slot], eax
 
-        ; проверяем: тип должен быть 0 (текст), кодировка 0/1/2
+        ; check: type must be 0 (text), encoding 0/1/2
         DEBUGF 1, "[VBoxCtrl] guest->host: type=%u enc=%u\n", [eax+4], [eax+8]
 
         cmp     dword [eax + 4], 0
@@ -739,12 +739,12 @@ guest_to_host_clipboard:
         jmp     .bad_type
 .enc_ok:
         mov     ecx, [eax]                     ; total_size
-        sub     ecx, 12                        ; минус заголовок
+        sub     ecx, 12                        ; minus header
         jbe     .free_slot
         mov     [gth_data_len], ecx
         DEBUGF 1, "[VBoxCtrl] guest->host: data_len=%u enc=%u\n", ecx, ebx
 
-        ; обновляем превью сразу (без конвертации - cp866 и так читается)
+        ; update preview immediately (no conversion - cp866 is readable as-is)
         push    ecx eax
         lea     esi, [eax + 12]
         mov     edi, preview_buf
@@ -757,7 +757,7 @@ guest_to_host_clipboard:
         mov     byte [edi], 0
         pop     eax ecx
 
-        ; выделяем буфер под UTF-16LE: 4 (format tag) + len*2 + 2 (null-терминатор)
+        ; allocate buffer for UTF-16LE: 4 (format tag) + len*2 + 2 (null terminator)
         push    ebx
         lea     ecx, [ecx * 2 + 6]
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC
@@ -766,11 +766,11 @@ guest_to_host_clipboard:
         jz      .alloc_fail
         mov     [gth_u16buf], eax
 
-        ; format tag в начале - нужен для IOCTL_CLIP_WRITE
+        ; format tag at start - needed for IOCTL_CLIP_WRITE
         mov     dword [eax], VBOX_SHCL_FMT_UNICODETEXT
         lea     edi, [eax + 4]
 
-        ; конвертируем в UTF-16LE, дескриптор зависит от кодировки
+        ; convert to UTF-16LE, descriptor depends on encoding
         mov     esi, [gth_slot]
         mov     ecx, [gth_data_len]
         add     esi, 12
@@ -779,7 +779,7 @@ guest_to_host_clipboard:
         je      .gth_enc_cp866
         cmp     ebx, 2
         je      .gth_enc_cp1251
-        mov     eax, [cd_utf8_u16]              ; по умолчанию UTF-8
+        mov     eax, [cd_utf8_u16]              ; default UTF-8
         jmp     .gth_do_conv
 .gth_enc_cp866:
         mov     eax, [cd_cp866_u16]
@@ -795,7 +795,7 @@ guest_to_host_clipboard:
 
         DEBUGF 1, "[VBoxCtrl] guest->host: utf16_bytes=%u\n", eax
 
-        ; null-терминатор и отправляем
+        ; null terminator and send
         mov     word [edi], 0
         add     eax, 2
         add     eax, 4                          ; + format dword
@@ -835,10 +835,10 @@ guest_to_host_clipboard:
         popad
         ret
 
-; --- fingerprint последнего слота clipboard ---
-; Возвращает: eax = FNV-1a хэш (0 если clipboard пуст или ошибка)
-; Хэшируем total_size + первые 64 байта данных - этого достаточно
-; чтобы отличить разные данные и не гонять clipboard туда-обратно.
+; --- fingerprint of last clipboard slot ---
+; Returns: eax = FNV-1a hash (0 if clipboard empty or error)
+; Hash total_size + first 64 bytes of data - sufficient
+; to distinguish different data and avoid clipboard ping-pong.
 get_clip_fingerprint:
         push    ebx
         mcall   SF_CLIPBOARD, SSF_GET_SLOT_COUNT
@@ -859,7 +859,7 @@ get_clip_fingerprint:
         push    esi ecx edx
         mov     ebx, 0x811c9dc5
 
-        ; хэшируем total_size (4 байта)
+        ; hash total_size (4 bytes)
         mov     ecx, [eax]
         mov     esi, 4
 .fnv_size_loop:
@@ -870,7 +870,7 @@ get_clip_fingerprint:
         dec     esi
         jnz     .fnv_size_loop
 
-        ; хэшируем до 64 байт данных (пропускаем 12-байтный заголовок)
+        ; hash up to 64 bytes of data (skip 12-byte header)
         mov     ecx, [eax]
         sub     ecx, 12
         jbe     .fnv_data_done
@@ -887,15 +887,15 @@ get_clip_fingerprint:
         dec     ecx
         jnz     .fnv_data_loop
 .fnv_data_done:
-        ; 0 зарезервирован под "нет данных", не должны вернуть его как хэш
+        ; 0 is reserved for "no data", must not return it as hash
         test    ebx, ebx
         jnz     @f
         inc     ebx
 @@:
         pop     edx ecx esi
-        mov     ecx, eax                        ; сохраняем указатель на буфер
+        mov     ecx, eax                        ; save buffer pointer
         push    ebx
-        mcall   SF_SYS_MISC, SSF_MEM_FREE                           ; освобождаем буфер слота
+        mcall   SF_SYS_MISC, SSF_MEM_FREE                           ; free slot buffer
         pop     eax
         pop     ebx
         ret
@@ -904,9 +904,9 @@ get_clip_fingerprint:
         pop     ebx
         ret
 
-; --- обёртка вызова iconv ---
-; in:  eax = дескриптор, esi = вход, ecx = размер входа, edi = выход, edx = размер выхода
-; out: eax = сколько байт записано в выход (0 при ошибке)
+; --- iconv call wrapper ---
+; in:  eax = descriptor, esi = input, ecx = input size, edi = output, edx = output size
+; out: eax = bytes written to output (0 on error)
 iconv_do:
         cmp     byte [iconv_loaded], 0
         jne     .ic_do
@@ -919,8 +919,8 @@ iconv_do:
         mov     [ic_in_left], ecx
         mov     [ic_out_ptr], edi
         mov     [ic_out_left], edx
-        mov     ebx, edx                        ; запоминаем исходный размер выхода
-        mov     ebp, eax                        ; дескриптор
+        mov     ebx, edx                        ; remember original output size
+        mov     ebp, eax                        ; descriptor
 
         ; iconv(cd, &in_ptr, &in_left, &out_ptr, &out_left) - stdcall
         lea     eax, [ic_out_left]
@@ -937,7 +937,7 @@ iconv_do:
 
         test    eax, eax
         jnz     .ic_err
-        sub     ebx, [ic_out_left]              ; записано = исходный - оставшийся
+        sub     ebx, [ic_out_left]              ; written = original - remaining
         mov     eax, ebx
         pop     ebp edi esi ebx
         ret
@@ -947,7 +947,7 @@ iconv_do:
         pop     ebp edi esi ebx
         ret
 
-; --- форматируем строку "NNNNN bytes" для отображения размера clipboard ---
+; --- format "NNNNN bytes" string for clipboard size display ---
 format_size_str:
         push    ebx ecx edx edi
         mov     eax, [rhc_conv_len]
@@ -973,7 +973,7 @@ format_size_str:
         pop     edi edx ecx ebx
         ret
 
-; ========== данные ==========
+; ========== data ==========
 
 align 4
 
@@ -994,27 +994,27 @@ str_no_data     db '(no data)',0
 
 drv_name        db 'VBOXGUEST',0
 
-; имена кодировок для iconv_open
+; encoding names for iconv_open
 sz_utf16le      db 'UTF-16LE',0
 sz_cp866        db 'CP866',0
 sz_cp1251       db 'CP1251',0
 sz_utf8         db 'UTF-8',0
 
-; IOCTL-структуры (24 байта каждая), handle вписывается при старте
+; IOCTL structures (24 bytes each), handle set at start
 align 4
 ioctl_ver:      dd 0, IOCTL_GET_VERSION,  0, 0, version_buf, 4
 ioctl_svcl:     dd 0, IOCTL_GET_SERVICES, 0, 0, svc_out_buf, 4 + MAX_SERVICES * SVC_SIZE
 ioctl_svc_en:   dd 0, IOCTL_SVC_ENABLE,   svc_id_buf, 4, 0, 0
 ioctl_svc_di:   dd 0, IOCTL_SVC_DISABLE,  svc_id_buf, 4, 0, 0
 ioctl_clstat:   dd 0, IOCTL_CLIP_STATUS,  0, 0, clip_status_buf, 12
-ioctl_clread:   dd 0, IOCTL_CLIP_READ,    clip_read_fmt, 4, 0, 0   ; output устанавливается динамически
-ioctl_clwrit:   dd 0, IOCTL_CLIP_WRITE,   0, 0, 0, 0               ; input устанавливается динамически
+ioctl_clread:   dd 0, IOCTL_CLIP_READ,    clip_read_fmt, 4, 0, 0   ; output set dynamically
+ioctl_clwrit:   dd 0, IOCTL_CLIP_WRITE,   0, 0, 0, 0               ; input set dynamically
 
 clip_read_fmt   dd VBOX_SHCL_FMT_UNICODETEXT
 
 include_debug_strings
 
-; ========== импорт библиотек
+; ========== library imports
 
 align 16
 @IMPORT:
@@ -1027,12 +1027,12 @@ import  libiconv, \
 
 I_END:
 
-; ========== BSS (неинициализированные данные) ==========
+; ========== BSS (uninitialized data) ==========
 
 align 4
 driver_handle   rd 1
 driver_loaded   rb 1
-                rb 3                            ; выравнивание
+                rb 3                            ; alignment
 driver_version  rd 1
 
 svc_count       rd 1
@@ -1047,27 +1047,27 @@ version_buf     rd 1
 
 preview_len     rd 1
 preview_buf     rb PREVIEW_SIZE + 1
-                rb 3                            ; выравнивание
+                rb 3                            ; alignment
 size_str_buf    rb 16                           ; "NNNNN bytes\0"
 
-; временные переменные для draw_window
+; temporary variables for draw_window
 tmp_idx         rd 1
 tmp_y           rd 1
 tmp_ptr         rd 1
 tmp_rem         rd 1
 tmp_skip        rd 1
 
-; временные переменные для работы с clipboard
+; temporary variables for clipboard operations
 rhc_buf         rd 1
 rhc_bufsize     rd 1
-rhc_target_size rd 1                            ; целевой размер при повторной аллокации
-rhc_u16_ptr     rd 1                            ; указатель на UTF-16LE данные в rhc_buf
-rhc_u16_size    rd 1                            ; размер UTF-16LE данных в байтах
-rhc_conv_buf    rd 1                            ; буфер после конвертации (CP866)
-rhc_conv_len    rd 1                            ; длина после конвертации
+rhc_target_size rd 1                            ; target size for reallocation
+rhc_u16_ptr     rd 1                            ; pointer to UTF-16LE data in rhc_buf
+rhc_u16_size    rd 1                            ; UTF-16LE data size in bytes
+rhc_conv_buf    rd 1                            ; buffer after conversion (CP866)
+rhc_conv_len    rd 1                            ; length after conversion
 wgc_ptr         rd 1
 wgc_len         rd 1
-wgc_enc         rd 1                            ; кодировка (0=UTF-8, 1=cp866, 2=cp1251)
+wgc_enc         rd 1                            ; encoding (0=UTF-8, 1=cp866, 2=cp1251)
 wgc_total       rd 1
 wgc_buf         rd 1
 gth_slot        rd 1
@@ -1075,9 +1075,9 @@ gth_u16buf      rd 1
 gth_data_len    rd 1
 gth_last_len    rd 1
 
-guest_clip_fp   rd 1                            ; fingerprint для обнаружения изменений clipboard
+guest_clip_fp   rd 1                            ; fingerprint for detecting clipboard changes
 
-; дескрипторы iconv и параметры вызова
+; iconv descriptors and call parameters
 iconv_loaded    rb 1
                 rb 3
 cd_u16_cp866    rd 1                            ; UTF-16LE -> CP866
@@ -1091,7 +1091,7 @@ ic_in_left      rd 1
 ic_out_ptr      rd 1
 ic_out_left     rd 1
 
-; цвета, вычисляются при каждой перерисовке окна
+; colors, recalculated on each window redraw
 wc_work_text    rd 1
 wc_text_90      rd 1
 wc_text_80      rd 1
@@ -1099,7 +1099,7 @@ wc_btn_text     rd 1
 
 sc              system_colors
 
-; стек
+; stack
 align 4
 rb 4096
 

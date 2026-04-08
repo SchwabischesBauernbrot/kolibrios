@@ -1,13 +1,13 @@
 ; =============================================================================
-; Модуль      : IRQ Handler
-; Назначение  : Обработчик прерываний VMMDev
-; Файл        : core/irq.inc
+; Module      : IRQ Handler
+; Purpose     : VMMDev interrupt handler
+; File        : core/irq.inc
 ; =============================================================================
 
 align 4
 vbox_irq_count      dd 0
 
-; vbox_irq_handler - Top-half обработчик IRQ
+; vbox_irq_handler - Top-half IRQ handler
 proc vbox_irq_handler stdcall
     push ebx edx
 
@@ -20,18 +20,18 @@ proc vbox_irq_handler stdcall
 
     mov ebx, eax
 
-    ; ACK все события сразу
+    ; ACK all events at once
     out dx, eax
 
     DEBUGF __DEBUG_IRQ__, "[VBoxGuest] [Dispatch] [IRQ] events=0x%x, service event=0x%x\n", ebx, [dispatcher_active_events]
 
-    ; Немедленно разбудить HGCM-треды (Linux: wake_up() из IRQ)
+    ; Immediately wake HGCM threads (Linux: wake_up() from IRQ)
     test ebx, VMMDEV_EVENT_HGCM
     jz .no_hgcm_wake
     call hgcm_irq_dispatch
 .no_hgcm_wake:
 
-    ; Вызвать fn_on_event у всех подходящих сервисов прямо сейчас
+    ; Call fn_on_event on all matching services right now
     stdcall dispatcher_dispatch, ebx
 
     lock inc dword [vbox_irq_count]
@@ -47,7 +47,7 @@ proc vbox_irq_handler stdcall
     ret
 endp
 
-; hgcm_irq_dispatch - Разбудить все HGCM-треды из IRQ контекста
+; hgcm_irq_dispatch - Wake all HGCM threads from IRQ context
 proc hgcm_irq_dispatch
     push eax ebx ecx edx esi edi
 
@@ -80,7 +80,7 @@ proc hgcm_irq_dispatch
     ret
 endp
 
-; vmmdev_irq_install - Установить обработчик IRQ
+; vmmdev_irq_install - Install IRQ handler
 proc vmmdev_irq_install
     mov eax, [vbox_device.irq]
     test eax, eax

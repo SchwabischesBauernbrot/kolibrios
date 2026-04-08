@@ -1,14 +1,14 @@
 ; =============================================================================
-; Модуль      : HGCM Params
-; Назначение  : Формирование параметров HGCM_PARM
-; Файл        : hgcm/params.inc
-; Версия      : 1.1
-; Дата        : 2025.01.15
+; Module      : HGCM Params
+; Purpose     : HGCM_PARM parameter construction
+; File        : hgcm/params.inc
+; Version     : 1.1
+; Date        : 2025.01.15
 ; =============================================================================
 
-; hgcm_param_32 - заполнить 32-битный параметр
+; hgcm_param_32 - fill 32-bit parameter
 ;
-; Вход : p - указатель на HGCM_PARM, value - значение
+; Input : p - pointer to HGCM_PARM, value - value
 proc hgcm_param_32 uses edi, p:dword, value:dword
     mov edi, [p]
     mov dword [edi + HGCM_PARM.type], HGCM_PARM_TYPE_32BIT
@@ -18,9 +18,9 @@ proc hgcm_param_32 uses edi, p:dword, value:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_param_64 - заполнить 64-битный параметр
+; hgcm_param_64 - fill 64-bit parameter
 ;
-; Вход : p - указатель на HGCM_PARM, lo/hi - младшая/старшая часть
+; Input : p - pointer to HGCM_PARM, lo/hi - low/high part
 ; -----------------------------------------------------------------------------
 proc hgcm_param_64 uses edi, p:dword, lo:dword, hi:dword
     mov edi, [p]
@@ -33,9 +33,9 @@ proc hgcm_param_64 uses edi, p:dword, lo:dword, hi:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_param_linaddr_in - линейный буфер IN (гость -> хост)
+; hgcm_param_linaddr_in - linear buffer IN (guest -> host)
 ;
-; Вход : p - указатель на HGCM_PARM, addr - адрес буфера, size - размер
+; Input : p - pointer to HGCM_PARM, addr - buffer address, size - size
 ; -----------------------------------------------------------------------------
 proc hgcm_param_linaddr_in uses edi, p:dword, addr:dword, size:dword
     mov edi, [p]
@@ -48,9 +48,9 @@ proc hgcm_param_linaddr_in uses edi, p:dword, addr:dword, size:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_param_linaddr_out - линейный буфер OUT (хост -> гость)
+; hgcm_param_linaddr_out - linear buffer OUT (host -> guest)
 ;
-; Вход : p - указатель на HGCM_PARM, addr - адрес буфера, size - размер
+; Input : p - pointer to HGCM_PARM, addr - buffer address, size - size
 ; -----------------------------------------------------------------------------
 proc hgcm_param_linaddr_out uses edi, p:dword, addr:dword, size:dword
     mov edi, [p]
@@ -63,9 +63,9 @@ proc hgcm_param_linaddr_out uses edi, p:dword, addr:dword, size:dword
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_param_linaddr_inout - линейный буфер INOUT (двунаправленный)
+; hgcm_param_linaddr_inout - linear buffer INOUT (bidirectional)
 ;
-; Вход : p - указатель на HGCM_PARM, addr - адрес буфера, size - размер
+; Input : p - pointer to HGCM_PARM, addr - buffer address, size - size
 ; -----------------------------------------------------------------------------
 proc hgcm_param_linaddr_inout uses edi, p:dword, addr:dword, size:dword
     mov edi, [p]

@@ -1,43 +1,43 @@
 ; =============================================================================
-; Модуль      : Config
-; Назначение  : VBoxGuest Конфигурация
-; Файл        : config.inc
+; Module      : Config
+; Purpose     : VBoxGuest Configuration
+; File        : config.inc
 ; =============================================================================
 
 ; =============================================================================
-; Автозапуск сервисов
+; Service autostart
 ; =============================================================================
-AUTOSTART_MOUSE           = 1      ; Абсолютная мыщъх
+AUTOSTART_MOUSE           = 1      ; Absolute mouse
 AUTOSTART_HEARTBEAT       = 1      ; Heartbeat
-AUTOSTART_DISPLAY         = 1      ; Разрешение экрана
-AUTOSTART_TIMESYNC        = 0      ; Синхронизация времени
-AUTOSTART_SHARED_FOLDERS  = 1      ; Общие папки
-AUTOSTART_CLIPBOARD       = 1      ; Буфер обмена
+AUTOSTART_DISPLAY         = 1      ; Screen resolution
+AUTOSTART_TIMESYNC        = 0      ; Time synchronization
+AUTOSTART_SHARED_FOLDERS  = 1      ; Shared folders
+AUTOSTART_CLIPBOARD       = 1      ; Clipboard
 AUTOSTART_GUEST_PROPS     = 1      ; Guest Properties
 AUTOSTART_SEAMLESS        = 0      ; Seamless mode
 
 ; =============================================================================
-; Настройки сервисов
+; Service settings
 ; =============================================================================
-SHFL_MAX_FOLDERS          = 10     ; Максимум общих папок
+SHFL_MAX_FOLDERS          = 10     ; Maximum shared folders
 
 ; =============================================================================
-; Отладка
+; Debugging
 ; =============================================================================
-; Уровни отладки:
-; __DEBUG_LEVEL__ = 1  -> Полное логирование (очень много вывода)
-; __DEBUG_LEVEL__ = 2  -> Только ошибки
+; Debug levels:
+; __DEBUG_LEVEL__ = 1  -> Full logging (very verbose output)
+; __DEBUG_LEVEL__ = 2  -> Errors only
 
-__DEBUG__               = 1      ; Включена
+__DEBUG__               = 1      ; Enabled
 __DEBUG_LEVEL__         = 2      ;
 
-__DEBUG_IRQ__           = 0      ; Логирование прерываний
-__DEBUG_HGCM__          = 0      ; Логирование HGCM
+__DEBUG_IRQ__           = 0      ; IRQ logging
+__DEBUG_HGCM__          = 0      ; HGCM logging
 __DEBUG_SF__            = 0      ; SharedFolder
 __DEBUG_CB__            = 0      ; ClipBoard
-__DEBUG_EVENTS__        = 0      ; Логирование событий
-__DEBUG_MOUSE__         = 0      ; Логирование мыщъх
+__DEBUG_EVENTS__        = 0      ; Event logging
+__DEBUG_MOUSE__         = 0      ; Mouse logging
 __DEBUG_SEAMLESS__      = 0
-__DEBUG_HB__            = 0      ; Heartbeat мониторинг гостя
-__DEBUG_DISPLAY__       = 0      ; Display разрешение экрана
-__DEBUG_DISPATCHER__    = 0      ; Логирование диспетчера
+__DEBUG_HB__            = 0      ; Heartbeat guest monitoring
+__DEBUG_DISPLAY__       = 0      ; Display screen resolution
+__DEBUG_DISPATCHER__    = 0      ; Dispatcher logging

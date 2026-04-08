@@ -1,16 +1,16 @@
 ; =============================================================================
-; Модуль      : VMMDev Event Filter
-; Назначение  : Фильтр событий VMMDev (REQ 42)
-; Файл        : vmmdev/event_filter.inc
+; Module      : VMMDev Event Filter
+; Purpose     : VMMDev event filter (REQ 42)
+; File        : vmmdev/event_filter.inc
 ; =============================================================================
 
-; vmmdev_update_event_filter - Обновить фильтр по маске из dispatcher
+; vmmdev_update_event_filter - Update filter using mask from dispatcher
 proc vmmdev_update_event_filter
     mov edi, [vbox_device.filter_virt]
     test edi, edi
     jz .bad
 
-    ; Обновить or_mask в пакете
+    ; Update or_mask in packet
     mov [edi + VMMDEV_CTL_GUEST_FILTER_MASK.or_mask], eax
     mov dword [edi + VMMDEV_CTL_GUEST_FILTER_MASK.header.rc], 0
 

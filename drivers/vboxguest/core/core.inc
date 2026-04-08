@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль      : Core Aggregator
-; Назначение  : Подключение всех модулей ядра драйвера
-; Файл        : core/core.inc
+; Module      : Core Aggregator
+; Purpose     : Include all driver core modules
+; File        : core/core.inc
 ; =============================================================================
 
 include 'core/state.inc'

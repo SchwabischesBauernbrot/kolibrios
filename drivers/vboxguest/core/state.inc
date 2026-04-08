@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль      : Driver Internal Structures
-; Назначение  : Глобальная структура состояния драйвера VBoxGuest
-; Файл        : core/state.inc
+; Module      : Driver Internal Structures
+; Purpose     : Global state structure for VBoxGuest driver
+; File        : core/state.inc
 ; =============================================================================
 struct VBOX_DEVICE
     port                dw ?
@@ -10,15 +10,15 @@ struct VBOX_DEVICE
     mmio_phys           dd ?
 
     irq                 dd ?
-    last_events         dd ?    ; последняя маска событий, прочитанная в IRQ
+    last_events         dd ?    ; last event mask read in IRQ
     event_filter        dd ?
     caps                dd ?
 
     flags               dd ?
-                            ; бит0: device_present
-                            ; бит1: mmio_mapped
-                            ; бит2: irq_attached
-                            ; бит3: timer_running
+                            ; bit0: device_present
+                            ; bit1: mmio_mapped
+                            ; bit2: irq_attached
+                            ; bit3: timer_running
 
 
     ; HGCM
@@ -61,10 +61,10 @@ struct VBOX_DEVICE
     heartbeat_virt          dd ?
     heartbeat_phys          dd ?
 
-    ; Pagelist HGCM call buffer (динамически выделяется)
+    ; Pagelist HGCM call buffer (dynamically allocated)
     hgcm_call_pl_virt       dd ?
     hgcm_call_pl_phys       dd ?
 
-    ; Единый блок памяти для VMMDev пакетов
+    ; Single memory block for VMMDev packets
     vmmdev_packets_page     dd ?
 ends

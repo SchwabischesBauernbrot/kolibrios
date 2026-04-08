@@ -1,10 +1,10 @@
 ; =============================================================================
-; Модуль      : VMMDev Host/Hypervisor Info
-; Назначение  : Получение информации о хосте (REQ 4: GetHostVersion)
-; Файл        : vmmdev/hypervisor.inc
+; Module      : VMMDev Host/Hypervisor Info
+; Purpose     : Get host information (REQ 4: GetHostVersion)
+; File        : vmmdev/hypervisor.inc
 ; =============================================================================
 
-; Отправить REQ 4 GetHostVersion, eax = header.rc
+; Send REQ 4 GetHostVersion, eax = header.rc
 proc vmmdev_get_host_version uses ebx edi
     mov edi, [vbox_device.host_version_virt]
     mov ebx, [vbox_device.host_version_phys]

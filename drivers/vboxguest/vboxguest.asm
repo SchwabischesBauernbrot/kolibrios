@@ -1,10 +1,10 @@
 ; =============================================================================
-; Программа  : VirtualBox Guest Driver для KolibriOS
-; Модуль     : Main driver entry
-; Назначение : Full-featured driver
-; Файл       : vboxguest.asm
-; Автор      : lex_coder(lex_coder@mail.ru), Алексей Михайлов
-;              При моральной поддержке сообщества KolibriOS
+; Program    : VirtualBox Guest Driver for KolibriOS
+; Module     : Main driver entry
+; Purpose    : Full-featured driver
+; File       : vboxguest.asm
+; Author     : lex_coder(lex_coder@mail.ru), Alexey Mikhaylov
+;              With moral support from the KolibriOS community
 ;
 ; cp /usbhd0/1/kolibrios/drivers/vboxguest/vboxguest /sys/Drivers/vboxguest.sys
 ; loaddrv vboxguest
@@ -56,7 +56,7 @@ proc START c, state:dword, cmdline:dword
     test eax, eax
     jnz .fail
 
-    ; Регистрация сервиса (IOCTL интерфейс для приложений)
+    ; Register service (IOCTL interface for applications)
     invoke RegService, service_name, service_proc
 
     DEBUGF 2, "[VBoxGuest] IOCTL service '%s' registered (API v%d)\n", service_name, API_VERSION

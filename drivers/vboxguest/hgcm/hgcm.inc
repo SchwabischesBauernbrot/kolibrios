@@ -1,11 +1,11 @@
 ; =============================================================================
-; Модуль      : HGCM Core
-; Назначение  : HGCM: init packets + connect/disconnect + общий send_request
-; Файл        : hgcm/hgcm.inc
+; Module      : HGCM Core
+; Purpose     : HGCM: init packets + connect/disconnect + generic send_request
+; File        : hgcm/hgcm.inc
 ; =============================================================================
 ; -----------------------------------------------------------------------------
-; Макрос: hgcm_prepare_header
-; Назначение: заполнить VMMDevRequestHeader внутри HGCM request
+; Macro: hgcm_prepare_header
+; Purpose: fill VMMDevRequestHeader inside HGCM request
 ; -----------------------------------------------------------------------------
 macro hgcm_prepare_header req_ptr, req_size, req_type
 {
@@ -21,33 +21,33 @@ macro hgcm_prepare_header req_ptr, req_size, req_type
 }
 
 ; -----------------------------------------------------------------------------
-; hgcm_init_packets - выделить и привязать буферы HGCM (KernelAlloc)
+; hgcm_init_packets - allocate and bind HGCM buffers (KernelAlloc)
 ;
-; Выделяем:
-;   1 страница (4096) для connect + disconnect (помещаются вместе)
-;   1 страница (4096) для hgcm_call_s (embedded)
-;   N страниц для hgcm_call_pl_s (pagelist)
+; Allocating:
+;   1 page (4096) for connect + disconnect (fit together)
+;   1 page (4096) for hgcm_call_s (embedded)
+;   N pages for hgcm_call_pl_s (pagelist)
 ; -----------------------------------------------------------------------------
 proc hgcm_init_packets uses ebx
 
-    ; --- Страница для connect + disconnect ---
+    ; --- Page for connect + disconnect ---
     invoke KernelAlloc, PAGE_SIZE
     test eax, eax
     jz .alloc_fail
 
-    ; connect = начало страницы
+    ; connect = start of page
     mov [vbox_device.hgcm_connect_virt], eax
     invoke GetPhysAddr
     mov [vbox_device.hgcm_connect_phys], eax
 
-    ; disconnect = connect_virt + sizeof.HGCM_CONNECT (выровнено на 4)
+    ; disconnect = connect_virt + sizeof.HGCM_CONNECT (aligned to 4)
     mov eax, [vbox_device.hgcm_connect_virt]
     add eax, ((sizeof.HGCM_CONNECT + 3) and (not 3))
     mov [vbox_device.hgcm_disconnect_virt], eax
     invoke GetPhysAddr
     mov [vbox_device.hgcm_disconnect_phys], eax
 
-    ; --- Страница для embedded call ---
+    ; --- Page for embedded call ---
     invoke KernelAlloc, PAGE_SIZE
     test eax, eax
     jz .alloc_fail_free1
@@ -56,7 +56,7 @@ proc hgcm_init_packets uses ebx
     invoke GetPhysAddr
     mov [vbox_device.hgcm_call_phys], eax
 
-    ; --- Буфер для pagelist call
+    ; --- Buffer for pagelist call
     invoke KernelAlloc, HGCM_PL_BUF_SIZE
     test eax, eax
     jz .alloc_fail_free2
@@ -82,7 +82,7 @@ proc hgcm_init_packets uses ebx
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_free_packets - освободить буферы HGCM
+; hgcm_free_packets - free HGCM buffers
 ; -----------------------------------------------------------------------------
 proc hgcm_free_packets
     ; Pagelist call buffer
@@ -108,19 +108,19 @@ proc hgcm_free_packets
 endp
 
 ; -----------------------------------------------------------------------------
-; hgcm_init инициализация HGCM подсистемы
+; hgcm_init - initialize HGCM subsystem
 ; -----------------------------------------------------------------------------
 proc hgcm_init
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Initializing HGCM subsystem\n"
 
-    ; Инициализируем пакеты
+    ; Initialize packets
     call hgcm_init_packets
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Initialization complete\n"
     ret
 endp
 
-; hgcm_send_request - отправить HGCM request через VMMDev + обработать ASYNC
+; hgcm_send_request - send HGCM request via VMMDev + handle ASYNC
 proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     mov esi, [request_ptr]
     test esi, esi
@@ -128,28 +128,28 @@ proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
 
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Sending request type=0x%x\n", [esi + HGCM_HEADER.header.request_type]
 
-    ; phys адрес запроса
+    ; physical address of request
     mov eax, esi
     invoke GetPhysAddr
     test eax, eax
     jz .phys_failed
     mov edx, eax
 
-    ; отправка VMMDev (submit-only, хост обновляет пакет через MMIO)
+    ; send to VMMDev (submit-only, host updates packet via MMIO)
     stdcall vmmdev_send_request, edx
 
-    ; транспортный rc
+    ; transport rc
     mov eax, [esi + HGCM_HEADER.header.rc]
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Transport RC: 0x%x\n", eax
 
     cmp eax, VINF_HGCM_ASYNC_EXECUTE
     je .async
 
-    ; если rc < 0 - ошибка транспорта
+    ; if rc < 0 - transport error
     test eax, eax
     js .transport_error
 
-    ; sync ok -> проверяем service result
+    ; sync ok -> check service result
     jmp .check_service
 
 .async:
@@ -158,14 +158,14 @@ proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     test eax, eax
     jnz .async_failed
 
-    ; после async: транспортный rc
+    ; after async: transport rc
     mov eax, [esi + HGCM_HEADER.header.rc]
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Post-async transport RC: 0x%x\n", eax
     test eax, eax
     js .transport_error_after_async
 
 .check_service:
-    ; результат сервиса
+    ; service result
     mov eax, [esi + HGCM_HEADER.result]
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Service result: 0x%x\n", eax
     test eax, eax
@@ -195,7 +195,7 @@ proc hgcm_send_request uses ebx ecx edx esi edi, request_ptr:dword
     ret
 endp
 
-; hgcm_connect - подключение к HGCM сервису
+; hgcm_connect - connect to HGCM service
 proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Connecting to service: %s\n", [service_name]
 
@@ -209,7 +209,7 @@ proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     ; location
     mov dword [edi + HGCM_CONNECT.location_type], HGCM_LOC_TYPE_PREDEFINED
 
-    ; очистить service_name буфер
+    ; clear service_name buffer
     push edi
     lea edi, [edi + HGCM_CONNECT.service_name]
     xor eax, eax
@@ -217,7 +217,7 @@ proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     rep stosd
     pop edi
 
-    ; копировать ASCII имя сервиса
+    ; copy ASCII service name
     mov esi, [service_name]
     push edi
     lea edi, [edi + HGCM_CONNECT.service_name]
@@ -236,7 +236,7 @@ proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     ; client_id = 0
     mov dword [edi + HGCM_CONNECT.client_id], 0
 
-    ; отправить
+    ; send
     stdcall hgcm_send_request, [vbox_device.hgcm_connect_virt]
     test eax, eax
     jnz .failed
@@ -254,7 +254,7 @@ proc hgcm_connect uses ebx ecx edx esi edi, service_name:dword
     ret
 endp
 
-; hgcm_disconnect - отключение клиента HGCM
+; hgcm_disconnect - disconnect HGCM client
 proc hgcm_disconnect uses edi, client_id:dword
     DEBUGF __DEBUG_HGCM__, "[VBoxGuest] [HGCM] Disconnecting client: 0x%x\n", [client_id]
 

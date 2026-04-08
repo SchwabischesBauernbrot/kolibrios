@@ -1,10 +1,10 @@
 ; =============================================================================
-; Модуль      : VMMDev Guest Info
-; Назначение  : ReportGuestInfo / ReportGuestInfo2
-; Файл        : vmmdev/guest_info.inc
+; Module      : VMMDev Guest Info
+; Purpose     : ReportGuestInfo / ReportGuestInfo2
+; File        : vmmdev/guest_info.inc
 ; =============================================================================
 
-; Отправка ReportGuestInfo (REQ 50)
+; Send ReportGuestInfo (REQ 50)
 proc guest_info_report uses ebx esi
     mov esi, [vbox_device.guestinfo_virt]
     mov ebx, [vbox_device.guestinfo_phys]
@@ -33,7 +33,7 @@ proc guest_info_report uses ebx esi
 endp
 
 
-; Отправка ReportGuestInfo2 (REQ 58), версия заполняется из host_version
+; Send ReportGuestInfo2 (REQ 58), version filled from host_version
 proc guest_info_2_report uses ebx esi edi
     mov esi, [vbox_device.guestinfo2_virt]
     mov ebx, [vbox_device.guestinfo2_phys]
@@ -42,10 +42,10 @@ proc guest_info_2_report uses ebx esi edi
     test ebx, ebx
     jz .bad
 
-    ; Заполнить версию GA из полученной версии хоста
+    ; Fill GA version from obtained host version
     mov edi, [vbox_device.host_version_virt]
     test edi, edi
-    jz .send              ; нет данных - отправляем как есть (нули)
+    jz .send              ; no data - send as-is (zeros)
 
     movzx eax, word [edi + VMMDEV_GET_HOST_VERSION.major]
     mov word  [esi + VMMDEV_REPORT_GUEST_INFO2.guest_info.additions_major], ax

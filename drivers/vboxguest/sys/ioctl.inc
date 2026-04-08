@@ -1,7 +1,7 @@
 ; =============================================================================
-; Модуль     : IOCTL интерфейс драйвера VBoxGuest
-; Назначение : Обработка команд от приложений (service_proc, ioctl_get_services)
-; Файл       : sys/ioctl.inc
+; Module     : VBoxGuest driver IOCTL interface
+; Purpose    : Handle application commands (service_proc, ioctl_get_services)
+; File       : sys/ioctl.inc
 ; =============================================================================
 
 ; IOCTL ABI v1
@@ -111,7 +111,7 @@ proc service_proc stdcall, ioctl:dword
 endp
 
 ; =============================================================================
-; ioctl_get_services - Заполнить список сервисов
+; ioctl_get_services - Fill service list
 ; =============================================================================
 proc ioctl_get_services stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     mov ebx, [ioctl_ptr]
@@ -126,7 +126,7 @@ proc ioctl_get_services stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     test ecx, ecx
     jz .done
 
-    ; Доступное место = out_size - 4
+    ; Available space = out_size - 4
     mov edx, [ebx + IOCTL.out_size]
     sub edx, 4
 
@@ -144,12 +144,12 @@ proc ioctl_get_services stdcall uses ebx ecx edx esi edi, ioctl_ptr:dword
     ; rb name[16] - null-padded
     push ecx esi edi
     mov ecx, SVC_INFO_NAME_LEN
-    ; Заполнить нулями
+    ; Fill with zeros
     push edi
     xor al, al
     rep stosb
     pop edi
-    ; Скопировать имя
+    ; Copy name
     mov esi, [esi + SERVICE_ENTRY.name_ptr]
     mov ecx, SVC_INFO_NAME_LEN - 1
 .copy_name:

@@ -1,15 +1,15 @@
 ; =============================================================================
-; Модуль      : VBox SharedFolder Service
-; Назначение  : Подключение VBox shared folders как ФС в KolibriOS
-; Файл        : services/shared_folders/shared_folders.inc
-; Протокол    : HGCM (VBoxSharedFolders)
+; Module      : VBox SharedFolder Service
+; Purpose     : Mount VBox shared folders as filesystem in KolibriOS
+; File        : services/shared_folders/shared_folders.inc
+; Protocol    : HGCM (VBoxSharedFolders)
 ;
-; Функционал:
-;   - Подключение к HGCM сервису VBoxSharedFolders
-;   - Включение UTF-8 режима (SHFL_FN_SET_UTF8)
-;   - Запрос и подключение всех shared folders
-;   - Регистрация диска через DiskAdd + ФС через FsAdd
-;   - Обслуживание ReadFolder/Read/GetFileInfo через SHFL
+; Features:
+;   - Connect to HGCM service VBoxSharedFolders
+;   - Enable UTF-8 mode (SHFL_FN_SET_UTF8)
+;   - Query and connect all shared folders
+;   - Register disk via DiskAdd + filesystem via FsAdd
+;   - Serve ReadFolder/Read/GetFileInfo via SHFL
 ; =============================================================================
 
 svc_shfl_name db "SHARED_FOLDERS", 0
@@ -21,36 +21,36 @@ sz_shfl_hgcm_service db 'VBoxSharedFolders', 0
 align 4
 sf_state SF_STATE
 
-; Данные для диска
+; Disk data
 align 4
 vboxsf_data VBOXSF_DISK
 
-; Буферы выделяются динамически в shfl_init, указатели хранятся в sf_state
+; Buffers allocated dynamically in shfl_init, pointers stored in sf_state
 
-; Состояние
+; State
 align 4
-sf_map_count    dd 0                ; Количество найденных mappings
-sf_list_resume  dd 0                ; Resume point для LIST пагинации
-sf_list_total   dd 0                ; Общее количество файлов (все страницы)
+sf_map_count    dd 0                ; Number of found mappings
+sf_list_resume  dd 0                ; Resume point for LIST pagination
+sf_list_total   dd 0                ; Total file count (all pages)
 
-; vboxsf_add_folder - Добавить папку в массив vboxsf_data
+; vboxsf_add_folder - Add folder to vboxsf_data array
 proc vboxsf_add_folder stdcall uses ebx ecx edx esi edi, root:dword, name_ptr:dword
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] add_folder: root=%d name='%s'\n", [root], [name_ptr]
 
-    ; Проверить лимит
+    ; Check limit
     cmp dword [vboxsf_data.count], 32
     jae .error
 
-    ; Выделить память для SF_FOLDER
+    ; Allocate memory for SF_FOLDER
     invoke KernelAlloc, 4096
     test eax, eax
     jz .error
 
-    ; Инициализировать структуру
+    ; Initialize structure
     mov edi, eax
     push edi
 
-    ; Очистить
+    ; Clear
     push eax
     xor eax, eax
     mov ecx, sizeof.SF_FOLDER / 4
@@ -58,18 +58,18 @@ proc vboxsf_add_folder stdcall uses ebx ecx edx esi edi, root:dword, name_ptr:dw
     pop eax
     pop edi
 
-    ; Сохранить указатель в массив
+    ; Save pointer to array
     mov ecx, [vboxsf_data.count]
     mov [vboxsf_data.folders + ecx*4], edi
 
-    ; Установить root handle
+    ; Set root handle
     mov edx, [root]
     mov [edi + SF_FOLDER.root_handle], edx
 
-    ; Установить active
+    ; Set active
     mov dword [edi + SF_FOLDER.active], 1
 
-    ; Скопировать имя папки (UTF-8)
+    ; Copy folder name (UTF-8)
     mov esi, [name_ptr]
     lea edi, [edi + SF_FOLDER.name]
     mov ecx, 255
@@ -83,9 +83,9 @@ proc vboxsf_add_folder stdcall uses ebx ecx edx esi edi, root:dword, name_ptr:dw
     jnz .copy_name
 
 .name_done:
-    mov byte [edi], 0               ; гарантировать null-terminator
+    mov byte [edi], 0               ; ensure null-terminator
 
-    ; Увеличить счётчик папок
+    ; Increment folder count
     inc dword [vboxsf_data.count]
 
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] folder added, total count: %d\n", [vboxsf_data.count]
@@ -98,8 +98,8 @@ proc vboxsf_add_folder stdcall uses ebx ecx edx esi edi, root:dword, name_ptr:dw
     ret
 endp
 
-; vboxsf_register_disk - Зарегистрировать виртуальный диск + ФС в системе
-; Смещения в структуре DISK ядра (вычислены из kernel/trunk/blkdev/disk.inc + const.inc)
+; vboxsf_register_disk - Register virtual disk + filesystem in system
+; Offsets in kernel DISK structure (computed from kernel/trunk/blkdev/disk.inc + const.inc)
 ; MUTEX = LHEAD(8) + count(4) = 12 bytes
 ; DISKMEDIAINFO = Flags(4) + SectorSize(4) + Capacity(8) + LastSessionSector(4) = 20 bytes
 ; DISK layout: Next(4) + Prev(4) + Functions(4) + Name(4) + UserData(4) +
@@ -112,14 +112,14 @@ KDISK_OFS_PARTITIONS    = 72
 proc vboxsf_register_disk stdcall uses ebx ecx edx esi edi
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Registering filesystem...\n"
 
-    ; Проверить что есть хотя бы одна папка
+    ; Check that at least one folder exists
     cmp dword [vboxsf_data.count], 0
     je .no_folders
 
-    ; --- Шаг 1: DiskAdd - создать виртуальный диск ---
-    ; НЕ используем FsAdd - в ядре баг: fs_add итерирует ВСЕ диски
-    ; включая те, у которых NumPartitions не инициализирован (CD без диска),
-    ; что вызывает GPF. Вместо этого вручную ставим FSUserFunctions.
+    ; --- Step 1: DiskAdd - create virtual disk ---
+    ; Do NOT use FsAdd - kernel bug: fs_add iterates ALL disks
+    ; including those with uninitialized NumPartitions (CD without disc),
+    ; which causes GPF. Instead we manually set FSUserFunctions.
     invoke DiskAdd, vboxsf_disk_functions, sz_vboxsf_diskname, vboxsf_data, 0
 
     DEBUGF __DEBUG_SF__, "[DiskAdd] result eax=0x%x\n", eax
@@ -129,13 +129,13 @@ proc vboxsf_register_disk stdcall uses ebx ecx edx esi edi
     mov [vboxsf_data.disk_handle], eax
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] DiskAdd OK, handle=0x%x\n", eax
 
-    ; --- Шаг 2: DiskMediaChanged - ядро создаст raw-раздел ---
-    ; vboxsf_read_sectors вернёт нули -> нет MBR -> disk_add_partition создаст
-    ; один раздел с default_fs_functions (ни одна встроенная ФС не узнает).
+    ; --- Step 2: DiskMediaChanged - kernel will create raw partition ---
+    ; vboxsf_read_sectors will return zeros -> no MBR -> disk_add_partition creates
+    ; one partition with default_fs_functions (no built-in FS will recognize it).
     invoke DiskMediaChanged, [vboxsf_data.disk_handle], 1
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] DiskMediaChanged done\n"
 
-    ; --- Шаг 3: Вручную установить наши FSUserFunctions на раздел ---
+    ; --- Step 3: Manually set our FSUserFunctions on partition ---
     mov eax, [vboxsf_data.disk_handle]
     mov ecx, [eax + KDISK_OFS_NUMPARTITIONS]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] NumPartitions=%d\n", ecx
@@ -147,11 +147,11 @@ proc vboxsf_register_disk stdcall uses ebx ecx edx esi edi
     mov ecx, [ecx]                          ; ecx = first PARTITION*
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Partition[0]=0x%x, old FSUserFuncs=0x%x\n", ecx, [ecx + KPARTITION_OFS_FSUSERFUNCTIONS]
 
-    ; Заменить default_fs_functions на наши
+    ; Replace default_fs_functions with ours
     mov dword [ecx + KPARTITION_OFS_FSUSERFUNCTIONS], vboxsf_user_functions
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Set FSUserFunctions=0x%x\n", vboxsf_user_functions
 
-    ; Верификация: прочитать обратно и показать содержимое таблицы
+    ; Verification: read back and display table contents
     mov eax, [ecx + KPARTITION_OFS_FSUSERFUNCTIONS]
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Verify readback=0x%x\n", eax
     mov eax, [vboxsf_user_functions + 0]
@@ -184,20 +184,20 @@ proc vboxsf_register_disk stdcall uses ebx ecx edx esi edi
 
 endp
 
-; shfl_init - Инициализация SharedFolder сервиса
+; shfl_init - Initialize SharedFolder service
 proc shfl_init uses ebx ecx edx esi edi
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Initializing SharedFolders...\n"
 
-    ; Проверка что HGCM готов
+    ; Check that HGCM is ready
     mov eax, [vbox_device.hgcm_connect_virt]
     test eax, eax
     jz .hgcm_not_ready
 
-    ; Уже подключены?
+    ; Already connected?
     cmp dword [sf_state.connected], 1
     je .already_connected
 
-    ; --- Выделить init-буферы ---
+    ; --- Allocate init buffers ---
     invoke KernelAlloc, 4096                ; sf_packet
     test eax, eax
     jz .alloc_fail
@@ -213,21 +213,21 @@ proc shfl_init uses ebx ecx edx esi edi
     jz .alloc_fail_free2
     mov [sf_state.small_bufs_ptr], eax
 
-    ; Вычислить указатели внутри small_bufs
+    ; Calculate pointers within small_bufs
     lea ecx, [eax + 0]
-    mov [sf_state.mappings_ptr], ecx        ; +0:   512 байт
+    mov [sf_state.mappings_ptr], ecx        ; +0:   512 bytes
     lea ecx, [eax + 512]
-    mov [sf_state.namebuf_ptr], ecx         ; +512: 512 байт
+    mov [sf_state.namebuf_ptr], ecx         ; +512: 512 bytes
     lea ecx, [eax + 1024]
-    mov [sf_state.cp866_buf_ptr], ecx       ; +1024: 512 байт
+    mov [sf_state.cp866_buf_ptr], ecx       ; +1024: 512 bytes
     lea ecx, [eax + 1536]
-    mov [sf_state.dir_path_ptr], ecx        ; +1536: 32 байт
+    mov [sf_state.dir_path_ptr], ecx        ; +1536: 32 bytes
     lea ecx, [eax + 1568]
-    mov [sf_state.createparms_ptr], ecx     ; +1568: 128 байт
+    mov [sf_state.createparms_ptr], ecx     ; +1568: 128 bytes
 
     DEBUGF 2, "[VBoxGuest] [SF] Init buffers allocated\n"
 
-    ; Подключение к HGCM сервису
+    ; Connect to HGCM service
     DEBUGF 2, "[VBoxGuest] [SF] Connecting to '%s'...\n", sz_shfl_hgcm_service
     stdcall hgcm_connect, sz_shfl_hgcm_service
     test eax, eax
@@ -237,7 +237,7 @@ proc shfl_init uses ebx ecx edx esi edi
     mov dword [sf_state.connected], 1
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Connected! client_id=%d\n", eax
 
-    ; --- Выделить FS-буферы ---
+    ; --- Allocate FS buffers ---
     invoke KernelAlloc, 4096                ; fs_packet
     test eax, eax
     jz .fs_alloc_fail
@@ -263,15 +263,15 @@ proc shfl_init uses ebx ecx edx esi edi
     jz .fs_alloc_fail_f4
     mov [sf_state.fs_small_bufs_ptr], eax
 
-    ; Вычислить указатели внутри fs_small_bufs
+    ; Calculate pointers within fs_small_bufs
     lea ecx, [eax + 0]
-    mov [sf_state.fs_pathbuf_ptr], ecx      ; +0:    1024 байт
+    mov [sf_state.fs_pathbuf_ptr], ecx      ; +0:    1024 bytes
     lea ecx, [eax + 1024]
-    mov [sf_state.fs_pathbuf2_ptr], ecx     ; +1024: 1024 байт
+    mov [sf_state.fs_pathbuf2_ptr], ecx     ; +1024: 1024 bytes
 
     DEBUGF 2, "[VBoxGuest] [SF] FS buffers allocated\n"
 
-    ; Перечислить папки, подключить, зарегистрировать диск+ФС
+    ; Enumerate folders, connect, register disk+FS
     stdcall shfl_list_all
 
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Initialized OK\n"
@@ -280,7 +280,7 @@ proc shfl_init uses ebx ecx edx esi edi
 
 .connect_failed:
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] HGCM connect failed\n"
-    ; Init-буферы уже выделены - освободить
+    ; Init buffers already allocated - free them
     call shfl_free_init_bufs
     mov eax, VERR_HGCM_SERVICE_NOT_FOUND
     ret
@@ -300,7 +300,7 @@ proc shfl_init uses ebx ecx edx esi edi
     mov dword [sf_state.fs_packet_ptr], 0
 .fs_alloc_fail:
     DEBUGF 2, "[VBoxGuest] [SF] KernelAlloc failed for FS buffers\n"
-    ; HGCM уже подключен - отключить
+    ; HGCM already connected - disconnect
     stdcall hgcm_disconnect, [sf_state.client_id]
     mov dword [sf_state.connected], 0
     mov dword [sf_state.client_id], 0
@@ -331,7 +331,7 @@ proc shfl_init uses ebx ecx edx esi edi
     ret
 endp
 
-; shfl_list_all - Перечислить все shared folders, подключить, зарегистрировать
+; shfl_list_all - Enumerate all shared folders, connect, register
 proc shfl_list_all uses ebx ecx edx esi edi
 locals
     map_idx     dd ?
@@ -342,7 +342,7 @@ endl
     jne .not_connected
 
     ; ================================================================
-    ; Шаг 1: SET_UTF8 (fn=16, 0 параметров)
+    ; Step 1: SET_UTF8 (fn=16, 0 parameters)
     ; ================================================================
     mov edi, [sf_state.packet_ptr]
     xor eax, eax
@@ -369,7 +369,7 @@ endl
     DEBUGF __DEBUG_SF__, "[SF] SET_UTF8 result: %d\n", eax
 
     ; ================================================================
-    ; Шаг 2: QUERY_MAPPINGS (fn=1, 3 параметра)
+    ; Step 2: QUERY_MAPPINGS (fn=1, 3 parameters)
     ; ================================================================
     mov edi, [sf_state.packet_ptr]
     xor eax, eax
@@ -449,7 +449,7 @@ endl
     mov [sf_map_count], ecx
 
     ; ================================================================
-    ; Шаг 3: Для каждого mapping - получить имя, подключить, добавить
+    ; Step 3: For each mapping - get name, connect, add
     ; ================================================================
     mov dword [map_idx], 0
     mov esi, [sf_state.mappings_ptr]
@@ -461,7 +461,7 @@ endl
 
     push esi
 
-    ; Получить root index из SHFLMAPPING
+    ; Get root index from SHFLMAPPING
     mov eax, [esi + 4]
 
     ; --- 3a: QUERY_MAP_NAME ---
@@ -534,11 +534,11 @@ endl
     test eax, eax
     jz .name_failed
 
-    ; Null-terminate имя
+    ; Null-terminate name
     lea edi, [edi + 4]
     mov byte [edi + eax], 0
 
-    ; Конвертировать UTF-8 -> CP866 для отладочного вывода
+    ; Convert UTF-8 -> CP866 for debug output
     push eax
     stdcall sf_utf8_to_cp866, edi, [sf_state.cp866_buf_ptr], eax
     pop eax
@@ -613,17 +613,17 @@ endl
     test ebx, ebx
     jnz .map_failed
 
-    ; Получить root handle
+    ; Get root handle
     mov eax, dword [edi +60]
     mov [map_root], eax
     DEBUGF __DEBUG_SF__, "[SF]   Mapped, root=%d\n", eax
 
-    ; --- 3c: Добавить папку в массив для диска ---
+    ; --- 3c: Add folder to disk array ---
     mov edi, [sf_state.namebuf_ptr]
-    lea edi, [edi + 4]                  ; UTF-8 имя
+    lea edi, [edi + 4]                  ; UTF-8 name
     stdcall vboxsf_add_folder, eax, edi
 
-    ; --- 3d: Листинг корневой директории (debug) ---
+    ; --- 3d: Root directory listing (debug) ---
     stdcall shfl_list_root, [map_root]
 
     jmp .next_folder
@@ -644,7 +644,7 @@ endl
 .all_done:
     DEBUGF __DEBUG_SF__, "[SF] All %d folders enumerated\n", [sf_map_count]
 
-    ; --- Шаг 4: Зарегистрировать диск + ФС ---
+    ; --- Step 4: Register disk + FS ---
     stdcall vboxsf_register_disk
     test eax, eax
     jz .disk_failed
@@ -673,7 +673,7 @@ endl
     ret
 endp
 
-; shfl_list_root - Листинг корневой директории mapped папки (debug)
+; shfl_list_root - Root directory listing of mapped folder (debug)
 proc shfl_list_root uses ebx ecx edx esi edi, root_handle:dword
 locals
     dir_handle_lo    dd ?
@@ -682,7 +682,7 @@ locals
     list_files       dd ?
 endl
 
-    ; Подготовить SHFLSTRING path = "/"
+    ; Prepare SHFLSTRING path = "/"
     mov edi, [sf_state.dir_path_ptr]
     xor eax, eax
     mov ecx, 4
@@ -693,7 +693,7 @@ endl
     mov byte [edi + 4], '/'
     mov byte [edi + 5], 0
 
-    ; Подготовить SHFLCREATEPARMS
+    ; Prepare SHFLCREATEPARMS
     mov edi, [sf_state.createparms_ptr]
     xor eax, eax
     mov ecx, 128/4
@@ -776,7 +776,7 @@ endl
     mov [dir_handle_lo], eax
     mov [dir_handle_hi], ebx
 
-    ; LIST с пагинацией
+    ; LIST with pagination
     mov dword [sf_list_resume], 0
     mov dword [sf_list_total], 0
 
@@ -997,17 +997,17 @@ endl
     jmp .close_dir
 endp
 
-; shfl_disable - Отключить SharedFolder сервис
+; shfl_disable - Disable SharedFolder service
 proc shfl_disable uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [SF] Disabling (removing disk)...\n"
 
-    ; 1. Заблокировать FS callbacks (guard в vboxsf.inc)
+    ; 1. Block FS callbacks (guard in vboxsf.inc)
     mov dword [sf_state.connected], 0
 
-    ; 2. Удалить диск из системы
-    ;    DiskDel вызывает disk_media_changed(0) внутри ->
-    ;    -> освобождает разделы (вызывает vboxsf_fs_free) ->
-    ;    -> удаляет диск из глобального списка
+    ; 2. Remove disk from system
+    ;    DiskDel calls disk_media_changed(0) internally ->
+    ;    -> frees partitions (calls vboxsf_fs_free) ->
+    ;    -> removes disk from global list
     cmp dword [vboxsf_data.disk_handle], 0
     je .no_disk
     invoke DiskDel, [vboxsf_data.disk_handle]
@@ -1015,18 +1015,18 @@ proc shfl_disable uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [SF] DiskDel done\n"
 .no_disk:
 
-    ; 3. Отключить HGCM
+    ; 3. Disconnect HGCM
     cmp dword [sf_state.client_id], 0
     je .no_hgcm
     stdcall hgcm_disconnect, [sf_state.client_id]
     mov dword [sf_state.client_id], 0
 .no_hgcm:
 
-    ; 4. Освободить буферы
+    ; 4. Free buffers
     call shfl_free_fs_bufs
     call shfl_free_init_bufs
 
-    ; 5. Освободить SF_FOLDER структуры и сбросить счётчик
+    ; 5. Free SF_FOLDER structures and reset counter
     call shfl_free_folders
 
     DEBUGF 2, "[VBoxGuest] [SF] Disabled, disk removed\n"
@@ -1034,7 +1034,7 @@ proc shfl_disable uses ebx ecx edx esi edi
     ret
 endp
 
-; shfl_free_init_bufs - Освободить init-буферы SharedFolders
+; shfl_free_init_bufs - Free SharedFolders init buffers
 proc shfl_free_init_bufs
     cmp dword [sf_state.packet_ptr], 0
     je @f
@@ -1050,7 +1050,7 @@ proc shfl_free_init_bufs
     je @f
     invoke KernelFree, [sf_state.small_bufs_ptr]
     mov dword [sf_state.small_bufs_ptr], 0
-    ; Обнулить указатели-потомки
+    ; Zero child pointers
     mov dword [sf_state.mappings_ptr], 0
     mov dword [sf_state.namebuf_ptr], 0
     mov dword [sf_state.cp866_buf_ptr], 0
@@ -1060,7 +1060,7 @@ proc shfl_free_init_bufs
     ret
 endp
 
-; shfl_free_fs_bufs - Освободить FS-буферы SharedFolders
+; shfl_free_fs_bufs - Free SharedFolders FS buffers
 proc shfl_free_fs_bufs
     cmp dword [sf_state.fs_packet_ptr], 0
     je @f
@@ -1086,14 +1086,14 @@ proc shfl_free_fs_bufs
     je @f
     invoke KernelFree, [sf_state.fs_small_bufs_ptr]
     mov dword [sf_state.fs_small_bufs_ptr], 0
-    ; Обнулить указатели-потомки
+    ; Zero child pointers
     mov dword [sf_state.fs_pathbuf_ptr], 0
     mov dword [sf_state.fs_pathbuf2_ptr], 0
 @@:
     ret
 endp
 
-; shfl_free_folders - Освободить SF_FOLDER структуры и сбросить счётчик
+; shfl_free_folders - Free SF_FOLDER structures and reset counter
 proc shfl_free_folders uses ebx esi
     mov ebx, [vboxsf_data.count]
     test ebx, ebx
