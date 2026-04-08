@@ -636,7 +636,7 @@ tup.append_table(extra_files, {
  {"kolibrios/utils/kfm/kfm", VAR_PROGS .. "/fs/kfm/kfm"},
  {"kolibrios/utils/tedit/t_edit", VAR_PROGS .. "/other/t_edit/t_edit"},
  {"kolibrios/3D/blocks/block.bin", VAR_PROGS .. "/bcc32/games/blocks/block.bin"},
- {"kolibrios/develop/tcc/lib/crt0.o", VAR_PROGS ..  "/develop/ktcc/bin/lib/crt0.o", group = "programs/develop/ktcc/<crt0.o>"}
+ {"kolibrios/develop/tcc/lib/crt0.o", VAR_PROGS ..  "/develop/ktcc/bin/lib/crt0.o", group = "../programs/develop/ktcc/<crt0.o>"}
 })
 -- For russian build, add russian-only programs.
 if build_type == "ru_RU" then tup.append_table(img_files, {
@@ -743,8 +743,8 @@ tup.append_table(extra_files, {
  {"kolibrios/utils/weather", VAR_PROGS .. "/other/Weather/weather"},
  {"kolibrios/settings/weather.json", SRC_PROGS .. "/other/Weather/weather.json"},
  {"kolibrios/utils/man2html", VAR_PROGS .."/other/man2html/man2html"},
- {"kolibrios/develop/tcc/lib/libshell.a", SRC_PROGS .. "/develop/ktcc/bin/lib/<libshell.a>"},
- {"kolibrios/develop/tcc/lib/libcryptal.a", SRC_PROGS .. "/develop/ktcc/bin/lib/<libcryptal.a>"}
+ {"kolibrios/develop/tcc/lib/libshell.a", VAR_PROGS .. "/develop/ktcc/bin/lib/libshell.a", group="../programs/develop/ktcc/<libshell.a>"},
+ {"kolibrios/develop/tcc/lib/libcryptal.a", VAR_PROGS .. "/develop/ktcc/bin/lib/libcryptal.a", group="../programs/develop/ktcc/<libcryptal.a>"}
 })
 end -- tup.getconfig('NO_TCC') ~= 'full'
 
