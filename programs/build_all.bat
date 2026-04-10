@@ -183,9 +183,9 @@ echo *
 fasm games\15\trunk\15.asm %BIN%\games\15
 fasm games\arcanii\trunk\arcanii.asm %BIN%\games\arcanii
 fasm games\arcanoid\trunk\arcanoid.asm %BIN%\games\arcanoid
-cd games\c4\trunk\
+pushd games\c4\trunk\
 nasmw -f bin -o ..\..\..\%BIN%\games\c4 c4.asm
-cd ..\..\..
+popd
 fasm games\freecell\freecell.asm %BIN%\games\freecell
 fasm games\mblocks\trunk\mblocks.asm %BIN%\games\mblocks
 fasm games\phenix\trunk\phenix.asm %BIN%\games\phenix
@@ -204,9 +204,9 @@ echo *
 fasm demos\3dcube2\3dcube2.asm %BIN%\3d\3dcube2
 rem fasm demos\3detx60b\3detx60b.asm %BIN%\3d\3detx60b
 fasm demos\3dtcub10\3dtcub10.asm %BIN%\3d\3dtcub10
-cd demos\aclock\trunk\
+pushd demos\aclock\
 nasmw -t -f bin -o ..\..\..\%BIN%\demos\aclock aclock.asm
-cd ..\..\..
+popd
 fasm demos\bcdclk\bcdclk.asm %BIN%\demos\bcdclk
 rem fasm demos\bgitest\trunk\bgitest.asm %BIN%\fonts\bgitest
 fasm demos\colorref\colorref.asm %BIN%\demos\colorref
