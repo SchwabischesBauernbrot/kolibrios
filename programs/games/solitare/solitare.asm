@@ -2,7 +2,7 @@
 ;   Program - Solitaire card game
 ;   Copyright (C) 2026 KolibriOS team
 ;   Author: Max <snapemax@wp.pl>
-;   Graphics: Designed by rawpixel.com / Freepik
+;   Graphics: Designed by rawpixel.com / Freepik (see 'License free.txt')
 ;   http://www.freepik.com
 
 format binary as 'run'
