@@ -6,4 +6,5 @@ void LoadIniConfig()
     ini.section = "WebView";
 
     ini.GetString("proxy", #proxy_address, sizeof(proxy_address), NULL);
+    ini.GetString("search_engine", #search_engine, sizeof(search_engine), "http://bing.com/search?q=");
 }

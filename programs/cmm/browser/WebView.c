@@ -73,6 +73,7 @@ proc_info Form;
 
 char settings_file[256];
 char proxy_address[768];
+char search_engine[768];
 
 #include "settings.h"
 #include "tabs.h"
@@ -367,7 +368,7 @@ void SetElementSizes()
 		//http://board.kolibrios.org/viewtopic.php?f=1&t=1712&start=60#p77523
 		StopLoading();
 	}
-	WB1.list.SetSizes(0, TOOLBAR_H+TAB_H, Form.cwidth - scroll_wv.size_x, 
+	WB1.list.SetSizes(0, TOOLBAR_H+TAB_H, Form.cwidth - scroll_wv.size_x , 
 		Form.cheight - TOOLBAR_H - STATUSBAR_H - TAB_H, BASIC_LINE_H);
 	WB1.list.wheel_size = 7 * BASIC_LINE_H;
 	WB1.list.column_max = WB1.list.w - scroll_wv.size_x / WB1.list.font_w + 1;
@@ -840,8 +841,7 @@ void EventSearchWeb()
 	char new_url[URL_SIZE+1];
 	// replace the spaces with '+' for the search query
 	replace_char(#editURL, ' ', '+', URL_SIZE);
-	//strcpy(#new_url, "https://html.duckduckgo.com/html/?q=");
-	strcpy(#new_url, "http://bing.com/search?q=");
+	strcpy(#new_url, #search_engine);
 	strncat(#new_url, #editURL, URL_SIZE);
 	OpenPage(#new_url);
 }
