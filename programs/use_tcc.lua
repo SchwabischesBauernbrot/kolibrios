@@ -8,6 +8,14 @@ LIBS = ""
 
 OBJS = {}
 
+local LIST_OF_LIBS = {
+  "crt0.o",
+  "tiny.o",
+  "libtcc1.a",
+  "libcryptal.a",
+  "libsound.a"
+}
+
 function compile_tcc(input, output)
   if not output then output = '%B.o' end
   tup.append_table(OBJS,
@@ -26,8 +34,11 @@ function link_tcc(input, output)
     input.extra_inputs = {}
   end
 
-  table.insert(input.extra_inputs, KTCC_TRUNK .. "<crt0.o>")
-  table.insert(input.extra_inputs, KTCC_TRUNK .. "<libcryptal.a>")
+  for _, v in pairs(LIST_OF_LIBS) do
+    table.insert(input.extra_inputs, KTCC_TRUNK .. "<" .. v .. ">")
+  end
+
+  table.insert(input.extra_inputs, KTCC_TRUNK .. "bin/lib/*.def")
 
   tup.rule(input,
     TCC .. " " .. CFLAGS .. " " .. LFLAGS .. " " .. "%f -o %o " .. LIBS .. " " .. tup.getconfig("KPACK_CMD"),

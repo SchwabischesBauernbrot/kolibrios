@@ -812,6 +812,13 @@ if tup.getconfig('NO_NASM') ~= 'full' then
    {"kolibrios/emul/dgen/dgenrc.html", SRC_PROGS .. "/emulator/dgen-sdl-1.33/dgenrc.html"},
   })
 end
+
+if tup.getconfig("NO_FASM") ~= "full" and tup.getconfig("NO_TCC") ~= "FULL" then
+  tup.append_table(extra_files, {
+    {"kolibrios/develop/tcc/lib/libtcc1.a", VAR_PROGS .. "/develop/ktcc/bin/lib/libtcc1.a", group="../programs/develop/ktcc/<libtcc1.a>"}
+  })
+end
+
 -- For russian build, add russian-only programs.
 if build_type == "ru_RU" then tup.append_table(extra_files, {
  {"kolibrios/games/21days", VAR_PROGS .. "/games/21days/21days"},
