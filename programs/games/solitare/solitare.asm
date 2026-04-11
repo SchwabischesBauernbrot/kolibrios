@@ -5,9 +5,16 @@
 ;   Graphics: Designed by rawpixel.com / Freepik (see 'License free.txt')
 ;   http://www.freepik.com
 
-format binary as 'run'
 use32
 org 0x0
+
+db 'MENUET01'
+dd 0x01
+dd start
+dd i_end
+dd mem_end
+dd stacktop
+dd 0, 0
 
 include '../../macros.inc'
 include '../../KOSfuncs.inc'
@@ -46,14 +53,6 @@ FOUND_Y          equ 20
 SCORE_Y          equ 525
 BTN_REPLAY       equ 100
 BTN_EXIT         equ 101
-
-db 'MENUET01'
-dd 0x01
-dd start
-dd i_end
-dd mem_end
-dd stacktop
-dd 0, 0
 
 start:
     mcall SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
@@ -1228,7 +1227,7 @@ check_foundation_logic:
     jmp .invalid
 .not_empty:
     mov edi, [temp_counter]
-    imul edi, 12
+    imul edi, CARD_STRUCT_SIZE
     add edi, deck_data
     cmp dl, [edi+CARD_SUIT]
     jne .invalid
@@ -1386,11 +1385,30 @@ init_deck:
     jne .s
     ret
 
+; --- PRNG (Linear Congruential Generator) ---
+; Uses constants from Numerical Recipes: a=1103515245, c=12345
+seed_rng:
+    mcall SF_GET_SYS_TIME
+    imul eax, eax, 1103515245
+    add eax, 12345
+    mov [rng_state], eax
+    ret
+
+; Returns pseudo-random value in eax
+rng_next:
+    mov eax, [rng_state]
+    imul eax, eax, 1103515245
+    add eax, 12345
+    mov [rng_state], eax
+    shr eax, 16
+    and eax, 0x7FFF
+    ret
+
 shuffle_deck:
+    call seed_rng
     mov dword [temp_counter2], 51
 .sh:
-    mcall SF_GET_SYS_TIME
-    and eax, 0xFFFF
+    call rng_next
     xor edx, edx
     mov ebx, [temp_counter2]
     inc ebx
@@ -1519,6 +1537,8 @@ p10 db 18,20, 47,20, 18,40, 47,40, 18,60, 47,60, 18,80, 47,80, 32,30, 32,70, 0xF
 
 align 4
 ; --- Bitmap Data ---
+; Suit mapping: 0=hearts(red), 1=diamonds(red), 2=clubs(black), 3=spades(black)
+; File naming: h=hearts, d=diamonds, t=trefl/clubs, p=pik/spades
 db_jp:      file 'jh.bmp':54
 db_jh:      file 'jt.bmp':54
 db_jd:      file 'jd.bmp':54
@@ -1557,6 +1577,7 @@ cascade_timer    rd 1
 active_cascade_idx rd 1
 win_pos_x        rd 1
 win_pos_y        rd 1
+rng_state        rd 1
 
 align 4
 deck_data:       rb 52 * CARD_STRUCT_SIZE
