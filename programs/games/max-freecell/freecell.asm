@@ -6,7 +6,7 @@
 use32
 org 0x0
 
-db      'MENUET01'
+db      "MENUET01"
 dd      0x01
 dd      start
 dd      i_end
@@ -14,8 +14,8 @@ dd      mem_end
 dd      stacktop
 dd      0, 0
 
-include '../../macros.inc'
-include '../../KOSfuncs.inc'
+include "../../macros.inc"
+include "../../KOSfuncs.inc"
 
 ; --- CONSTANTS ---
 NUM_CARDS        equ 52
@@ -43,6 +43,7 @@ COL_BLACK        equ 0x000000
 COL_SLOT         equ 0x185018
 
 BORDER           equ 5
+MOUSE_Y_FIX      equ 25   ; empirical correction for mouse-to-client Y
 
 ; 24bpp fill pattern: 4 pixels (12 bytes) as 3 dwords
 CLR_B            equ (COL_TABLE and 0xFF)
@@ -95,7 +96,7 @@ on_redraw:
 update_screen:
         mov     byte [force_redraw], 0
         call    prepare_buffer
-        mcall   SF_PUT_IMAGE, screen_buffer, WIN_W shl 16 + WIN_H, 0
+        mcall   SF_PUT_IMAGE, screen_buffer, <WIN_W, WIN_H>, 0
         jmp     event_loop
 
 on_button:
@@ -237,15 +238,15 @@ draw_big_won:
         ; --- EXCLAMATION MARK ! (ALIGNED) ---
         add     ebx, 60
         push    ecx
-        mov     edi, 5              ; Main stem
+        mov     edi, 5                  ; Main stem
 
         .ex:
         call    draw_spade_block
         add     ecx, 20
         dec     edi
         jnz     .ex
-        add     ecx, 20             ; Gap reduced to align dot with bottom of O/N
-        call    draw_spade_block   ; Dot
+        add     ecx, 20                 ; Gap reduced to align dot with bottom of O/N
+        call    draw_spade_block        ; Dot
         pop     ecx
         popad
         ret
@@ -525,7 +526,7 @@ handle_mouse:
         movzx   esi, word [eax+CARD_X]
         cmp     esi, 360
         jl      .drop_fc
-        mov     ebx, 0
+        xor     ebx, ebx
         cmp     esi, 485
         jl      .dfn
         inc     ebx
@@ -570,7 +571,7 @@ handle_mouse:
         jmp     .reset_all
 
         .drop_fc:
-        mov     ebx, 0
+        xor     ebx, ebx
         cmp     esi, 70
         jl      .dfc
         inc     ebx
@@ -618,7 +619,7 @@ handle_mouse:
         .is_dragging:
         cmp     [active_count], 0
         jne     .do_move
-        add     edi, 25
+        add     edi, MOUSE_Y_FIX
         mov     ecx, NUM_CARDS-1
 
         .find:
@@ -684,8 +685,15 @@ handle_mouse:
         jmp     .next
 
         .limit:
+        push    ecx
         call    count_free_slots
         inc     eax
+        push    eax
+        call    count_empty_cols
+        mov     ecx, eax
+        pop     eax
+        shl     eax, cl
+        pop     ecx
         cmp     [active_count], eax
         jbe     .grab
         mov     [active_count], 0
@@ -713,7 +721,7 @@ handle_mouse:
         jmp     .exit
 
         .do_move:
-        add     edi, 25
+        add     edi, MOUSE_Y_FIX
         mov     eax, [active_indices]
         imul    eax, CARD_STRUCT_SIZE
         add     eax, deck_data
@@ -744,7 +752,7 @@ handle_mouse:
         imul    edx, STACK_OFFSET
         mov     ecx, WIN_H - CARD_H
         sub     ecx, edx
-        add     ecx, 5
+        add     ecx, BORDER
         cmp     ebx, ecx
         jle     .y_max_ok
         mov     ebx, ecx
@@ -892,6 +900,42 @@ count_free_slots:
         jl      .csl
         ret
 
+count_empty_cols:
+        xor     eax, eax
+        xor     ecx, ecx
+
+        .col:
+        push    ecx eax
+        mov     ebx, ecx
+        imul    ebx, COL_SPACING
+        add     ebx, TABLEAU_X
+        xor     esi, esi
+
+        .card:
+        imul    edx, esi, CARD_STRUCT_SIZE
+        add     edx, deck_data
+        cmp     byte [edx+CARD_STATE], 0
+        jne     .next_card
+        cmp     [edx+CARD_X], bx
+        je      .not_empty
+
+        .next_card:
+        inc     esi
+        cmp     esi, NUM_CARDS
+        jl      .card
+        pop     eax ecx
+        inc     eax
+        jmp     .next_col
+
+        .not_empty:
+        pop     eax ecx
+
+        .next_col:
+        inc     ecx
+        cmp     ecx, NUM_COLS
+        jl      .col
+        ret
+
 find_last_in_col:
         mov     dword [temp_target], -1
         mov     dword [temp_max_y], 0
@@ -1018,10 +1062,7 @@ draw_slots:
         push    esi
         mov     edx, COL_RED
         cmp     esi, 2
-        jae     .fnb
-        jmp     .fnd
-
-        .fnb:
+        jb      .fnd
         mov     edx, COL_BLACK
 
         .fnd:
@@ -1055,16 +1096,10 @@ shuffle_deck:
         add     esi, deck_data
         imul    edi, edx, CARD_STRUCT_SIZE
         add     edi, deck_data
-        mov     eax, 0
-
-        .sw:
-        mov     bl, [esi+eax]
-        mov     bh, [edi+eax]
-        mov     [esi+eax], bh
-        mov     [edi+eax], bl
-        inc     eax
-        cmp     eax, 4
-        jl      .sw
+        mov     ax, [esi]
+        mov     bx, [edi]
+        mov     [esi], bx
+        mov     [edi], ax
         loop    .sh
         call    init_card_positions
         popad
@@ -1110,10 +1145,9 @@ init_card_positions:
         mov     ecx, TABLEAU_Y
         mov     dword [temp_counter], 6
         cmp     edx, NUM_SLOTS
-        jge     .st
+        jge     .cards
         inc     dword [temp_counter]
 
-        .st:
         .cards:
         mov     [edi+CARD_X], bx
         mov     [edi+CARD_Y], cx
@@ -1138,26 +1172,54 @@ draw_main_window:
         ret
 
 ; --- DATA SECTION ---
-title            db 'FreeCell v1.0', 0
+title   db "FreeCell v1.0", 0
 
 font_5x7:
-db 01110000b,10001000b,10001000b,11111000b,10001000b,10001000b,10001000b ; A
-db 11110000b,00001000b,00010000b,00100000b,01000000b,10000000b,11111000b ; 2
-db 11110000b,00001000b,00001000b,01110000b,00001000b,00001000b,11111000b ; 3
-db 10001000b,10001000b,10001000b,11111000b,00001000b,00001000b,00001000b ; 4
-db 11111000b,10000000b,10000000b,11110000b,00001000b,00001000b,11111000b ; 5
-db 01110000b,10000000b,10000000b,11110000b,10001000b,10001000b,01110000b ; 6
-db 11111000b,00001000b,00010000b,00100000b,01000000b,01000000b,01000000b ; 7
-db 01110000b,10001000b,10001000b,01110000b,10001000b,10001000b,01110000b ; 8
-db 01110000b,10001000b,10001000b,01111000b,00001000b,10001000b,01110000b ; 9
-db 10111000b,10101000b,10101000b,10101000b,10101000b,10101000b,10111000b ; 10
-db 00011000b,00001000b,00001000b,00001000b,00001000b,10001000b,01110000b ; J
-db 01110000b,10001000b,10001000b,10001000b,10101000b,10010000b,01101000b ; Q
-db 10001000b,10010000b,10100000b,11000000b,10100000b,10010000b,10001000b ; K
-db 01010000b,11111000b,11111000b,01110000b,00100000b,00000000b,00000000b ; Hearts
-db 00100000b,01110000b,11111000b,11111000b,01110000b,00100000b,00000000b ; Diamonds
-db 00100000b,00100000b,11111000b,11111000b,00100000b,00100000b,01110000b ; Clubs
-db 00100000b,01110000b,11111000b,11111000b,01110000b,00100000b,01110000b ; Spades
+        db 01110000b,10001000b,10001000b,11111000b,10001000b,10001000b,10001000b ; A
+        db 11110000b,00001000b,00010000b,00100000b,01000000b,10000000b,11111000b ; 2
+        db 11110000b,00001000b,00001000b,01110000b,00001000b,00001000b,11111000b ; 3
+        db 10001000b,10001000b,10001000b,11111000b,00001000b,00001000b,00001000b ; 4
+        db 11111000b,10000000b,10000000b,11110000b,00001000b,00001000b,11111000b ; 5
+        db 01110000b,10000000b,10000000b,11110000b,10001000b,10001000b,01110000b ; 6
+        db 11111000b,00001000b,00010000b,00100000b,01000000b,01000000b,01000000b ; 7
+        db 01110000b,10001000b,10001000b,01110000b,10001000b,10001000b,01110000b ; 8
+        db 01110000b,10001000b,10001000b,01111000b,00001000b,10001000b,01110000b ; 9
+        db 10111000b,10101000b,10101000b,10101000b,10101000b,10101000b,10111000b ; 10
+        db 00011000b,00001000b,00001000b,00001000b,00001000b,10001000b,01110000b ; J
+        db 01110000b,10001000b,10001000b,10001000b,10101000b,10010000b,01101000b ; Q
+        db 10001000b,10010000b,10100000b,11000000b,10100000b,10010000b,10001000b ; K
+
+        db 01010000b, ; Hearts
+           11111000b,
+           11111000b,
+           01110000b,
+           00100000b,
+           00000000b,
+           00000000b
+
+        db 00100000b, ; Diamonds
+           01110000b,
+           11111000b,
+           11111000b,
+           01110000b,
+           00100000b,
+           00000000b
+
+        db 00100000b, ; Clubs
+           00100000b,
+           11111000b,
+           11111000b,
+           00100000b,
+           00100000b,
+           01110000b
+
+        db 00100000b,
+           01110000b,
+           11111000b,
+           11111000b,
+           01110000b,
+           00100000b,
+           01110000b ; Spades
 
 i_end:
 
