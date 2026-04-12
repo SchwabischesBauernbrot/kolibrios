@@ -11,4 +11,4 @@ OBJS = {}
 
 tup.append_table(OBJS, tup.foreach_rule(SOURCES, "fasm %f %o", "%B.o"))
 
-tup.rule(OBJS, "ar -rcs %o %f", "libsound.a")
+tup.rule(OBJS, "ar -cvrs %o %f && objcopy -O elf32-i386 --redefine-syms=symbols %o", "libsound.a")
