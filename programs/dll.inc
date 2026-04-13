@@ -18,7 +18,7 @@ proc dll.Load, import_table:dword
         jz      .fail
         stdcall dll.Link, eax, edx
         test    eax, eax
-        jnz     .fail_link
+        jnz     .fail
         pop     esi
         add     esi, 8
         jmp     .next_lib
