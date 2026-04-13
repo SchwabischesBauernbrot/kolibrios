@@ -7,7 +7,11 @@ SOURCES = {
     }
 }
 
-OBJS = {}
+OBJS = {
+    extra_inputs = {
+        "symbols"
+    }
+}
 
 tup.append_table(OBJS, tup.foreach_rule(SOURCES, "fasm %f %o", "%B.o"))
 

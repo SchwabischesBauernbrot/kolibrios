@@ -3,18 +3,19 @@ if tup.getconfig("NO_TCC") ~= "" then return end
 HELPERDIR = (tup.getconfig("HELPERDIR") == "") and "../../../../.." or tup.getconfig("HELPERDIR")
 tup.include(HELPERDIR .. "/use_tcc.lua")
 
-CFLAGS += "-c -I. -I../../libc.obj/include"
+LIBC_INCLUDE = "../../libc.obj/include"
+
+CFLAGS += "-c -I. -I" .. LIBC_INCLUDE
 
 SOURCES = {
-    "aes.c",
-    "arcfour.c",
-    "base64.c",
-    "des.c",
-    "md2.c",
-    "md5.c",
-    "rot-13.c",
-    "sha1.c",
-    "sha256.c"
+    "*.c",
+    extra_inputs = {
+        "memory.h",
+        LIBC_INCLUDE .. "/cryptal/*",
+        LIBC_INCLUDE .. "/string.h",
+        LIBC_INCLUDE .. "/stdlib.h",
+        LIBC_INCLUDE .. "/stdio.h",
+    }
 }
 
 compile_tcc(SOURCES)
