@@ -64,6 +64,8 @@ CARD_OLD_Y       = 10
 start:
         cld
         mcall   SF_SET_EVENTS_MASK, EVM_REDRAW or EVM_BUTTON or EVM_MOUSE or EVM_MOUSE_FILTER
+        xor     eax, eax
+        mov     [active_count], eax
         call    init_game_state
         call    shuffle_deck
         jmp     draw_base
@@ -85,9 +87,23 @@ draw_base:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
         mov     [skin_h], eax
-        lea     ecx, [eax + SCREEN_H + BORDER]
-        or      ecx, 100 shl 16
-        mcall   SF_CREATE_WINDOW, <100, SCREEN_W + BORDER * 2>, , 0x34000000 or COL_TABLE, 0, title
+        add     eax, SCREEN_H + BORDER
+        mov     esi, eax
+
+        mcall   SF_GET_SCREEN_SIZE
+        movzx   ecx, ax
+        shr     eax, 16
+        sub     eax, SCREEN_W + BORDER * 2
+        shr     eax, 1
+        shl     eax, 16
+        add     eax, SCREEN_W + BORDER * 2
+        mov     ebx, eax
+        sub     ecx, esi
+        shr     ecx, 1
+        shl     ecx, 16
+        add     ecx, esi
+        
+        mcall   SF_CREATE_WINDOW, , , 0x34000000 or COL_TABLE, 0, title
         mcall   SF_REDRAW, SSF_END_DRAW
         mov     byte [force_redraw], 1
 
@@ -95,7 +111,6 @@ redraw_if_needed:
         cmp     byte [force_redraw], 0
         je      event_loop
 
-draw_update:
         mov     byte [force_redraw], 0
         call    prepare_buffer
         mcall   SF_PUT_IMAGE_EXT, screen_pixels, <SCREEN_W, SCREEN_H>, 0, 32, 0, 0
@@ -169,39 +184,19 @@ prepare_buffer:
 ; in: ebx=x, ecx=y, edx=color, edi=w, ebp=h
 fill_rect_buf:
         pushad
-        add     ebp, ecx        ; ebp = y_end
-        add     edi, ebx        ; edi = x_end
+        mov     eax, edx                ; color
+        mov     esi, ebp                ; row count
+        mov     ebp, edi                ; width
+        imul    ecx, SCREEN_W * 4       ; y -> bytes
+        lea     edx, [screen_pixels + ecx + ebx*4]
 
-        .ly:
-        cmp     ecx, ebp
-        jge     .done
-        cmp     ecx, 0
-        jl      .ny
-        cmp     ecx, SCREEN_H
-        jge     .done
-        mov     eax, ecx
-        imul    eax, SCREEN_W * 4
-        add     eax, screen_pixels
-        mov     esi, ebx
-
-        .lx:
-        cmp     esi, edi
-        jge     .ny
-        cmp     esi, 0
-        jl      .sx
-        cmp     esi, SCREEN_W
-        jge     .ny
-        mov     [eax + esi*4], edx
-
-        .sx:
-        inc     esi
-        jmp     .lx
-
-        .ny:
-        inc     ecx
-        jmp     .ly
-
-        .done:
+        .row:
+        mov     edi, edx
+        mov     ecx, ebp
+        rep     stosd
+        add     edx, SCREEN_W * 4
+        dec     esi
+        jnz     .row
         popad
         ret
 
@@ -219,23 +214,33 @@ draw_card_to_buffer:
         mov     edi, CARD_W-2
         mov     ebp, CARD_H-2
         call    fill_rect_buf
-        mov     edx, COL_RED
-        cmp     byte [esi+CARD_SUIT], 2
-        jb      .red
-        mov     edx, COL_BLACK
-
-        .red:
-        push    esi
         movzx   eax, byte [esi+CARD_VALUE]
-        dec     eax
-        mov     esi, [rank_ptrs + eax*4]
-        add     ebx, 7
-        cmp     eax, 9                  ; "10"
-        jne     .rank_x_done
+        movzx   esi, byte [esi+CARD_SUIT]
+        mov     edx, COL_RED
+        cmp     esi, 2
+        jb      .color_ok
+        mov     edx, COL_BLACK
+        .color_ok:
+        add     ebx, 6                  ; x + 7 (x is already +1)
+        add     ecx, 15                 ; y + 16 (y is already +1)
+        call    draw_suit_to_buf
+        cmp     eax, 10
+        jne     .rank_one
         sub     ebx, 3
+        mov     word [rank_buf], 0x3031 ; "10"
+        mov     byte [rank_buf+2], 0
+        mov     esi, rank_buf
+        jmp     .rank_x_done
+
+        .rank_one:
+        dec     eax
+        mov     al, [rank_chars + eax]
+        mov     [rank_buf], al
+        mov     byte [rank_buf+1], 0
+        mov     esi, rank_buf
+
         .rank_x_done:
-        add     ecx, 4
-        pushad
+        sub     ecx, 12                 ; y + 4
         shl     ebx, 16
         movzx   eax, cx
         or      ebx, eax
@@ -243,13 +248,6 @@ draw_card_to_buffer:
         or      ecx, TEXT_BUF
         mov     edx, esi
         mcall   SF_DRAW_TEXT, , , , , screen_buffer
-        popad
-        pop     esi
-        movzx   ebx, word [esi+CARD_X]
-        add     ebx, 7
-        movzx   esi, byte [esi+CARD_SUIT]
-        add     ecx, 12
-        call    draw_suit_to_buf
         popad
         ret
 
@@ -307,8 +305,8 @@ handle_mouse:
         test    eax, 1
         jz      handle_mouse_release
         cmp     [active_count], 0
-        je      handle_mouse_press
-        jmp     handle_mouse_drag
+        jne     handle_mouse_drag
+        jmp     handle_mouse_press
 
 handle_mouse_release:
         cmp     [active_count], 0
@@ -321,17 +319,18 @@ handle_mouse_release:
         jle     .top_drop
         movzx   esi, word [eax+CARD_X]
         add     esi, CARD_W/2
-        mov     eax, esi
-        sub     eax, PADDING
+        sub     esi, PADDING
         jl      .return_all
+        mov     eax, esi
         xor     edx, edx
         mov     ecx, SPACING
         div     ecx
         cmp     eax, NUM_COLS
         jae     .return_all
         mov     ebx, eax
+        push    esi
         call    find_last_in_col        ; eax=target, edx=max_y
-        mov     esi, [active_card_ptr]
+        pop     esi
         cmp     eax, -1
         jne     .has_target
         mov     ebp, TABLEAU_Y - OFFSET ; no target: first slot is TABLEAU_Y
@@ -339,6 +338,7 @@ handle_mouse_release:
 
         .has_target:
         mov     ebp, edx                ; base y = max_y (first iter adds OFFSET)
+        mov     esi, [active_card_ptr]
         call    card_ptr_from_eax
         movzx   ecx, byte [esi+CARD_VALUE]
         movzx   edx, byte [eax+CARD_VALUE]
@@ -381,9 +381,37 @@ handle_mouse_release:
         add     esi, CARD_W/2
         movzx   edi, word [eax+CARD_Y]
         add     edi, CARD_H/2
-        call    find_top_zone_slot
-        test    eax, eax
-        js      .return_all
+        cmp     edi, PADDING
+        jl      .return_all
+        cmp     edi, PADDING + CARD_H
+        jge     .return_all
+        mov     eax, esi
+        sub     eax, FC_X
+        jl      .try_found_slot
+        xor     edx, edx
+        mov     ecx, SPACING
+        div     ecx
+        cmp     eax, NUM_SLOTS
+        jae     .try_found_slot
+        cmp     edx, CARD_W
+        jae     .try_found_slot
+        mov     bl, 1
+        jmp     .slot_ok
+
+        .try_found_slot:
+        mov     eax, esi
+        sub     eax, FOUNDATION_X
+        jl      .return_all
+        xor     edx, edx
+        mov     ecx, SPACING
+        div     ecx
+        cmp     eax, NUM_SLOTS
+        jae     .return_all
+        cmp     edx, CARD_W
+        jae     .return_all
+        mov     bl, 2
+
+        .slot_ok:
         cmp     bl, 1
         je      .drop_fc
         mov     ebx, eax
@@ -515,6 +543,8 @@ handle_mouse_press:
         je      .inv
         pop     esi eax
         mov     ebx, [active_count]
+        cmp     ebx, 13
+        jae     .limit
         mov     [active_indices+ebx*4], eax
         inc     [active_count]
         mov     esi, eax
@@ -583,7 +613,6 @@ handle_mouse_drag:
         imul    edx, OFFSET
         mov     ecx, SCREEN_H - CARD_H
         sub     ecx, edx
-        add     ecx, BORDER
         cmp     ebx, ecx
         jle     .y_max_ok
         mov     ebx, ecx
@@ -608,51 +637,6 @@ handle_mouse_exit:
         popad
         ret
 
-find_slot_by_x:
-        mov     eax, esi
-        sub     eax, edx
-        jl      .not_found
-        xor     edx, edx
-        mov     ecx, SPACING
-        div     ecx                     ; eax = slot, edx = offset in spacing
-        cmp     eax, NUM_SLOTS
-        jae     .not_found
-        cmp     edx, CARD_W
-        jb      .found
-
-        .not_found:
-        mov     eax, -1
-
-        .found:
-        ret
-
-; in: esi = mouse x, edi = mouse y
-; out: eax = slot index or -1, bl = 1 (freecell) / 2 (foundation)
-find_top_zone_slot:
-        cmp     edi, PADDING
-        jl      .none
-        cmp     edi, PADDING + CARD_H
-        jge     .none
-        mov     edx, FC_X
-        call    find_slot_by_x
-        test    eax, eax
-        js      .try_found
-        mov     bl, 1
-        ret
-
-        .try_found:
-        mov     edx, FOUNDATION_X
-        call    find_slot_by_x
-        test    eax, eax
-        js      .none
-        mov     bl, 2
-        ret
-
-        .none:
-        mov     eax, -1
-        xor     bl, bl
-        ret
-
 place_active_to_slot:
         mov     eax, [active_card_ptr]
         mov     [eax+CARD_STATE], dl
@@ -664,9 +648,9 @@ place_active_to_slot:
         ret
 
 restack_deck:
-        pushad
-        cmp     dword [active_count], 0
-        jle     .done
+        mov     eax, [active_count]
+        test    eax, eax
+        jz      .done
         xor     ebx, ebx
 
         .loop_act:
@@ -676,7 +660,6 @@ restack_deck:
         cmp     ebx, [active_count]
         jl      .loop_act
         .done:
-        popad
         ret
 
 move_to_last:
@@ -769,15 +752,16 @@ count_move_limit:
 
         .scan:
         movzx   eax, byte [esi+CARD_SLOT_ID]
+        mov     al, [edi+eax]
         cmp     byte [esi+CARD_STATE], 1
         je      .fc
         cmp     byte [esi+CARD_STATE], 0
         jne     .next
-        or      bl, [edi+eax]
+        or      bl, al
         jmp     .next
 
         .fc:
-        or      dl, [edi+eax]
+        or      dl, al
 
         .next:
         add     esi, CARD_STRUCT_SIZE
@@ -834,27 +818,18 @@ find_last_in_col:
         ret
 
 check_victory:
-        pushad
-        xor     edx, edx
         mov     ecx, NUM_CARDS
         mov     esi, deck_data
 
         .loop:
         cmp     byte [esi+CARD_STATE], 2
-        jne     .next
-        inc     edx
-
-        .next:
-        add     esi, CARD_STRUCT_SIZE
-        dec     ecx
-        jnz     .loop
-        cmp     edx, NUM_CARDS
         jne     .done
+        add     esi, CARD_STRUCT_SIZE
+        loop    .loop
         mov     byte [game_won], 1
         mov     byte [force_redraw], 1
 
         .done:
-        popad
         ret
 
 draw_slots:
@@ -981,23 +956,8 @@ init_card_positions:
 title           db "FreeCell 1.0", 0
 won_text        db "WON!", 0
 
-rank_ptrs       dd rank_a, rank_2, rank_3, rank_4, rank_5, rank_6, rank_7
-                dd rank_8, rank_9, rank_10, rank_j, rank_q, rank_k
+rank_chars      db "A234567890JQK"
 slot_bits       db 1, 2, 4, 8, 16, 32, 64, 128
-
-rank_a          db "A", 0
-rank_2          db "2", 0
-rank_3          db "3", 0
-rank_4          db "4", 0
-rank_5          db "5", 0
-rank_6          db "6", 0
-rank_7          db "7", 0
-rank_8          db "8", 0
-rank_9          db "9", 0
-rank_10         db "10", 0
-rank_j          db "J", 0
-rank_q          db "Q", 0
-rank_k          db "K", 0
 
 suit_7x7:
         db 0110110b, \ ; Hearts
@@ -1045,6 +1005,7 @@ skin_h          rd 1
 rand_seed       rd 1
 drag_off_x      rw 1
 drag_off_y      rw 1
+rank_buf        rb 3
 
 align   16
 screen_buffer   dd SCREEN_W, SCREEN_H
