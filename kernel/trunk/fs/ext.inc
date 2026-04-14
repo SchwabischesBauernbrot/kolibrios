@@ -142,6 +142,10 @@ KOS_HIDDEN = 2
 KOS_DIRECTORY = 10h
 READ_ONLY = 1
 
+EXT2_GOOD_OLD_REV = 0
+EXT2_GOOD_OLD_INODE_SIZE = 128
+EXT2_GOOD_OLD_FIRST_INO = 11
+
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
 ; 40h = extents
@@ -199,6 +203,11 @@ ext2_create_partition:
         jnz     .fail
         cmp     [ebx+SUPERBLOCK.sectorsPerBlockLog], 6  ; 64KB
         ja      .fail
+        cmp     [ebx+SUPERBLOCK.dynamicVersionFlag], EXT2_GOOD_OLD_REV
+        jne     @f
+        mov     word [ebx+SUPERBLOCK.inodeSize], EXT2_GOOD_OLD_INODE_SIZE
+        mov     dword [ebx+SUPERBLOCK.firstInode], EXT2_GOOD_OLD_FIRST_INO
+@@:
         cmp     [ebx+SUPERBLOCK.inodeSize], 512
         ja      .fail
         cmp     [ebx+SUPERBLOCK.blocksPerGroup], 0
