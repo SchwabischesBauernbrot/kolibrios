@@ -40,7 +40,7 @@ FC_X            = PADDING
 FOUNDATION_X    = PADDING + 4 * SPACING
 
 SCREEN_W        = PADDING * 9 + CARD_W * 8
-SCREEN_H        = PADDING * 3 + CARD_H * 2 + OFFSET * 12
+SCREEN_H        = PADDING * 3 + CARD_H * 2 + OFFSET * 11
 SCREEN_BYTES    = SCREEN_W * SCREEN_H * 4
 
 COL_TABLE       = 0x207020
@@ -665,7 +665,7 @@ place_active_to_slot:
 
 restack_deck:
         pushad
-        cmp     dword [active_count], 1
+        cmp     dword [active_count], 0
         jle     .done
         xor     ebx, ebx
 
@@ -878,9 +878,11 @@ draw_slots:
         mov     edx, COL_BLACK
 
         .draw_suit:
+        push    ebx ecx
         add     ebx, 32
         add     ecx, 44
         call    draw_suit_to_buf
+        pop     ecx ebx
         pop     esi
 
         .next:
