@@ -205,8 +205,8 @@ ext2_create_partition:
         ja      .fail
         cmp     [ebx+SUPERBLOCK.dynamicVersionFlag], EXT2_GOOD_OLD_REV
         jne     @f
-        mov     word [ebx+SUPERBLOCK.inodeSize], EXT2_GOOD_OLD_INODE_SIZE
-        mov     dword [ebx+SUPERBLOCK.firstInode], EXT2_GOOD_OLD_FIRST_INO
+        mov     [ebx+SUPERBLOCK.inodeSize], EXT2_GOOD_OLD_INODE_SIZE
+        mov     [ebx+SUPERBLOCK.firstInode], EXT2_GOOD_OLD_FIRST_INO
 @@:
         cmp     [ebx+SUPERBLOCK.inodeSize], 512
         ja      .fail
