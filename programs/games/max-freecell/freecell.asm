@@ -49,7 +49,7 @@ COL_RED         = 0xCC0000
 COL_BLACK       = 0x000000
 COL_SLOT        = 0x185018
 
-TEXT_BUF        = 0x88000000   ; A=1, font=6x9 cp866, C=1
+TEXT_FONT       = 0x89000000   ; A=1, font=6x9 cp866, C=2
 
 struct CARD
         VALUE   db ?
@@ -131,13 +131,13 @@ prepare_buffer:
         je      .draw_victory
 
         call    draw_slots
+        mov     eax, dword [active_count]
         xor     ecx, ecx
         mov     esi, deck_data
+        test    eax, eax
+        jz      .draw_all
 
         .draw_deck:
-        mov     eax, dword [active_count]
-        test    eax, eax
-        jz      .draw_one
         xor     edx, edx
         .chk_active:
         cmp     cl, byte [active_indices + edx]
@@ -145,7 +145,6 @@ prepare_buffer:
         inc     edx
         cmp     edx, eax
         jl      .chk_active
-        .draw_one:
         call    draw_card_to_buffer
 
         .skip:
@@ -153,15 +152,23 @@ prepare_buffer:
         add     esi, sizeof.CARD
         cmp     ecx, NUM_CARDS
         jl      .draw_deck
+        jmp     .base_done
 
+        .draw_all:
+        call    draw_card_to_buffer
+        inc     ecx
+        add     esi, sizeof.CARD
+        cmp     ecx, NUM_CARDS
+        jl      .draw_all
+
+        .base_done:
         xor     ebx, ebx
         cmp     dword [active_count], 0
         je      .done
 
         .draw_act:
         movzx   eax, byte [active_indices + ebx]
-        imul    esi, eax, sizeof.CARD
-        add     esi, deck_data
+        lea     esi, [deck_data + eax*8]
         call    draw_card_to_buffer
         inc     ebx
         cmp     ebx, dword [active_count]
@@ -214,72 +221,90 @@ draw_card_to_buffer:
         mov     ebp, CARD_H-2
         call    fill_rect_buf
         movzx   eax, byte [esi+CARD.VALUE]
-        movzx   esi, byte [esi+CARD.SUIT]
-        mov     edx, COL_RED
-        cmp     esi, 2
-        jb      .color_ok
+        movzx   edi, byte [esi+CARD.SUIT]
         mov     edx, COL_BLACK
+        mov     ecx, edi
+        dec     ecx
+        and     ecx, 2
+        jnz     .color_ok
+        mov     edx, COL_RED
         .color_ok:
-        add     ebx, 6                  ; x + 7 (x is already +1)
-        add     ecx, 15                 ; y + 16 (y is already +1)
-        call    draw_suit_to_buf
+        mov     ebp, edx
         cmp     eax, 10
         jne     .rank_one
-        sub     ebx, 3
         mov     word [rank_buf], 0x3031 ; "10"
         mov     byte [rank_buf+2], 0
-        mov     esi, rank_buf
-        jmp     .rank_x_done
+        jmp     .draw_rank
 
         .rank_one:
         dec     eax
         mov     al, [rank_chars + eax]
         mov     [rank_buf], al
         mov     byte [rank_buf+1], 0
-        mov     esi, rank_buf
 
-        .rank_x_done:
-        sub     ecx, 12                 ; y + 4
+        .draw_rank:
+        movzx   ebx, word [esi+CARD.X]
+        movzx   ecx, word [esi+CARD.Y]
+        add     ebx, CARD_W-14-6
+        add     ecx, 6
+        mov     edx, ebp
+        push    esi
+        mov     esi, edi
+        call    draw_suit_to_buf_x2
+        pop     esi
+
+        mov     edx, rank_buf
+        movzx   ebx, word [esi+CARD.X]
+        movzx   ecx, word [esi+CARD.Y]
+        add     ebx, 6
+        add     ecx, 6
         shl     ebx, 16
         movzx   eax, cx
         or      ebx, eax
-        mov     ecx, edx
-        or      ecx, TEXT_BUF
-        mov     edx, esi
+        mov     ecx, ebp
+        or      ecx, TEXT_FONT
         mcall   SF_DRAW_TEXT, , , , , screen_buffer
         popad
         ret
 
-draw_suit_to_buf:
+draw_suit_to_buf_x2:
         pushad
         imul    esi, 7
         add     esi, suit_7x7
-        mov     edi, ebx                ; base x
+        mov     ebp, ebx                ; base x
         mov     ebx, edx                ; color
-        mov     ebp, 7                  ; rows
+        mov     edi, ecx                ; base y
+        mov     eax, 7                  ; rows
 
         .cy:
-        mov     eax, ecx
-        imul    eax, SCREEN_W * 4
-        add     eax, screen_pixels
-        lea     eax, [eax + edi*4]
-        mov     edx, 01000000b          ; mask
+        push    eax
+        mov     edx, edi
+        imul    edx, SCREEN_W * 4
+        add     edx, screen_pixels
+        lea     edx, [edx + ebp*4]      ; row 1 ptr
+        lea     ecx, [edx + SCREEN_W*4] ; row 2 ptr
+        mov     eax, 01000000b          ; 7-bit mask
 
         .cx:
-        test    byte [esi], dl
+        test    byte [esi], al
         jz      .s
 
-        mov     [eax], ebx
+        mov     [edx], ebx
+        mov     [edx+4], ebx
+        mov     [ecx], ebx
+        mov     [ecx+4], ebx
 
         .s:
-        add     eax, 4
-        shr     edx, 1
+        add     edx, 8
+        add     ecx, 8
+        shr     eax, 1
         jnz     .cx
 
         .next_row:
         inc     esi
-        inc     ecx
-        dec     ebp
+        add     edi, 2
+        pop     eax
+        dec     eax
         jnz     .cy
         popad
         ret
@@ -287,8 +312,27 @@ draw_suit_to_buf:
 ; in:  eax = card index
 ; out: eax = pointer to card struct in deck_data
 card_ptr_from_eax:
-        imul    eax, sizeof.CARD
+        shl     eax, 3          ; sizeof.CARD = 8, index * 8
         add     eax, deck_data
+        ret
+
+; in:  eax = x (center), ecx = slot group base x
+; out: eax = slot index (0..NUM_SLOTS-1), CF=0 on success, CF=1 if outside
+slot_index_from_x:
+        sub     eax, ecx
+        jl      .fail
+        cdq
+        mov     ecx, SPACING
+        div     ecx
+        cmp     eax, NUM_SLOTS
+        jae     .fail
+        cmp     edx, CARD_W
+        jae     .fail
+        clc
+        ret
+
+        .fail:
+        stc
         ret
 
 ; --- MOUSE AND GAME LOGIC ---
@@ -336,7 +380,7 @@ handle_mouse_release:
         jmp     .move_ok
 
         .has_target:
-        mov     ebp, edx                ; base y = max_y (first iter adds OFFSET)
+        mov     ebp, edx        ; base y = max_y (first iter adds OFFSET)
         mov     esi, dword [active_card_ptr]
         call    card_ptr_from_eax
         movzx   ecx, byte [esi+CARD.VALUE]
@@ -345,16 +389,18 @@ handle_mouse_release:
         cmp     ecx, edx
         jne     .return_all
         movzx   ecx, byte [esi+CARD.SUIT]
-        shr     ecx, 1
+        dec     ecx
+        and     ecx, 2
         movzx   edx, byte [eax+CARD.SUIT]
-        shr     edx, 1
+        dec     edx
+        and     edx, 2
         cmp     ecx, edx
         je      .return_all
 
         .move_ok:
         mov     edx, ebx
         imul    edx, SPACING
-        add     edx, PADDING            ; target x for whole moved stack
+        add     edx, PADDING    ; target x for whole moved stack
         xor     ecx, ecx
         mov     edi, dword [active_count]
 
@@ -380,34 +426,21 @@ handle_mouse_release:
         add     esi, CARD_W/2
         movzx   edi, word [eax+CARD.Y]
         add     edi, CARD_H/2
-        cmp     edi, PADDING
-        jl      .return_all
-        cmp     edi, PADDING + CARD_H
-        jge     .return_all
+        sub     edi, PADDING
+        cmp     edi, CARD_H
+        jae     .return_all
         mov     eax, esi
-        sub     eax, FC_X
-        jl      .try_found_slot
-        xor     edx, edx
-        mov     ecx, SPACING
-        div     ecx
-        cmp     eax, NUM_SLOTS
-        jae     .try_found_slot
-        cmp     edx, CARD_W
-        jae     .try_found_slot
+        mov     ecx, FC_X
+        call    slot_index_from_x
+        jc      .try_found_slot
         mov     bl, 1
         jmp     .slot_ok
 
         .try_found_slot:
         mov     eax, esi
-        sub     eax, FOUNDATION_X
-        jl      .return_all
-        xor     edx, edx
-        mov     ecx, SPACING
-        div     ecx
-        cmp     eax, NUM_SLOTS
-        jae     .return_all
-        cmp     edx, CARD_W
-        jae     .return_all
+        mov     ecx, FOUNDATION_X
+        call    slot_index_from_x
+        jc      .return_all
         mov     bl, 2
 
         .slot_ok:
@@ -529,18 +562,19 @@ handle_mouse_press:
         cmp     eax, -1
         je      .limit
         push    eax esi
-        mov     eax, edx                ; below card ptr (from find_card_below)
-        imul    esi, sizeof.CARD
-        add     esi, deck_data
+        mov     eax, edx        ; below card ptr (from find_card_below)
+        lea     esi, [deck_data + esi*8]
         movzx   ebx, byte [eax+CARD.VALUE]
         movzx   edx, byte [esi+CARD.VALUE]
         dec     edx
         cmp     ebx, edx
         jne     .inv
         movzx   ebx, byte [eax+CARD.SUIT]
-        shr     ebx, 1
+        dec     ebx
+        and     ebx, 2
         movzx   edx, byte [esi+CARD.SUIT]
-        shr     edx, 1
+        dec     edx
+        and     edx, 2
         cmp     ebx, edx
         je      .inv
         pop     esi eax
@@ -653,8 +687,8 @@ place_active_to_slot:
         ret
 
 restack_deck:
-        mov     eax, dword [active_count]
-        test    eax, eax
+        mov     ecx, dword [active_count]
+        test    ecx, ecx
         jz      .done
         xor     ebx, ebx
 
@@ -662,32 +696,29 @@ restack_deck:
         movzx   eax, byte [active_indices + ebx]
         call    move_to_last
         inc     ebx
-        cmp     ebx, dword [active_count]
-        jl      .loop_act
+        dec     ecx
+        jnz     .loop_act
         .done:
         ret
 
 move_to_last:
         pushad
         mov     edx, eax
-        imul    esi, eax, sizeof.CARD
-        add     esi, deck_data
+        lea     esi, [deck_data + eax*8]
         mov     eax, [esi]
         mov     ebx, [esi+4]
-        mov     ebp, [esi+8]
         mov     edi, esi
         lea     esi, [edi + sizeof.CARD]
         mov     ecx, NUM_CARDS-1
         sub     ecx, edx
         jz      .is_last
-        lea     ecx, [ecx + ecx*2]      ; cards * 3 dwords
+        add     ecx, ecx        ; cards * 2 dwords
         rep     movsd
 
         .is_last:
         mov     edi, deck_data + (NUM_CARDS-1) * sizeof.CARD
         mov     [edi], eax
         mov     [edi+4], ebx
-        mov     [edi+8], ebp
         cmp     dword [active_count], 1
         jle     .done
         xor     ebx, ebx
@@ -716,7 +747,7 @@ move_to_last:
 
 find_card_below:
         push    esi
-        imul    esi, sizeof.CARD
+        shl     esi, 3          ; sizeof.CARD = 8, index * 8
         add     esi, deck_data
         mov     bl, [esi+CARD.SLOT_ID]
         mov     dx, [esi+CARD.Y]
@@ -742,52 +773,40 @@ find_card_below:
         ret
 
         .fbf:
-        mov     edx, eax                ; pointer to found card
+        mov     edx, eax        ; pointer to found card
         mov     eax, ecx
         pop     esi
         ret
 
 ; out: eax = (free_slots + 1) << empty_cols
 count_move_limit:
-        xor     edx, edx                ; occupied freecells bitmask (dl)
-        xor     ebx, ebx                ; occupied tableau columns bitmask (bl)
-        lea     edi, [slot_bits]
+        mov     eax, NUM_SLOTS  ; free slots
+        mov     ecx, NUM_COLS   ; empty tableau columns
+        xor     edx, edx        ; occupied freecells bitmask
+        xor     ebx, ebx        ; occupied tableau columns bitmask
         mov     esi, deck_data
-        mov     ecx, NUM_CARDS
+        mov     edi, NUM_CARDS
 
         .scan:
-        movzx   eax, byte [esi+CARD.SLOT_ID]
-        mov     al, [edi+eax]
-        cmp     byte [esi+CARD.STATE], 1
+        movzx   ebp, byte [esi+CARD.STATE]
+        cmp     ebp, 1
         je      .fc
-        cmp     byte [esi+CARD.STATE], 0
+        test    ebp, ebp
         jne     .next
-        or      bl, al
+        movzx   ebp, byte [esi+CARD.SLOT_ID]
+        bts     ebx, ebp
+        adc     ecx, -1
         jmp     .next
 
         .fc:
-        or      dl, al
+        movzx   ebp, byte [esi+CARD.SLOT_ID]
+        bts     edx, ebp
+        adc     eax, -1
 
         .next:
         add     esi, sizeof.CARD
-        loop    .scan
-
-        ; eax = free_slots
-        mov     eax, NUM_SLOTS
-        mov     ecx, NUM_SLOTS
-        .bits_fc:
-        shr     dl, 1
-        sbb     eax, 0
-        loop    .bits_fc
-
-        ; ecx = empty_cols
-        mov     ecx, NUM_COLS
-        mov     edx, NUM_COLS
-        .bits_cols:
-        shr     bl, 1
-        sbb     ecx, 0
-        dec     edx
-        jnz     .bits_cols
+        dec     edi
+        jnz     .scan
 
         ; eax = (free_slots + 1) << empty_cols
         inc     eax
@@ -852,16 +871,18 @@ draw_slots:
         jl      .next
         push    esi
         sub     esi, NUM_SLOTS
-        mov     edx, COL_RED
-        cmp     esi, 2
-        jb      .draw_suit
         mov     edx, COL_BLACK
+        mov     eax, esi
+        dec     eax
+        and     eax, 2
+        jnz     .draw_suit
+        mov     edx, COL_RED
 
         .draw_suit:
         push    ebx ecx
-        add     ebx, 32
-        add     ecx, 44
-        call    draw_suit_to_buf
+        add     ebx, 29
+        add     ecx, 41
+        call    draw_suit_to_buf_x2
         pop     ecx ebx
         pop     esi
 
@@ -875,21 +896,17 @@ draw_slots:
 
 shuffle_deck:
         pushad
-        mcall   SF_GET_SYS_TIME
-        mov     dword [rand_seed], eax
+        call    seed_rng
         mov     ecx, NUM_CARDS-1
 
         .sh:
-        call    get_random
-        and     eax, 0xFFFF
-        xor     edx, edx
+        call    rng_next
+        cdq
         mov     ebx, ecx
         inc     ebx
         div     ebx
-        imul    esi, ecx, sizeof.CARD
-        add     esi, deck_data
-        imul    edi, edx, sizeof.CARD
-        add     edi, deck_data
+        lea     esi, [deck_data + ecx*8]
+        lea     edi, [deck_data + edx*8]
         mov     ax, [esi]
         mov     bx, [edi]
         mov     [esi], bx
@@ -899,11 +916,24 @@ shuffle_deck:
         popad
         ret
 
-get_random:
+seed_rng:
+        mcall   SF_GET_SYS_TIME
+        mov     edx, eax
+        mcall   SF_SYSTEM_GET, SSF_TIME_COUNT
+        xor     eax, edx
+        rol     eax, 7
+        imul    eax, eax, 1103515245
+        add     eax, 12345
+        mov     dword [rand_seed], eax
+        ret
+
+rng_next:
         mov     eax, dword [rand_seed]
         imul    eax, 1103515245
         add     eax, 12345
         mov     dword [rand_seed], eax
+        shr     eax, 16
+        and     eax, 0x7FFF
         ret
 
 init_game_state:
@@ -960,9 +990,16 @@ title           db "FreeCell 1.0", 0
 won_text        db "WON!", 0
 
 rank_chars      db "A234567890JQK"
-slot_bits       db 1, 2, 4, 8, 16, 32, 64, 128
 
 suit_7x7:
+        db 0001000b, \ ; Spades
+           0011100b, \
+           0111110b, \
+           1111111b, \
+           0110110b, \
+           0001000b, \
+           0011100b
+
         db 0110110b, \ ; Hearts
            1111111b, \
            1111111b, \
@@ -982,14 +1019,6 @@ suit_7x7:
         db 0011100b, \ ; Clubs
            0011100b, \
            1101011b, \
-           1111111b, \
-           0110110b, \
-           0001000b, \
-           0011100b
-
-        db 0001000b, \ ; Spades
-           0011100b, \
-           0111110b, \
            1111111b, \
            0110110b, \
            0001000b, \
