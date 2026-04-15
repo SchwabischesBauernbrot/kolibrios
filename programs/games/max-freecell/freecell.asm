@@ -18,6 +18,7 @@ dd      0, 0
 
 include "../../macros.inc"
 include "../../KOSfuncs.inc"
+include "../../encoding.inc"
 
 ; --- CONSTANTS ---
 
@@ -29,7 +30,7 @@ NUM_CARDS       = NUM_SUITS * NUM_VALUES
 
 BORDER          = 5
 PADDING         = 16
-OFFSET          = 28
+OFFSET          = 25
 
 CARD_W          = 72
 CARD_H          = 96
@@ -40,7 +41,7 @@ FC_X            = PADDING
 FOUNDATION_X    = PADDING + 4 * SPACING
 
 SCREEN_W        = PADDING * 9 + CARD_W * 8
-SCREEN_H        = PADDING * 3 + CARD_H * 2 + OFFSET * 11
+SCREEN_H        = PADDING * 3 + CARD_H * 2 + OFFSET * 12
 SCREEN_BYTES    = SCREEN_W * SCREEN_H * 4
 
 COL_TABLE       = 0x207020
@@ -49,8 +50,8 @@ COL_RED         = 0xCC0000
 COL_BLACK       = 0x000000
 COL_SLOT        = 0x185018
 
-TEXT_FONT       = 0x89000000   ; A=1, font=6x9 cp866, C=2
-
+TEXT_FONT       = 0x89000000    ; A=1, font=6x9 cp866, C=2
+WIN_TYPE        = 0x34000000    ; skinned, fixed size
 struct CARD
         VALUE   db ?
         SUIT    db ?
@@ -62,11 +63,11 @@ ends
 
 start:
         cld
-        mcall   SF_SET_EVENTS_MASK, EVM_REDRAW or EVM_BUTTON or EVM_MOUSE or EVM_MOUSE_FILTER
+        mcall   SF_SET_EVENTS_MASK, EVM_REDRAW or EVM_KEY or EVM_BUTTON or EVM_MOUSE or EVM_MOUSE_FILTER
+        mcall   SF_KEYBOARD, SSF_SET_INPUT_MODE, 1
         xor     eax, eax
         mov     dword [active_count], eax
-        call    init_game_state
-        call    shuffle_deck
+        call    restart_game
         jmp     draw_base
 
 event_loop:
@@ -75,11 +76,22 @@ event_loop:
         je      draw_base
         cmp     al, EV_BUTTON
         je      quit_app
+        cmp     al, EV_KEY
+        je      handle_key
         cmp     al, EV_MOUSE
         jne     redraw_if_needed
         cmp     byte [game_won], 1
         je      redraw_if_needed
         call    handle_mouse
+        jmp     redraw_if_needed
+
+handle_key:
+        mcall   SF_GET_KEY
+        test    ah, 0x80               ; ignore key release
+        jnz     redraw_if_needed
+        cmp     ah, 0x13               ; R scancode
+        jne     redraw_if_needed
+        call    restart_game
         jmp     redraw_if_needed
 
 draw_base:
@@ -102,7 +114,7 @@ draw_base:
         shl     ecx, 16
         add     ecx, esi
         
-        mcall   SF_CREATE_WINDOW, , , 0x34000000 or COL_TABLE, 0, title
+        mcall   SF_CREATE_WINDOW, , , WIN_TYPE or COL_TABLE, 0, title
         mcall   SF_REDRAW, SSF_END_DRAW
         mov     byte [force_redraw], 1
 
@@ -117,6 +129,14 @@ redraw_if_needed:
 
 quit_app:
         mcall   SF_TERMINATE_PROCESS
+
+restart_game:
+        xor     eax, eax
+        mov     dword [active_count], eax
+        call    init_game_state
+        call    shuffle_deck
+        mov     byte [force_redraw], 1
+        ret
 
 ; --- GRAPHICS ENGINE ---
 
@@ -176,10 +196,10 @@ prepare_buffer:
         jmp     .done
 
         .draw_victory:
-        mov     ebx, (SCREEN_W - 192) / 2
+        mov     ebx, (SCREEN_W - 144) / 2
         shl     ebx, 16
         or      ebx, (SCREEN_H - 72) / 2
-        mov     ecx, COL_BLACK or 0x8F000000   ; A=1, 6x9, C=1, size x8
+        mov     ecx, COL_WHITE or 0x8F000000   ; A=1, 6x9, C=1, size x8
         mov     edx, won_text
         mcall   SF_DRAW_TEXT, , , , , screen_buffer
 
@@ -223,10 +243,8 @@ draw_card_to_buffer:
         movzx   eax, byte [esi+CARD.VALUE]
         movzx   edi, byte [esi+CARD.SUIT]
         mov     edx, COL_BLACK
-        mov     ecx, edi
-        dec     ecx
-        and     ecx, 2
-        jnz     .color_ok
+        test    edi, 1
+        jz      .color_ok
         mov     edx, COL_RED
         .color_ok:
         mov     ebp, edx
@@ -343,7 +361,6 @@ handle_mouse:
         mov     ebp, eax
         sar     ebp, 16
         movsx   edi, ax
-        sub     edi, dword [skin_h]
         mcall   SF_MOUSE_GET, SSF_BUTTON
         test    eax, 1
         jz      handle_mouse_release
@@ -389,15 +406,23 @@ handle_mouse_release:
         cmp     ecx, edx
         jne     .return_all
         movzx   ecx, byte [esi+CARD.SUIT]
-        dec     ecx
-        and     ecx, 2
+        and     ecx, 1
         movzx   edx, byte [eax+CARD.SUIT]
-        dec     edx
-        and     edx, 2
+        and     edx, 1
         cmp     ecx, edx
         je      .return_all
 
         .move_ok:
+        ; Limit tableau column height to 13 cards to keep Y positions valid.
+        mov     eax, ebp
+        sub     eax, TABLEAU_Y - OFFSET
+        xor     edx, edx
+        mov     ecx, OFFSET
+        div     ecx                    ; eax = cards already in target column
+        add     eax, dword [active_count]
+        cmp     eax, NUM_VALUES
+        ja      .return_all
+
         mov     edx, ebx
         imul    edx, SPACING
         add     edx, PADDING    ; target x for whole moved stack
@@ -556,6 +581,7 @@ handle_mouse_press:
         cmp     byte [edx+CARD.STATE], 0
         jne     .grab
         mov     esi, ecx
+        push    edx                     ; preserve scan pointer for .next on fail
 
         .build:
         call    find_card_below
@@ -570,11 +596,9 @@ handle_mouse_press:
         cmp     ebx, edx
         jne     .inv
         movzx   ebx, byte [eax+CARD.SUIT]
-        dec     ebx
-        and     ebx, 2
+        and     ebx, 1
         movzx   edx, byte [esi+CARD.SUIT]
-        dec     edx
-        and     edx, 2
+        and     edx, 1
         cmp     ebx, edx
         je      .inv
         pop     esi eax
@@ -589,6 +613,7 @@ handle_mouse_press:
         .inv:
         pop     esi eax
         mov     dword [active_count], 0
+        pop     edx
         jmp     .next
 
         .limit:
@@ -596,9 +621,13 @@ handle_mouse_press:
         call    count_move_limit
         pop     ecx
         cmp     dword [active_count], eax
-        jbe     .grab
+        jbe     .grab_build
         mov     dword [active_count], 0
+        pop     edx
         jmp     .next
+
+        .grab_build:
+        pop     edx
 
         .grab:
         xor     ecx, ecx
@@ -780,6 +809,7 @@ find_card_below:
 
 ; out: eax = (free_slots + 1) << empty_cols
 count_move_limit:
+        push    ebp
         mov     eax, NUM_SLOTS  ; free slots
         mov     ecx, NUM_COLS   ; empty tableau columns
         xor     edx, edx        ; occupied freecells bitmask
@@ -811,6 +841,7 @@ count_move_limit:
         ; eax = (free_slots + 1) << empty_cols
         inc     eax
         shl     eax, cl
+        pop     ebp
         ret
 
 ; in:  ebx = col index
@@ -872,10 +903,8 @@ draw_slots:
         push    esi
         sub     esi, NUM_SLOTS
         mov     edx, COL_BLACK
-        mov     eax, esi
-        dec     eax
-        and     eax, 2
-        jnz     .draw_suit
+        test    esi, 1
+        jz      .draw_suit
         mov     edx, COL_RED
 
         .draw_suit:
@@ -986,8 +1015,16 @@ init_card_positions:
         ret
 
 ; --- DATA SECTION ---
-title           db "FreeCell 1.0", 0
-won_text        db "WON!", 0
+
+if lang eq ru_RU
+        title   cp866 "FreeCell 1.0 [R - Перезапуск]", 0
+else if lang eq es_ES
+        title   cp850 "FreeCell 1.0 [R - Reiniciar]", 0
+else
+        title   db    "FreeCell 1.0 [R - Restart]", 0
+end if
+
+won_text        db "WON", 0
 
 rank_chars      db "A234567890JQK"
 
@@ -999,14 +1036,6 @@ suit_7x7:
            0110110b, \
            0001000b, \
            0011100b
-
-        db 0110110b, \ ; Hearts
-           1111111b, \
-           1111111b, \
-           1111111b, \
-           0111110b, \
-           0011100b, \
-           0001000b
 
         db 0001000b, \ ; Diamonds
            0011100b, \
@@ -1023,6 +1052,14 @@ suit_7x7:
            0110110b, \
            0001000b, \
            0011100b
+
+        db 0110110b, \ ; Hearts
+           1111111b, \
+           1111111b, \
+           1111111b, \
+           0111110b, \
+           0011100b, \
+           0001000b
 
 i_end:
 
