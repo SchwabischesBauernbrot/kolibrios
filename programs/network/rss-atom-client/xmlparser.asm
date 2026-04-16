@@ -17,7 +17,7 @@ include "../../encoding.inc"
 include "asm-xml.inc"
 
 RSS_ATTR_COUNT equ 4
-FONT_WIDTH = 6
+FONT_WIDTH = 8
 LINE_MARGIN = 5
 RSS_SCHEMA_PATH equ './rss_schema.xml', 0
 RSS_FEED_PATH equ './rss_feed.xml', 0
@@ -173,7 +173,7 @@ draw_window:
         mov     edx, [win_cols.work]
         add     edx, 0x34000000
         mcall   SF_CREATE_WINDOW, <WIN.X, WIN.W>, , , , window_title
-        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y>, 0x80000000, [status_text]
+        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y>, 0xB0000000, [status_text]
         cmp     [parsed_ok], 1
         jne     .end_draw
 
@@ -224,7 +224,7 @@ draw_window:
         mov     eax,[line_height]
         shl     eax, 1
         add     bx, ax
-        mcall   SF_DRAW_TEXT, , 0x80000000, [empty_rss]
+        mcall   SF_DRAW_TEXT, , 0xB0000000, [empty_rss]
 .end_draw:
         mcall   SF_REDRAW, SSF_END_DRAW
         ret
@@ -261,7 +261,7 @@ draw_bounded_text:
 .draw_max_chars:
         push    esi
         mov     esi, [max_chars]
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mcall   SF_DRAW_TEXT, , 0x30000000, ,
         mov     eax, [line_height]
         add     bx, ax
         cmp     bx, TEXT.H
@@ -279,7 +279,7 @@ draw_bounded_text:
 .draw:
         test    esi, esi
         jz      .end
-        mcall   SF_DRAW_TEXT, , 0x00000000, ,
+        mcall   SF_DRAW_TEXT, , 0x30000000, ,
 .end:
         ret
 
