@@ -65,8 +65,6 @@ start:
         cld
         mcall   SF_SET_EVENTS_MASK, EVM_REDRAW or EVM_KEY or EVM_BUTTON or EVM_MOUSE or EVM_MOUSE_FILTER
         mcall   SF_KEYBOARD, SSF_SET_INPUT_MODE, 1
-        xor     eax, eax
-        mov     dword [active_count], eax
         call    restart_game
         jmp     draw_base
 
@@ -97,7 +95,6 @@ handle_key:
 draw_base:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
-        mov     dword [skin_h], eax
         add     eax, SCREEN_H + BORDER
         mov     esi, eax
 
@@ -116,7 +113,7 @@ draw_base:
         
         mcall   SF_CREATE_WINDOW, , , WIN_TYPE or COL_TABLE, 0, title
         mcall   SF_REDRAW, SSF_END_DRAW
-        mov     byte [force_redraw], 1
+        or      byte [force_redraw], 1
 
 redraw_if_needed:
         cmp     byte [force_redraw], 0
@@ -135,7 +132,7 @@ restart_game:
         mov     dword [active_count], eax
         call    init_game_state
         call    shuffle_deck
-        mov     byte [force_redraw], 1
+        or      byte [force_redraw], 1
         ret
 
 ; --- GRAPHICS ENGINE ---
@@ -242,23 +239,13 @@ draw_card_to_buffer:
         call    fill_rect_buf
         movzx   eax, byte [esi+CARD.VALUE]
         movzx   edi, byte [esi+CARD.SUIT]
-        mov     edx, COL_BLACK
-        test    edi, 1
-        jz      .color_ok
-        mov     edx, COL_RED
-        .color_ok:
+        mov     edx, [suit_colors + edi*4]
         mov     ebp, edx
-        cmp     eax, 10
-        jne     .rank_one
-        mov     word [rank_buf], 0x3031 ; "10"
-        mov     byte [rank_buf+2], 0
-        jmp     .draw_rank
-
-        .rank_one:
         dec     eax
-        mov     al, [rank_chars + eax]
-        mov     [rank_buf], al
-        mov     byte [rank_buf+1], 0
+        lea     edx, [rank_pairs + eax*2]
+        mov     ax, [edx]
+        mov     word [rank_buf], ax
+        mov     byte [rank_buf+2], 0
 
         .draw_rank:
         movzx   ebx, word [esi+CARD.X]
@@ -272,10 +259,7 @@ draw_card_to_buffer:
         pop     esi
 
         mov     edx, rank_buf
-        movzx   ebx, word [esi+CARD.X]
-        movzx   ecx, word [esi+CARD.Y]
-        add     ebx, 6
-        add     ecx, 6
+        sub     ebx, CARD_W-26
         shl     ebx, 16
         movzx   eax, cx
         or      ebx, eax
@@ -330,8 +314,7 @@ draw_suit_to_buf_x2:
 ; in:  eax = card index
 ; out: eax = pointer to card struct in deck_data
 card_ptr_from_eax:
-        shl     eax, 3          ; sizeof.CARD = 8, index * 8
-        add     eax, deck_data
+        lea     eax, [deck_data + eax * sizeof.CARD]
         ret
 
 ; in:  eax = x (center), ecx = slot group base x
@@ -388,9 +371,7 @@ handle_mouse_release:
         cmp     eax, NUM_COLS
         jae     .return_all
         mov     ebx, eax
-        push    esi
         call    find_last_in_col        ; eax=target, edx=max_y
-        pop     esi
         cmp     eax, -1
         jne     .has_target
         mov     ebp, TABLEAU_Y - OFFSET ; no target: first slot is TABLEAU_Y
@@ -458,19 +439,13 @@ handle_mouse_release:
         mov     ecx, FC_X
         call    slot_index_from_x
         jc      .try_found_slot
-        mov     bl, 1
-        jmp     .slot_ok
+        jmp     .drop_fc
 
         .try_found_slot:
         mov     eax, esi
         mov     ecx, FOUNDATION_X
         call    slot_index_from_x
         jc      .return_all
-        mov     bl, 2
-
-        .slot_ok:
-        cmp     bl, 1
-        je      .drop_fc
         mov     ebx, eax
 
         .dfn:
@@ -543,9 +518,9 @@ handle_mouse_release:
         .ret_l:
         movzx   eax, byte [active_indices + ecx]
         call    card_ptr_from_eax
-        mov     dx, word [drag_old_x]
+        mov     edx, dword [drag_old_x]
         mov     [eax+CARD.X], dx
-        movzx   esi, word [drag_old_y]
+        mov     esi, dword [drag_old_y]
         movzx   edx, cx
         imul    edx, OFFSET
         add     edx, esi
@@ -555,8 +530,9 @@ handle_mouse_release:
         jl      .ret_l
 
         .reset_all:
-        mov     dword [active_count], 0
-        mov     byte [force_redraw], 1
+        xor     eax, eax
+        mov     dword [active_count], eax
+        or      byte [force_redraw], 1
         jmp     handle_mouse_exit
 
 handle_mouse_press:
@@ -570,12 +546,12 @@ handle_mouse_press:
         sub     ebx, esi
         cmp     ebx, CARD_W
         jae     .next
-        mov     word [drag_off_x], bx
+        mov     dword [drag_off_x], ebx
         mov     esi, edi
         sub     esi, eax
         cmp     esi, CARD_H
         jae     .next
-        mov     word [drag_off_y], si
+        mov     dword [drag_off_y], esi
         mov     byte [active_indices], cl
         mov     dword [active_count], 1
         cmp     byte [edx+CARD.STATE], 0
@@ -612,9 +588,7 @@ handle_mouse_press:
 
         .inv:
         pop     esi eax
-        mov     dword [active_count], 0
-        pop     edx
-        jmp     .next
+        jmp     .cancel_build
 
         .limit:
         push    ecx
@@ -622,7 +596,9 @@ handle_mouse_press:
         pop     ecx
         cmp     dword [active_count], eax
         jbe     .grab_build
-        mov     dword [active_count], 0
+        .cancel_build:
+        xor     eax, eax
+        mov     dword [active_count], eax
         pop     edx
         jmp     .next
 
@@ -635,12 +611,12 @@ handle_mouse_press:
         .save:
         movzx   eax, byte [active_indices+ecx]
         call    card_ptr_from_eax
-        cmp     ecx, 0
+        test    ecx, ecx
         jne     .save_next
-        mov     dx, [eax+CARD.X]
-        mov     word [drag_old_x], dx
-        mov     dx, [eax+CARD.Y]
-        mov     word [drag_old_y], dx
+        movzx   edx, word [eax+CARD.X]
+        mov     dword [drag_old_x], edx
+        movzx   edx, word [eax+CARD.Y]
+        mov     dword [drag_old_y], edx
         .save_next:
         inc     ecx
         cmp     ecx, ebx
@@ -655,9 +631,9 @@ handle_mouse_press:
 
 handle_mouse_drag:
         mov     ebx, ebp
-        movsx   edx, word [drag_off_x]
+        mov     edx, dword [drag_off_x]
         sub     ebx, edx
-        cmp     ebx, 0
+        test    ebx, ebx
         jge     .x_min_ok
         xor     ebx, ebx
 
@@ -669,9 +645,9 @@ handle_mouse_drag:
         .x_max_ok:
         mov     ebp, ebx        ; ebp = final_x
         mov     ebx, edi
-        movsx   edx, word [drag_off_y]
+        mov     edx, dword [drag_off_y]
         sub     ebx, edx
-        cmp     ebx, 0
+        test    ebx, ebx
         jge     .y_min_ok
         xor     ebx, ebx
 
@@ -699,7 +675,7 @@ handle_mouse_drag:
         inc     ecx
         cmp     ecx, edi
         jl      .m_upd
-        mov     byte [force_redraw], 1
+        or      byte [force_redraw], 1
 
 handle_mouse_exit:
         popad
@@ -882,7 +858,7 @@ check_victory:
         add     esi, sizeof.CARD
         loop    .loop
         mov     byte [game_won], 1
-        mov     byte [force_redraw], 1
+        or      byte [force_redraw], 1
 
         .done:
         ret
@@ -975,8 +951,8 @@ init_game_state:
 
         .v:
         inc     ebx
-        mov     byte [edi+CARD.VALUE], bl
-        mov     byte [edi+CARD.SUIT], al
+        mov     [edi+CARD.VALUE], bl
+        mov     [edi+CARD.SUIT], al
         mov     byte [edi+CARD.STATE], 0
         mov     byte [edi+CARD.SLOT_ID], 0
         add     edi, sizeof.CARD
@@ -1026,40 +1002,41 @@ end if
 
 won_text        db "WON", 0
 
-rank_chars      db "A234567890JQK"
+rank_pairs      db "A ","2 ","3 ","4 ","5 ","6 ","7 ","8 ","9 ","10","J ","Q ","K "
+suit_colors     dd COL_BLACK, COL_RED, COL_BLACK, COL_RED
 
 suit_7x7:
-        db 0001000b, \ ; Spades
-           0011100b, \
-           0111110b, \
-           1111111b, \
-           0110110b, \
-           0001000b, \
-           0011100b
+                db 0001000b, \ ; Spades
+                   0011100b, \
+                   0111110b, \
+                   1111111b, \
+                   0110110b, \
+                   0001000b, \
+                   0011100b
 
-        db 0001000b, \ ; Diamonds
-           0011100b, \
-           0111110b, \
-           1111111b, \
-           0111110b, \
-           0011100b, \
-           0001000b
+                db 0001000b, \ ; Diamonds
+                   0011100b, \
+                   0111110b, \
+                   1111111b, \
+                   0111110b, \
+                   0011100b, \
+                   0001000b
 
-        db 0011100b, \ ; Clubs
-           0011100b, \
-           1101011b, \
-           1111111b, \
-           0110110b, \
-           0001000b, \
-           0011100b
+                db 0011100b, \ ; Clubs
+                   0011100b, \
+                   1101011b, \
+                   1111111b, \
+                   0110110b, \
+                   0001000b, \
+                   0011100b
 
-        db 0110110b, \ ; Hearts
-           1111111b, \
-           1111111b, \
-           1111111b, \
-           0111110b, \
-           0011100b, \
-           0001000b
+                db 0110110b, \ ; Hearts
+                   1111111b, \
+                   1111111b, \
+                   1111111b, \
+                   0111110b, \
+                   0011100b, \
+                   0001000b
 
 i_end:
 
@@ -1070,12 +1047,11 @@ active_indices  rb NUM_CARDS
 active_count    rb 4
 active_card_ptr rb 4
 force_redraw    rb 1
-skin_h          rb 4
 rand_seed       rb 4
-drag_off_x      rb 2
-drag_off_y      rb 2
-drag_old_x      rb 2
-drag_old_y      rb 2
+drag_off_x      rb 4
+drag_off_y      rb 4
+drag_old_x      rb 4
+drag_old_y      rb 4
 rank_buf        rb 3
 
 align   16
