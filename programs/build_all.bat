@@ -323,7 +323,7 @@ echo *
 echo Compressing fs
 echo *
 
-kpack %BIN%\copy2
+rem kpack %BIN%\copy2
 kpack %BIN%\copyr
 kpack %BIN%\kfar
 rem kpack %BIN%\sysxtree
