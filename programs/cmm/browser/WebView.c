@@ -310,6 +310,7 @@ void ProcessButtonClick(dword id__)
 		case VIEW_HISTORY:     OpenPage(URL_SERVICE_HISTORY); return;
 		case DOWNLOAD_MANAGER: EventOpenDownloader(""); return;
 		case UPDATE_BROWSER:   EventUpdateBrowser(); return;
+		case OPEN_SETTINGS:    RunProgram("/sys/@open", #settings_file); return;
 		case CLEAR_CACHE:      EventClearCache(); return;
 		case IN_NEW_TAB:       EventClickLink(TARGET_NEW_TAB); return;
 		case IN_NEW_WINDOW:    EventClickLink(TARGET_NEW_WINDOW); return;
@@ -331,6 +332,7 @@ void ProcessKeyEvent()
 	{
 		case SCAN_CODE_KEY_O: EventOpenDialog(); return;
 		case SCAN_CODE_KEY_H: ProcessButtonClick(VIEW_HISTORY); return;
+		case SCAN_CODE_KEY_E: ProcessButtonClick(OPEN_SETTINGS); return;
 		case SCAN_CODE_KEY_U: EventViewSource(); return;
 		case SCAN_CODE_KEY_T: EventOpenNewTab(URL_SERVICE_HOMEPAGE); return;
 		case SCAN_CODE_KEY_N: RunProgram(#program_path, NULL); return;
