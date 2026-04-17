@@ -27,10 +27,10 @@ RSS_FEED_PATH equ './rss_feed.xml', 0
 
 @IMPORT:
         library \
-                asmXml, "xml.obj",      \
+                asmXml,  "xml.obj",     \
                 box_lib, "box_lib.obj"
 
-        import asmXml,\
+        import asmXml, \
                initializeParser,       'ax_initializeParser',      \
                releaseParser,          'ax_releaseParser',         \
                parse,                  'ax_parse',                 \
@@ -38,14 +38,14 @@ RSS_FEED_PATH equ './rss_feed.xml', 0
                releaseClassParser,     'ax_releaseClassParser',    \
                classFromElement,       'ax_classFromElement',      \
                classFromString,        'ax_classFromString'
-        import box_lib,\
-               scrollbar_v_draw,  'scrollbar_v_draw', \
-               scrollbar_v_mouse, 'scrollbar_v_mouse'
+        import box_lib, \
+               scrollbar_v_draw,       'scrollbar_v_draw', \
+               scrollbar_v_mouse,      'scrollbar_v_mouse'
 
 ;---------------------------------------------------------------------
 
 START:
-        mcall   SF_SET_EVENTS_MASK, 5
+        mcall   SF_SET_EVENTS_MASK, EVM_REDRAW + EVM_KEY + EVM_BUTTON + EVM_MOUSE
         mcall   SF_SYS_MISC, SSF_HEAP_INIT
 
         ; load rss feed file
@@ -111,9 +111,8 @@ START:
         cinvoke parse, parseContext, [xml_ptr], [schema_class], 0
         test    eax, eax
         jz     .parse_error
-        mov     [status_text], msg_ok
         mov     [parsed_ok], 1
-        jmp     redraw
+        jmp     ev_redraw
 
 ;---------------------------------------------------------------------
 
@@ -141,17 +140,69 @@ START:
 
 event_loop:
         mcall   SF_WAIT_EVENT
-        cmp     eax, 1
-        je      redraw
-        cmp     eax, 3
-        je      button
+        cmp     eax, EV_REDRAW
+        je      ev_redraw
+        cmp     eax, EV_KEY
+        je      ev_key
+        cmp     eax, EV_BUTTON
+        je      ev_button
+        cmp     eax, EV_MOUSE
+        je      ev_mouse
         jmp     event_loop
 
-redraw:
+;---------------------------------------------------------------------
+
+ev_redraw:
         call    draw_window
         jmp     event_loop
 
-button:
+;---------------------------------------------------------------------
+
+ev_key:
+       mcall    SF_GET_KEY
+       cmp      ah, 184    ; PgUp
+       jnz      .up
+       mov      eax, [hscroll.position]
+       sub      eax, [hscroll.cur_area]
+       jmp      .check_up
+.up:
+       cmp      ah, 178    ; Up
+       jnz      .pg_down
+       mov      eax, [hscroll.position]
+       sub      eax, FORCE
+
+.check_up:
+       cmp      eax, 0
+       jg       .position_assignment
+       xor      eax, eax
+       jmp      .position_assignment
+
+.pg_down:
+       cmp     ah, 183
+       jnz     .down
+       mov     eax, [hscroll.position]
+       add     eax, [hscroll.cur_area]
+       jmp     .check_down
+
+.down:
+       cmp     ah, 177    ; Down
+       jnz     event_loop
+       mov     eax, [hscroll.position]
+       add     eax, FORCE
+
+.check_down:
+       mov     ebx, [hscroll.max_area]
+       sub     ebx, [hscroll.cur_area]
+       cmp     eax, ebx
+       jl      .position_assignment
+       mov     eax, ebx
+.position_assignment:
+        mov     [hscroll.position], eax
+        jmp     ev_redraw
+
+;---------------------------------------------------------------------
+
+ev_button:
         mcall   SF_GET_BUTTON
         cmp     ah, 1
         jne     event_loop
@@ -171,6 +222,42 @@ button:
 
 ;---------------------------------------------------------------------
 
+ev_mouse:
+        stdcall [scrollbar_v_mouse], hscroll
+
+        mcall   SF_MOUSE_GET, SSF_BUTTON_EXT
+        test    eax, eax
+        jz      .scroll_wheel
+        jmp     ev_redraw
+
+.scroll_wheel:
+        mcall   SF_MOUSE_GET, SSF_SCROLL_DATA
+        test    ax, ax
+        jz      event_loop
+        movsx   ecx, ax
+
+        mcall   SF_KEYBOARD, SSF_GET_CONTROL_KEYS
+        test    eax, 11b       ; check left and right shift
+        jnz     event_loop
+
+        ; position = max(min(position + force * wheel, max_area - cur_area), 0)
+        imul    ecx, FORCE
+        add     ecx, [hscroll.position]
+        mov     eax, [hscroll.max_area]
+        sub     eax, [hscroll.cur_area]
+        cmp     ecx, eax
+        jl      .max
+        mov     ecx, eax
+.max:
+        cmp     ecx, 0
+        jg      .position_assignment
+        xor     ecx, ecx
+.position_assignment:
+        mov     [hscroll.position], ecx
+        jmp     ev_redraw
+
+;---------------------------------------------------------------------
+
 draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
@@ -183,11 +270,12 @@ draw_window:
         mov     edx, [win_cols.work]
         add     edx, 0x34000000
         mcall   SF_CREATE_WINDOW, <WIN.X, WIN.W>, , , , window_title
-        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y>, 0xB0000000, [status_text]
         cmp     [parsed_ok], 1
-        jne     .end_draw
+        jz      .scrollbar_settings
+        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y*2>, 0xB0000000, [status_text]
+        jmp    .end_draw
 
-        ; set scrollbar colors and dimensions
+.scrollbar_settings:
         mov     eax, [win_cols.work_button]
         mov     [hscroll.bg_color], eax
         mov     eax, [win_cols.work_button_text]
@@ -205,7 +293,7 @@ draw_window:
         xor     eax, eax ; if max_area < cur_area
 .min:
         cmp     [hscroll.position], eax
-        jle     .position_ok
+        jl      .position_ok
         mov     [hscroll.position], eax
 .position_ok:
 
@@ -214,15 +302,19 @@ draw_window:
         jz      .math_pass
         cmp     [math_pass_done], 1
         jz      .draw_pass
+        add     bx, word [line_height]
         sub     bx, TEXT.Y
         mov     word [hscroll.max_area], bx
 .draw_pass:
         mov     dword [hscroll.all_redraw], 1
         stdcall [scrollbar_v_draw], hscroll
-        mov     bx, TEXT.Y
 .math_pass:
         mov     ebx, (TEXT.X shl 16) + TEXT.Y
-        ; compute max_chars
+        cmp     [draw_enabled], 0
+        jz     .compute_max_chars
+        sub     bx, word [hscroll.position]
+
+.compute_max_chars:
         mov     eax, TEXT.W
         xor     edx, edx
         mov     ecx, FONT_WIDTH
@@ -238,8 +330,6 @@ draw_window:
         test    eax, eax
         je      .empty_error
 
-        mov     ecx, [line_height]
-        add     bx, cx
         call    draw_attribute
 
 .loop:
@@ -257,8 +347,6 @@ draw_window:
 .process_node:
         test    dl, dl          ; if no attribute has been printed
         je      .skip_spacing
-        mov     ecx, [line_height]
-        add     bx, cx
         cmp     [draw_enabled], 0
         jz      .skip_check
         cmp     bx, TEXT.H
@@ -274,6 +362,8 @@ draw_window:
         add     bx, ax
         mcall   SF_DRAW_TEXT, , 0xB0000000, [empty_rss]
 .end_draw:
+        cmp     [parsed_ok], 0
+        jz      .end
         cmp     [draw_enabled], 1
         jz      .end
         mov     byte [draw_enabled], 1
@@ -317,6 +407,8 @@ draw_bounded_text:
         mov     esi, [max_chars]
         cmp     [draw_enabled], 0
         jz      .skip_draw
+        cmp     bx, TEXT.Y
+        jl      .skip_draw
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
 .skip_draw:
         mov     eax, [line_height]
@@ -342,6 +434,8 @@ draw_bounded_text:
         jz      .end
         cmp     [draw_enabled], 0
         jz      .end
+        cmp     bx, TEXT.Y
+        jl      .end
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
 .end:
         ret
@@ -396,10 +490,9 @@ draw_attribute:
 
 win_cols        system_colors
 WIN             RECT 200,200,300,400
-TEXT            RECT 20,20,WIN.W-TEXT.X*2-SCROLLBAR_SZ,WIN.H-TEXT.Y*2
+TEXT            RECT 20,10,WIN.W-TEXT.X*2-SCROLLBAR_SZ,WIN.H-TEXT.Y*2
 
 window_title       db 'RSS Feed Parser',0
-msg_ok             db 'XML Parsed Successfully', 0
 msg_mem_err        db 'Error: Memory Allocation Failed', 0
 msg_xml_err        db 'Error: Could not load the xml file', 0
 msg_schema_err     db 'Error: Could not load the schema file', 0
