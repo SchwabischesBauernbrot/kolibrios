@@ -15,22 +15,32 @@ include "../../KOSfuncs.inc"
 include "../../dll.inc"
 include "../../encoding.inc"
 include "asm-xml.inc"
+include '../../develop/libraries/box_lib/trunk/box_lib.mac'
 
 RSS_ATTR_COUNT equ 4
 FONT_WIDTH = 8
 LINE_MARGIN = 5
+SCROLLBAR_SZ = 20
+FORCE = 50
 RSS_SCHEMA_PATH equ './rss_schema.xml', 0
 RSS_FEED_PATH equ './rss_feed.xml', 0
 
 @IMPORT:
-        library asmXml, "xml.obj"
-        import asmXml,  initializeParser,       'ax_initializeParser',      \
-                        releaseParser,          'ax_releaseParser',         \
-                        parse,                  'ax_parse',                 \
-                        initializeClassParser,  'ax_initializeClassParser', \
-                        releaseClassParser,     'ax_releaseClassParser',    \
-                        classFromElement,       'ax_classFromElement',      \
-                        classFromString,        'ax_classFromString'
+        library \
+                asmXml, "xml.obj",      \
+                box_lib, "box_lib.obj"
+
+        import asmXml,\
+               initializeParser,       'ax_initializeParser',      \
+               releaseParser,          'ax_releaseParser',         \
+               parse,                  'ax_parse',                 \
+               initializeClassParser,  'ax_initializeClassParser', \
+               releaseClassParser,     'ax_releaseClassParser',    \
+               classFromElement,       'ax_classFromElement',      \
+               classFromString,        'ax_classFromString'
+        import box_lib,\
+               scrollbar_v_draw,  'scrollbar_v_draw', \
+               scrollbar_v_mouse, 'scrollbar_v_mouse'
 
 ;---------------------------------------------------------------------
 
@@ -177,6 +187,41 @@ draw_window:
         cmp     [parsed_ok], 1
         jne     .end_draw
 
+        ; set scrollbar colors and dimensions
+        mov     eax, [win_cols.work_button]
+        mov     [hscroll.bg_color], eax
+        mov     eax, [win_cols.work_button_text]
+        mov     [hscroll.front_color], eax
+        mov     eax, [win_cols.work_graph]
+        mov     [hscroll.line_color], eax
+        mov     word [hscroll.x_pos], WIN.W - SCROLLBAR_SZ
+        mov     [hscroll.y_size], WIN.H
+        mov     [hscroll.cur_area], WIN.H
+        mov     [hscroll.type], 2
+        ; hscroll.position = min(position, max_area - cur_area)
+        mov     eax, [hscroll.max_area]
+        sub     eax, [hscroll.cur_area]
+        jge     .min
+        xor     eax, eax ; if max_area < cur_area
+.min:
+        cmp     [hscroll.position], eax
+        jle     .position_ok
+        mov     [hscroll.position], eax
+.position_ok:
+
+.draw_enabled:
+        cmp     [draw_enabled], 0
+        jz      .math_pass
+        cmp     [math_pass_done], 1
+        jz      .draw_pass
+        sub     bx, TEXT.Y
+        mov     word [hscroll.max_area], bx
+.draw_pass:
+        mov     dword [hscroll.all_redraw], 1
+        stdcall [scrollbar_v_draw], hscroll
+        mov     bx, TEXT.Y
+.math_pass:
+        mov     ebx, (TEXT.X shl 16) + TEXT.Y
         ; compute max_chars
         mov     eax, TEXT.W
         xor     edx, edx
@@ -214,8 +259,11 @@ draw_window:
         je      .skip_spacing
         mov     ecx, [line_height]
         add     bx, cx
+        cmp     [draw_enabled], 0
+        jz      .skip_check
         cmp     bx, TEXT.H
         jge     .end_draw
+.skip_check:
 .skip_spacing:
         call    draw_attribute
         jmp     .loop
@@ -226,7 +274,13 @@ draw_window:
         add     bx, ax
         mcall   SF_DRAW_TEXT, , 0xB0000000, [empty_rss]
 .end_draw:
+        cmp     [draw_enabled], 1
+        jz      .end
+        mov     byte [draw_enabled], 1
+        jmp     .draw_enabled
+.end:
         mcall   SF_REDRAW, SSF_END_DRAW
+        mov     [math_pass_done], 1
         ret
 
 ;---------------------------------------------------------------------
@@ -261,11 +315,17 @@ draw_bounded_text:
 .draw_max_chars:
         push    esi
         mov     esi, [max_chars]
+        cmp     [draw_enabled], 0
+        jz      .skip_draw
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
+.skip_draw:
         mov     eax, [line_height]
         add     bx, ax
+        cmp     [draw_enabled], 0
+        jz      .skip_check
         cmp     bx, TEXT.H
         jge     .stack_cleanup
+.skip_check:
         add     edx, [max_chars]
         pop     esi
         sub     esi, [max_chars]
@@ -276,8 +336,11 @@ draw_bounded_text:
 .stack_cleanup:
         pop     esi
         jmp     .end
+
 .draw:
         test    esi, esi
+        jz      .end
+        cmp     [draw_enabled], 0
         jz      .end
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
 .end:
@@ -312,8 +375,11 @@ draw_attribute:
 
         mov     eax, [line_height]
         add     bx, ax
+        cmp     [draw_enabled], 0
+        jz      .skip_check
         cmp     bx, TEXT.H
         jge     .end_loop
+.skip_check:
         call    draw_bounded_text
         mov     byte [ebp-8], 1   ; set attribute_printed flag
 .skip_attr:
@@ -330,7 +396,7 @@ draw_attribute:
 
 win_cols        system_colors
 WIN             RECT 200,200,300,400
-TEXT            RECT 20,20,260,360
+TEXT            RECT 20,20,WIN.W-TEXT.X*2-SCROLLBAR_SZ,WIN.H-TEXT.Y*2
 
 window_title       db 'RSS Feed Parser',0
 msg_ok             db 'XML Parsed Successfully', 0
@@ -347,6 +413,8 @@ schema_class       dd      0
 parsed_ok          db      0
 max_chars          dd      0
 line_height        dd      0
+draw_enabled       db      0  ; 0: math pass, 1: draw pass
+math_pass_done     db      0
 
         align   4
 rss_schema:
@@ -388,6 +456,8 @@ xml_file_info:
         dd      file_info_buffer
         db      RSS_FEED_PATH
 
+        align   4
+hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
 
 I_END:
         align   4
