@@ -8,13 +8,30 @@ LIBS = ""
 
 OBJS = {}
 
-local LIST_OF_LIBS = {
-  "crt0.o",
-  "tiny.o",
-  "libtcc1.a",
-  "libcryptal.a",
-  "libsound.a"
-}
+local LIST_OF_LIBS = {}
+
+if not (tup.getconfig("NO_FASM") ~= "") then
+  tup.append_table(LIST_OF_LIBS, {
+    "crt0.o",
+    "libsound.a",
+    "tiny.o"
+  })
+end
+
+if not (tup.getconfig("NO_TCC") ~= "") then
+  tup.append_table(LIST_OF_LIBS, {
+    "libcryptal.a",
+    "libshell.a",
+  })
+end
+
+if (not (tup.getconfig("NO_FASM") ~= "")) and
+   (not (tup.getconfig("NO_TCC") ~= ""))
+then
+  tup.append_table(LIST_OF_LIBS, {
+    "libtcc1.a",
+  })
+end
 
 function compile_tcc(input, output)
   if not output then output = '%B.o' end

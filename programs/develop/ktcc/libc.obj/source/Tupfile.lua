@@ -1,4 +1,4 @@
-if tup.getconfig("NO_TCC") ~= "" then return end
+if not (tup.getconfig("NO_TCC") ~= "") then 
 
 CFLAGS = " -r -nostdinc -nostdlib -DGNUC -D_BUILD_LIBC "
 INCLUDES = " -I../include"
@@ -43,6 +43,10 @@ tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
 tup.rule(OBJS, "kos32-tcc" .. CFLAGS .. INCLUDES .. " %f -o %o " .. " && strip %o --strip-unneeded ", "libc.o")
 tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.obj")
 
-if tup.getconfig("NO_FASM") ~= "" then return end
+end
+
+if not (tup.getconfig("NO_FASM") ~= "") then
 
 tup.rule(FASM_SRC, "fasm %f %o", "%B.o")
+
+end
