@@ -1,7 +1,8 @@
 // BOXLIB example (scrollbar, progressbar)
 // ! without kolibri_gui !
 // Writed by maxcodehack
-// TCC version is in /programs/develop/ktcc/samples
+// TCC version is in /programs/develop/ktcc/libc.obj/samples/clayer/boxlib.c
+
 #include <kos32sys.h>
 #include <stdlib.h>
 
