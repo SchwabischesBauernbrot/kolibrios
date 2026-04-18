@@ -1,3 +1,8 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 1251 - Cyrillic
+
 ;
 ;   2021, Edited by Coldy
 ;
@@ -15,8 +20,8 @@ public start as '_start'
 
 extrn main
 
-include '../../../../../../proc32.inc'
-include '../../../../../../macros.inc'
+include '../../../../../proc32.inc'
+include '../../../../../macros.inc'
 __DEBUG__       = 0
 
 __app_params   equ 0x1C     ; Pointer to program arguments
@@ -30,7 +35,7 @@ start:
     test eax, eax
     jz   .without_path
     mov  eax, path
-    cmp  word ptr eax, 32fh  ; '/#3'  UTF8 
+    cmp  word ptr eax, 32fh  ; '/#3'  UTF8
     jne  .without_path
     mov  word ptr eax, 12fh  ; '/#1'  fix to CP866
 .without_path:
@@ -42,7 +47,7 @@ start:
                    ; dh - символ с которого начался параметр (1 кавычки, 0 остальное)
     mov  ecx, 1    ; cl = 1
                    ; ch = 0  просто ноль
-.parse: 
+.parse:
     lodsb
     test al, al
     jz   .run
@@ -60,7 +65,7 @@ start:
     inc  esi
     jmp  .parse
 
-  @@:  
+  @@:
     mov  dh, cl     ;параметр в кавычеках
     call push_param ;если не пробел значит начинается какой то параметр
     jmp  .parse     ;если был разделитель}
@@ -71,11 +76,11 @@ start:
     cmp  al, '"'
     jz   .clear
     jmp  .parse
-  @@:  
+  @@:
     cmp  al, ' '
     jnz  .parse
 
-.clear: 
+.clear:
     lea  ebx, [esi - 1]
     mov  [ebx], ch
     mov  dl, ch
@@ -106,22 +111,22 @@ push_param:
     jae  .dont_add
     mov  [argv+4*ebx], esi
     inc  [argc]
-.dont_add:    
+.dont_add:
     ret
-  
-    
+
+
 ;==============================
 public argc as '__argc'
 public params as '__argv'
 public path as '__path'
 
-section '.bss' 
+section '.bss'
 buf_len = 0x400
 max_parameters=0x20
 argc     rd 1
 argv     rd max_parameters
-path     rb buf_len 
-params   rb buf_len 
+path     rb buf_len
+params   rb buf_len
 
 ;section '.data'
 ;include_debug_strings ; ALWAYS present in data section
