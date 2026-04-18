@@ -636,7 +636,9 @@ tup.append_table(extra_files, {
  {"kolibrios/utils/kfm/kfm", VAR_PROGS .. "/fs/kfm/kfm"},
  {"kolibrios/utils/tedit/t_edit", VAR_PROGS .. "/other/t_edit/t_edit"},
  {"kolibrios/3D/blocks/block.bin", VAR_PROGS .. "/bcc32/games/blocks/block.bin"},
- {"kolibrios/develop/tcc/lib/crt0.o", VAR_PROGS ..  "/develop/ktcc/bin/lib/crt0.o", group = "../programs/develop/ktcc/<crt0.o>"}
+ {"kolibrios/develop/tcc/lib/crt0.o", VAR_PROGS ..  "/develop/ktcc//bin/lib/crt0.o", group = "../programs/develop/ktcc/<crt0.o>"},
+ {"kolibrios/develop/tcc/lib/tiny.o", VAR_PROGS ..  "/develop/ktcc//bin/lib/tiny.o", group = "../programs/develop/ktcc/<tiny.o>"},
+ {"kolibrios/develop/tcc/lib/libsound.a", VAR_PROGS ..  "/develop/ktcc//bin/lib/libsound.a", group = "../programs/develop/ktcc/<libsound.a>"}
 })
 -- For russian build, add russian-only programs.
 if build_type == "ru_RU" then tup.append_table(img_files, {

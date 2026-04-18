@@ -8,13 +8,13 @@ LIBS = ""
 
 OBJS = {}
 
-local LIST_OF_LIBS = {}
+LIST_OF_LIBS = {}
 
 if not (tup.getconfig("NO_FASM") ~= "") then
   tup.append_table(LIST_OF_LIBS, {
     "crt0.o",
-    "libsound.a",
-    "tiny.o"
+    "tiny.o",
+    { lib = "libsound.a", libPath = tup.getvariantdir() .. "/../contrib/sdk/sources/sound/" },
   })
 end
 
@@ -26,7 +26,7 @@ if not (tup.getconfig("NO_TCC") ~= "") then
 end
 
 if (not (tup.getconfig("NO_FASM") ~= "")) and
-   (not (tup.getconfig("NO_TCC") ~= ""))
+    (not (tup.getconfig("NO_TCC") ~= ""))
 then
   tup.append_table(LIST_OF_LIBS, {
     "libtcc1.a",
@@ -52,7 +52,22 @@ function link_tcc(input, output)
   end
 
   for _, v in pairs(LIST_OF_LIBS) do
-    table.insert(input.extra_inputs, KTCC_TRUNK .. "<" .. v .. ">")
+    local lib
+
+    if type(v) == "string" then
+      lib = v
+    elseif type(v) == "table" then
+      if v.libPath then
+        LIBS = " -L" .. v.libPath .. " " .. LIBS
+      end
+      if v.lib then
+        lib = v.lib
+      end
+    end
+
+    if lib then
+      table.insert(input.extra_inputs, (v.libPath or KTCC_TRUNK) .. "<" .. lib .. ">")
+    end
   end
 
   table.insert(input.extra_inputs, KTCC_TRUNK .. "bin/lib/*.def")
