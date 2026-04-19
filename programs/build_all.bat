@@ -66,7 +66,7 @@ fasm system\docpack\docpack.asm %BIN%\docpack
 fasm system\end\end.asm %BIN%\end
 fasm system\gmon\gmon.asm %BIN%\gmon
 fasm system\icon\icon.asm %BIN%\icon
-rem fasm system\kbd\trunk\kbd.ASM %BIN%\kbd
+fasm testing\kbd\kbd.ASM %BIN%\kbd
 fasm system\launcher\launcher.asm %BIN%\launcher
 fasm system\menu\menu.asm %BIN%\@menu
 rem fasm system\mgb\trunk\mgb.asm %BIN%\mgb

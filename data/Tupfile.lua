@@ -427,7 +427,7 @@ tup.append_table(img_files, {
  {"FSPEED", VAR_PROGS .. "/testing/fspeed/fspeed"},
  {"GMON", VAR_PROGS .. "/system/gmon/gmon"},
  {"HDD_INFO", VAR_PROGS .. "/system/hdd_info/hdd_info"},
- {"KBD", VAR_PROGS .. "/testing/kbd/trunk/kbd"},
+ {"KBD", VAR_PROGS .. "/testing/kbd/kbd"},
  {"KPACK", VAR_PROGS .. "/other/kpack/trunk/kpack"},
  {"LAUNCHER", VAR_PROGS .. "/system/launcher/launcher"},
  {"LOADDRV", VAR_PROGS .. "/system/loaddrv/loaddrv"},
