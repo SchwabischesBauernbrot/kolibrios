@@ -24,7 +24,7 @@
 /* Specification: RFC 2781 */
 
 static int
-utf16le_mbtowc (conv_t conv, ucs4_t *pwc, const unsigned char *s, size_t n)
+utf16le_mbtowc (conv_t conv, ucs4_t *pwc, const unsigned char *s, int n)
 {
   int count = 0;
   if (n >= 2) {
@@ -51,7 +51,7 @@ ilseq:
 }
 
 static int
-utf16le_wctomb (conv_t conv, unsigned char *r, ucs4_t wc, size_t n)
+utf16le_wctomb (conv_t conv, unsigned char *r, ucs4_t wc, int n)
 {
   if (!(wc >= 0xd800 && wc < 0xe000)) {
     if (wc < 0x10000) {

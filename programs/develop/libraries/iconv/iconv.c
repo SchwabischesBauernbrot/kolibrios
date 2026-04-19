@@ -113,7 +113,11 @@ size_t iconv(iconv_t cd, const char **inbuf, size_t *inbytesleft, char **outbuf,
         if (converted<0) return -10;
         //written=  (cp866_wctomb)(0,str+count2,pwc,1);
         written = (wctomb)(0,str+count2,pwc,*outbytesleft);
-        if (written<0) written=0;//return -11;
+        if (written<0) {
+            if (written == RET_TOOSMALL)
+                return -12;  // Output buffer too small - fatal
+            written = 0;
+        }
 
         //printf("Conv:%d Wri:%d In:%d Out:%d UTF:%x UCS:%x 866:%s\n",converted, written, *inbytesleft,*outbytesleft,*((*inbuf)+count1),pwc, str);
 
