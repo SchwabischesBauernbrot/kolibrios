@@ -1,12 +1,17 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Text encoded with Code Page 866 - Cyrillic
+
 use32
 org 0
 	db 'MENUET01'
 	dd 1,START,I_END,MEM,STACKTOP,0,cur_dir_path
 
-include '../../../../proc32.inc'
-include '../../../../macros.inc'
-include '../../../../KOSfuncs.inc'
-include '../../../../load_lib.mac'
+include '../../../proc32.inc'
+include '../../../macros.inc'
+include '../../../KOSfuncs.inc'
+include '../../../load_lib.mac'
 
 include 'deflate.inc'
 include 'debug.inc'
@@ -207,7 +212,7 @@ align 4
 
 	;удаление буфера с ранее распакованными данными
 	mcall SF_SYS_MISC,SSF_MEM_FREE,[m2]
-	
+
 	mov eax,[m1size]
 	sub eax,2 ;;; 2? or 6?
 	mov [m2size],eax
