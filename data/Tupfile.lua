@@ -444,7 +444,7 @@ tup.append_table(img_files, {
  {"SETUP", VAR_PROGS .. "/system/setup/setup"},
  {"SKINCFG", VAR_PROGS .. "/system/skincfg/skincfg"},
  {"TERMINAL", VAR_PROGS .. "/system/terminal/terminal"},
- {"TEST", VAR_PROGS .. "/testing/protection/trunk/test"},
+ {"TEST", VAR_PROGS .. "/testing/protection/test"},
  {"TINYPAD", VAR_PROGS .. "/develop/tinypad/tinypad"},
  {"TINFO", VAR_PROGS .. "/system/tinfo/tinfo"},
  {"TIMER", VAR_PROGS .. "/other/Timer/Timer"},
