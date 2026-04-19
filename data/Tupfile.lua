@@ -421,7 +421,7 @@ tup.append_table(img_files, {
  {"CPUID", VAR_PROGS .. "/testing/cpuid/CPUID"},
  {"DOCPACK", VAR_PROGS .. "/system/docpack/docpack"},
  {"DEFAULT.SKN", VAR_SKINS .. "/../skins/Leency/Shkvorka/Shkvorka.skn"},
- {"DISPTEST", VAR_PROGS .. "/testing/disptest/trunk/disptest"},
+ {"DISPTEST", VAR_PROGS .. "/testing/disptest/disptest"},
  {"END", VAR_PROGS .. "/system/end/light/end"},
  {"ESKIN", VAR_PROGS .. "/system/eskin/eskin"},
  {"FSPEED", VAR_PROGS .. "/testing/fspeed/fspeed"},
