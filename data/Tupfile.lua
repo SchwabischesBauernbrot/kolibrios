@@ -418,7 +418,7 @@ tup.append_table(img_files, {
  {"COLRDIAL", VAR_PROGS .. "/system/colrdial/color_dialog"},
  {"CROPFLAT", VAR_PROGS .. "/system/cropflat/cropflat"},
  {"CPU", VAR_PROGS .. "/system/cpu/cpu"},
- {"CPUID", VAR_PROGS .. "/testing/cpuid/trunk/CPUID"},
+ {"CPUID", VAR_PROGS .. "/testing/cpuid/CPUID"},
  {"DOCPACK", VAR_PROGS .. "/system/docpack/docpack"},
  {"DEFAULT.SKN", VAR_SKINS .. "/../skins/Leency/Shkvorka/Shkvorka.skn"},
  {"DISPTEST", VAR_PROGS .. "/testing/disptest/trunk/disptest"},

@@ -60,7 +60,7 @@ fasm system\calendar\calendar.asm %BIN%\calendar
 fasm system\board\board.asm %BIN%\develop\board
 rem fasm system\commouse\trunk\commouse.asm %BIN%\commouse
 fasm system\cpu\cpu.asm %BIN%\cpu
-rem fasm system\cpuid\trunk\cpuid.asm %BIN%\cpuid
+fasm testing\cpuid\cpuid.asm %BIN%\cpuid
 fasm system\skincfg\skincfg.asm %BIN%\skincfg
 fasm system\docpack\docpack.asm %BIN%\docpack
 fasm system\end\end.asm %BIN%\end
