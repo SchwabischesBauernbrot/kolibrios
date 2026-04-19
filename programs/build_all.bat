@@ -72,7 +72,7 @@ fasm system\menu\menu.asm %BIN%\@menu
 fasm testing\mgb\mgb.asm %BIN%\mgb
 fasm system\mousemul\mousemul.asm %BIN%\mousemul
 fasm system\taskbar\TASKBAR.ASM %BIN%\@TASKBAR
-rem fasm system\pcidev\trunk\pcidev.asm %BIN%\pcidev
+fasm testing\pcidev\trunk\pcidev.asm %BIN%\pcidev
 rem fasm system\RB\trunk\@RB.ASM %BIN%\@RB
 fasm system\rdsave\rdsave.asm %BIN%\rdsave
 fasm system\run\run.asm %BIN%\run

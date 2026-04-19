@@ -436,7 +436,7 @@ tup.append_table(img_files, {
  {"MOUSEMUL", VAR_PROGS .. "/system/mousemul/mousemul"},
  {"MADMOUSE", VAR_PROGS .. "/other/madmouse/madmouse"},
  {"MYKEY", VAR_PROGS .. "/system/MyKey/MyKey"},
- {"PCIDEV", VAR_PROGS .. "/testing/pcidev/trunk/PCIDEV"},
+ {"PCIDEV", VAR_PROGS .. "/testing/pcidev/PCIDEV"},
  {"RDSAVE", VAR_PROGS .. "/system/rdsave/rdsave"},
  {"RTFREAD", VAR_PROGS .. "/other/rtfread/rtfread"},
  {"SEARCHAP", VAR_PROGS .. "/system/searchap/searchap"},
