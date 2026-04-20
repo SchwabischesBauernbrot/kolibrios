@@ -1,6 +1,6 @@
-KTCC_TRUNK = tup.getcwd() .. "/develop/ktcc/trunk/"
+KTCC_TRUNK = tup.getcwd() .. "/develop/ktcc/"
 
-TCC = "kos32-tcc -B" .. tup.getvariantdir() .. "/develop/ktcc/trunk/bin"
+TCC = "kos32-tcc -B" .. tup.getvariantdir() .. "/develop/ktcc/bin"
 
 CFLAGS = "-I" .. KTCC_TRUNK .. "libc.obj/include -L" .. KTCC_TRUNK .. "bin/lib"
 LFLAGS = ""
