@@ -299,7 +299,7 @@ echo *
 echo Compressing develop
 echo *
 
-kpack %BIN%\cmd
+rem kpack %BIN%\cmd
 kpack %BIN%\develop\fasm
 kpack %BIN%\develop\h2d2b
 kpack %BIN%\demos\heed
