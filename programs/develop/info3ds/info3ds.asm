@@ -1,6 +1,9 @@
 ; SPDX-License-Identifier: GPL-2.0-only
+
 ; Info3ds - is a program for viewing the structure of *.3ds files
 ; Copyright (C) 2011-2025 KolibriOS team
+
+; Text encoded with Code Page 866 - Cyrillic
 
 use32
 	org 0
@@ -15,7 +18,7 @@ include '../../KOSfuncs.inc'
 include '../../develop/libraries/libs-dev/libimg/libimg.inc'
 include '../../load_img.inc'
 include '../../load_lib.mac'
-include '../../develop/libraries/box_lib/trunk/box_lib.mac'
+include '../../develop/libraries/box_lib/box_lib.mac'
 include '../../develop/libraries/TinyGL/asm_fork/kosgl.inc'
 include '../../develop/libraries/TinyGL/asm_fork/opengl_const.inc'
 include 'lang.inc' ; Language support for locales: ru_RU (CP866), en_US.
@@ -154,7 +157,7 @@ start:
 
 	stdcall [buf2d_create], buf_0 ;создание буфера
 
-	include_image_file '../../fs/kfar/trunk/font8x9.bmp', image_data_toolbar
+	include_image_file '../../fs/kfar/font8x9.bmp', image_data_toolbar
 	stdcall [buf2d_create_f_img], buf_1,[image_data_toolbar] ;создаем буфер
 	stdcall mem.Free,[image_data_toolbar] ;освобождаем память
 	stdcall [buf2d_conv_24_to_8], buf_1,1 ;делаем буфер прозрачности 8 бит
