@@ -113,9 +113,7 @@ void SearchThread()
 			} else {
 				SelectList_DrawLine(select_list.cur_y);
 
-				clicked_item = mouse.y - select_list.y;
-				clicked_item = clicked_item / select_list.item_h;
-				clicked_item = clicked_item + select_list.first;
+				clicked_item = (mouse.y - select_list.y) / select_list.item_h + select_list.first;
 				
 				if (select_list.MouseOver(mouse.x, mouse.y)) 
 				{
