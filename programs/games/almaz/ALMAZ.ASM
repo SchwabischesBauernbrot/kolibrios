@@ -2066,11 +2066,11 @@ Enemy:	dw  1,448,128,0,0,500	;враги класс,Х,У,положение в 
 ;%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if lang eq ru_RU
-	title	cp866 "ПОДЗЕМЕЛЬЕ для KolibriOS <RU095@YANDEX.RU> z/x - стрелять", 0
+	title	cp866 "ПОДЗЕМЕЛЬЕ для KolibriOS RU095@YANDEX.RU z/x - стрелять", 0
 else if lang eq es_ES
-	title	cp850 "MAZMORRA para KolibriOS <RU095@YANDEX.RU> z/x - disparar", 0
+	title	cp850 "MAZMORRA para KolibriOS RU095@YANDEX.RU z/x - disparar", 0
 else
-	title    db "DUNGEON for KolibriOS <RU095@YANDEX.RU> z/x - shoot", 0
+	title    db "DUNGEON for KolibriOS RU095@YANDEX.RU z/x - shoot", 0
 end if
 
 bullet_bmp:
