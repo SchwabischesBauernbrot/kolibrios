@@ -1488,7 +1488,7 @@ gif_menu2       file 'menu2.gif'
 gif_menu3       file 'menu3.gif'
   .size = $ - gif_menu3
 gif_menu4       file 'menu4.gif'
-  .size = $ - gif_menu3
+  .size = $ - gif_menu4
 gif_logo        file 'logo.gif'
   .size = $ - gif_logo
 gif_pause       file 'pause.gif'
@@ -1550,7 +1550,7 @@ img_bigfont     rb 28*520*3+8
 img_numbers     rb 16*200*3+8
 
 img_char        rb 28*20*3+8
-img_alienpiece  rb ALIEN_X*ALIEN_Y*3+8
+;img_alienpiece  rb ALIEN_X*ALIEN_Y*3+8
 
 highscorebuffer rb 1024
 
