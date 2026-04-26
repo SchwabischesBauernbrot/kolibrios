@@ -7,8 +7,7 @@
 ;  Ver 0.14 By Pavlushin Evgeni (RUSSIA)
 ;  www.waptap@mail.ru
 ;
-;  Note: lang must be defined via lang.inc by the calling program
-;        This library does not define lang locally to support multi-language builds
+;  Note: lang is passed by the build system with -dlang=...
 
 ;Please compile aplications on FASM ver1.54 or higer!!!
 
@@ -51,7 +50,7 @@ open:
     mov  ebx,fileinfo
     int  0x40
     mov  eax,[file_load_area+2]
-    shr  eax,9 ; ������� �� 512 � �ਡ���� 1 - ����稬 �᫮ ������
+    shr  eax,9 ; поделим на 512 и прибавим 1 - получим число блоков
     inc  eax
     mov  dword [fileinfo+8],eax
     mov  eax,58
