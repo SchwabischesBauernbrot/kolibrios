@@ -56,7 +56,10 @@ DLLAPI int rand(void);
 DLLAPI void __assert_fail(const char* expr, const char* file, int line, const char* func);
 DLLAPI void qsort(void* base0, size_t n, size_t size, int (*compar)(const void*, const void*));
 
+DLLAPI long double strntold(const char* s, char** sret, size_t n);
 DLLAPI double strtod(const char* s, char** sret);
+DLLAPI long double strtold(const char* s, char** sret);
+DLLAPI float strtof(const char* s, char** sret);
 DLLAPI double atof(const char* ascii);
 
 DLLAPI int atoi(const char* s);

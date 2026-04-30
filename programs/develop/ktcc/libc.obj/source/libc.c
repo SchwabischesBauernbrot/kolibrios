@@ -98,7 +98,10 @@
 #include "stdlib/qsort.c"
 #include "stdlib/rand.c"
 #include "stdlib/realloc.c"
+#include "stdlib/strntold.c"
 #include "stdlib/strtod.c"
+#include "stdlib/strtof.c"
+#include "stdlib/strtold.c"
 #include "stdlib/strtol.c"
 
 #include "math/acosh.c"
@@ -182,6 +185,8 @@ ksys_dll_t EXPORTS[] = {
     { "rand", &rand },
     { "qsort", &qsort },
     { "strtod", &strtod },
+    { "strtof", &strtof },
+    { "strtold", &strtold },
     { "__assert_fail", &__assert_fail },
     { "memchr", &memchr },
     { "memcmp", &memcmp },

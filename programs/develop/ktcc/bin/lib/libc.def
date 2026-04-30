@@ -63,7 +63,9 @@ strtol
 srand
 rand
 qsort
+strtof
 strtod
+strtold
 __assert_fail
 ;____STRING____
 memchr

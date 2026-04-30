@@ -74,7 +74,7 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
     const char* q = buffer;
     const char* qq;
     uintmax_t val = 0;
-    double val_d = 0.0;
+    long double val_ld = 0.0;
     int rank = rank_int; /* Default rank */
     unsigned int width = UINT_MAX;
     int base;
@@ -222,8 +222,10 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                 case 'n': /* # of characters consumed */
                     val = (q - buffer);
                     goto set_integer;
-
+                
                 case 'f': /* Float or Double*/
+                case 'e':
+                case 'g':
                     sign = 1;
                     goto scan_float;
 
@@ -277,15 +279,15 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                             break;
                         }
                     }
-                    break;
-
+                break;
+                    
                 scan_float:
                     q = skipspace(q);
                     if (!*q) {
                         bail = bail_eof;
                         break;
                     }
-                    val_d = strtod(q, (char**)&qq);
+                    val_ld = strntold(q, (char**)&qq, width);
                     if (qq == q) {
                         bail = bail_err;
                         break;
@@ -295,16 +297,22 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                         converted++;
                 set_float:
                     if (!(flags & FL_SPLAT)) {
-                       if(rank > rank_int) {
-                        *va_arg(ap,
-                                double*)
-                                = val_d;
-                       } else {
-                        *va_arg(ap,
-                                float*)
-                                = (float)val_d;
-                       }
-                    }
+                       switch (rank) {
+                        case rank_long:
+                            *va_arg(ap, double*)
+                                = val_ld;
+                            break;
+                        case rank_longlong:
+                            *va_arg(ap, long double*)
+                                = val_ld;
+                            break;
+                        case rank_int:    
+                        default:
+                            *va_arg(ap, float*)
+                                = val_ld;
+                            break;
+                       } 
+                    }   
                     break;
 
                 case 'c': /* Character */

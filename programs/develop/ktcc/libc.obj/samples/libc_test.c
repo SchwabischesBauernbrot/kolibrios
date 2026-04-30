@@ -69,11 +69,53 @@ int main()
     assert(!strcmp(end, ".00 Rub"));
 
     end = NULL;
-    assert(strtod(start, &end) == 100.0);
+    double expected_d = 100.0;
+    double result_d = strtod(start, &end);
+    assert(result_d == expected_d);
+    assert(!strcmp(end, " Rub"));
+
+    end = NULL;
+    float expected_f = 100.0f;
+    float result_f = strtof(start, &end);
+    assert(result_f == expected_f);
+    assert(!strcmp(end, " Rub"));
+
+    end = NULL;
+    long double expected_ld = 100.0;
+    long double result_ld = strtold(start, &end);
+    assert(result_ld == expected_ld);
     assert(!strcmp(end, " Rub"));
 
     char* st3 = "21.3e3Hello World!";
     assert(atof(st3) == 21300.0);
+
+    char* st4 = "12345";
+    float fpart;
+    int ipart;
+    sscanf(st4, "%3f%d", &fpart, &ipart);
+    assert(fpart == 123.0);
+    assert(ipart == 45);
+
+    char* st5 = "123.45";
+    float fval;
+    sscanf(st5, "%f", &fval);
+    assert(fval == 123.45f);
+
+    double dval;
+    sscanf(st5, "%lf", &dval);
+    assert(dval == 123.45);
+
+    long double ldval;
+    sscanf(st5, "%Lf", &ldval);
+    assert(ldval == 123.45);
+
+    float gval;
+    sscanf(st5, "%g", &gval);
+    assert(gval == 123.45f);
+
+    float eval;
+    sscanf(st5, "%e", &eval);
+    assert(eval == 123.45f);
 
     int nums[10] = { 5, 3, 9, 1, 8, 4, 2, 0, 7, 6 };
     qsort(nums, 10, sizeof(int), (int (*)(const void*, const void*))comp);
