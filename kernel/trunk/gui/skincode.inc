@@ -205,6 +205,13 @@ align 4
 ;--------------------------------------
 align 4
 .not_minimize:
+        dec     eax
+        jnz     .not_maximize
+        mov     edx, skin_btn_maximize
+        jmp     .next_button
+;--------------------------------------
+align 4
+.not_maximize:
         add     ebx, 12
         jmp     .lp2
 ;--------------------------------------
@@ -223,7 +230,126 @@ align 4
 ;--------------------------------------
 align 4
 .end_buttons:
+        cmp     [skin_btn_maximize.width], 0
+        jg      .exit
+        cmp     [skin_btn_close.width], 0
+        jle     .exit
+        cmp     [skin_btn_minimize.width], 0
+        jle     .exit
+
+        mov     eax, [skin_btn_minimize.top]
+        mov     [skin_btn_maximize.top], eax
+        mov     eax, [skin_btn_minimize.width]
+        mov     [skin_btn_maximize.width], eax
+        mov     eax, [skin_btn_minimize.height]
+        mov     [skin_btn_maximize.height], eax
+
+        mov     eax, [skin_btn_close.left]
+        mov     edx, [skin_btn_minimize.left]
+        test    eax, eax
+        jns     .derive_left_maximize
+        test    edx, edx
+        jns     .exit
+        sub     eax, edx
+        jle     .exit
+        sub     edx, eax
+        mov     [skin_btn_maximize.left], edx
+        neg     edx
+        add     edx, 8
+        cmp     dx, [_skinmargins.right]
+        jle     .exit
+        mov     [_skinmargins.right], dx
+        jmp     .exit
+;--------------------------------------
+align 4
+.derive_left_maximize:
+        test    edx, edx
+        js      .exit
+        cmp     edx, eax
+        jle     .derive_left_reverse_maximize
+        sub     edx, eax
+        shr     edx, 1
+        add     eax, edx
+        jmp     .set_left_maximize
+;--------------------------------------
+align 4
+.derive_left_reverse_maximize:
+        sub     eax, edx
+        jle     .exit
+        sub     edx, eax
+        mov     eax, edx
+;--------------------------------------
+align 4
+.set_left_maximize:
+        test    eax, eax
+        js      .exit
+        mov     [skin_btn_maximize.left], eax
+        add     eax, [skin_btn_maximize.width]
+        add     eax, 8
+        cmp     ax, [_skinmargins.left]
+        jle     .exit
+        mov     [_skinmargins.left], ax
 .exit:
+        ret
+;------------------------------------------------------------------------------
+align 4
+draw_skin_maximize_glyph:
+;> edx = SYS_BUTTON pointer
+;> esi = WDATA pointer
+        pushad
+        movzx   eax, word [edx+4]
+        add     eax, [esi+WDATA.box.left]
+        movzx   ebx, word [edx+8]
+        add     ebx, [esi+WDATA.box.top]
+
+        mov     ecx, [skin_btn_maximize.width]
+        sub     ecx, 10
+        jns     .width_ok
+        xor     ecx, ecx
+.width_ok:
+        sar     ecx, 1
+        add     eax, ecx
+
+        mov     ecx, [skin_btn_maximize.height]
+        sub     ecx, 9
+        jns     .height_ok
+        xor     ecx, ecx
+.height_ok:
+        sar     ecx, 1
+        add     ebx, ecx
+
+        mov     ecx, [common_colours+16] ; grab_text
+        test    [esi+WDATA.fl_wstate], WSTATE_MAXIMIZED
+        jnz     .restore
+        call    .box
+        popad
+        ret
+;--------------------------------------
+align 4
+.restore:
+        push    eax ebx
+        add     eax, 2
+        call    .box
+        pop     ebx eax
+        add     ebx, 2
+        call    .box
+        popad
+        ret
+;--------------------------------------
+align 4
+.box:
+        push    eax ebx ecx esi
+        mov     esi, ecx
+        mov     ecx, eax
+        add     ecx, 8
+        shl     eax, 16
+        mov     ax, cx
+        mov     ecx, ebx
+        add     ecx, 7
+        shl     ebx, 16
+        mov     bx, cx
+        call    draw_rectangle.forced
+        pop     esi ecx ebx eax
         ret
 ;------------------------------------------------------------------------------
 align 4
@@ -445,6 +571,44 @@ _noinside2:
         dec     ebx
         mov     word [eax+10], bx   ; y size
         bts     word [eax+12], 14
+;* maximize button
+        cmp     [skin_btn_maximize.width], 0
+        jle     no_skin_add_button
+        cmp     [skin_btn_maximize.height], 0
+        jle     no_skin_add_button
+        mov     edi, [BTN_ADDR]
+        movzx   eax, word [edi]
+        cmp     eax, 1000
+        jge     no_skin_add_button
+        inc     eax
+        mov     [edi], ax
+        shl     eax, 4
+        add     eax, edi
+
+        mov     bx, word [current_slot_idx]
+        mov     [eax], bx
+        mov     word [eax+2], -2    ; button id
+        xor     ebx, ebx
+        cmp     [skin_btn_maximize.left], 0
+        jge     @f
+        mov     ebx, [esp]
+        mov     ebx, [ebx+WDATA.box.width]
+        inc     ebx
+@@:
+        add     ebx, [skin_btn_maximize.left]
+        mov     word [eax+4], bx    ; x start
+        mov     ebx, [skin_btn_maximize.width]
+        dec     ebx
+        mov     word [eax+6], bx    ; x size
+        mov     ebx, [skin_btn_maximize.top]
+        mov     word [eax+8], bx    ; y start
+        mov     ebx, [skin_btn_maximize.height]
+        dec     ebx
+        mov     word [eax+10], bx   ; y size
+        bts     word [eax+12], 14
+        mov     esi, [esp]
+        mov     edx, eax
+        call    draw_skin_maximize_glyph
 no_skin_add_button:
         pop     edi
         popa

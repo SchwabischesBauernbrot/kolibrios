@@ -37,7 +37,7 @@
 ;----------------------------------------------------------------------------
 ; ...
 ;  buttons:
-;   dd = button type (1 = close, 2 = minimize)
+;   dd = button type (1 = close, 2 = minimize, 3 = maximize)
 ;   dw = left button coord (could be negative)
 ;   dw = top button coord (could be negative)
 ;   dw = button width
@@ -189,6 +189,7 @@ macro SKIN_BUTTONS [a]
       btn = 0
       match =close,qq    \\{ btn = 1 \\}
       match =minimize,qq \\{ btn = 2 \\}
+      match =maximize,qq \\{ btn = 3 \\}
       match [q1:q2][q3:q4],ww
       \\{
         if btn <> 0

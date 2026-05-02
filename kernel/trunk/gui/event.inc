@@ -590,7 +590,16 @@ align 4
         mov     edx, [BTN_BUFF]
         shr     edx, 8
         cmp     edx, 0xFFFF    ;-ID for Minimize-Button of Form
+        je      .minimize_button
+        cmp     edx, 0xFFFE    ;-ID for Maximize-Button of Form
         jne     .result
+        mov     [window_maximize], 1
+        call    wakeup_osloop
+        dec     byte[BTN_COUNT]
+        jmp     .loop
+;--------------------------------------
+align 4
+.minimize_button:
         mov     [window_minimize], 1
         call    wakeup_osloop
         dec     byte[BTN_COUNT]

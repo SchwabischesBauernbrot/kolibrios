@@ -2307,6 +2307,7 @@ display_width_standard dd 0
 display_height_standard dd 0
 do_not_touch_winmap db 0
 window_minimize db 0
+window_maximize db 0
 sound_flag      db 0
 
 endg

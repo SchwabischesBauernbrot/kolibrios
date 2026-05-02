@@ -1233,6 +1233,18 @@ align 4
 
 
 window_check_events:
+        ; do we have window maximize/restore request?
+        cmp     [window_maximize], 0
+        je      .check_minimize
+
+        mov     [window_maximize], 0
+        mov     esi, [thread_count]
+        movzx   esi, word[WIN_POS + esi * 2]
+        call    sys_window_maximize_handler
+        ret
+;--------------------------------------
+align 4
+.check_minimize:
         ; do we have window minimize/restore request?
         cmp     [window_minimize], 0
         je      .exit
