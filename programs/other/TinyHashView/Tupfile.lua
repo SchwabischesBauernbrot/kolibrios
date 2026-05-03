@@ -7,4 +7,4 @@ tup.include(HELPERDIR .. "/use_tcc.lua")
 
 LIBS = "-lcryptal -lbox_lib -ldialog"
 
-link_tcc({"thashview.c"}, "thashview"); 
+link_tcc({"thashview.c"}, "thashview", {"cryptal"});

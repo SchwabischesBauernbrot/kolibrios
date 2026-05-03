@@ -11,6 +11,7 @@ CFLAGS += "-c -I. -I" .. LIBC_INCLUDE
 SOURCES = {
     "*.c",
     extra_inputs = {
+        LIBC_INCLUDE .. "/shell_api.h",
         LIBC_INCLUDE .. "/sys/ksys.h",
         LIBC_INCLUDE .. "/string.h",
         LIBC_INCLUDE .. "/stdlib.h",

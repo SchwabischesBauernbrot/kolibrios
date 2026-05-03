@@ -1,4 +1,8 @@
-if not (tup.getconfig("NO_TCC") ~= "") then 
+FASM_SRC = {
+    "crt/crt0.asm",
+}
+
+if tup.getconfig("NO_TCC") == "" then
 
 CFLAGS = " -r -nostdinc -nostdlib -DGNUC -D_BUILD_LIBC "
 INCLUDES = " -I../include"
@@ -32,10 +36,6 @@ GAS_SRC = {
     "string/memmove.s"
 }
 
-FASM_SRC = {
-    "crt/crt0.asm",
-}
-
 OBJS = { "libc.c" }
 
 tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
@@ -45,7 +45,7 @@ tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.
 
 end
 
-if not (tup.getconfig("NO_FASM") ~= "") then
+if tup.getconfig("NO_FASM") == "" then
 
 tup.rule(FASM_SRC, "fasm %f %o", "%B.o")
 

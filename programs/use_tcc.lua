@@ -8,29 +8,27 @@ LIBS = ""
 
 OBJS = {}
 
+-- Mandatory libs: every TCC-linked program transitively depends on these
+-- (kos32-tcc looks them up automatically from -B<bin>/lib/).
 LIST_OF_LIBS = {}
 
-if not (tup.getconfig("NO_FASM") ~= "") then
-  tup.append_table(LIST_OF_LIBS, {
-    "crt0.o",
-    "tiny.o",
-    { lib = "libsound.a", libPath = tup.getvariantdir() .. "/../contrib/sdk/sources/sound/" },
-  })
+-- Optional libs: requested by individual programs via the third argument
+-- of link_tcc, e.g. link_tcc(src, out, {"cryptal"}). Only entries that the
+-- current toolchain configuration can actually produce are exposed here.
+OPTIONAL_LIBS = {}
+
+if tup.getconfig("NO_FASM") == "" then
+  tup.append_table(LIST_OF_LIBS, { "crt0.o", "tiny.o" })
+  OPTIONAL_LIBS.sound = "libsound.a"
 end
 
-if not (tup.getconfig("NO_TCC") ~= "") then
-  tup.append_table(LIST_OF_LIBS, {
-    "libcryptal.a",
-    "libshell.a",
-  })
+if tup.getconfig("NO_TCC") == "" then
+  OPTIONAL_LIBS.cryptal = "libcryptal.a"
+  OPTIONAL_LIBS.shell   = "libshell.a"
 end
 
-if (not (tup.getconfig("NO_FASM") ~= "")) and
-    (not (tup.getconfig("NO_TCC") ~= ""))
-then
-  tup.append_table(LIST_OF_LIBS, {
-    "libtcc1.a",
-  })
+if tup.getconfig("NO_FASM") == "" and tup.getconfig("NO_TCC") == "" then
+  tup.append_table(LIST_OF_LIBS, { "libtcc1.a" })
 end
 
 function compile_tcc(input, output)
@@ -40,7 +38,7 @@ function compile_tcc(input, output)
   )
 end
 
-function link_tcc(input, output)
+function link_tcc(input, output, libs)
   if not output then input, output = OBJS, input end
 
   if type(input) ~= "table" then
@@ -51,22 +49,16 @@ function link_tcc(input, output)
     input.extra_inputs = {}
   end
 
-  for _, v in pairs(LIST_OF_LIBS) do
-    local lib
+  for _, lib in pairs(LIST_OF_LIBS) do
+    table.insert(input.extra_inputs, KTCC_TRUNK .. "<" .. lib .. ">")
+  end
 
-    if type(v) == "string" then
-      lib = v
-    elseif type(v) == "table" then
-      if v.libPath then
-        LIBS = " -L" .. v.libPath .. " " .. LIBS
+  if libs then
+    for _, name in pairs(libs) do
+      local libfile = OPTIONAL_LIBS[name]
+      if libfile then
+        table.insert(input.extra_inputs, KTCC_TRUNK .. "<" .. libfile .. ">")
       end
-      if v.lib then
-        lib = v.lib
-      end
-    end
-
-    if lib then
-      table.insert(input.extra_inputs, (v.libPath or KTCC_TRUNK) .. "<" .. lib .. ">")
     end
   end
 
