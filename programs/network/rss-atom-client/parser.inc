@@ -42,7 +42,7 @@ load_and_parse:
         jnz     .schema_error
         cmp     ebx, [schema_bytes]
         jnz     .schema_error
-        cmp     ecx, [schema_ptr]
+        mov     ecx, [schema_ptr]
         mov     byte [ecx + ebx], 0
 
         ; build custom rss schema
