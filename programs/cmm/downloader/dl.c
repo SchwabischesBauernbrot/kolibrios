@@ -27,7 +27,7 @@ char filepath[4096];
 char save_dir[4096];
 
 char settings_file[256];
-char proxy_address[768];
+char proxy_address[256];
 
 #include "settings.h"
 
@@ -177,14 +177,23 @@ void DrawWindow()
  
 void StartDownloading()
 {
-	char get_url[URL_SIZE+33];
+	char get_url[URL_SIZE + sizeof(proxy_address) + 1];
 	if (http.transfer > 0) return;
 	ResetDownloadSpeed();
 	pb.back_color = 0xFFFfff;
 	if (!strncmp(#uEdit,"https://",8)) {
+		if (!proxy_address[0]) {
+			pb.progress_color = PB_COL_ERROR;
+			notify("'HTTPS URLs require a proxy.\nSet proxy_address in app.ini' -E");
+			StopDownloading();
+			EditBox_UpdateText(#ed, ed_focus + ed_always_focus);
+			DrawWindow();
+			return;
+		}
 		miniprintf(#get_url, "%s%s", #proxy_address, #uEdit);
+	} else {
+		strcpy(#get_url, #uEdit);
 	}
-	strcpy(#get_url, #uEdit);
 
 	if (http.get(#get_url)) {
 		pb.value = 0;
