@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>Incomplete Feed</title>
+  <item>
+    <title>Item with only a title</title>
+    </item>
+  
+  <item>
+    <link>http://example.com/orphan-link</link>
+    <description>Item with no title or date.</description>
+  </item>
+</channel>
+</rss>
+

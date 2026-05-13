@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>The Noisy Feed</title>
+  <link>http://kolibrios.org/noisy</link>
+  <description>Testing alien tags</description>
+  <language>en-us</language>
+  
+  <copyright>Copyright 2026</copyright>
+  <managingEditor>editor@example.com</managingEditor>
+  <image>
+    <url>http://kolibrios.org/logo.png</url>
+    <title>Logo</title>
+    <link>http://kolibrios.org</link>
+  </image>
+  
+  <item>
+    <title>The Alien Item</title>
+    <author>johndoe@example.com</author>
+    <category domain="tech">Operating Systems</category>
+    
+    <link>http://example.com/alien</link>
+    <description>This item is surrounded by unknown tags.</description>
+    
+    <guid isPermaLink="true">http://example.com/alien/12345</guid>
+    <comments>http://example.com/alien/comments</comments>
+    <source url="http://example.com/rss">Example Source</source>
+    
+    <pubDate>Thu, 15 May 2026 10:00:00 GMT</pubDate>
+  </item>
+</channel>
+</rss>
+
+

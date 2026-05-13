@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>Corrupted Feed</title>
+  <description>This tag never closes properly
+  
+  <item>
+    <title>Good Title</wrongtag>
+    <link>http://example.com</link>
+  </item>
+</chanel> </rss>
+
+

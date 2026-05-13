@@ -1,0 +1,15 @@
+KolibriOS Test Feed
+http://kolibrios.org
+Testing the RSS Feed Parser
+en-us
+
+First Test Item
+http://example.com/1
+This is the first test description.
+Mon, 12 May 2026 12:00:00 GMT
+
+Second Test Item
+http://example.com/2
+This is the second test description.
+Tue, 13 May 2026 14:30:00 GMT
+

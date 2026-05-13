@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <language>en-us</language>
+  <description>Testing order independence</description>
+  <title>Scrambled Feed</title>
+  <link>http://kolibrios.org/scrambled</link>
+  
+  <item>
+    <pubDate>Wed, 14 May 2026 09:00:00 GMT</pubDate>
+    <description>This item has its tags in completely random order.</description>
+    <link>http://example.com/chaos</link>
+    <title>The Out of Order Item</title>
+  </item>
+</channel>
+</rss>
+
+

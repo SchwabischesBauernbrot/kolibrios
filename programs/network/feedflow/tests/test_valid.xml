@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>KolibriOS Test Feed</title>
+  <link>http://kolibrios.org</link>
+  <description>Testing the RSS Feed Parser</description>
+  <language>en-us</language>
+  
+  <item>
+    <title>First Test Item</title>
+    <link>http://example.com/1</link>
+    <description>This is the first test description.</description>
+    <pubDate>Mon, 12 May 2026 12:00:00 GMT</pubDate>
+  </item>
+  
+  <item>
+    <title>Second Test Item</title>
+    <link>http://example.com/2</link>
+    <description>This is the second test description.</description>
+    <pubDate>Tue, 13 May 2026 14:30:00 GMT</pubDate>
+  </item>
+</channel>
+</rss>
+
