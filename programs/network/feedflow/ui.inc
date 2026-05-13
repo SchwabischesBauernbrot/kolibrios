@@ -33,9 +33,9 @@ draw_window:
 
 .get_window_size:
         mcall   SF_THREAD_INFO, p_info, -1
-        mov     esi,p_info.client_box.left
-        mov     edi,WIN
-        mov     ecx,4
+        mov     esi, p_info.client_box.left
+        mov     edi, WIN
+        mov     ecx, 4
         cld
         rep     movsd
 
