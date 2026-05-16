@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-DLLAPI char* dirname(char *);
-DLLAPI char* basename(char *);
+char* DLLAPI(dirname, char *);
+char* DLLAPI(basename, char *);
 
 #endif

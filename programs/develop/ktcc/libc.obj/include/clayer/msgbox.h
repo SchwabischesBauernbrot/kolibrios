@@ -17,9 +17,9 @@ typedef struct {
 
 typedef void (*msgbox_callback)(void);
 
-DLLAPI void __stdcall mb_create(msgbox *, void *thread); // clears callbacks, ! if fix lib, we can return eax as of Fn51
-DLLAPI void __stdcall mb_setfunctions(msgbox_callback*); // must be called immediately after create, zero-ended array
-DLLAPI void __stdcall mb_reinit(msgbox *);  // recalc sizes when structure changes, called auto when MsgBoxCreate
+void __stdcall DLLAPI(mb_create,msgbox *, void *thread); // clears callbacks, ! if fix lib, we can return eax as of Fn51
+void __stdcall DLLAPI(mb_setfunctions,msgbox_callback*); // must be called immediately after create, zero-ended array
+void __stdcall DLLAPI(mb_reinit,msgbox *);  // recalc sizes when structure changes, called auto when MsgBoxCreate
 
 static inline msgbox* kolibri_new_msgbox(char* title, char* text, int def_but, ...)
 /// text can be multilined by code 13 = "\r"

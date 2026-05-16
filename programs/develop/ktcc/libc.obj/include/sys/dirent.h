@@ -23,11 +23,16 @@ typedef struct {
     ino_t num_objs;
 } DIR;
 
-DLLAPI int closedir(DIR* dir);
-DLLAPI DIR* opendir(const char* path);
-DLLAPI struct dirent* readdir(DIR*);
-DLLAPI void rewinddir(DIR* dir);
-DLLAPI void seekdir(DIR* dir, unsigned pos);
-DLLAPI unsigned telldir(DIR* dir);
+int DLLAPI(closedir, DIR* dir);
+DIR* DLLAPI(opendir, const char* path);
+struct dirent* DLLAPI(readdir, DIR*);
+void DLLAPI(rewinddir, DIR* dir);
+void DLLAPI(seekdir, DIR* dir, unsigned pos);
+unsigned DLLAPI(telldir, DIR* dir);
+
+#ifdef _BUILD_DLL
+
+
+#endif
 
 #endif // _DIRENT_H_

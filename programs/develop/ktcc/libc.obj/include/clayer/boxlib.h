@@ -68,10 +68,10 @@ typedef struct {
     uint32_t ar_offset;
 } __attribute__((__packed__)) scrollbar;
 
-DLLAPI void __stdcall scrollbar_h_draw(scrollbar*);
-DLLAPI void __stdcall scrollbar_h_mouse(scrollbar*);
-DLLAPI void __stdcall scrollbar_v_draw(scrollbar*);
-DLLAPI void __stdcall scrollbar_v_mouse(scrollbar*);
+void __stdcall DLLAPI(scrollbar_h_draw,scrollbar*);
+void __stdcall DLLAPI(scrollbar_h_mouse,scrollbar*);
+void __stdcall DLLAPI(scrollbar_v_draw,scrollbar*);
+void __stdcall DLLAPI(scrollbar_v_mouse,scrollbar*);
 
 // CHECKBOX
 typedef struct {
@@ -88,9 +88,9 @@ typedef struct {
     unsigned int size_of_str;
 } check_box;
 
-DLLAPI void __stdcall check_box_draw2(check_box*);
-DLLAPI void __stdcall check_box_mouse2(check_box*);
-DLLAPI void __stdcall init_checkbox2(check_box*);
+void __stdcall DLLAPI(check_box_draw2,check_box*);
+void __stdcall DLLAPI(check_box_mouse2,check_box*);
+void __stdcall DLLAPI(init_checkbox2,check_box*);
 
 // DBUTTON
 typedef struct {
@@ -110,8 +110,8 @@ typedef struct {
     uint32_t click;          // clicked - 1, zero it after tested
 } pict_button;
 
-DLLAPI void __stdcall dynamic_button_draw(pict_button*);
-DLLAPI void __stdcall dynamic_button_mouse(pict_button*);
+void __stdcall DLLAPI(dynamic_button_draw,pict_button*);
+void __stdcall DLLAPI(dynamic_button_mouse,pict_button*);
 
 // EDITBOX
 
@@ -143,12 +143,12 @@ typedef struct edit_box_t {
 } edit_box;
 #pragma pack(pop)
 
-DLLAPI void __stdcall edit_box_draw(edit_box*);
-DLLAPI void __stdcall edit_box_key(edit_box*, unsigned int key_val);
-DLLAPI void __stdcall edit_box_mouse(edit_box*);
-DLLAPI void __stdcall edit_box_set_text(edit_box*, char*);
+void __stdcall DLLAPI(edit_box_draw,edit_box*);
+void __stdcall DLLAPI(edit_box_key,edit_box*, unsigned int key_val);
+void __stdcall DLLAPI(edit_box_mouse,edit_box*);
+void __stdcall DLLAPI(edit_box_set_text,edit_box*, char*);
 
-DLLAPI void __stdcall edit_box_key_safe(edit_box* e, ksys_oskey_t ch);
+void __stdcall DLLAPI(edit_box_key_safe, edit_box* e, ksys_oskey_t ch);
 
 // FRAME
 typedef struct {
@@ -166,7 +166,7 @@ typedef struct {
     color_t font_bg_color;
 } frame;
 
-DLLAPI void __stdcall frame_draw(frame*);
+void __stdcall DLLAPI(frame_draw,frame*);
 
 // MENUBAR
 typedef struct
@@ -207,9 +207,9 @@ typedef struct
     uint32_t get_mouse_flag;
 } menubar;
 
-DLLAPI void __stdcall menu_bar_draw(menubar*);
-DLLAPI void __stdcall menu_bar_mouse(menubar*);
-DLLAPI void __stdcall menu_bar_activate(menubar*);
+void __stdcall DLLAPI(menu_bar_draw,menubar*);
+void __stdcall DLLAPI(menu_bar_mouse,menubar*);
+void __stdcall DLLAPI(menu_bar_activate,menubar*);
 
 // OPTIONBOX
 typedef struct option_box_t {
@@ -226,8 +226,8 @@ typedef struct option_box_t {
     uint32_t flags;
 } __attribute__((__packed__)) option_box;
 
-DLLAPI void __stdcall option_box_draw(option_box**);
-DLLAPI void __stdcall option_box_mouse(option_box**);
+void __stdcall DLLAPI(option_box_draw,option_box**);
+void __stdcall DLLAPI(option_box_mouse,option_box**);
 
 // PATHSHOW
 typedef struct {
@@ -244,8 +244,8 @@ typedef struct {
     uint32_t temp_text_length;
 } __attribute__((__packed__)) pathview;
 
-DLLAPI void __stdcall path_show_prepare(pathview*);
-DLLAPI void __stdcall path_show_draw(pathview*);
+void __stdcall DLLAPI(path_show_prepare,pathview*);
+void __stdcall DLLAPI(path_show_draw,pathview*);
 
 // PROGRESSBAR
 typedef struct {
@@ -262,7 +262,7 @@ typedef struct {
     unsigned int frame_color;
 } progressbar;
 
-DLLAPI void __stdcall progressbar_draw(progressbar*);
-DLLAPI void __stdcall progressbar_progress(progressbar*);
+void __stdcall DLLAPI(progressbar_draw,progressbar*);
+void __stdcall DLLAPI(progressbar_progress,progressbar*);
 
 #endif /* KOLIBRI_BOXLIB_H */

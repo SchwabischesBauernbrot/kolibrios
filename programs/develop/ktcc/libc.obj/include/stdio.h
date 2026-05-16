@@ -35,21 +35,21 @@
 #include <stdarg.h>
 #include <stddef.h>
 
-DLLAPI int puts(const char* str);
-DLLAPI int printf(const char* format, ...);
-DLLAPI int sprintf(char* buffer, const char* format, ...);
-DLLAPI int snprintf(char* buffer, size_t count, const char* format, ...);
-DLLAPI int vsnprintf(char* buffer, size_t count, const char* format, va_list va);
-DLLAPI int vsprintf(char* buffer, const char* format, va_list va);
-DLLAPI int vprintf(const char* format, va_list va);
+int DLLAPI(puts, const char* str);
+int DLLAPI(printf, const char* format, ...);
+int DLLAPI(sprintf, char* buffer, const char* format, ...);
+int DLLAPI(snprintf, char* buffer, size_t count, const char* format, ...);
+int DLLAPI(vsnprintf, char* buffer, size_t count, const char* format, va_list va);
+int DLLAPI(vsprintf, char* buffer, const char* format, va_list va);
+int DLLAPI(vprintf, const char* format, va_list va);
 
-DLLAPI void debug_printf(const char* format, ...);
+void DLLAPI(debug_printf, const char* format, ...);
 
 typedef size_t fpos_t;
 
-#define _FILEMODE_R 1 << 0    // Read
-#define _FILEMODE_W 1 << 1    // Write
-#define _FILEMODE_A 1 << 2    // Append
+#define _FILEMODE_R    1 << 0 // Read
+#define _FILEMODE_W    1 << 1 // Write
+#define _FILEMODE_A    1 << 2 // Append
 #define _FILEMODE_PLUS 1 << 3 // Plus
 
 typedef struct FILE_s {
@@ -82,58 +82,58 @@ typedef struct FILE_s {
 #define TMP_MAX FOPEN_MAX
 
 #define stderr (FILE*)3
-#define stdin (FILE*)1
+#define stdin  (FILE*)1
 #define stdout (FILE*)2
 
-DLLAPI int fgetc(FILE*);
-DLLAPI char* fgets(char* restrict, int, FILE* restrict);
-DLLAPI int fprintf(FILE* restrict, const char* restrict, ...);
-DLLAPI int fputc(int, FILE*);
-DLLAPI int fputs(const char* restrict, FILE* restrict);
-DLLAPI size_t fread(void* restrict, size_t size, size_t count, FILE* restrict);
-DLLAPI int fscanf(FILE* restrict, const char* restrict, ...);
-DLLAPI size_t fwrite(const void* restrict, size_t size, size_t count, FILE* restrict);
-DLLAPI int getc(FILE*);
+int DLLAPI(fgetc, FILE*);
+char* DLLAPI(fgets, char* restrict, int, FILE* restrict);
+int DLLAPI(fprintf, FILE* restrict, const char* restrict, ...);
+int DLLAPI(fputc, int, FILE*);
+int DLLAPI(fputs, const char* restrict, FILE* restrict);
+size_t DLLAPI(fread, void* restrict, size_t size, size_t count, FILE* restrict);
+int DLLAPI(fscanf, FILE* restrict, const char* restrict, ...);
+size_t DLLAPI(fwrite, const void* restrict, size_t size, size_t count, FILE* restrict);
+int DLLAPI(getc, FILE*);
 #define getc() fgetc(stdin)
-DLLAPI int getchar(void);
-DLLAPI int printf(const char* restrict, ...);
+int DLLAPI(getchar, void);
+int DLLAPI(printf, const char* restrict, ...);
 #define putc(ch) fputc(ch, stdout)
-DLLAPI int puts(const char*);
-DLLAPI int scanf(const char* restrict, ...);
-DLLAPI char* gets(char* str);
-DLLAPI int ungetc(int, FILE*);
-DLLAPI int vfprintf(FILE* restrict, const char* restrict, va_list);
-DLLAPI int vfscanf(FILE* restrict, const char* restrict, va_list);
-DLLAPI int vprintf(const char* restrict, va_list);
-DLLAPI int vscanf(const char* restrict, va_list);
-DLLAPI int sscanf(const char*, const char* restrict, ...);
-DLLAPI int vsscanf(const char*, const char*, va_list);
+int DLLAPI(puts, const char*);
+int DLLAPI(scanf, const char* restrict, ...);
+char* DLLAPI(gets, char* str);
+int DLLAPI(ungetc, int, FILE*);
+int DLLAPI(vfprintf, FILE* restrict, const char* restrict, va_list);
+int DLLAPI(vfscanf, FILE* restrict, const char* restrict, va_list);
+int DLLAPI(vprintf, const char* restrict, va_list);
+int DLLAPI(vscanf, const char* restrict, va_list);
+int DLLAPI(sscanf, const char*, const char* restrict, ...);
+int DLLAPI(vsscanf, const char*, const char*, va_list);
 
-DLLAPI int remove(const char*);
-DLLAPI int rename(const char*, const char*);
-DLLAPI FILE* tmpfile(void);
-DLLAPI char* tmpnam(char*);
+int DLLAPI(remove, const char*);
+int DLLAPI(rename, const char*, const char*);
+FILE* DLLAPI(tmpfile, void);
+char* DLLAPI(tmpnam, char*);
 
-DLLAPI int fclose(FILE*);
-DLLAPI int fflush(FILE*);
-DLLAPI FILE* fopen(const char* restrict, const char* restrict);
-DLLAPI FILE* freopen(const char* restrict, const char* restrict, FILE* restrict);
-DLLAPI void setbuf(FILE* restrict, char* restrict);
-DLLAPI int setvbuf(FILE* restrict, char* restrict, int, size_t);
+int DLLAPI(fclose, FILE*);
+int DLLAPI(fflush, FILE*);
+FILE* DLLAPI(fopen, const char* restrict, const char* restrict);
+FILE* DLLAPI(freopen, const char* restrict, const char* restrict, FILE* restrict);
+void DLLAPI(setbuf, FILE* restrict, char* restrict);
+int DLLAPI(setvbuf, FILE* restrict, char* restrict, int, size_t);
 
-DLLAPI int fgetpos(FILE* restrict, fpos_t* restrict);
-DLLAPI int fseek(FILE*, long, int);
-DLLAPI int fsetpos(FILE*, const fpos_t*);
-DLLAPI long ftell(FILE*);
-DLLAPI void rewind(FILE*);
+int DLLAPI(fgetpos, FILE* restrict, fpos_t* restrict);
+int DLLAPI(fseek, FILE*, long, int);
+int DLLAPI(fsetpos, FILE*, const fpos_t*);
+long DLLAPI(ftell, FILE*);
+void DLLAPI(rewind, FILE*);
 
-DLLAPI void clearerr(FILE*);
-DLLAPI int feof(FILE*);
-DLLAPI int ferror(FILE*);
-DLLAPI void perror(const char*);
+void DLLAPI(clearerr, FILE*);
+// int DLLAPI(feof, FILE*);
+int DLLAPI(ferror, FILE*);
+void DLLAPI(perror, const char*);
 
-DLLAPI size_t fread(void* restrict, size_t, size_t, FILE* restrict);
+size_t DLLAPI(fread, void* restrict, size_t, size_t, FILE* restrict);
 
-DLLAPI int getchar(void);
+int DLLAPI(getchar, void);
 
 #endif // _STDIO_H_

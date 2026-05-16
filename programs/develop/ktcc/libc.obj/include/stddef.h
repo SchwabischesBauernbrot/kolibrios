@@ -20,10 +20,15 @@ typedef __SIZE_TYPE__ uintptr_t;
 */
 #define _FUNC(func) (func)
  
-#define DLLAPI //__attribute__((dllexport)) // Comming soon(tcc not support yet)
+#define DLLAPI(func, ...) func (__VA_ARGS__) //__attribute__((dllexport)) // Comming soon(tcc not support yet)
+
+#elif defined(_BUILD_DLL)
+#define _FUNC(func) (*func) 
+#define DLLAPI(func, ...) (*func)(__VA_ARGS__)
+
 #else
 #define _FUNC(func) (*func) // FIXME: this needed for legacy reason (see above)
-#define DLLAPI __attribute__((dllimport))
+#define DLLAPI(func, ...) __attribute__((dllimport)) func (__VA_ARGS__) 
 #endif
 
 #define offsetof(type, field) ((size_t) & ((type*)0)->field)

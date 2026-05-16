@@ -76,16 +76,16 @@ typedef struct {
 } optstruct;
 #pragma pack(pop)
 
-DLLAPI int socket(int domain, int type, int protocol);
-DLLAPI int close(int socket);
-DLLAPI int bind(int socket, const struct sockaddr* addres, int addres_len);
-DLLAPI int listen(int socket, int backlog);
-DLLAPI int connect(int socket, const struct sockaddr* address, int socket_len);
-DLLAPI int accept(int socket, const struct sockaddr* address, int address_len);
-DLLAPI int send(int socket, const void* message, size_t msg_len, int flag);
-DLLAPI int recv(int socket, void* buffer, size_t buff_len, int flag);
-DLLAPI int setsockopt(int socket, const optstruct* opt);
-DLLAPI int getsockopt(int socket, optstruct* opt);
-DLLAPI int socketpair(int* socket1, int* socket2);
+int DLLAPI(socket, int domain, int type, int protocol);
+int DLLAPI(close, int socket);
+int DLLAPI(bind, int socket, const struct sockaddr* addres, int addres_len);
+int DLLAPI(listen, int socket, int backlog);
+int DLLAPI(connect, int socket, const struct sockaddr* address, int socket_len);
+int DLLAPI(accept, int socket, const struct sockaddr* address, int address_len);
+int DLLAPI(send, int socket, const void* message, size_t msg_len, int flag);
+int DLLAPI(recv, int socket, void* buffer, size_t buff_len, int flag);
+int DLLAPI(setsockopt, int socket, const optstruct* opt);
+int DLLAPI(getsockopt, int socket, optstruct* opt);
+int DLLAPI(socketpair, int* socket1, int* socket2);
 
 #endif //_SOCKET_H_

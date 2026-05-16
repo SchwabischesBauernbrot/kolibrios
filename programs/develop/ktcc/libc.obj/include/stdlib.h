@@ -41,40 +41,40 @@ static inline lldiv_t lldiv(long long num, long long den)
     return (lldiv_t) { num / den, num % den };
 }
 
-DLLAPI void* malloc(size_t size);
-DLLAPI void* calloc(size_t num, size_t size);
-DLLAPI void* realloc(void* ptr, size_t newsize);
-DLLAPI void free(void* ptr);
+void* DLLAPI(malloc, size_t size);
+void* DLLAPI(calloc, size_t num, size_t size);
+void* DLLAPI(realloc, void* ptr, size_t newsize);
+void DLLAPI(free, void* ptr);
 
-DLLAPI long int strtol(const char* str, char** endptr, int base);
+long int DLLAPI(strtol, const char* str, char** endptr, int base);
 
 DLLAPI int atexit(void (*func)(void));
 
-DLLAPI void exit(int status);
+void DLLAPI(exit, int status);
 
-DLLAPI void _exit(int status);
+void DLLAPI(_exit,int status);
 #ifndef _Exit
 #define _Exit(status) _exit(status)
 #endif
 
-DLLAPI void abort(void);
+void DLLAPI(abort, void);
 
-DLLAPI void srand(unsigned s);
-DLLAPI int rand(void);
+void DLLAPI(srand, unsigned s);
+int DLLAPI(rand, void);
 
-DLLAPI void __assert_fail(const char* expr, const char* file, int line, const char* func);
-DLLAPI void qsort(void* base0, size_t n, size_t size, int (*compar)(const void*, const void*));
+void DLLAPI(__assert_fail, const char* expr, const char* file, int line, const char* func);
+void DLLAPI(qsort, void* base0, size_t n, size_t size, int (*compar)(const void*, const void*));
 
-DLLAPI double strtod(const char* s, char** sret);
-DLLAPI double atof(const char* ascii);
+double DLLAPI(strtod, const char* s, char** sret);
+double DLLAPI(atof, const char* ascii);
 
-DLLAPI int atoi(const char* s);
-DLLAPI long atol(const char*);
-DLLAPI long long atoll(const char*);
-DLLAPI void itoa(int n, char* s);
+int DLLAPI(atoi, const char* s);
+long DLLAPI(atol, const char*);
+long long DLLAPI(atoll, const char*);
+void DLLAPI(itoa, int n, char* s);
 
-DLLAPI int abs(int);
-DLLAPI long labs(long);
-DLLAPI long long llabs(long long);
+int DLLAPI(abs, int);
+long DLLAPI(labs, long);
+long long DLLAPI(llabs, long long);
 
 #endif
