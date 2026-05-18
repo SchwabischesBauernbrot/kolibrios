@@ -53,6 +53,7 @@ atoll
 atof
 calloc
 exit
+_exit
 free
 itoa
 labs

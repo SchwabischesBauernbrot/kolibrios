@@ -90,6 +90,7 @@
 #include "stdlib/atoll.c"
 #include "stdlib/calloc.c"
 #include "stdlib/exit.c"
+#include "stdlib/_exit.c"
 #include "stdlib/free.c"
 #include "stdlib/itoa.c"
 #include "stdlib/labs.c"
@@ -171,6 +172,7 @@ ksys_dll_t EXPORTS[] = {
     { "atof", &atof },
     { "calloc", &calloc },
     { "exit", &exit },
+    { "_exit", &_exit },
     { "free", &free },
     { "itoa", &itoa },
     { "labs", &labs },
