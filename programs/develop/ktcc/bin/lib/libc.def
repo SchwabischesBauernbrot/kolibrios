@@ -55,6 +55,7 @@ calloc
 atexit
 exit
 _exit
+abort
 free
 itoa
 labs

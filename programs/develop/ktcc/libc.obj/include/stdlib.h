@@ -57,6 +57,8 @@ DLLAPI void _exit(int status);
 #define _Exit(status) _exit(status)
 #endif
 
+DLLAPI void abort(void);
+
 DLLAPI void srand(unsigned s);
 DLLAPI int rand(void);
 
