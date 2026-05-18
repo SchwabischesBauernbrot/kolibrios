@@ -52,6 +52,7 @@ atol
 atoll
 atof
 calloc
+atexit
 exit
 _exit
 free

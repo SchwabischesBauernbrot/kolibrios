@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include "atexit.h"
 
 /*
 TODO
@@ -16,7 +17,7 @@ static void __free_all_mem()
 
 void exit(int status)
 {
-    //__run_atexit();
+    __run_atexit();
 
     if(status)
     {
