@@ -28,7 +28,8 @@ BIN = \
 	pipe.kex \
 	defgen.kex \
 	futex.kex \
-	atexit_test.kex
+	atexit_test.kex \
+	abort_test.kex
 
 all: $(BIN)
 
