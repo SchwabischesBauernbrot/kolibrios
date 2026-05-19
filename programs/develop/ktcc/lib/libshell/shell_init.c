@@ -21,30 +21,36 @@ int __shell_shm_init()
 
     itoa(PID, __shell_shm_name);
     strcat(__shell_shm_name, "-SHELL");
+    
     return _ksys_shm_open(__shell_shm_name, KSYS_SHM_OPEN_ALWAYS | KSYS_SHM_WRITE, SHELL_SHM_MAX, &__shell_shm);
 }
 
 void __shell_init()
 {
-    switch (__shell_is_init) {
+    switch (__shell_is_init)
+    {
     case __SHELL_NOT_LOADED:
-        if (__shell_shm_init()) {
+        if (__shell_shm_init())
+        {
             debug_printf("%s: shell problems detected!\n", app_name);
             goto __shell_init_err;
         }
 
-        if (!shell_ping()) {
+        if (!shell_ping())
+        {
             goto __shell_init_err;
         }
 
         __shell_is_init = __SHELL_INIT_OK; // The shell is being pinged, so it's working.
         break;
     case __SHELL_LOADING:
-        while (__shell_is_init == __SHELL_LOADING) {
+        while (__shell_is_init == __SHELL_LOADING)
+        {
             _ksys_thread_yield();
         }
     case __SHELL_INIT_OK:
-        if (!shell_ping()) {
+        if (!shell_ping())
+        {
             goto __shell_init_err;
         }
         break;
