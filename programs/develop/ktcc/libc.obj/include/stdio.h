@@ -34,6 +34,7 @@
 
 #include <stdarg.h>
 #include <stddef.h>
+#include <limits.h>
 
 DLLAPI int puts(const char* str);
 DLLAPI int printf(const char* format, ...);

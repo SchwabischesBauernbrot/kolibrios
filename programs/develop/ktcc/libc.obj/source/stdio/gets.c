@@ -2,24 +2,35 @@
 #include <string.h>
 #include "conio.h"
 #include <errno.h>
-#include <limits.h>
 
-char *gets_s(char* str, size_t n)
+char* gets_s(char* str, size_t n)
 {
-    if (!str || n == 0 || n > INT_MAX) {
+    if (str == NULL || n == 0 || n > (size_t)INT_MAX) {
+        if (str && n > 0) {
+            str[0] = '\0';
+        }
         errno = EINVAL;
         return NULL;
     }
 
     con_init();
-    if(con_gets(str, n)==NULL){
+
+    if (con_gets(str, n) == 0) {
+        str[0] = '\0';
         errno = EIO;
         return NULL;
     }
-    
-    int str_len = strlen(str);
-    if(str_len > 0 && str[str_len-1]=='\n'){
-        str[str_len-1]='\0';
+
+    size_t str_len = strlen(str);
+
+    if (str_len > 0 && str[str_len - 1] == '\n') {
+        str[str_len - 1] = '\0';
     }
+
     return str;
+}
+
+char* _gets(char* str)
+{
+    return gets(str);
 }
