@@ -991,7 +991,7 @@ typedef enum KSYS_KEYBOARD_LAYOUT {
     KSYS_KEYBOARD_LAYOUT_ALT = 3
 } ksys_keyboard_layout_t;
 
-KOSAPI int _ksys_set_keyboard_layout(ksys_keyboard_layout_t mode, char* table)
+KOSAPI int _ksys_set_keyboard_layout(ksys_keyboard_layout_t mode, const char* table)
 {
     int err;
     asm_inline(
