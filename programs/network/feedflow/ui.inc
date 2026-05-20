@@ -4,6 +4,15 @@
 
 RSS_ATTR_COUNT equ 4
 
+FONT_WIDTH = 8
+LINE_MARGIN = 5
+SCROLLBAR_SZ = 20
+FORCE = 50
+TEXT.X = 20
+TEXT.Y = 10
+
+WIN     BOX 200, 200, 500, 400
+
 ; Renders the main application window, scrollbar, and parsed RSS text.
 ; Uses a two-pass rendering mechanism controlled by [draw_enabled]:
 ;   Pass 0 (Math pass) - Computes scrollbar bounds and text wrapping limits.
@@ -131,7 +140,7 @@ draw_window:
         mov     ax, [line_height]
         shl     eax, 1
         add     bx, ax
-        mcall   SF_DRAW_TEXT, , 0xB0000000, [empty_rss]
+        mcall   SF_DRAW_TEXT, , 0xB0000000, msg_empty_err
 .end_draw:
         cmp     [parsed_ok], 0
         jz      .end
