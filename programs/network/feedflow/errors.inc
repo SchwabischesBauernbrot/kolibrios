@@ -1,0 +1,71 @@
+; ==========================================
+; Error Handler
+; ==========================================
+
+lib_err:
+        mov     [status_text], msg_lib_err
+        jmp     event_loop
+
+mem_err:
+        mov     [status_text], msg_mem_err
+        jmp     event_loop
+
+parse_err:
+        mov     [status_text], msg_parse_err
+        jmp     event_loop
+
+network_err:
+        cmp     ebx, 1
+        je      .net_err
+        cmp     ebx, 2
+        je      mem_err
+
+        mov     esi, http_err_table
+
+.search_loop:
+        mov     eax, [esi]
+        test    eax, eax
+        jz      .unknown_err
+        test    ebx, eax
+        jnz     .found_err
+        add     esi, 8
+        jmp     .search_loop
+
+.net_err:
+        mov     [status_text], msg_net_err
+        jmp     event_loop
+
+.found_err:
+        mov     eax, [esi+4]
+        mov     [status_text], eax
+        jmp     event_loop
+
+.unknown_err:
+        mov     [status_text], msg_unkn_http_err
+        jmp     event_loop
+
+;---------------------------------------------------------------------
+
+http_err_table:
+        dd FLAG_INVALID_HEADER,  msg_err_inv_hdr
+        dd FLAG_NO_RAM,          msg_err_no_ram
+        dd FLAG_SOCKET_ERROR,    msg_err_socket
+        dd FLAG_TIMEOUT_ERROR,   msg_err_timeout
+        dd FLAG_TRANSFER_FAILED, msg_err_transfer
+        dd FLAG_NEED_MORE_SPACE, msg_err_space
+        dd 0, 0
+
+;---------------------------------------------------------------------
+
+msg_mem_err        db 'Error: Memory Allocation Failed', 0
+msg_parse_err      db 'Error: XML Parsing Failed', 0
+msg_empty_err      db 'No Content Found In The RSS Feed', 0
+msg_lib_err        db 'Error: Library Import Failed', 0
+msg_net_err        db 'Error: Network unreachable or DNS failed.', 0
+msg_err_inv_hdr    db 'Error: The server returned an invalid HTTP header.', 0
+msg_err_no_ram     db 'Error: Insufficient system memory for download.', 0
+msg_err_socket     db 'Error: The network socket connection failed.', 0
+msg_err_timeout    db 'Error: The server took too long to respond.', 0
+msg_err_transfer   db 'Error: Data transfer was interrupted or failed.', 0
+msg_err_space      db 'Error: Download buffer needs more space.', 0
+msg_unkn_http_err  db 'Error: Unknown HTTP failure.', 0
