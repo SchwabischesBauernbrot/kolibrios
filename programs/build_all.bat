@@ -101,7 +101,7 @@ fasm develop\cObj\cObj.asm %BIN%\develop\cObj
 echo *
 echo Building systems libraries
 echo *
-fasm develop\libraries\box_lib\trunk\box_lib.asm %BIN%\lib\box_lib.obj
+fasm develop\libraries\box_lib\box_lib.asm %BIN%\lib\box_lib.obj
 fasm develop\libraries\console\console.asm %BIN%\lib\console.obj
 fasm develop\libraries\libs-dev\libgfx\libgfx.asm %BIN%\lib\libgfx.obj
 fasm develop\libraries\libs-dev\libimg\libimg.asm %BIN%\lib\libimg.obj
@@ -240,7 +240,7 @@ fasm system\skincfg\skincfg.asm %BIN%\nightbuild\skincfg
 fasm system\hdd_info\hdd_info.asm %BIN%\nightbuild\hdd_info
 fasm testing\mgb\mgb.asm %BIN%\nightbuild\mgb
 fasm system\rdsave\rdsave.asm %BIN%\nightbuild\rdsave
-fasm other\kpack\trunk\kpack.asm %BIN%\nightbuild\kpack
+fasm other\kpack\kpack.asm %BIN%\nightbuild\kpack
 fasm other\rtfread\rtfread.asm %BIN%\nightbuild\rtfread
 ;restore
 echo __CPU_type fix %res% > config.inc
@@ -299,7 +299,7 @@ echo *
 echo Compressing develop
 echo *
 
-kpack %BIN%\cmd
+rem kpack %BIN%\cmd
 kpack %BIN%\develop\fasm
 kpack %BIN%\develop\h2d2b
 kpack %BIN%\demos\heed
