@@ -19,18 +19,20 @@ include "asm-xml.inc"
 include "../../develop/libraries/box_lib/trunk/box_lib.mac"
 include "rss_parser.inc"
 include "ui.inc"
+include "network.inc"
+include "../../develop/libraries/http/http.inc"
+include "strings.inc"
+include "errors.inc"
 
-FONT_WIDTH = 8
-LINE_MARGIN = 5
-SCROLLBAR_SZ = 20
-FORCE = 50
-TEXT.X = 20
-TEXT.Y = 10
+virtual at 0
+        http_msg http_msg
+end virtual
 
 @IMPORT:
         library \
                 asmXml,  "xml.obj",     \
-                box_lib, "box_lib.obj"
+                box_lib, "box_lib.obj", \
+                lib_http, "http.obj"
 
         import asmXml, \
                initializeParser,       'ax_initializeParser',      \
@@ -40,9 +42,15 @@ TEXT.Y = 10
                releaseClassParser,     'ax_releaseClassParser',    \
                classFromElement,       'ax_classFromElement',      \
                classFromString,        'ax_classFromString'
+
         import box_lib, \
                scrollbar_v_draw,       'scrollbar_v_draw', \
                scrollbar_v_mouse,      'scrollbar_v_mouse'
+
+        import lib_http, \
+               HTTP_get,               'get', \
+               HTTP_receive,           'receive', \
+               HTTP_free,              'free'
 
 ;=====================================================================
 
@@ -52,44 +60,33 @@ START:
 
         stdcall dll.Load, @IMPORT
         test    eax, eax
-        jnz     .lib_error
+        jnz    lib_err
 
         cmp     byte [cmd_line_params], 0
-        jz      .load_rss_path
+        jz      .default_url
         mov     esi, cmd_line_params
-        jmp     .parse
-.load_rss_path:
-        mov     esi, rss_path
+        jmp     .custom_url
+
+.default_url:
+        mov     esi, rss_http_path
+.custom_url:
+        mov     edi, url
+        call    copy_sz
+
+        call    download
+        test    eax, eax
+        jz      network_err
+
 .parse:
         call    rss_parse
         cmp     eax, 0
         jz      .draw
         cmp     eax, 1
-        jz      .mem_error
-        cmp     eax, 2
-        jz      .rss_error
-        cmp     eax, 3
-        jz      .parse_error
+        jz      parse_err
 
 .draw:
         mov     [parsed_ok], 1
         jmp     ev_redraw
-
-.lib_error:
-        mov     [status_text], msg_init_lib_err
-        jmp     event_loop
-
-.mem_error:
-        mov     [status_text], msg_mem_err
-        jmp      event_loop
-
-.rss_error:
-        mov     [status_text], msg_rss_err
-        jmp      event_loop
-
-.parse_error:
-        mov     [status_text], msg_parse_err
-        jmp     event_loop
 
 ;---------------------------------------------------------------------
 
@@ -214,19 +211,12 @@ ev_mouse:
 ;=====================================================================
 
 win_cols           system_colors
-WIN                BOX 200, 200, 300, 400
 p_info             process_information
 
 window_title       db 'RSS Feed Parser',0
-msg_mem_err        db 'Error: Memory Allocation Failed', 0
-msg_rss_err        db 'Error: Could not load the RSS file', 0
-msg_parse_err      db 'Error: XML Parsing Failed', 0
-msg_empty_err      db 'No Content Found In The RSS Feed', 0
-msg_init_lib_err   db 'Error: asmXml Initialization Failed', 0
 msg_loading        db 'Loading...', 0
-rss_path           db './rss_feed.xml', 0
+rss_http_path      db 'http://feeds.arstechnica.com/arstechnica/index', 0
 status_text        dd      msg_loading
-empty_rss          dd      msg_empty_err
 
         align   4
 hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
@@ -238,8 +228,7 @@ parsed_ok       rb      1
 max_chars       rd      1
 line_height     rw      1
 draw_enabled    rb      1
-cmd_line_params:
-        rb      1024
+cmd_line_params rb      1024
 
         rb      4096
 STACKTOP:
