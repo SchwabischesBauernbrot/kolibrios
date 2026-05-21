@@ -1,5 +1,6 @@
 FASM_SRC = {
     "crt/crt0.asm",
+    "crt/crtdll0.asm"
 }
 
 if tup.getconfig("NO_TCC") == "" then
@@ -43,10 +44,21 @@ tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
 tup.rule(OBJS, "kos32-tcc" .. CFLAGS .. INCLUDES .. " %f -o %o " .. " && strip %o --strip-unneeded ", "libc.o")
 tup.rule("libc.o", "objconv -fcoff32 %f %o " .. tup.getconfig("KPACK_CMD"), "%B.obj")
 
+
+tup.rule("crt/crtdll1.c", "kos32-tcc -c %f -o %o -I../include", "crt/crtdll1.o")
+tup.rule("crt/crtdll1.o", "objconv -fcoff32 %f %o", "crt/coffcrtdll1.o")
+
+
 end
 
 if tup.getconfig("NO_FASM") == "" then
 
-tup.rule(FASM_SRC, "fasm %f %o", "%B.o")
+local a = tup.foreach_rule(FASM_SRC, "fasm %f %o", "%B.o")
 
+tup.rule(a[2], "objconv -fcoff32 %f %o", "crt/coffcrtdll0.o")
+
+end
+
+if tup.getconfig("NO_FASM") == "" and tup.getconfig("NO_TCC") == "" then
+    tup.rule({"crt/coffcrtdll0.o", "crt/coffcrtdll1.o"}, "kos32-ar -rcs %o %f", "crt/libdll.a")
 end

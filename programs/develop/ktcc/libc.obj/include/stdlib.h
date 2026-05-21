@@ -48,7 +48,7 @@ void DLLAPI(free, void* ptr);
 
 long int DLLAPI(strtol, const char* str, char** endptr, int base);
 
-DLLAPI int atexit(void (*func)(void));
+int DLLAPI(atexit, void (*func)(void));
 
 void DLLAPI(exit, int status);
 

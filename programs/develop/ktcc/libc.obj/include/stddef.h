@@ -23,8 +23,18 @@ typedef __SIZE_TYPE__ uintptr_t;
 #define DLLAPI(func, ...) func (__VA_ARGS__) //__attribute__((dllexport)) // Comming soon(tcc not support yet)
 
 #elif defined(_BUILD_DLL)
+
+struct IMPORTING_SYMBOL
+{
+	const char *name;
+	void **ptr;
+};
+
 #define _FUNC(func) (*func) 
-#define DLLAPI(func, ...) (*func)(__VA_ARGS__)
+#define DLLAPI(func, ...) \
+    (*func)(__VA_ARGS__);  \
+    static const struct IMPORTING_SYMBOL __sym_##func \
+    __attribute__((section(".data$I_imports"))) = { #func, (void**)&func }
 
 #else
 #define _FUNC(func) (*func) // FIXME: this needed for legacy reason (see above)

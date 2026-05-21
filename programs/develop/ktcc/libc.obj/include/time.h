@@ -1,6 +1,7 @@
 #ifndef _TIME_H_
 #define _TIME_H_
 
+#include <stddef.h>
 #include <sys/ksys.h>
 
 typedef unsigned long int clock_t;
