@@ -189,6 +189,7 @@ ksys_dll_t EXPORTS[] = {
     { "qsort", &qsort },
     { "strtod", &strtod },
     { "__assert_fail", &__assert_fail },
+    { "memccpy", &memccpy},
     { "memchr", &memchr },
     { "memcmp", &memcmp },
     { "strncat", &strncat },
