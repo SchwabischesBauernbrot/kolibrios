@@ -26,15 +26,22 @@ typedef __SIZE_TYPE__ uintptr_t;
 
 struct IMPORTING_SYMBOL
 {
+    const char* lib;
 	const char *name;
 	void **ptr;
 };
 
 #define _FUNC(func) (*func) 
+#define IMPORT_SYMBOL(lib, ptr) \
+    static const struct IMPORTING_SYMBOL __sym_##ptr \
+    __attribute__((section(".data$I_imports"))) = {lib,  #ptr, (void**)&ptr }
+#ifndef LIBC_PATH_DEF
+#define LIBC_PATH_DEF
+static const char LIBC_PATH[] = "/sys/lib/libc.obj";
+#endif
 #define DLLAPI(func, ...) \
     (*func)(__VA_ARGS__);  \
-    static const struct IMPORTING_SYMBOL __sym_##func \
-    __attribute__((section(".data$I_imports"))) = { #func, (void**)&func }
+    IMPORT_SYMBOL(LIBC_PATH, func)
 
 #else
 #define _FUNC(func) (*func) // FIXME: this needed for legacy reason (see above)

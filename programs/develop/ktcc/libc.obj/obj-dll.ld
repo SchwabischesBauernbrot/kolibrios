@@ -16,6 +16,7 @@ SECTIONS
         
         KEEP(*(.data$I_imports))   /* GNU ld собирает сюда данные из COFF-файлов TCC */
         
+        LONG(0);                   /* NULL-терминатор lib */
         LONG(0);                   /* NULL-терминатор name */
         LONG(0);                   /* NULL-терминатор ptr */
         
