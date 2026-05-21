@@ -192,6 +192,7 @@ ksys_dll_t EXPORTS[] = {
     { "memccpy", &memccpy},
     { "memchr", &memchr },
     { "memcmp", &memcmp },
+    { "memcpy", &memcpy },
     { "strncat", &strncat },
     { "strchr", &strchr },
     { "strcat", &strcat },
