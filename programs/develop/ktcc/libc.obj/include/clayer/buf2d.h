@@ -9,8 +9,8 @@
 #ifndef BUF2D_LIB_PATH_DEFINED
 const static char __BUF2D_LIB_PATH[] = "/sys/lib/boxlib.obj";
 #endif
-#define BUF2D_DLLAPI(func, ...) DLLAPI(__BUF2D_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define BUF2D_DLLAPI(func, ...) DLLAPI(__BUF2D_LIB_PATH, func, __VA_ARGS__) 
 
 typedef struct {
     unsigned int* buf_pointer;

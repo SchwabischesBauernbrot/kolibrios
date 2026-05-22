@@ -20,7 +20,7 @@ typedef __SIZE_TYPE__ uintptr_t;
 */
 #define _FUNC(func) (func)
  
-#define DLLAPI(func, ...) func (__VA_ARGS__) //__attribute__((dllexport)) // Comming soon(tcc not support yet)
+#define DLLAPI(lib, func, ...) func (__VA_ARGS__) //__attribute__((dllexport)) // Comming soon(tcc not support yet)
 
 #elif defined(_BUILD_DLL)
 
@@ -44,12 +44,12 @@ static const char __LIBC_LIB_PATH[] = "/sys/lib/libc.obj";
     (*func)(__VA_ARGS__);  \
     IMPORT_SYMBOL(lib, func)
 
-#define LIBC_DLLAPI(func, ...) DLLAPI(__LIBC_LIB_PATH, func, __VA_ARGS__)
-
 #else
 #define _FUNC(func) (*func) // FIXME: this needed for legacy reason (see above)
-#define DLLAPI(func, ...) __attribute__((dllimport)) func (__VA_ARGS__) 
+#define DLLAPI(lib, func, ...) __attribute__((dllimport)) func (__VA_ARGS__) 
 #endif
+
+#define LIBC_DLLAPI(func, ...) DLLAPI(__LIBC_LIB_PATH, func, __VA_ARGS__)
 
 #define offsetof(type, field) ((size_t) & ((type*)0)->field)
 

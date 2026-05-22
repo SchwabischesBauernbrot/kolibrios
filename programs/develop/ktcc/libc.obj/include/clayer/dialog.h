@@ -8,8 +8,8 @@
 #ifndef DIALOG_LIB_PATH_DEFINED
 const static char __DIALOG_LIB_PATH[] = "/sys/lib/boxlib.obj";
 #endif
-#define DIALOG_DLLAPI(func, ...) DLLAPI(__DIALOG_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define DIALOG_DLLAPI(func, ...) DLLAPI(__DIALOG_LIB_PATH, func, __VA_ARGS__) 
 
 #define NOT_SUCCESS 0
 #define SUCCESS     1

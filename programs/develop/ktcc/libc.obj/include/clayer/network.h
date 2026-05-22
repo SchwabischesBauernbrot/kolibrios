@@ -8,8 +8,8 @@
 #ifndef NETWORK_LIB_PATH_DEFINED
 const static char __NETWORK_LIB_PATH[] = "/sys/lib/NETWORK.obj";
 #endif
-#define NETWORK_DLLAPI(func, ...) DLLAPI(__NETWORK_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define NETWORK_DLLAPI(func, ...) DLLAPI(__NETWORK_LIB_PATH, func, __VA_ARGS__) 
 
 #define EAI_ADDRFAMILY 1
 #define EAI_AGAIN      2

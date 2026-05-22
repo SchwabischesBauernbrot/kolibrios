@@ -12,8 +12,8 @@
 #ifndef LIBIMG_LIB_PATH_DEFINED
 const static char __LIBIMG_LIB_PATH[] = "/sys/lib/boxlib.obj";
 #endif
-#define LIBIMG_DLLAPI(func, ...) DLLAPI(__LIBIMG_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define LIBIMG_DLLAPI(func, ...) DLLAPI(__LIBIMG_LIB_PATH, func, __VA_ARGS__) 
 
 //list of format id's
 #define LIBIMG_FORMAT_BMP       1

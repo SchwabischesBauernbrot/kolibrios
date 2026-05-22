@@ -7,8 +7,8 @@
 #ifndef RASTERWORKS_LIB_PATH_DEFINED
 const static char __RASTERWORKS_LIB_PATH[] = "/sys/lib/RASTERWORKS.obj";
 #endif
-#define RASTERWORKS_DLLAPI(func, ...) DLLAPI(__RASTERWORKS_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define RASTERWORKS_DLLAPI(func, ...) DLLAPI(__RASTERWORKS_LIB_PATH, func, __VA_ARGS__) 
 
 
 void __stdcall RASTERWORKS_DLLAPI(drawText, void* canvas, int x, int y, const char* string, int charQuantity, int fontColor, int params);

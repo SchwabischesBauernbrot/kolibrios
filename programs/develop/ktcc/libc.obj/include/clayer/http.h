@@ -14,8 +14,8 @@
 #ifndef HTTP_LIB_PATH_DEFINED
 const static char __HTTP_LIB_PATH[] = "/sys/lib/HTTP.obj";
 #endif
-#define HTTP_DLLAPI(func, ...) DLLAPI(__HTTP_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define HTTP_DLLAPI(func, ...) DLLAPI(__HTTP_LIB_PATH, func, __VA_ARGS__) 
 
 // Bitflags for http_msg.flags
 // status

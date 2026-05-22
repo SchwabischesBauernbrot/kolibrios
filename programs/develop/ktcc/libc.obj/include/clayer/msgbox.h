@@ -11,8 +11,8 @@
 #ifndef MSGBOX_LIB_PATH_DEFINED
 const static char __MSGBOX_LIB_PATH[] = "/sys/lib/MSGBOX.obj";
 #endif
-#define MSGBOX_DLLAPI(func, ...) DLLAPI(__MSGBOX_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define MSGBOX_DLLAPI(func, ...) DLLAPI(__MSGBOX_LIB_PATH, func, __VA_ARGS__) 
 
 
 

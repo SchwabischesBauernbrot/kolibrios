@@ -11,8 +11,8 @@
 #ifndef BOXLIB_LIB_PATH_DEFINED
 const static char __BOX_LIB_LIB_PATH[] = "/sys/lib/boxlib.obj";
 #endif
-#define BOXLIB_DLLAPI(func, ...) DLLAPI(__BOX_LIB_LIB_PATH, func, __VA_ARGS__)
-#endif 
+#endif
+#define BOXLIB_DLLAPI(func, ...) DLLAPI(__BOX_LIB_LIB_PATH, func, __VA_ARGS__) 
 
 typedef unsigned color_t;
 

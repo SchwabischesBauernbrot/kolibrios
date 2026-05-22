@@ -14,9 +14,8 @@
 #ifndef INPUTBOX_LIB_PATH_DEFINED
 const static char __INPUTBOX_LIB_PATH[] = "/sys/lib/INPUTBOX.obj";
 #endif
-#define INPUTBOX_DLLAPI(func, ...) DLLAPI(__INPUTBOX_LIB_PATH, func, __VA_ARGS__)
 #endif 
-
+#define INPUTBOX_DLLAPI(func, ...) DLLAPI(__INPUTBOX_LIB_PATH, func, __VA_ARGS__)
 
 unsigned __stdcall INPUTBOX_DLLAPI(InputBox, void* Buffer, char* Caption, char* Prompt, char* Default,
                                     unsigned long Flags, unsigned long BufferSize, void* RedrawProc);
