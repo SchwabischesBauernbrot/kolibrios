@@ -4,6 +4,13 @@
 #include <sys/socket.h>
 #include <sys/ksys.h>
 
+#ifdef _BUILD_DLL
+#ifndef NETWORK_LIB_PATH_DEFINED
+const static char __NETWORK_LIB_PATH[] = "/sys/lib/NETWORK.obj";
+#endif
+#define NETWORK_DLLAPI(func, ...) DLLAPI(__NETWORK_LIB_PATH, func, __VA_ARGS__)
+#endif 
+
 #define EAI_ADDRFAMILY 1
 #define EAI_AGAIN      2
 #define EAI_BADFLAGS   3
@@ -46,9 +53,9 @@ struct addrinfo {
 };  
 #pragma pack(pop)
 
-int __stdcall DLLAPI(inet_addr,const char* hostname);
-char* __stdcall DLLAPI(inet_ntoa,int ip_addr);
-int __stdcall DLLAPI(getaddrinfo,const char* hostname, const char* servname, const struct addrinfo* hints, struct addrinfo** res);
-void __stdcall DLLAPI(freeaddrinfo,struct addrinfo* ai);
+int __stdcall NETWORK_DLLAPI(inet_addr,const char* hostname);
+char* __stdcall NETWORK_DLLAPI(inet_ntoa,int ip_addr);
+int __stdcall NETWORK_DLLAPI(getaddrinfo,const char* hostname, const char* servname, const struct addrinfo* hints, struct addrinfo** res);
+void __stdcall NETWORK_DLLAPI(freeaddrinfo,struct addrinfo* ai);
 
 #endif

@@ -10,6 +10,13 @@
 
 #include <stddef.h>
 
+#ifdef _BUILD_DLL
+#ifndef HTTP_LIB_PATH_DEFINED
+const static char __HTTP_LIB_PATH[] = "/sys/lib/HTTP.obj";
+#endif
+#define HTTP_DLLAPI(func, ...) DLLAPI(__HTTP_LIB_PATH, func, __VA_ARGS__)
+#endif 
+
 // Bitflags for http_msg.flags
 // status
 
@@ -79,7 +86,7 @@ typedef struct http_msg_s {
     Initiates a HTTP connection, using 'GET' method.
     Returns NULL on error, identifier otherwise.
 */
-http_msg * __stdcall DLLAPI(http_get,const char *url, http_msg *identifier, unsigned flags, const char *add_header);
+http_msg * __stdcall HTTP_DLLAPI(http_get,const char *url, http_msg *identifier, unsigned flags, const char *add_header);
 
 /*
     url = pointer to ASCIIZ URL
@@ -90,7 +97,7 @@ http_msg * __stdcall DLLAPI(http_get,const char *url, http_msg *identifier, unsi
     Initiate a HTTP connection, using 'HEAD' method.
     Returns NULL on error, identifier otherwise.
 */
-http_msg * __stdcall DLLAPI(http_head,const char *url, http_msg *identifier, unsigned flags, const char *add_header);
+http_msg * __stdcall HTTP_DLLAPI(http_head,const char *url, http_msg *identifier, unsigned flags, const char *add_header);
 
 /*
     url = pointer to ASCIIZ URL
@@ -105,7 +112,7 @@ http_msg * __stdcall DLLAPI(http_head,const char *url, http_msg *identifier, uns
     using system function 75, 6.
     Returns 0 on error, identifier otherwise
 */
-http_msg * __stdcall DLLAPI(http_post,const char *url, http_msg *identifier, unsigned flags, const char *add_header,
+http_msg * __stdcall HTTP_DLLAPI(http_post,const char *url, http_msg *identifier, unsigned flags, const char *add_header,
                                       const char *content_type, unsigned content_length);
 
 /*
@@ -127,7 +134,7 @@ http_msg * __stdcall DLLAPI(http_post,const char *url, http_msg *identifier, uns
     In content_length you'll find the length of the content. 
     In content_received, you'll find the number of content bytes already received.
 */
-int __stdcall DLLAPI(http_receive,http_msg *identifier);
+int __stdcall HTTP_DLLAPI(http_receive,http_msg *identifier);
 
 /*
     identifier = identifier which one of the previous functions returned
@@ -136,13 +143,13 @@ int __stdcall DLLAPI(http_receive,http_msg *identifier);
     This procedure can be used to send data to the server (POST)
     Returns number of bytes sent, -1 on error
 */
-int __stdcall DLLAPI(http_send,http_msg *identifier, void *dataptr, unsigned datalength);
+int __stdcall HTTP_DLLAPI(http_send,http_msg *identifier, void *dataptr, unsigned datalength);
 
 /*
     Sometimes the http_receive function receives incomplete data. If you have the same problem then a macro can help you:
 */
 
-int __stdcall DLLAPI(http_free,http_msg *identifier);
+int __stdcall HTTP_DLLAPI(http_free,http_msg *identifier);
 /*
     Free unused data 
 */

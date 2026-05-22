@@ -7,6 +7,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _BUILD_DLL
+#ifndef MSGBOX_LIB_PATH_DEFINED
+const static char __MSGBOX_LIB_PATH[] = "/sys/lib/MSGBOX.obj";
+#endif
+#define MSGBOX_DLLAPI(func, ...) DLLAPI(__MSGBOX_LIB_PATH, func, __VA_ARGS__)
+#endif 
+
+
+
 typedef struct {
     uint8_t     retval;  // 0 - win closed, 1 to n - button num, also default button on start
     uint8_t     reserv;
@@ -17,9 +26,9 @@ typedef struct {
 
 typedef void (*msgbox_callback)(void);
 
-void __stdcall DLLAPI(mb_create,msgbox *, void *thread); // clears callbacks, ! if fix lib, we can return eax as of Fn51
-void __stdcall DLLAPI(mb_setfunctions,msgbox_callback*); // must be called immediately after create, zero-ended array
-void __stdcall DLLAPI(mb_reinit,msgbox *);  // recalc sizes when structure changes, called auto when MsgBoxCreate
+void __stdcall MSGBOX_DLLAPI(mb_create,msgbox *, void *thread); // clears callbacks, ! if fix lib, we can return eax as of Fn51
+void __stdcall MSGBOX_DLLAPI(mb_setfunctions,msgbox_callback*); // must be called immediately after create, zero-ended array
+void __stdcall MSGBOX_DLLAPI(mb_reinit,msgbox *);  // recalc sizes when structure changes, called auto when MsgBoxCreate
 
 static inline msgbox* kolibri_new_msgbox(char* title, char* text, int def_but, ...)
 /// text can be multilined by code 13 = "\r"

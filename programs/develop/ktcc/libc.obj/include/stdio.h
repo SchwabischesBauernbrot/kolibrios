@@ -35,15 +35,15 @@
 #include <stdarg.h>
 #include <stddef.h>
 
-int DLLAPI(puts, const char* str);
-int DLLAPI(printf, const char* format, ...);
-int DLLAPI(sprintf, char* buffer, const char* format, ...);
-int DLLAPI(snprintf, char* buffer, size_t count, const char* format, ...);
-int DLLAPI(vsnprintf, char* buffer, size_t count, const char* format, va_list va);
-int DLLAPI(vsprintf, char* buffer, const char* format, va_list va);
-int DLLAPI(vprintf, const char* format, va_list va);
+int LIBC_DLLAPI(puts, const char* str);
+int LIBC_DLLAPI(printf, const char* format, ...);
+int LIBC_DLLAPI(sprintf, char* buffer, const char* format, ...);
+int LIBC_DLLAPI(snprintf, char* buffer, size_t count, const char* format, ...);
+int LIBC_DLLAPI(vsnprintf, char* buffer, size_t count, const char* format, va_list va);
+int LIBC_DLLAPI(vsprintf, char* buffer, const char* format, va_list va);
+int LIBC_DLLAPI(vprintf, const char* format, va_list va);
 
-void DLLAPI(debug_printf, const char* format, ...);
+void LIBC_DLLAPI(debug_printf, const char* format, ...);
 
 typedef size_t fpos_t;
 
@@ -85,55 +85,48 @@ typedef struct FILE_s {
 #define stdin  (FILE*)1
 #define stdout (FILE*)2
 
-int DLLAPI(fgetc, FILE*);
-char* DLLAPI(fgets, char* restrict, int, FILE* restrict);
-int DLLAPI(fprintf, FILE* restrict, const char* restrict, ...);
-int DLLAPI(fputc, int, FILE*);
-int DLLAPI(fputs, const char* restrict, FILE* restrict);
-size_t DLLAPI(fread, void* restrict, size_t size, size_t count, FILE* restrict);
-int DLLAPI(fscanf, FILE* restrict, const char* restrict, ...);
-size_t DLLAPI(fwrite, const void* restrict, size_t size, size_t count, FILE* restrict);
-int DLLAPI(getc, FILE*);
+int LIBC_DLLAPI(fgetc, FILE*);
+char* LIBC_DLLAPI(fgets, char* restrict, int, FILE* restrict);
+int LIBC_DLLAPI(fprintf, FILE* restrict, const char* restrict, ...);
+int LIBC_DLLAPI(fputc, int, FILE*);
+int LIBC_DLLAPI(fputs, const char* restrict, FILE* restrict);
+size_t LIBC_DLLAPI(fread, void* restrict, size_t size, size_t count, FILE* restrict);
+int LIBC_DLLAPI(fscanf, FILE* restrict, const char* restrict, ...);
+size_t LIBC_DLLAPI(fwrite, const void* restrict, size_t size, size_t count, FILE* restrict);
+int LIBC_DLLAPI(getc, FILE*);
 #define getc() fgetc(stdin)
-int DLLAPI(getchar, void);
-int DLLAPI(printf, const char* restrict, ...);
+int LIBC_DLLAPI(getchar, void);
 #define putc(ch) fputc(ch, stdout)
-int DLLAPI(puts, const char*);
-int DLLAPI(scanf, const char* restrict, ...);
-char* DLLAPI(gets, char* str);
-int DLLAPI(ungetc, int, FILE*);
-int DLLAPI(vfprintf, FILE* restrict, const char* restrict, va_list);
-int DLLAPI(vfscanf, FILE* restrict, const char* restrict, va_list);
-int DLLAPI(vprintf, const char* restrict, va_list);
-int DLLAPI(vscanf, const char* restrict, va_list);
-int DLLAPI(sscanf, const char*, const char* restrict, ...);
-int DLLAPI(vsscanf, const char*, const char*, va_list);
+int LIBC_DLLAPI(scanf, const char* restrict, ...);
+char* LIBC_DLLAPI(gets, char* str);
+int LIBC_DLLAPI(ungetc, int, FILE*);
+int LIBC_DLLAPI(vfprintf, FILE* restrict, const char* restrict, va_list);
+int LIBC_DLLAPI(vfscanf, FILE* restrict, const char* restrict, va_list);
+int LIBC_DLLAPI(vscanf, const char* restrict, va_list);
+int LIBC_DLLAPI(sscanf, const char*, const char* restrict, ...);
+int LIBC_DLLAPI(vsscanf, const char*, const char*, va_list);
 
-int DLLAPI(remove, const char*);
-int DLLAPI(rename, const char*, const char*);
-FILE* DLLAPI(tmpfile, void);
-char* DLLAPI(tmpnam, char*);
+int LIBC_DLLAPI(remove, const char*);
+int LIBC_DLLAPI(rename, const char*, const char*);
+FILE* LIBC_DLLAPI(tmpfile, void);
+char* LIBC_DLLAPI(tmpnam, char*);
 
-int DLLAPI(fclose, FILE*);
-int DLLAPI(fflush, FILE*);
-FILE* DLLAPI(fopen, const char* restrict, const char* restrict);
-FILE* DLLAPI(freopen, const char* restrict, const char* restrict, FILE* restrict);
-void DLLAPI(setbuf, FILE* restrict, char* restrict);
-int DLLAPI(setvbuf, FILE* restrict, char* restrict, int, size_t);
+int LIBC_DLLAPI(fclose, FILE*);
+int LIBC_DLLAPI(fflush, FILE*);
+FILE* LIBC_DLLAPI(fopen, const char* restrict, const char* restrict);
+FILE* LIBC_DLLAPI(freopen, const char* restrict, const char* restrict, FILE* restrict);
+void LIBC_DLLAPI(setbuf, FILE* restrict, char* restrict);
+int LIBC_DLLAPI(setvbuf, FILE* restrict, char* restrict, int, size_t);
 
-int DLLAPI(fgetpos, FILE* restrict, fpos_t* restrict);
-int DLLAPI(fseek, FILE*, long, int);
-int DLLAPI(fsetpos, FILE*, const fpos_t*);
-long DLLAPI(ftell, FILE*);
-void DLLAPI(rewind, FILE*);
+int LIBC_DLLAPI(fgetpos, FILE* restrict, fpos_t* restrict);
+int LIBC_DLLAPI(fseek, FILE*, long, int);
+int LIBC_DLLAPI(fsetpos, FILE*, const fpos_t*);
+long LIBC_DLLAPI(ftell, FILE*);
+void LIBC_DLLAPI(rewind, FILE*);
 
-void DLLAPI(clearerr, FILE*);
+void LIBC_DLLAPI(clearerr, FILE*);
 // int DLLAPI(feof, FILE*);
-int DLLAPI(ferror, FILE*);
-void DLLAPI(perror, const char*);
-
-size_t DLLAPI(fread, void* restrict, size_t, size_t, FILE* restrict);
-
-int DLLAPI(getchar, void);
+int LIBC_DLLAPI(ferror, FILE*);
+void LIBC_DLLAPI(perror, const char*);
 
 #endif // _STDIO_H_

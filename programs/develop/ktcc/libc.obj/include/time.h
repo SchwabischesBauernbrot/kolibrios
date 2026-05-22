@@ -23,10 +23,10 @@ struct tm {
 };
 #pragma pack(pop)
 
-time_t DLLAPI(mktime, struct tm* timeptr);
-time_t DLLAPI(time, time_t* timer);
-struct tm* DLLAPI(localtime, const time_t* timer);
-double DLLAPI(difftime, time_t end, time_t beginning);
-char* DLLAPI(asctime, const struct tm* tm);
+time_t LIBC_DLLAPI(mktime, struct tm* timeptr);
+time_t LIBC_DLLAPI(time, time_t* timer);
+struct tm* LIBC_DLLAPI(localtime, const time_t* timer);
+double LIBC_DLLAPI(difftime, time_t end, time_t beginning);
+char* LIBC_DLLAPI(asctime, const struct tm* tm);
 
 #endif

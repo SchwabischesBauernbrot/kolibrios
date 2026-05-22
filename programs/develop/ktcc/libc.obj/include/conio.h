@@ -32,8 +32,8 @@ typedef unsigned short word; /* 16-bit unsigned integer */
 
 #define CON_IGNORE_SPECIALS 0x100
 
-int DLLAPI(con_init, void);
-int DLLAPI(con_init_opt,dword wnd_width, dword wnd_height, dword scr_width, dword scr_height, const char* title);
+int LIBC_DLLAPI(con_init, void);
+int LIBC_DLLAPI(con_init_opt,dword wnd_width, dword wnd_height, dword scr_width, dword scr_height, const char* title);
 extern void __stdcall _FUNC(*con_exit)(int bCloseWindow);
 extern void __stdcall _FUNC((*con_set_title))(const char* title);
 extern void __stdcall _FUNC((*con_write_asciiz))(const char* str);

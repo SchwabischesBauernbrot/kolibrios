@@ -3,6 +3,14 @@
 
 #include <stdlib.h>
 
+
+#ifdef _BUILD_DLL
+#ifndef DIALOG_LIB_PATH_DEFINED
+const static char __DIALOG_LIB_PATH[] = "/sys/lib/boxlib.obj";
+#endif
+#define DIALOG_DLLAPI(func, ...) DLLAPI(__DIALOG_LIB_PATH, func, __VA_ARGS__)
+#endif 
+
 #define NOT_SUCCESS 0
 #define SUCCESS     1
 
@@ -115,10 +123,10 @@ color_dialog* kolibri_new_color_dialog(unsigned int type, unsigned short tlx, un
     return new_colordialog;
 }
 
-void __stdcall DLLAPI(OpenDialog_init,open_dialog*);
-void __stdcall DLLAPI(OpenDialog_start,open_dialog*);
+void __stdcall DIALOG_DLLAPI(OpenDialog_init,open_dialog*);
+void __stdcall DIALOG_DLLAPI(OpenDialog_start,open_dialog*);
 
-void __stdcall DLLAPI(ColorDialog_init,color_dialog*);
-void __stdcall DLLAPI(ColorDialog_start,color_dialog*);
+void __stdcall DIALOG_DLLAPI(ColorDialog_init,color_dialog*);
+void __stdcall DIALOG_DLLAPI(ColorDialog_start,color_dialog*);
 
 #endif

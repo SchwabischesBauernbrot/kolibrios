@@ -3,9 +3,9 @@
 
 #include <stddef.h>
 
-char* DLLAPI(getcwd, char* buf, unsigned size);
-void DLLAPI(setcwd, const char* cwd);
-int DLLAPI(rmdir, const char* dir);
-int DLLAPI(mkdir, const char* dir);
+char* LIBC_DLLAPI(getcwd, char* buf, unsigned size);
+void LIBC_DLLAPI(setcwd, const char* cwd);
+int LIBC_DLLAPI(rmdir, const char* dir);
+int LIBC_DLLAPI(mkdir, const char* dir);
 
 #endif

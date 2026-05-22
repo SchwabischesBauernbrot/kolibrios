@@ -34,14 +34,17 @@ struct IMPORTING_SYMBOL
 #define _FUNC(func) (*func) 
 #define IMPORT_SYMBOL(lib, ptr) \
     static const struct IMPORTING_SYMBOL __sym_##ptr \
-    __attribute__((section(".data$I_imports"))) = {lib,  #ptr, (void**)&ptr }
+    __attribute__((section(".data_I_imports"), used)) = {lib,  #ptr, (void**)&ptr }
+
 #ifndef LIBC_PATH_DEF
 #define LIBC_PATH_DEF
-static const char LIBC_PATH[] = "/sys/lib/libc.obj";
+static const char __LIBC_LIB_PATH[] = "/sys/lib/libc.obj";
 #endif
-#define DLLAPI(func, ...) \
+#define DLLAPI(lib, func, ...) \
     (*func)(__VA_ARGS__);  \
-    IMPORT_SYMBOL(LIBC_PATH, func)
+    IMPORT_SYMBOL(lib, func)
+
+#define LIBC_DLLAPI(func, ...) DLLAPI(__LIBC_LIB_PATH, func, __VA_ARGS__)
 
 #else
 #define _FUNC(func) (*func) // FIXME: this needed for legacy reason (see above)

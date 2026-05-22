@@ -23,12 +23,12 @@ typedef struct {
     ino_t num_objs;
 } DIR;
 
-int DLLAPI(closedir, DIR* dir);
-DIR* DLLAPI(opendir, const char* path);
-struct dirent* DLLAPI(readdir, DIR*);
-void DLLAPI(rewinddir, DIR* dir);
-void DLLAPI(seekdir, DIR* dir, unsigned pos);
-unsigned DLLAPI(telldir, DIR* dir);
+int LIBC_DLLAPI(closedir, DIR* dir);
+DIR* LIBC_DLLAPI(opendir, const char* path);
+struct dirent* LIBC_DLLAPI(readdir, DIR*);
+void LIBC_DLLAPI(rewinddir, DIR* dir);
+void LIBC_DLLAPI(seekdir, DIR* dir, unsigned pos);
+unsigned LIBC_DLLAPI(telldir, DIR* dir);
 
 #ifdef _BUILD_DLL
 

@@ -76,16 +76,16 @@ typedef struct {
 } optstruct;
 #pragma pack(pop)
 
-int DLLAPI(socket, int domain, int type, int protocol);
-int DLLAPI(close, int socket);
-int DLLAPI(bind, int socket, const struct sockaddr* addres, int addres_len);
-int DLLAPI(listen, int socket, int backlog);
-int DLLAPI(connect, int socket, const struct sockaddr* address, int socket_len);
-int DLLAPI(accept, int socket, const struct sockaddr* address, int address_len);
-int DLLAPI(send, int socket, const void* message, size_t msg_len, int flag);
-int DLLAPI(recv, int socket, void* buffer, size_t buff_len, int flag);
-int DLLAPI(setsockopt, int socket, const optstruct* opt);
-int DLLAPI(getsockopt, int socket, optstruct* opt);
-int DLLAPI(socketpair, int* socket1, int* socket2);
+int LIBC_DLLAPI(socket, int domain, int type, int protocol);
+int LIBC_DLLAPI(close, int socket);
+int LIBC_DLLAPI(bind, int socket, const struct sockaddr* addres, int addres_len);
+int LIBC_DLLAPI(listen, int socket, int backlog);
+int LIBC_DLLAPI(connect, int socket, const struct sockaddr* address, int socket_len);
+int LIBC_DLLAPI(accept, int socket, const struct sockaddr* address, int address_len);
+int LIBC_DLLAPI(send, int socket, const void* message, size_t msg_len, int flag);
+int LIBC_DLLAPI(recv, int socket, void* buffer, size_t buff_len, int flag);
+int LIBC_DLLAPI(setsockopt, int socket, const optstruct* opt);
+int LIBC_DLLAPI(getsockopt, int socket, optstruct* opt);
+int LIBC_DLLAPI(socketpair, int* socket1, int* socket2);
 
 #endif //_SOCKET_H_

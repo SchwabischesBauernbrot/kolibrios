@@ -41,7 +41,7 @@ extern unsigned short* __is;
 #define isascii(c) (!((c) & (~0x7f)))
 #define toascii(c) ((c)&0x7f)
 
-int DLLAPI(tolower, int c);
-int DLLAPI(toupper, int c);
+int LIBC_DLLAPI(tolower, int c);
+int LIBC_DLLAPI(toupper, int c);
 
 #endif

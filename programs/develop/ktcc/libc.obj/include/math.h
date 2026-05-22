@@ -6,37 +6,37 @@
 
 #include <stddef.h>
 
-double DLLAPI(acos, double _x);
-double DLLAPI(asin, double _x);
-double DLLAPI(atan, double _x);
-double DLLAPI(atan2, double _y, double _x);
-double DLLAPI(ceil,double _x);
-double DLLAPI(cos,double _x);
-double DLLAPI(cosh,double _x);
-double DLLAPI(exp,double _x);
-double DLLAPI(fabs,double _x);
-double DLLAPI(floor,double _x);
-double DLLAPI(fmod,double _x, double _y);
-double DLLAPI(frexp,double _x, int* _pexp);
-double DLLAPI(ldexp,double _x, int _exp);
-double DLLAPI(log,double _y);
-double DLLAPI(log2,double _x);
-double DLLAPI(log10,double _x);
-double DLLAPI(modf,double _x, double* _pint);
-double DLLAPI(pow,double _x, double _y);
-double DLLAPI(round,double _x);
-double DLLAPI(sin,double _x);
-double DLLAPI(sinh,double _x);
-double DLLAPI(sqrt,double _x);
-double DLLAPI(tan,double _x);
-double DLLAPI(tanh,double _x);
-double DLLAPI(acosh,double);
-double DLLAPI(asinh,double);
-double DLLAPI(atanh,double);
-double DLLAPI(hypot,double, double);
-long double DLLAPI(modfl, long double _x, long double* _pint);
-double DLLAPI(pow10, double _x);
-double DLLAPI(pow2,double _x);
+double LIBC_DLLAPI(acos, double _x);
+double LIBC_DLLAPI(asin, double _x);
+double LIBC_DLLAPI(atan, double _x);
+double LIBC_DLLAPI(atan2, double _y, double _x);
+double LIBC_DLLAPI(ceil,double _x);
+double LIBC_DLLAPI(cos,double _x);
+double LIBC_DLLAPI(cosh,double _x);
+double LIBC_DLLAPI(exp,double _x);
+double LIBC_DLLAPI(fabs,double _x);
+double LIBC_DLLAPI(floor,double _x);
+double LIBC_DLLAPI(fmod,double _x, double _y);
+double LIBC_DLLAPI(frexp,double _x, int* _pexp);
+double LIBC_DLLAPI(ldexp,double _x, int _exp);
+double LIBC_DLLAPI(log,double _y);
+double LIBC_DLLAPI(log2,double _x);
+double LIBC_DLLAPI(log10,double _x);
+double LIBC_DLLAPI(modf,double _x, double* _pint);
+double LIBC_DLLAPI(pow,double _x, double _y);
+double LIBC_DLLAPI(round,double _x);
+double LIBC_DLLAPI(sin,double _x);
+double LIBC_DLLAPI(sinh,double _x);
+double LIBC_DLLAPI(sqrt,double _x);
+double LIBC_DLLAPI(tan,double _x);
+double LIBC_DLLAPI(tanh,double _x);
+double LIBC_DLLAPI(acosh,double);
+double LIBC_DLLAPI(asinh,double);
+double LIBC_DLLAPI(atanh,double);
+double LIBC_DLLAPI(hypot,double, double);
+long double LIBC_DLLAPI(modfl, long double _x, long double* _pint);
+double LIBC_DLLAPI(pow10, double _x);
+double LIBC_DLLAPI(pow2,double _x);
 
 #define M_E        2.7182818284590452354
 #define M_LOG2E    1.4426950408889634074

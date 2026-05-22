@@ -7,6 +7,13 @@
 #include <stdint.h>
 #include <sys/ksys.h>
 
+#ifdef _BUILD_DLL
+#ifndef BOXLIB_LIB_PATH_DEFINED
+const static char __BOX_LIB_LIB_PATH[] = "/sys/lib/boxlib.obj";
+#endif
+#define BOXLIB_DLLAPI(func, ...) DLLAPI(__BOX_LIB_LIB_PATH, func, __VA_ARGS__)
+#endif 
+
 typedef unsigned color_t;
 
 /*  flags meaning */
@@ -68,10 +75,10 @@ typedef struct {
     uint32_t ar_offset;
 } __attribute__((__packed__)) scrollbar;
 
-void __stdcall DLLAPI(scrollbar_h_draw,scrollbar*);
-void __stdcall DLLAPI(scrollbar_h_mouse,scrollbar*);
-void __stdcall DLLAPI(scrollbar_v_draw,scrollbar*);
-void __stdcall DLLAPI(scrollbar_v_mouse,scrollbar*);
+void __stdcall BOXLIB_DLLAPI(scrollbar_h_draw,scrollbar*);
+void __stdcall BOXLIB_DLLAPI(scrollbar_h_mouse,scrollbar*);
+void __stdcall BOXLIB_DLLAPI(scrollbar_v_draw,scrollbar*);
+void __stdcall BOXLIB_DLLAPI(scrollbar_v_mouse,scrollbar*);
 
 // CHECKBOX
 typedef struct {
@@ -88,9 +95,9 @@ typedef struct {
     unsigned int size_of_str;
 } check_box;
 
-void __stdcall DLLAPI(check_box_draw2,check_box*);
-void __stdcall DLLAPI(check_box_mouse2,check_box*);
-void __stdcall DLLAPI(init_checkbox2,check_box*);
+void __stdcall BOXLIB_DLLAPI(check_box_draw2,check_box*);
+void __stdcall BOXLIB_DLLAPI(check_box_mouse2,check_box*);
+void __stdcall BOXLIB_DLLAPI(init_checkbox2,check_box*);
 
 // DBUTTON
 typedef struct {
@@ -110,8 +117,8 @@ typedef struct {
     uint32_t click;          // clicked - 1, zero it after tested
 } pict_button;
 
-void __stdcall DLLAPI(dynamic_button_draw,pict_button*);
-void __stdcall DLLAPI(dynamic_button_mouse,pict_button*);
+void __stdcall BOXLIB_DLLAPI(dynamic_button_draw,pict_button*);
+void __stdcall BOXLIB_DLLAPI(dynamic_button_mouse,pict_button*);
 
 // EDITBOX
 
@@ -143,12 +150,12 @@ typedef struct edit_box_t {
 } edit_box;
 #pragma pack(pop)
 
-void __stdcall DLLAPI(edit_box_draw,edit_box*);
-void __stdcall DLLAPI(edit_box_key,edit_box*, unsigned int key_val);
-void __stdcall DLLAPI(edit_box_mouse,edit_box*);
-void __stdcall DLLAPI(edit_box_set_text,edit_box*, char*);
+void __stdcall BOXLIB_DLLAPI(edit_box_draw,edit_box*);
+void __stdcall BOXLIB_DLLAPI(edit_box_key,edit_box*, unsigned int key_val);
+void __stdcall BOXLIB_DLLAPI(edit_box_mouse,edit_box*);
+void __stdcall BOXLIB_DLLAPI(edit_box_set_text,edit_box*, char*);
 
-void __stdcall DLLAPI(edit_box_key_safe, edit_box* e, ksys_oskey_t ch);
+void __stdcall BOXLIB_DLLAPI(edit_box_key_safe, edit_box* e, ksys_oskey_t ch);
 
 // FRAME
 typedef struct {
@@ -166,7 +173,7 @@ typedef struct {
     color_t font_bg_color;
 } frame;
 
-void __stdcall DLLAPI(frame_draw,frame*);
+void __stdcall BOXLIB_DLLAPI(frame_draw,frame*);
 
 // MENUBAR
 typedef struct
@@ -207,9 +214,9 @@ typedef struct
     uint32_t get_mouse_flag;
 } menubar;
 
-void __stdcall DLLAPI(menu_bar_draw,menubar*);
-void __stdcall DLLAPI(menu_bar_mouse,menubar*);
-void __stdcall DLLAPI(menu_bar_activate,menubar*);
+void __stdcall BOXLIB_DLLAPI(menu_bar_draw,menubar*);
+void __stdcall BOXLIB_DLLAPI(menu_bar_mouse,menubar*);
+void __stdcall BOXLIB_DLLAPI(menu_bar_activate,menubar*);
 
 // OPTIONBOX
 typedef struct option_box_t {
@@ -226,8 +233,8 @@ typedef struct option_box_t {
     uint32_t flags;
 } __attribute__((__packed__)) option_box;
 
-void __stdcall DLLAPI(option_box_draw,option_box**);
-void __stdcall DLLAPI(option_box_mouse,option_box**);
+void __stdcall BOXLIB_DLLAPI(option_box_draw,option_box**);
+void __stdcall BOXLIB_DLLAPI(option_box_mouse,option_box**);
 
 // PATHSHOW
 typedef struct {
@@ -244,8 +251,8 @@ typedef struct {
     uint32_t temp_text_length;
 } __attribute__((__packed__)) pathview;
 
-void __stdcall DLLAPI(path_show_prepare,pathview*);
-void __stdcall DLLAPI(path_show_draw,pathview*);
+void __stdcall BOXLIB_DLLAPI(path_show_prepare,pathview*);
+void __stdcall BOXLIB_DLLAPI(path_show_draw,pathview*);
 
 // PROGRESSBAR
 typedef struct {
@@ -262,7 +269,7 @@ typedef struct {
     unsigned int frame_color;
 } progressbar;
 
-void __stdcall DLLAPI(progressbar_draw,progressbar*);
-void __stdcall DLLAPI(progressbar_progress,progressbar*);
+void __stdcall BOXLIB_DLLAPI(progressbar_draw,progressbar*);
+void __stdcall BOXLIB_DLLAPI(progressbar_progress,progressbar*);
 
 #endif /* KOLIBRI_BOXLIB_H */

@@ -11,7 +11,7 @@ typedef struct __jmp_buf_tag {
     unsigned long __ss[128 / sizeof(long)];
 } jmp_buf[1];
 
-int DLLAPI(setjmp, jmp_buf env);
-void DLLAPI(longjmp, jmp_buf env, int val);
+int LIBC_DLLAPI(setjmp, jmp_buf env);
+void LIBC_DLLAPI(longjmp, jmp_buf env, int val);
 
 #endif // _SETJMP_H_
