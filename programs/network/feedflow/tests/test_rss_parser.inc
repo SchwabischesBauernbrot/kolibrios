@@ -100,3 +100,133 @@ test_extract_text:
         mov     esi, [eax + AXElement.attributes + ecx + AXAttribute.limit]
         sub     esi, edx
         ret
+
+;---------------------------------------------------------------------
+
+; Initializes the file structures required for reading the RSS feed.
+; parameters:
+; * esi = pointer to the RSS feed file path
+; Note: esi is preserved
+populate_file_struct:
+        mov     dword [rss_file], SSF_READ_FILE
+        mov     dword [rss_file_info], SSF_GET_INFO
+        mov     dword [file_info_buf], rss_info_buffer
+        push    esi
+        mov     edi, rss_file_path
+        call    copy_sz
+        pop     esi
+        push    esi
+        mov     edi, rss_info_path
+        call    copy_sz
+        pop     esi
+        ret
+
+;---------------------------------------------------------------------
+
+; Reads a local RSS feed file from the disk into a dynamically
+; allocated memory buffer and null-terminates it.
+; returned values:
+; * eax = pointer to the allocated memory buffer containing the file data
+; * ebx = size of the loaded file in bytes
+load_rss_file:
+        mcall   SF_FILE, rss_file_info
+        test    eax, eax
+        jnz     .rss_error
+        mov     ecx, [rss_info_buffer + 32]
+        mov     [rss_file_bytes], ecx
+        inc     ecx
+        mcall   SF_SYS_MISC, SSF_MEM_ALLOC,
+        test    eax, eax
+        jz      .mem_error
+        mov     [rss_file_ptr], eax
+
+        mcall   SF_FILE, rss_file
+        test    eax, eax
+        jnz     .rss_error
+        cmp     ebx, [rss_bytes]
+        jnz     .rss_error
+        mov     ecx, [rss_ptr]
+        mov     byte [ecx + ebx], 0
+
+        mov     eax, [rss_file_ptr]
+        mov     ebx, [rss_file_bytes]
+        ret
+
+.mem_error:
+        mov     [status_text], msg_mem_err
+        ret
+
+.rss_error:
+        mov     [status_text], msg_rss_err
+        ret
+
+;---------------------------------------------------------------------
+
+; Traverses the parsed XML memory tree to extract attributes from
+; each node and appends them to the test output buffer.
+climb_tree:
+        mov     eax, [parseContext + AXParseContext.root]
+        test    eax, eax
+        je      .empty_error
+
+        mov     eax, [eax + AXElement.firstChild]
+        test    eax, eax
+        je      .empty_error
+        mov     [test_ok], 1
+        call    test_extract_attr
+        mov     edx, newline
+        push    eax
+        call    append_test_buf_sz
+        pop     eax
+
+.loop:
+        mov     ecx, [eax + AXElement.firstChild]
+        test    ecx, ecx
+        je      .next_sibling
+        mov     eax, ecx
+        jmp     .process_node
+
+.next_sibling:
+        mov     eax, [eax + AXElement.nextSibling]
+        test    eax, eax
+        je      .end
+
+.process_node:
+        call    test_extract_attr
+        mov     edx, newline
+        push    eax
+        call    append_test_buf_sz
+        pop     eax
+        jmp     .loop
+
+.empty_error:
+        mov     [status_text], msg_empty_err
+.end:
+        ret
+
+;=====================================================================
+
+msg_mem_err        db 'Error: Memory Allocation Failed', 0
+msg_rss_err        db 'Error: Could not load the RSS file', 0
+msg_empty_err      db 'No Content Found In The RSS Feed', 0
+newline            db 13, 10, 0
+rss_info_buffer:
+        rb      40
+
+rss_file:
+        rd      1 ; SSF_READ_FILE
+        rd      2
+rss_file_bytes:
+        rd      1
+rss_file_ptr:
+        rd      1
+rss_file_path:
+        rb      1024 ; rss_path
+
+rss_file_info:
+        rd      1 ; SSF_GET_INFO
+        rd      3
+file_info_buf:
+        rd      1 ; rss_info_buffer
+rss_info_path:
+        rb      1024 ; rss_path

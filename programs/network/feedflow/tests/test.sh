@@ -1,11 +1,11 @@
 #!/bin/bash
 
-fasm test.asm ./tests/feedflow_test
+fasm ./test.asm ./feedflow_test
 
 echo "Starting Test Suite..."
 echo "========================================"
 
-for expected_path in ./tests/*.expected; do
+for expected_path in ./*.expected; do
     
     test_name=$(basename "$expected_path" .expected)
     
@@ -54,13 +54,13 @@ EOF
 
     qemu-system-i386 -m 2048 -display none -boot a \
         -drive file=kolibri.img,format=raw,if=floppy \
-        -drive file=fat:rw:tests,format=raw
+        -drive file=fat:rw:.,format=raw
 
-    if diff -q "./tests/output.txt" "$expected_path" > /dev/null; then
+    if diff -q "./output.txt" "$expected_path" > /dev/null; then
         echo "✅ PASS: $test_name"
     else
         echo "❌ FAIL: $test_name"
-        diff "./tests/output.txt" "$expected_path"
+        diff "./output.txt" "$expected_path"
     fi
 done
 
