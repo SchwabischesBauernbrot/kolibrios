@@ -15,9 +15,10 @@ public mem.realloc
 public mem.realloc as '___libc_lib_init_mem_realloc'
 
 public dll.load
-public dll.load as '___libc_slib_init_dll_load'
+public dll.load as '___libc_lib_init_dll_load'
 
 extrn __libc_load_obj_deps
+extrn dll_entry
 
 lib_init:
     mov	[mem.alloc], eax
@@ -25,13 +26,14 @@ lib_init:
 	mov	[mem.realloc], ecx
 	mov	[dll.load], edx
     call __libc_load_obj_deps
+    call dll_entry
     ret
 
 
 
 
 section '.bss'
-mem.alloc   dd ? ;функция для выделения памяти
-mem.free    dd ? ;функция для освобождения памяти
-mem.realloc dd ? ;функция для перераспределения памяти
-dll.load    dd ?
+mem.alloc   dd 0 ;функция для выделения памяти
+mem.free    dd 0 ;функция для освобождения памяти
+mem.realloc dd 0 ;функция для перераспределения памяти
+dll.load    dd 0
