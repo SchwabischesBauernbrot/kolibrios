@@ -11,6 +11,8 @@
 
 void free(void* ptr)
 {
+    __libc_mutex_lock(&__mem_alloc_mutex);
+
     // Handle NULL pointer.
     if (ptr == NULL)
         return;
@@ -100,4 +102,6 @@ void free(void* ptr)
             }
         }
     }
+
+    __libc_mutex_unlock(&__mem_alloc_mutex);
 }

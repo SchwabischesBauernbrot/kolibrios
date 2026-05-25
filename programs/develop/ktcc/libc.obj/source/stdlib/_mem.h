@@ -2,6 +2,7 @@
 #define _LIBC_STDLIB__MEM_
 
 #include <stddef.h>
+#include "../sys/mutex.h"
 
 struct mem_node {
     size_t free; // Amount of free space in this node.  When equal to size, the entire node is free.
@@ -77,5 +78,7 @@ inline struct mem_node* __mem_MERGE_MEM_NODES(struct mem_node* base, struct mem_
 static struct mem_node* __mem_node = NULL;
 
 static struct mem_node* __last_biggest_mem_node = NULL;
+
+static __libc_mutex_t __mem_alloc_mutex;
 
 #endif // _LIBC_STDLIB_MEM_

@@ -30,6 +30,7 @@ static void* fail_realloc(void* ptr, size_t newsize)
 
 void* realloc(void* ptr, size_t newsize)
 {
+    __libc_mutex_lock(&__mem_alloc_mutex);
 
     void* new_ptr = NULL;
     struct mem_node* node = NULL;
@@ -76,6 +77,8 @@ void* realloc(void* ptr, size_t newsize)
             free(ptr); // Free the old block.
         }
     }
+
+    __libc_mutex_unlock(&__mem_alloc_mutex);
 
     // Return the new pointer.
     return new_ptr;
