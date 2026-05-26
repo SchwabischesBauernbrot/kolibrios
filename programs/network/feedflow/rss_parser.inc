@@ -2,6 +2,8 @@
 ; RSS Feed Parser
 ;===========================================
 
+include "asm-xml.inc"
+
 ; Parses XML data from a memory buffer into a tree using a custom schema.
 ; parameters:
 ; * eax = pointer to the XML buffer

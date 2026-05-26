@@ -15,18 +15,12 @@ include "../../macros.inc"
 include "../../KOSfuncs.inc"
 include "../../dll.inc"
 include "../../encoding.inc"
-include "asm-xml.inc"
 include "../../develop/libraries/box_lib/trunk/box_lib.mac"
 include "rss_parser.inc"
 include "ui.inc"
 include "network.inc"
-include "../../develop/libraries/http/http.inc"
 include "strings.inc"
 include "errors.inc"
-
-virtual at 0
-        http_msg http_msg
-end virtual
 
 @IMPORT:
         library \
@@ -60,10 +54,12 @@ START:
 
         stdcall dll.Load, @IMPORT
         test    eax, eax
-        jnz    lib_err
+        jnz     .lib_err
 
         cmp     byte [cmd_line_params], 0
         jz      .default_url
+        cmp     dword [cmd_line_params], 'http'
+        jnz     .wrong_params
         mov     esi, cmd_line_params
         jmp     .custom_url
 
@@ -75,18 +71,35 @@ START:
 
         call    download
         test    eax, eax
-        jz      network_err
+        jz      .network_err
 
 .parse:
         call    rss_parse
         cmp     eax, 0
         jz      .draw
         cmp     eax, 1
-        jz      parse_err
+        jz      .parse_err
 
 .draw:
         mov     [parsed_ok], 1
         jmp     ev_redraw
+
+
+.lib_err:
+        call    lib_err
+        jmp     event_loop
+
+.network_err:
+        call    network_err
+        jmp     event_loop
+
+.parse_err:
+        call    parse_err
+        jmp     event_loop
+
+.wrong_params:
+        call    wrong_params
+        jmp     event_loop
 
 ;---------------------------------------------------------------------
 

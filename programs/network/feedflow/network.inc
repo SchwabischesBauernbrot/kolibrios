@@ -2,7 +2,13 @@
 ; Network Interface
 ;===========================================
 
+include "../../develop/libraries/http/http.inc"
+
 INITIAL_BUFFER_CAPACITY = 65536
+
+virtual at 0
+        http_msg http_msg
+end virtual
 
 ; Downloads a file over HTTP in streaming mode into a dynamically
 ; allocated heap buffer, resizing as needed and null-terminating it.

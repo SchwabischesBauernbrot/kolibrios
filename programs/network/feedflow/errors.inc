@@ -4,15 +4,15 @@
 
 lib_err:
         mov     [status_text], msg_lib_err
-        jmp     event_loop
+        ret
 
 mem_err:
         mov     [status_text], msg_mem_err
-        jmp     event_loop
+        ret
 
 parse_err:
         mov     [status_text], msg_parse_err
-        jmp     event_loop
+        ret
 
 network_err:
         cmp     ebx, 1
@@ -33,16 +33,20 @@ network_err:
 
 .net_err:
         mov     [status_text], msg_net_err
-        jmp     event_loop
+        ret
 
 .found_err:
         mov     eax, [esi+4]
         mov     [status_text], eax
-        jmp     event_loop
+        ret
 
 .unknown_err:
         mov     [status_text], msg_unkn_http_err
-        jmp     event_loop
+        ret
+
+wrong_params:
+        mov     [status_text], msg_wrong_params
+        ret
 
 ;---------------------------------------------------------------------
 
@@ -69,3 +73,4 @@ msg_err_timeout    db 'Error: The server took too long to respond.', 0
 msg_err_transfer   db 'Error: Data transfer was interrupted or failed.', 0
 msg_err_space      db 'Error: Download buffer needs more space.', 0
 msg_unkn_http_err  db 'Error: Unknown HTTP failure.', 0
+msg_wrong_params   db 'Error: Parameter must be an http URL.', 0
