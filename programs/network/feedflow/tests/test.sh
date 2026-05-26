@@ -1,18 +1,41 @@
 #!/bin/bash
 
-fasm ./test.asm ./feedflow_test
+echo "Setting up Local HTTP Test Server..."
+echo "========================================"
+
+mkdir -p ./test_files/server_data
+python3 -c "print('NETWORK_TEST_PAYLOAD' * 1024)" > ./test_files/server_data/network_success.txt
+python3 -c "print('NETWORK_TEST_PAYLOAD' * 8192)" > ./test_files/server_data/network_large.txt
+cp ./test_files/server_data/network_success.txt ./test_files/network_success.txt
+cp ./test_files/server_data/network_large.txt ./test_files/network_large.txt
+
+python3 ./test_server.py > /dev/null 2>&1 & SERVER_PID=$!
+
+trap "kill $SERVER_PID 2>/dev/null; rm -rf ./test_files/server_data ./test_files/network_success.txt ./test_files/network_large.txt autorun.dat ./test_files/feedflow_test;  exit" INT TERM EXIT 
+
+fasm ./test.asm ./test_files/feedflow_test
 
 echo "Starting Test Suite..."
 echo "========================================"
 
-for expected_path in ./*.expected; do
+for expected_path in ./test_files/*.expected; do
     
     test_name=$(basename "$expected_path" .expected)
-    
+
     if [ "$test_name" == "test_no_params" ]; then
         cmd_args='""'
     elif [ "$test_name" == "test_does_not_exist" ]; then
         cmd_args="/hd0/1/fake_file.xml"
+    elif [ "$test_name" == "wrong_params" ]; then
+         cmd_args="wrong_params"
+    elif [ "$test_name" == "network_success" ]; then
+        cmd_args="http://10.0.2.2:8080/network_success.txt"
+    elif [ "$test_name" == "network_large" ]; then
+        cmd_args="http://10.0.2.2:8080/network_large.txt"
+    elif [ "$test_name" == "network_timeout" ]; then
+        cmd_args="http://10.0.2.2:8080/timeout"
+    elif [ "$test_name" == "network_dns_fail" ]; then
+        cmd_args="http://bad_dns/"
     else
         cmd_args="/hd0/1/${test_name}.xml"
     fi
@@ -42,29 +65,28 @@ for expected_path in ./*.expected; do
 /SYS/SEARCHAP           ""   0  # Search and mount additional system directory
 /SYS/@HA                ""   0  # Start Hot Angles
 ### Hello, ASM World! ###
-/hd0/1/feedflow_test    $cmd_args   0
+/hd0/1/feedflow_test    $cmd_args   200
 
 EOF
 
-    # flush the file to the physical disk immediately
-    sync
+    sync  # flush the file to the physical disk immediately
 
     mdel -i kolibri.img ::settings/autorun.dat 2>/dev/null || true
     mcopy -i kolibri.img ./autorun.dat ::settings/autorun.dat
 
     qemu-system-i386 -m 2048 -display none -boot a \
+        -netdev user,id=n1 -device rtl8139,netdev=n1 \
         -drive file=kolibri.img,format=raw,if=floppy \
-        -drive file=fat:rw:.,format=raw
-
-    if diff -q "./output.txt" "$expected_path" > /dev/null; then
+        -drive file=fat:rw:./test_files,format=raw
+    
+    if diff -q --strip-trailing-cr "./test_files/output.txt" "$expected_path" > /dev/null; then
         echo "✅ PASS: $test_name"
     else
         echo "❌ FAIL: $test_name"
-        diff "./output.txt" "$expected_path"
+        diff --strip-trailing-cr "./test_files/output.txt" "$expected_path"
     fi
 done
 
 echo "========================================"
 echo "Testing Complete!"
 
-rm -rf ./autorun.dat

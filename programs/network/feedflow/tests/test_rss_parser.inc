@@ -143,9 +143,9 @@ load_rss_file:
         mcall   SF_FILE, rss_file
         test    eax, eax
         jnz     .rss_error
-        cmp     ebx, [rss_bytes]
+        cmp     ebx, [rss_file_bytes]
         jnz     .rss_error
-        mov     ecx, [rss_ptr]
+        mov     ecx, [rss_file_ptr]
         mov     byte [ecx + ebx], 0
 
         mov     eax, [rss_file_ptr]
@@ -172,7 +172,7 @@ climb_tree:
         mov     eax, [eax + AXElement.firstChild]
         test    eax, eax
         je      .empty_error
-        mov     [test_ok], 1
+        mov     [out_file], 1
         call    test_extract_attr
         mov     edx, newline
         push    eax
@@ -206,9 +206,7 @@ climb_tree:
 
 ;=====================================================================
 
-msg_mem_err        db 'Error: Memory Allocation Failed', 0
 msg_rss_err        db 'Error: Could not load the RSS file', 0
-msg_empty_err      db 'No Content Found In The RSS Feed', 0
 newline            db 13, 10, 0
 rss_info_buffer:
         rb      40

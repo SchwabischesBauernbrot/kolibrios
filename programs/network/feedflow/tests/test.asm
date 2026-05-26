@@ -10,22 +10,26 @@ dd      STACKTOP
 dd      cmd_line_params
 dd      0
 
-include "../../proc32.inc"
-include "../../macros.inc"
-include "../../KOSfuncs.inc"
-include "../../dll.inc"
-include "../../encoding.inc"
-include "asm-xml.inc"
-include "rss_parser.inc"
-include "strings.inc"
+include "../../../proc32.inc"
+include "../../../macros.inc"
+include "../../../KOSfuncs.inc"
+include "../../../dll.inc"
+include "../../../encoding.inc"
+include "../rss_parser.inc"
+include "../strings.inc"
 include "test_rss_parser.inc"
+include "../errors.inc"
+include "../network.inc"
+include "test_network.inc"
 
 OUTPUT_PATH equ '/hd0/1/output.txt', 0
 RSS_ATTR_COUNT = 4
 
 @IMPORT:
         library \
-                asmXml,  "xml.obj"
+                asmXml,  "xml.obj",     \
+                box_lib, "box_lib.obj", \
+                lib_http, "http.obj"
 
         import asmXml, \
                initializeParser,       'ax_initializeParser',      \
@@ -36,9 +40,20 @@ RSS_ATTR_COUNT = 4
                classFromElement,       'ax_classFromElement',      \
                classFromString,        'ax_classFromString'
 
+        import box_lib, \
+               scrollbar_v_draw,       'scrollbar_v_draw', \
+               scrollbar_v_mouse,      'scrollbar_v_mouse'
+
+        import lib_http, \
+               HTTP_get,               'get', \
+               HTTP_receive,           'receive', \
+               HTTP_free,              'free'
+
 ;=====================================================================
 
 START:
+        mcall   SF_SYS_MISC, SSF_HEAP_INIT
+
         cmp     byte [cmd_line_params], 0
         je      .end
 
@@ -46,11 +61,18 @@ START:
         test    eax, eax
         jnz     .lib_error
 
+        cmp     dword [cmd_line_params], '/hd0'
+        je      .rss_parser
+        cmp     dword [cmd_line_params], 'http'
+        je      .network
+        jmp     .wrong_params
+
+.rss_parser:
         mov     esi, cmd_line_params
         call    populate_file_struct
         call    load_rss_file
-        mov     eax, msg_no_params
-        cmp     [status_text], eax
+        mov     ecx, msg_no_params
+        cmp     [status_text], ecx
         jnz     .end
 
         call    rss_parse
@@ -59,18 +81,36 @@ START:
         cmp     eax, 1
         jz      .parse_error
 
+.network:
+        mov     esi, cmd_line_params
+        mov     edi, url
+        call    copy_sz
+        call    download
+        test    eax, eax
+        jz      .network_err
+        call    net_payload
+        jmp     .end
+
 .lib_error:
-        mov     [status_text], msg_init_lib_err
+        call    lib_err
         jmp     .end
 
 .parse_error:
-        mov     [status_text], msg_parse_err
+        call    parse_err
+        jmp     .end
+
+.wrong_params:
+        call    wrong_params
+        jmp     .end
+
+.network_err:
+        call    network_err
         jmp     .end
 
 .continue:
         call    climb_tree
 .end:
-        cmp     [test_ok], 1
+        cmp     [out_file], 1
         jz      .out_file
         mov     edx, [status_text]
         call    append_test_buf_sz
@@ -80,12 +120,10 @@ START:
 
 ;=====================================================================
 
-msg_parse_err      db 'Error: XML Parsing Failed', 0
-msg_init_lib_err   db 'Error: asmXml Initialization Failed', 0
-msg_no_params      db 'Test Error: No Parameters Provided', 0
+msg_no_params      db 'Error: No Parameters Provided', 0
 status_text        dd msg_no_params
 
-align   4
+        align   4
 output_file:
         dd      SSF_CREATE_FILE
         dd      0
@@ -102,7 +140,7 @@ cmd_line_params:
 output_buffer:
         rb      1024  ; dimension of the biggest test file
 rss_path        rd      1
-test_ok         rb      1
+out_file         rb      1
 
         rb      40
 STACKTOP:
