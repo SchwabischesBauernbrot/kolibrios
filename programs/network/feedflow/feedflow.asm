@@ -119,6 +119,7 @@ event_loop:
 
 ev_redraw:
         call    draw_window
+        mov     [first_draw], 1
         jmp     event_loop
 
 ;---------------------------------------------------------------------
@@ -223,13 +224,9 @@ ev_mouse:
 
 ;=====================================================================
 
-win_cols           system_colors
-p_info             process_information
-
-window_title       db 'RSS Feed Parser',0
-msg_loading        db 'Loading...', 0
-rss_http_path      db 'http://feeds.arstechnica.com/arstechnica/index', 0
-status_text        dd      msg_loading
+msg_loading     db 'Loading...', 0
+rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
+status_text     dd      msg_loading
 
         align   4
 hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
@@ -238,6 +235,7 @@ I_END:
         align   4
 
 parsed_ok       rb      1
+first_draw      rb      1
 max_chars       rd      1
 line_height     rw      1
 draw_enabled    rb      1
