@@ -80,15 +80,14 @@ int __libc_load_obj_deps()
                 void* lib_init = _ksys_dlsym(import_table, "lib_init");
                 int err;
                 asm_inline(
-                    "movl %1, %%eax\n\t"
-                    "movl %2, %%ebx\n\t"
-                    "movl %3, %%ecx\n\t"
-                    "movl %4, %%edx\n\t"
-                    "call *%5\n\t"
-                    "movl %%eax, %0\n\t"
-                    : "=r"(err)
-                    : "r"(__libc_lib_init_mem_alloc), "r"(__libc_lib_init_mem_free), "r"(__libc_lib_init_mem_realloc), "r"(__libc_lib_init_dll_load), "r"(lib_init)
-                    : "%eax", "%ebx", "%ecx", "%edx");
+                    "call *%5"
+                    : "=a"(err)
+                    : "a"(__libc_lib_init_mem_alloc),
+                    "b"(__libc_lib_init_mem_free),
+                    "c"(__libc_lib_init_mem_realloc),
+                    "d"(__libc_lib_init_dll_load),
+                    "r"(lib_init)
+                    : "cc", "memory");
             }
 
             import_table = lib->symbols;
