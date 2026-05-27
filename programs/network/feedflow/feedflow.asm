@@ -87,7 +87,7 @@ START:
 
 .lib_err:
         call    lib_err
-        jmp     event_loop
+        mcall   SF_TERMINATE_PROCESS
 
 .network_err:
         call    network_err

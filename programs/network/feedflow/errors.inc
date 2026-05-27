@@ -3,7 +3,13 @@
 ; ==========================================
 
 lib_err:
-        mov     [status_text], msg_lib_err
+        mcall   SF_FILE, notify_lib_err
+        cmp     eax, 0
+        jl      .notify_err
+        ret
+
+.notify_err:
+        mov     [status_text], msg_notify_err
         ret
 
 mem_err:
@@ -61,16 +67,26 @@ http_err_table:
 
 ;---------------------------------------------------------------------
 
-msg_mem_err        db 'Error: Memory Allocation Failed', 0
-msg_parse_err      db 'Error: XML Parsing Failed', 0
-msg_empty_err      db 'No Content Found In The RSS Feed', 0
-msg_lib_err        db 'Error: Library Import Failed', 0
-msg_net_err        db 'Error: Network unreachable or DNS failed.', 0
-msg_err_inv_hdr    db 'Error: The server returned an invalid HTTP header.', 0
-msg_err_no_ram     db 'Error: Insufficient system memory for download.', 0
-msg_err_socket     db 'Error: The network socket connection failed.', 0
-msg_err_timeout    db 'Error: The server took too long to respond.', 0
-msg_err_transfer   db 'Error: Data transfer was interrupted or failed.', 0
-msg_err_space      db 'Error: Download buffer needs more space.', 0
-msg_unkn_http_err  db 'Error: Unknown HTTP failure.', 0
-msg_wrong_params   db 'Error: Parameter must be an http URL.', 0
+msg_mem_err             db 'Error: Memory Allocation Failed', 0
+msg_parse_err           db 'Error: XML Parsing Failed', 0
+msg_empty_err           db 'No Content Found In The RSS Feed', 0
+msg_lib_err             db '"FeedFlow: Library Import Failed" -E', 0
+msg_net_err             db 'Error: Network unreachable or DNS failed.', 0
+msg_err_inv_hdr         db 'Error: The server returned an invalid HTTP header.', 0
+msg_err_no_ram          db 'Error: Insufficient system memory for download.', 0
+msg_err_socket          db 'Error: The network socket connection failed.', 0
+msg_err_timeout         db 'Error: The server took too long to respond.', 0
+msg_err_transfer        db 'Error: Data transfer was interrupted or failed.', 0
+msg_err_space           db 'Error: Download buffer needs more space.', 0
+msg_unkn_http_err       db 'Error: Unknown HTTP failure.', 0
+msg_wrong_params        db 'Error: Parameter must be an http URL.', 0
+msg_notify_err          db 'Error: Notify Failed to Start', 0
+
+        align   4
+notify_lib_err:
+        dd      SSF_START_APP
+        dd      0
+        dd      msg_lib_err
+        dd      0
+        dd      0
+        db      '/sys/@notify', 0
