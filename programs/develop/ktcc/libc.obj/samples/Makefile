@@ -1,6 +1,7 @@
 KTCC = kos32-tcc
 FASM = 	fasm
 KPACK = kpack
+LD=kos32-ld
 
 CFLAGS = -I../include -B../../bin -I../../../../../contrib/sdk/sources/SDL-1.2.2_newlib/include
 LIBS   = -lbox_lib -lshell -lSDL -lsound -lnetwork -lrasterworks -limg -ldialog -lmsgbox
@@ -29,13 +30,22 @@ BIN = \
 	defgen.kex \
 	futex.kex \
 	atexit_test.kex \
-	abort_test.kex
+	abort_test.kex \
+	dll/dll_test.obj \
+	dll/dll_depend_dll_test.obj \
+	dll/dll_run_test.kex
 
 all: $(BIN)
 
 %.kex : %.c
 	$(KTCC) $(CFLAGS) $(LDFLAGS)  $< -o $@ $(LIBS)
 	$(KPACK) --nologo $@
+
+%.obj: %.o
+	$(LD) -T../obj-dll.ld $< -o $@ 
+
+%.o: %.c
+	$(KTCC) $(CFLAGS) $(LDFLAGS)  $< -o $@ $(LIBS)
 
 %.kex : %.asm
 	$(FASM) $< $@

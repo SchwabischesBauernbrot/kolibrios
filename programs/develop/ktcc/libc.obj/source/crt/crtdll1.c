@@ -15,6 +15,9 @@ struct import_library {
     struct import_library* last;
 };
 
+
+const char lib_init_str[] = "lib_init";
+
 static struct import_library* root = NULL;
 
 static int strcmp(const char* s1, const char* s2)
@@ -64,7 +67,7 @@ int __libc_load_obj_deps()
             struct import_library* lib = find_library(i->lib);
 
             if (!lib) {
-                import_table = __libc_lib_init_dll_load(i->lib);
+                import_table = _ksys_dlopen(i->lib);
 
                 if (!import_table)
                     return 1;
@@ -77,7 +80,7 @@ int __libc_load_obj_deps()
 
                 root = lib;
 
-                void* lib_init = _ksys_dlsym(import_table, "lib_init");
+                void* lib_init = _ksys_dlsym(import_table, lib_init_str);
                 int err;
                 asm_inline(
                     "call *%5"
@@ -121,3 +124,11 @@ int __libc_load_obj_deps()
 __attribute__((weak)) void dll_entry()
 {
 }
+
+extern int (*lib_init)();
+
+const ksys_dll_t __libc_MINIMAL_EXPORT __attribute__((section(".data_I_export"), used)) = {
+    .func_name = (char*)&lib_init_str, 
+    .func_ptr=&lib_init
+};
+

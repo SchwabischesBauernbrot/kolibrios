@@ -8,19 +8,36 @@ SECTIONS
         . = ALIGN(4);
     }
 
-    .data : {
-        *(.data)
+    .rodata : {
+        *(.rodata)
+        *(.rodata.*)
         
         . = ALIGN(4);
-        _libs_import_start = .;    /* Маркер начала массива */
+        _libs_import_start = .;
         
-        KEEP(*(.data$I_imports))   /* GNU ld собирает сюда данные из COFF-файлов TCC */
+        KEEP(*(.data_I_imports))
         
-        LONG(0);                   /* NULL-терминатор lib */
-        LONG(0);                   /* NULL-терминатор name */
-        LONG(0);                   /* NULL-терминатор ptr */
+        LONG(0);
+        LONG(0);
+        LONG(0);
         
-        _libs_import_end = .;      /* Маркер конца */
+        _libs_import_end = .;
+        . = ALIGN(4);
+
+
+        EXPORTS = .;
+        
+        KEEP(*(.data_I_exports))
+
+        LONG(0);
+        LONG(0);
+        
+        _EXPORTS_END = .;
+        . = ALIGN(4);
+    }
+
+    .data : {
+        *(.data)
         . = ALIGN(4);
     }
 

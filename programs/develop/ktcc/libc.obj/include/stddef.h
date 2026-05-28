@@ -24,17 +24,9 @@ typedef __SIZE_TYPE__ uintptr_t;
 
 #elif defined(_BUILD_DLL)
 
-struct IMPORTING_SYMBOL
-{
-    const char* lib;
-	const char *name;
-	void **ptr;
-};
+#include <sys/dll.h>
 
 #define _FUNC(func) (*func) 
-#define IMPORT_SYMBOL(lib, ptr) \
-    static const struct IMPORTING_SYMBOL __sym_##ptr \
-    __attribute__((section(".data_I_imports"), used)) = {lib,  #ptr, (void**)&ptr }
 
 #ifndef LIBC_PATH_DEF
 #define LIBC_PATH_DEF
