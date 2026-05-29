@@ -22,7 +22,7 @@ proc vmmdev_init_packets uses ebx ecx edx esi edi
     DEBUGF 2, "[VBoxGuest] [VMMDev] Init packets (dynamic)\n"
 
     ; --- Allocate page ---
-    invoke KernelAlloc, 4096
+    invoke KernelAlloc, PAGE_SIZE
     test eax, eax
     jz .alloc_fail
 

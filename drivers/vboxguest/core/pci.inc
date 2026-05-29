@@ -65,10 +65,6 @@ proc pci_init_vmmdev_irq
     invoke PciRead32, dword [ebx + PCIDEV.bus], dword [ebx + PCIDEV.devfn], PCI_header00.interrupt_line
     movzx eax, al  ; IRQ line - low byte
 
-    ; Validate IRQ (must be 0-15)
-    cmp eax, 16
-    jae .invalid_irq
-
     ; Save IRQ in device structure
     mov [vbox_device.irq], eax
     DEBUGF 2, "[VBoxGuest] [PCI] IRQ line: %d\n", eax
@@ -80,12 +76,6 @@ proc pci_init_vmmdev_irq
     DEBUGF 2, "[VBoxGuest] [PCI] ERROR: No PCI device for IRQ init\n"
     mov eax, VERR_GENERAL_FAILURE
     ret
-
-.invalid_irq:
-    DEBUGF 2, "[VBoxGuest] [PCI] ERROR: Invalid IRQ line: %d\n", eax
-    mov eax, VERR_GENERAL_FAILURE
-    ret
-
 endp
 
 ; pci_init_vmmdev_bar - Read BAR0 (I/O) and BAR1 (MMIO) from PCI configuration

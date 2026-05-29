@@ -16,12 +16,6 @@ proc vmmdev_send_request uses edx, phys_addr:dword
     mov dx,  [vbox_device.port]
     out dx,  eax
 
-    ; Spin-wait (~1ms): gives the host time to process the request
-    mov ecx, 1000000
-.wait:
-	xor eax, eax
-	loop .wait
-
     ret
 endp
 

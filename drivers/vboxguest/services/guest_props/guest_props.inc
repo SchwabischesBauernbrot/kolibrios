@@ -11,7 +11,7 @@
 ;
 ; Standard properties (set during initialization):
 ;   /VirtualBox/GuestInfo/OS/Product     = "KolibriOS"
-;   /VirtualBox/GuestInfo/OS/Release     = "1.0"
+;   /VirtualBox/GuestInfo/OS/Release     = "0.7.7"
 ;   /VirtualBox/GuestAdd/VersionExt      = "1.0.0"
 ;   /VirtualBox/GuestAdd/Revision        = "1"
 ;
@@ -36,7 +36,7 @@ gp_key_os_product   db '/VirtualBox/GuestInfo/OS/Product', 0
 gp_val_os_product   db 'KolibriOS', 0
 
 gp_key_os_release   db '/VirtualBox/GuestInfo/OS/Release', 0
-gp_val_os_release   db '1.0', 0
+gp_val_os_release   db '0.7.7', 0
 
 gp_key_version      db '/VirtualBox/GuestAdd/VersionExt', 0
 gp_val_version      db '1.0.0', 0
@@ -58,12 +58,12 @@ proc guestprop_init uses ebx ecx edx esi edi
     je .already_connected
 
     ; --- Allocate buffers ---
-    invoke KernelAlloc, 4096                ; gp_enum_buf (page-aligned for HGCM)
+    invoke KernelAlloc, PAGE_SIZE                ; gp_enum_buf (page-aligned for HGCM)
     test eax, eax
     jz .alloc_fail
     mov [gp_state.enum_buf_ptr], eax
 
-    invoke KernelAlloc, 4096                ; small_bufs: parms+name+value+flags
+    invoke KernelAlloc, PAGE_SIZE                ; small_bufs: parms+name+value+flags
     test eax, eax
     jz .alloc_fail_free1
     mov [gp_state.small_bufs_ptr], eax

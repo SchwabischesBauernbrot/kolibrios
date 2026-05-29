@@ -56,7 +56,7 @@ proc clipboard_init uses ebx
     cmp dword [clip_state.listen_pkt_virt], 0
     jne .pkt_ready
 
-    invoke KernelAlloc, 4096
+    invoke KernelAlloc, PAGE_SIZE
     test eax, eax
     jz .alloc_failed
 

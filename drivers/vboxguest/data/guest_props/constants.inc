@@ -27,12 +27,6 @@ GUEST_PROP_SET_VALUE_PARM_COUNT equ 2   ; name, value
 GUEST_PROP_DEL_PARM_COUNT       equ 1   ; name
 GUEST_PROP_ENUM_PARM_COUNT      equ 3   ; patterns, buffer, size
 
-; Standard properties to set during initialization
-; /VirtualBox/GuestInfo/OS/Product      = "KolibriOS"
-; /VirtualBox/GuestInfo/OS/Release      = "1.0"
-; /VirtualBox/GuestAdd/VersionExt       = "1.0.0"
-; /VirtualBox/GuestAdd/Revision         = "1"
-
 ; Event mask: Guest Properties do not use VMMDev events directly
 GUEST_PROP_EVENT_MASK           equ 0
 ; Capabilities: does not require separate guest caps

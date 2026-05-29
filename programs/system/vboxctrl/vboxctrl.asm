@@ -60,16 +60,14 @@ COLOR_ENABLED  = 0xAADDAA
 COLOR_DISABLED = 0xDDAAAA
 
 ; IOCTL request structure
-virtual at 0
-IOCTL:
-.handle   dd ?
-.io_code  dd ?
-.input    dd ?
-.inp_size dd ?
-.output   dd ?
-.out_size dd ?
-.size = $
-end virtual
+struct IOCTL
+    handle    dd ?
+    io_code   dd ?
+    input     dd ?
+    inp_size  dd ?
+    output    dd ?
+    out_size  dd ?
+ends
 
 ; offsets within SERVICE_INFO (24 bytes per entry)
 SVC_ID       = 0

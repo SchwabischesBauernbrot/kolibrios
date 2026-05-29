@@ -8,7 +8,7 @@ align 4
 vbox_irq_count      dd 0
 
 ; vbox_irq_handler - Top-half IRQ handler
-proc vbox_irq_handler stdcall
+proc vbox_irq_handler c, userdata:dword
     push ebx edx
 
     movzx edx, word [vbox_device.port]

@@ -42,7 +42,7 @@ proc vboxsf_add_folder stdcall uses ebx ecx edx esi edi, root:dword, name_ptr:dw
     jae .error
 
     ; Allocate memory for SF_FOLDER
-    invoke KernelAlloc, 4096
+    invoke KernelAlloc, PAGE_SIZE
     test eax, eax
     jz .error
 
@@ -198,17 +198,17 @@ proc shfl_init uses ebx ecx edx esi edi
     je .already_connected
 
     ; --- Allocate init buffers ---
-    invoke KernelAlloc, 4096                ; sf_packet
+    invoke KernelAlloc, PAGE_SIZE                ; sf_packet
     test eax, eax
     jz .alloc_fail
     mov [sf_state.packet_ptr], eax
 
-    invoke KernelAlloc, 4096                ; sf_listbuf
+    invoke KernelAlloc, PAGE_SIZE                ; sf_listbuf
     test eax, eax
     jz .alloc_fail_free1
     mov [sf_state.listbuf_ptr], eax
 
-    invoke KernelAlloc, 4096                ; small_bufs: mappings+namebuf+cp866+dir_path+createparms
+    invoke KernelAlloc, PAGE_SIZE                ; small_bufs: mappings+namebuf+cp866+dir_path+createparms
     test eax, eax
     jz .alloc_fail_free2
     mov [sf_state.small_bufs_ptr], eax
@@ -238,12 +238,12 @@ proc shfl_init uses ebx ecx edx esi edi
     DEBUGF __DEBUG_SF__, "[VBoxGuest] [SF] Connected! client_id=%d\n", eax
 
     ; --- Allocate FS buffers ---
-    invoke KernelAlloc, 4096                ; fs_packet
+    invoke KernelAlloc, PAGE_SIZE                ; fs_packet
     test eax, eax
     jz .fs_alloc_fail
     mov [sf_state.fs_packet_ptr], eax
 
-    invoke KernelAlloc, 4096                ; fs_listbuf
+    invoke KernelAlloc, PAGE_SIZE                ; fs_listbuf
     test eax, eax
     jz .fs_alloc_fail_f1
     mov [sf_state.fs_listbuf_ptr], eax
@@ -253,12 +253,12 @@ proc shfl_init uses ebx ecx edx esi edi
     jz .fs_alloc_fail_f2
     mov [sf_state.fs_iobuf_ptr], eax
 
-    invoke KernelAlloc, 4096                ; fs_cparms (page-aligned for PageList)
+    invoke KernelAlloc, PAGE_SIZE                ; fs_cparms (page-aligned for PageList)
     test eax, eax
     jz .fs_alloc_fail_f3
     mov [sf_state.fs_cparms_ptr], eax
 
-    invoke KernelAlloc, 4096                ; fs_small_bufs: pathbuf+pathbuf2
+    invoke KernelAlloc, PAGE_SIZE                ; fs_small_bufs: pathbuf+pathbuf2
     test eax, eax
     jz .fs_alloc_fail_f4
     mov [sf_state.fs_small_bufs_ptr], eax
