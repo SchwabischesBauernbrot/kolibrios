@@ -23,7 +23,7 @@ fsetpos
 ftell
 fwrite
 getchar
-gets 
+gets
 perror
 printf
 puts
