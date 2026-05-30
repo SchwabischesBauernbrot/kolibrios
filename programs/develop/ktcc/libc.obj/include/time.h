@@ -27,5 +27,6 @@ DLLAPI time_t time(time_t* timer);
 DLLAPI struct tm* localtime(const time_t* timer);
 DLLAPI double difftime(time_t end, time_t beginning);
 DLLAPI char* asctime(const struct tm* tm);
+DLLAPI size_t strftime(char* str, size_t count, const char* format, const struct tm* tp);
 
 #endif

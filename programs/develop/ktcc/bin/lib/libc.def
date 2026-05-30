@@ -23,7 +23,7 @@ fsetpos
 ftell
 fwrite
 getchar
-gets
+gets 
 perror
 printf
 puts
@@ -182,6 +182,7 @@ mktime
 time
 localtime
 asctime
+strftime
 difftime
 ;___LIBGEN___
 basename
