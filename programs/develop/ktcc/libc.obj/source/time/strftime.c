@@ -351,6 +351,7 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
     static int savetzlen = 0;
     char* tz;
 #endif /* POSIX_SEMANTICS */
+#ifdef HAVE_ANY_TM
 #ifndef HAVE_TM_ZONE
 #ifndef HAVE_TM_NAME
 #ifndef HAVE_TZNAME
@@ -362,6 +363,7 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
 #endif /* HAVE_TZNAME */
 #endif /* HAVE_TM_NAME */
 #endif /* HAVE_TM_ZONE */
+#endif /* HAVE_ANY_TM */
 #ifdef POSIX_2008
     int pad;
     size_t fw;
@@ -743,6 +745,7 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
                 sprintf(tbuf, "%ld", 1900L + timeptr->tm_year);
             break;
 
+#ifdef HAVE_ANY_TM
         /*
          * From: Chip Rosenthal <chip@chinacat.unicom.com>
          * Date: Sun, 19 Mar 1995 00:33:29 -0600 (CST)
@@ -818,7 +821,7 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
 #endif /* HAVE_TM_ZONE */
 #endif /* HAVE_TZNAME */
             break;
-
+#endif /* HAVE_ANY_TM */
 #ifdef SUNOS_EXT
         case 'k': /* hour, 24-hour clock, blank pad */
             sprintf(tbuf, "%2d", range(0, timeptr->tm_hour, 23));
