@@ -58,7 +58,7 @@
 
 char dl_shared[] = "DL";
 
-#define URL_SPEED_TEST "http://ash-speed.hetzner.com/100MB.bin"
+#define URL_SPEED_TEST "http://kolibrios.org/speedtest/100MB.zip"
 
 enum { 
 	BTN_EXIT=1,
