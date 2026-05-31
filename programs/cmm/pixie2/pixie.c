@@ -433,7 +433,11 @@ void EventStartPlaying()
 	DrawPlayList();
 	DrawTopPanel();
 	//start_playing_time = 
-	player_run_id = RunProgram("/sys/media/ac97snd", #item_path);	
+	player_run_id = RunProgram("/sys/media/ac97snd", #item_path);
+	if (player_run_id < 0) {
+		notify("'AC97SND backend not found!\nDownload it as ac97snd.bin and copy as /sys/media/ac97snd'-Ed");
+		RunProgram("/sys/network/dl", "https://builds.kolibrios.org/en_US/data/programs/media/ac97snd/ac97snd.bin");
+	}
 	//player_run_id = RunProgram("/kolibrios/media/minimp3", #item_path);	
 	sprintf(#notify_message,"'Now playing:\n%s' -St",#current_filename);
 	if (!repeat) && (window_mode==WINDOW_MODE_SMALL)
