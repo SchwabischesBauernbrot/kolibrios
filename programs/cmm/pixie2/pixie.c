@@ -438,7 +438,7 @@ void EventStartPlaying()
 	if (player_run_id < 0) {
 		dl_run_id = RunProgram("/sys/network/dl", "-e http://builds.kolibrios.org/en_US/data/programs/media/ac97snd/ac97snd.bin|/sys/media/ac97snd");
 		// wait for the downloader to finish (it autocloses on completion), up to ~30s
-		for (i=0; i<300; i++) {
+		for (i=0; i<50; i++) {
 			pause(10);
 			if (!GetProcessSlot(dl_run_id)) break;
 		}
