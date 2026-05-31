@@ -29,7 +29,7 @@
 char default_dir[] = "/sys";
 od_filter filter2 = { 15, "MP3\0WAV\0XM\0\0" };
 
-#define ABOUT_MESSAGE "                   v2.94 Final
+#define ABOUT_MESSAGE "                   v2.95 Final
 
           A tiny music folder player.
     Supports MP3, WAV, XM audio file formats.
