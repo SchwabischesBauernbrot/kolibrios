@@ -16,7 +16,7 @@
   fix: some hotkeys in build editor fixed
   new: additional option, find/replace string in editor inside/outside of quote
   new: %Z in FormatStr() means ASCIIZ/PChar
-  new: /CODEPAGE:N sets starting CodePage to N in unicode Windows version
+  new: cmd line param /CODEPAGE:N sets starting CodePage to N in unicode Windows version
   fix: in unpack diskette images files with starting character #5 in name are now supported
   fix: in unicode Windows version chars with Alt pressed are correctly received
   fix: selected text search in editor improved/fixed
@@ -35,6 +35,12 @@
   new: Alt-Home/End switch to first/last view in dialogs
   new: Import/Paste file from... (hex) to internal editor
   fix: MemoryMap also in MenuetOS/SigmaOS versions
+  fix: Jump to correct entry point in MZ header when CS<0
+  new: windows 11 ver 24H2 detection
+  new: Added "!Contains" option to Editor Find/Replace dialog. When checked, it searches for lines that
+       do not contain a string in the "Contains" dialog field
+  fix: change language menu uses commands value greater than 65535
+  fix: current ega/vga font in ascii-map is now visible in all dos versions
 
 2023-11-24 (v3.00.0010)
   fix: some loading speed improvements in Dos version (thanks to Voland by report)
