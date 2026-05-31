@@ -32,7 +32,7 @@ char proxy_address[256];
 #include "settings.h"
 
 char* active_status;
-char* save_path_set = false;
+int save_path_set = false;
 
 edit_box ed = {WIN_W-GAPX-GAPX,GAPX,20,0xffffff,0x94AECE,0xffffff,0xffffff,
 	0x10000000, sizeof(uEdit)-2, #uEdit, 0, ed_focus + ed_always_focus, 19, 19};
@@ -87,7 +87,6 @@ void main()
 			strcpy(#uEdit, URL_SPEED_TEST);
 		} else {
 			strcpy(#uEdit, path_pointer);
-			debugln(path_pointer);
 		}
 		// }
 	}
@@ -320,7 +319,7 @@ void SaveFile(int attempt)
 	char notify_message[4296];
 	char file_name[URL_SIZE+96];
 
-	//if save_path is not set than we have to combine it
+	//if save_path is not set then we have to combine it
 	if (!save_path_set) {
 		strcpy(#filepath, #save_dir);
 		chrcat(#filepath, '/');      ///need to check the last symbol
@@ -353,10 +352,14 @@ void SaveFile(int attempt)
 		for (i=0; i<strlen(#filepath); i++) if(filepath[i]==':')||(filepath[i]=='?')filepath[i]='-';		
 	}
 
-	while (file_exists(#filepath)) {
-		SaveFile(attempt+1);
-		return;
-	} 
+	// When an explicit save path is given, overwrite it instead of
+	// auto-renaming - otherwise the fixed path always exists and recurses forever.
+	if (!save_path_set) {
+		while (file_exists(#filepath)) {
+			SaveFile(attempt+1);
+			return;
+		}
+	}
 
 	if (CreateFile(http.content_received, http.content_pointer, #filepath)==0) {
 		miniprintf(#notify_message, T_FILE_SAVED_AS, #filepath);

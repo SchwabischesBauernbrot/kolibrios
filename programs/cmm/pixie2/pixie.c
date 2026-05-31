@@ -11,7 +11,6 @@
 #include "../lib/gui.h"
 #include "../lib/random.h"
 #include "../lib/kfont.h"
-#include "../lib/fs.h"
 
 #include "../lib/obj/libimg.h"
 #include "../lib/obj/libini.h"
@@ -416,7 +415,7 @@ void EventStopPlaying()
 void EventStartPlaying()
 {
 	word i;
-	BDVK CopyFile_atr;
+	dword dl_run_id;
 	char item_path[4096];
 	char notify_message[512];
 	EventStopPlaying();
@@ -437,8 +436,12 @@ void EventStartPlaying()
 	//start_playing_time = 
 	player_run_id = RunProgram("/sys/media/ac97snd", #item_path);
 	if (player_run_id < 0) {
-		RunProgram("/sys/network/dl", "-e http://builds.kolibrios.org/en_US/data/programs/media/ac97snd/ac97snd.bin|/sys/media/ac97snd");
-		pause(100);
+		dl_run_id = RunProgram("/sys/network/dl", "-e http://builds.kolibrios.org/en_US/data/programs/media/ac97snd/ac97snd.bin|/sys/media/ac97snd");
+		// wait for the downloader to finish (it autocloses on completion), up to ~30s
+		for (i=0; i<300; i++) {
+			pause(10);
+			if (!GetProcessSlot(dl_run_id)) break;
+		}
 		player_run_id = RunProgram("/sys/media/ac97snd", #item_path);
 		if (player_run_id < 0) notify("'AC97SND backend not found and its download failed :('-E");
 	}
