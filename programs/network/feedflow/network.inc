@@ -102,9 +102,13 @@ download:
 
 ;=====================================================================
 
+iglobal
 buffer_offset      dd 0
+endg
 
+uglobal
 url             rb      1024
 identifier      rd      1
 buffer_capacity rd      1
 buffer_ptr      rd      1
+endg

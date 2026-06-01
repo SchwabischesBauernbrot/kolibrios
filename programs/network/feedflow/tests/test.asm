@@ -25,35 +25,12 @@ include "test_network.inc"
 OUTPUT_PATH equ '/hd0/1/output.txt', 0
 RSS_ATTR_COUNT = 4
 
-@IMPORT:
-        library \
-                asmXml,  "xml.obj",     \
-                box_lib, "box_lib.obj", \
-                lib_http, "http.obj"
-
-        import asmXml, \
-               initializeParser,       'ax_initializeParser',      \
-               releaseParser,          'ax_releaseParser',         \
-               parse,                  'ax_parse',                 \
-               initializeClassParser,  'ax_initializeClassParser', \
-               releaseClassParser,     'ax_releaseClassParser',    \
-               classFromElement,       'ax_classFromElement',      \
-               classFromString,        'ax_classFromString'
-
-        import box_lib, \
-               scrollbar_v_draw,       'scrollbar_v_draw', \
-               scrollbar_v_mouse,      'scrollbar_v_mouse'
-
-        import lib_http, \
-               HTTP_get,               'get', \
-               HTTP_receive,           'receive', \
-               HTTP_free,              'free'
-
 ;=====================================================================
 
 START:
         mcall   SF_SYS_MISC, SSF_HEAP_INIT
 
+        mov    [status_text], msg_no_params
         cmp     byte [cmd_line_params], 0
         je      .end
 
@@ -121,7 +98,6 @@ START:
 ;=====================================================================
 
 msg_no_params      db 'Error: No Parameters Provided', 0
-status_text        dd msg_no_params
 
         align   4
 output_file:
@@ -133,14 +109,43 @@ output_bytes:
         dd      output_buffer
         db      OUTPUT_PATH
 
+@IMPORT:
+        library \
+                asmXml,  "xml.obj",     \
+                box_lib, "box_lib.obj", \
+                lib_http, "http.obj"
+
+        import asmXml, \
+               initializeParser,       'ax_initializeParser',      \
+               releaseParser,          'ax_releaseParser',         \
+               parse,                  'ax_parse',                 \
+               initializeClassParser,  'ax_initializeClassParser', \
+               releaseClassParser,     'ax_releaseClassParser',    \
+               classFromElement,       'ax_classFromElement',      \
+               classFromString,        'ax_classFromString'
+
+        import box_lib, \
+               scrollbar_v_draw,       'scrollbar_v_draw', \
+               scrollbar_v_mouse,      'scrollbar_v_mouse'
+
+        import lib_http, \
+               HTTP_get,               'get', \
+               HTTP_receive,           'receive', \
+               HTTP_free,              'free'
+
+IncludeIGlobals
+
 I_END:
+
         align   4
 cmd_line_params:
         rb      1024
 output_buffer:
         rb      1024  ; dimension of the biggest test file
 rss_path        rd      1
-out_file         rb      1
+out_file        rb      1
+
+IncludeUGlobals
 
         rb      40
 STACKTOP:

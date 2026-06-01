@@ -206,8 +206,12 @@ climb_tree:
 
 ;=====================================================================
 
-msg_rss_err        db 'Error: Could not load the RSS file', 0
-newline            db 13, 10, 0
+iglobal
+msg_rss_err     db 'Error: Could not load the RSS file', 0
+newline         db 13, 10, 0
+endg
+
+uglobal
 rss_info_buffer:
         rb      40
 
@@ -228,3 +232,4 @@ file_info_buf:
         rd      1 ; rss_info_buffer
 rss_info_path:
         rb      1024 ; rss_path
+endg

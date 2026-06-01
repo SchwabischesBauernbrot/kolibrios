@@ -22,30 +22,6 @@ include "network.inc"
 include "strings.inc"
 include "errors.inc"
 
-@IMPORT:
-        library \
-                asmXml,  "xml.obj",     \
-                box_lib, "box_lib.obj", \
-                lib_http, "http.obj"
-
-        import asmXml, \
-               initializeParser,       'ax_initializeParser',      \
-               releaseParser,          'ax_releaseParser',         \
-               parse,                  'ax_parse',                 \
-               initializeClassParser,  'ax_initializeClassParser', \
-               releaseClassParser,     'ax_releaseClassParser',    \
-               classFromElement,       'ax_classFromElement',      \
-               classFromString,        'ax_classFromString'
-
-        import box_lib, \
-               scrollbar_v_draw,       'scrollbar_v_draw', \
-               scrollbar_v_mouse,      'scrollbar_v_mouse'
-
-        import lib_http, \
-               HTTP_get,               'get', \
-               HTTP_receive,           'receive', \
-               HTTP_free,              'free'
-
 ;=====================================================================
 
 START:
@@ -64,6 +40,9 @@ START:
         jmp     .custom_url
 
 .default_url:
+iglobal
+rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
+endg
         mov     esi, rss_http_path
 .custom_url:
         mov     edi, url
@@ -224,12 +203,32 @@ ev_mouse:
 
 ;=====================================================================
 
-msg_loading     db 'Loading...', 0
-rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
-status_text     dd      msg_loading
-
-        align   4
 hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
+@IMPORT:
+        library \
+                asmXml,  "xml.obj",     \
+                box_lib, "box_lib.obj", \
+                lib_http, "http.obj"
+
+        import asmXml, \
+               initializeParser,       'ax_initializeParser',      \
+               releaseParser,          'ax_releaseParser',         \
+               parse,                  'ax_parse',                 \
+               initializeClassParser,  'ax_initializeClassParser', \
+               releaseClassParser,     'ax_releaseClassParser',    \
+               classFromElement,       'ax_classFromElement',      \
+               classFromString,        'ax_classFromString'
+
+        import box_lib, \
+               scrollbar_v_draw,       'scrollbar_v_draw', \
+               scrollbar_v_mouse,      'scrollbar_v_mouse'
+
+        import lib_http, \
+               HTTP_get,               'get', \
+               HTTP_receive,           'receive', \
+               HTTP_free,              'free'
+
+IncludeIGlobals
 
 I_END:
         align   4
@@ -240,6 +239,8 @@ max_chars       rd      1
 line_height     rw      1
 draw_enabled    rb      1
 cmd_line_params rb      1024
+
+IncludeUGlobals
 
         rb      4096
 STACKTOP:

@@ -56,6 +56,7 @@ wrong_params:
 
 ;---------------------------------------------------------------------
 
+iglobal
 http_err_table:
         dd FLAG_INVALID_HEADER,  msg_err_inv_hdr
         dd FLAG_NO_RAM,          msg_err_no_ram
@@ -65,8 +66,8 @@ http_err_table:
         dd FLAG_NEED_MORE_SPACE, msg_err_space
         dd 0, 0
 
-;---------------------------------------------------------------------
-
+msg_loading             db 'Loading...', 0
+status_text             dd msg_loading
 msg_mem_err             db 'Error: Memory Allocation Failed', 0
 msg_parse_err           db 'Error: XML Parsing Failed', 0
 msg_empty_err           db 'No Content Found In The RSS Feed', 0
@@ -90,3 +91,4 @@ notify_lib_err:
         dd      0
         dd      0
         db      '/sys/@notify', 0
+endg

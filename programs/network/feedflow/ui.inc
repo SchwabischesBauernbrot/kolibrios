@@ -282,8 +282,12 @@ draw_attribute:
 
 ;=====================================================================
 
+iglobal
 win_cols        system_colors
 p_info          process_information
+window_title    db 'FeedFlow', 0
+endg
 
-window_title    db      'FeedFlow', 0
+uglobal
 thread_info     rb      1024
+endg
