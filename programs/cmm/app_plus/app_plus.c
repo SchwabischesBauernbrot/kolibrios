@@ -16,7 +16,7 @@
 #define WINW 570
 #define WINH 300
 #define CONX 28 //content X pos
-#define CONY 25 //content X pos
+#define CONY 25 //content Y pos
 
 char default_dir[] = "/sys";
 od_filter filter2;
@@ -45,10 +45,10 @@ WebView и найти его внутри."
 ?define OPEN_ANYWAY_BUTTON_TEXT "Запустить APP+ (некоторые программы будут недоступны)"
 #else
 ?define WINDOW_TITLE_TEXT "Warning!"
-?define CONTENT_HEADER_TEXT "KolibriOS is in a Floppy-mode now"
+?define CONTENT_HEADER_TEXT "KolibriOS is running in floppy mode"
 ?define DESCRIPTION_TEXT "A lot of apps aren't available.
 
-The reason is that additional system directory is not mounted.
+The reason is that an additional system directory is not mounted.
 But you can find and set it manually. Its name is 'kolibrios'.
 You can also download latest-dirstr.7z via WebView and find
 it inside."
