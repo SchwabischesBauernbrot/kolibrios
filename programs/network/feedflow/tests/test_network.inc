@@ -22,15 +22,15 @@ net_payload:
         mov     [status_text], msg_wrong_size
         ret
 
-.file_error:
+  .file_error:
         mov     [status_text], msg_file_err
         ret
 
-.net_succ:
+  .net_succ:
         mov     [status_text], msg_net_succ
         ret
 
-.net_large:
+  .net_large:
         mov     [status_text], msg_net_large
         ret
 

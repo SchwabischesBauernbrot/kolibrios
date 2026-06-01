@@ -39,12 +39,12 @@ START:
         mov     esi, cmd_line_params
         jmp     .custom_url
 
-.default_url:
+  .default_url:
 iglobal
 rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
 endg
         mov     esi, rss_http_path
-.custom_url:
+  .custom_url:
         mov     edi, url
         call    copy_sz
 
@@ -52,31 +52,31 @@ endg
         test    eax, eax
         jz      .network_err
 
-.parse:
+  .parse:
         call    rss_parse
         cmp     eax, 0
         jz      .draw
         cmp     eax, 1
         jz      .parse_err
 
-.draw:
+  .draw:
         mov     [parsed_ok], 1
         jmp     ev_redraw
 
 
-.lib_err:
+  .lib_err:
         call    lib_err
         mcall   SF_TERMINATE_PROCESS
 
-.network_err:
+  .network_err:
         call    network_err
         jmp     event_loop
 
-.parse_err:
+  .parse_err:
         call    parse_err
         jmp     event_loop
 
-.wrong_params:
+  .wrong_params:
         call    wrong_params
         jmp     event_loop
 
@@ -110,38 +110,38 @@ ev_key:
        mov      eax, [hscroll.position]
        sub      eax, [hscroll.cur_area]
        jmp      .check_up
-.up:
+  .up:
        cmp      ah, 178    ; Up
        jnz      .pg_down
        mov      eax, [hscroll.position]
        sub      eax, FORCE
 
-.check_up:
+  .check_up:
        cmp      eax, 0
        jg       .position_assignment
        xor      eax, eax
        jmp      .position_assignment
 
-.pg_down:
+  .pg_down:
        cmp     ah, 183     ; PgDown
        jnz     .down
        mov     eax, [hscroll.position]
        add     eax, [hscroll.cur_area]
        jmp     .check_down
 
-.down:
+  .down:
        cmp     ah, 177     ; Down
        jnz     event_loop
        mov     eax, [hscroll.position]
        add     eax, FORCE
 
-.check_down:
+  .check_down:
        mov     ebx, [hscroll.max_area]
        sub     ebx, [hscroll.cur_area]
        cmp     eax, ebx
        jl      .position_assignment
        mov     eax, ebx
-.position_assignment:
+  .position_assignment:
         mov     [hscroll.position], eax
         jmp     ev_redraw
 
@@ -157,12 +157,12 @@ ev_button:
         test    ecx, ecx
         jz      .schema_free
         mcall   SF_SYS_MISC, SSF_MEM_FREE,
-.schema_free:
+  .schema_free:
         mov     ecx, [rss_schema]
         test    ecx, ecx
         jz      .terminate
         mcall   SF_SYS_MISC, SSF_MEM_FREE,
-.terminate:
+  .terminate:
         mcall   SF_TERMINATE_PROCESS
 
 ;---------------------------------------------------------------------
@@ -175,7 +175,7 @@ ev_mouse:
         jz      .scroll_wheel
         jmp     ev_redraw
 
-.scroll_wheel:
+  .scroll_wheel:
         mcall   SF_MOUSE_GET, SSF_SCROLL_DATA
         test    ax, ax
         jz      event_loop
@@ -193,17 +193,21 @@ ev_mouse:
         cmp     ecx, eax
         jl      .max
         mov     ecx, eax
-.max:
+  .max:
         cmp     ecx, 0
         jg      .position_assignment
         xor     ecx, ecx
-.position_assignment:
+  .position_assignment:
         mov     [hscroll.position], ecx
         jmp     ev_redraw
 
 ;=====================================================================
 
+parsed_ok       db 0
+first_draw      db 0
 hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
+
+        align   4
 @IMPORT:
         library \
                 asmXml,  "xml.obj",     \
@@ -232,13 +236,8 @@ IncludeIGlobals
 
 I_END:
         align   4
-
-parsed_ok       rb      1
-first_draw      rb      1
-max_chars       rd      1
-line_height     rw      1
-draw_enabled    rb      1
-cmd_line_params rb      1024
+cmd_line_params:
+        rb      1024
 
 IncludeUGlobals
 

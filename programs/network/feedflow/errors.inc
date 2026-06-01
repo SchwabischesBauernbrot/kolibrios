@@ -8,7 +8,7 @@ lib_err:
         jl      .notify_err
         ret
 
-.notify_err:
+  .notify_err:
         mov     [status_text], msg_notify_err
         ret
 
@@ -28,7 +28,7 @@ network_err:
 
         mov     esi, http_err_table
 
-.search_loop:
+  .search_loop:
         mov     eax, [esi]
         test    eax, eax
         jz      .unknown_err
@@ -37,16 +37,16 @@ network_err:
         add     esi, 8
         jmp     .search_loop
 
-.net_err:
+  .net_err:
         mov     [status_text], msg_net_err
         ret
 
-.found_err:
+  .found_err:
         mov     eax, [esi+4]
         mov     [status_text], eax
         ret
 
-.unknown_err:
+  .unknown_err:
         mov     [status_text], msg_unkn_http_err
         ret
 

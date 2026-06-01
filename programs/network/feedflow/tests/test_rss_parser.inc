@@ -15,7 +15,7 @@ test_extract_attr:
         sub     esp, 4
         mov     dword [ebp-4], eax
         mov     edi, 0
-.attr_loop:
+  .attr_loop:
         cmp     edi, RSS_ATTR_COUNT
         jge     .end_loop
         mov     eax, [ebp-4]
@@ -26,10 +26,10 @@ test_extract_attr:
         call    append_test_buf_len
         mov     edx, newline
         call    append_test_buf_sz
-.skip_w:
+  .skip_w:
         inc     edi
         jmp     .attr_loop
-.end_loop:
+  .end_loop:
         mov     eax, [ebp-4]
         mov     esp, ebp
         pop     ebp
@@ -71,14 +71,14 @@ append_test_buf_sz:
         mov     edi, output_buffer
         add     edi, [output_bytes]
         xor     ecx, ecx
-.loop:
+  .loop:
         lodsb
         test    al, al
         jz     .exit
         stosb
         inc     ecx
         jmp     .loop
-.exit:
+  .exit:
         add     [output_bytes], ecx
         pop     esi
         pop     edi
@@ -152,11 +152,11 @@ load_rss_file:
         mov     ebx, [rss_file_bytes]
         ret
 
-.mem_error:
+  .mem_error:
         mov     [status_text], msg_mem_err
         ret
 
-.rss_error:
+  .rss_error:
         mov     [status_text], msg_rss_err
         ret
 
@@ -179,19 +179,19 @@ climb_tree:
         call    append_test_buf_sz
         pop     eax
 
-.loop:
+  .loop:
         mov     ecx, [eax + AXElement.firstChild]
         test    ecx, ecx
         je      .next_sibling
         mov     eax, ecx
         jmp     .process_node
 
-.next_sibling:
+  .next_sibling:
         mov     eax, [eax + AXElement.nextSibling]
         test    eax, eax
         je      .end
 
-.process_node:
+  .process_node:
         call    test_extract_attr
         mov     edx, newline
         push    eax
@@ -199,9 +199,9 @@ climb_tree:
         pop     eax
         jmp     .loop
 
-.empty_error:
+  .empty_error:
         mov     [status_text], msg_empty_err
-.end:
+  .end:
         ret
 
 ;=====================================================================

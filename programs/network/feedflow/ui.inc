@@ -27,7 +27,7 @@ draw_window:
         mcall   SF_SYSTEM, SSF_GET_ACTIVE_WINDOW
         cmp     eax, ecx
         jnz     .skip_redraw
-.first_draw:
+  .first_draw:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
         mcall   , SSF_GET_FONT_SIZE
@@ -50,7 +50,7 @@ draw_window:
         mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y*2>, 0xB0000000, [status_text]
         jmp    .end_draw
 
-.get_window_size:
+  .get_window_size:
         mcall   SF_THREAD_INFO, p_info, -1
         mov     esi, p_info.client_box.left
         mov     edi, WIN
@@ -78,13 +78,13 @@ draw_window:
         sub     eax, [hscroll.cur_area]
         jge     .min
         xor     eax, eax ; if max_area < cur_area
-.min:
+  .min:
         cmp     [hscroll.position], eax
         jl      .position_ok
         mov     [hscroll.position], eax
-.position_ok:
+  .position_ok:
 
-.draw_enabled:
+  .draw_enabled:
         cmp     [draw_enabled], 0
         jz      .math_pass
         add     bx, [line_height]
@@ -92,13 +92,13 @@ draw_window:
         mov     word [hscroll.max_area], bx
         mov     dword [hscroll.all_redraw], 1
         stdcall [scrollbar_v_draw], hscroll
-.math_pass:
+  .math_pass:
         mov     ebx, (TEXT.X shl 16) + TEXT.Y
         cmp     [draw_enabled], 0
         jz     .compute_max_chars
         sub     bx, word [hscroll.position]
 
-.compute_max_chars:
+  .compute_max_chars:
         mov     eax, [WIN.width]
         sub     eax, TEXT.X*2
         sub     eax, SCROLLBAR_SZ
@@ -118,19 +118,19 @@ draw_window:
 
         call    draw_attribute
 
-.loop:
+  .loop:
         mov     ecx, [eax + AXElement.firstChild]
         test    ecx, ecx
         je      .next_sibling
         mov     eax, ecx
         jmp     .process_node
 
-.next_sibling:
+  .next_sibling:
         mov     eax, [eax + AXElement.nextSibling]
         test    eax, eax
         je      .end_draw
 
-.process_node:
+  .process_node:
         test    dl, dl          ; if no attribute has been printed
         je      .skip_spacing
         mov     cx, [line_height]
@@ -141,26 +141,26 @@ draw_window:
         sub     ecx, TEXT.Y*2
         cmp     bx, cx
         jge     .end_draw
-.skip_check:
-.skip_spacing:
+  .skip_check:
+  .skip_spacing:
         call    draw_attribute
         jmp     .loop
 
-.empty_error:
+  .empty_error:
         mov     ax, [line_height]
         shl     eax, 1
         add     bx, ax
         mcall   SF_DRAW_TEXT, , 0xB0000000, msg_empty_err
-.end_draw:
+  .end_draw:
         cmp     [parsed_ok], 0
         jz      .end
         cmp     [draw_enabled], 1
         jz      .end
         mov     byte [draw_enabled], 1
         jmp     .draw_enabled
-.end:
+  .end:
         mcall   SF_REDRAW, SSF_END_DRAW
- .skip_redraw:
+  .skip_redraw:
         ret
 
 ;---------------------------------------------------------------------
@@ -192,7 +192,7 @@ extract_text:
 draw_bounded_text:
         cmp     esi, [max_chars]
         jle     .draw
-.draw_max_chars:
+  .draw_max_chars:
         push    esi
         mov     esi, [max_chars]
         cmp     [draw_enabled], 0
@@ -200,7 +200,7 @@ draw_bounded_text:
         cmp     bx, TEXT.Y
         jl      .skip_draw
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
-.skip_draw:
+  .skip_draw:
         mov     ax, [line_height]
         add     bx, ax
         cmp     [draw_enabled], 0
@@ -209,7 +209,7 @@ draw_bounded_text:
         sub     eax, TEXT.Y*2
         cmp     bx, ax
         jge     .stack_cleanup
-.skip_check:
+  .skip_check:
         add     edx, [max_chars]
         pop     esi
         sub     esi, [max_chars]
@@ -217,11 +217,11 @@ draw_bounded_text:
         jg      .draw_max_chars
         jmp     .draw
 
-.stack_cleanup:
+  .stack_cleanup:
         pop     esi
         jmp     .end
 
-.draw:
+  .draw:
         test    esi, esi
         jz      .end
         cmp     [draw_enabled], 0
@@ -229,7 +229,7 @@ draw_bounded_text:
         cmp     bx, TEXT.Y
         jl      .end
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
-.end:
+  .end:
         ret
 
 ;---------------------------------------------------------------------
@@ -248,7 +248,7 @@ draw_attribute:
         mov     dword [ebp-4], eax
         mov     dword [ebp-8], 0      ; attribute_printed flag
         mov     dword [ebp-12], 0
-.attr_loop:
+  .attr_loop:
         mov     edi, [ebp-12]
         cmp     edi, RSS_ATTR_COUNT
         jge     .end_loop
@@ -267,13 +267,13 @@ draw_attribute:
         sub     eax, TEXT.Y*2
         cmp     bx, ax
         jge     .end_loop
-.skip_check:
+  .skip_check:
         call    draw_bounded_text
         mov     byte [ebp-8], 1   ; set attribute_printed flag
-.skip_attr:
+  .skip_attr:
         inc     dword[ebp-12]
         jmp     .attr_loop
-.end_loop:
+  .end_loop:
         mov     eax, [ebp-4]
         mov     dl, [ebp-8]
         mov     esp, ebp
@@ -286,8 +286,11 @@ iglobal
 win_cols        system_colors
 p_info          process_information
 window_title    db 'FeedFlow', 0
+max_chars       dd ?
+line_height     dw ?
+draw_enabled    db ?
 endg
 
 uglobal
-thread_info     rb      1024
+thread_info     rb 1024
 endg

@@ -37,7 +37,7 @@ rss_parse:
         mov     eax, 0
         ret
 
-.parse_error:
+  .parse_error:
         mov     eax, 1
         ret
 
@@ -61,12 +61,13 @@ rss_schema:
         db     '</collection>'
         db   '</document>'
         db '</schema>', 0
+
+schema_class    dd ?
+rss_bytes       dd ?
+rss_ptr         dd ?
 endg
 
 uglobal
-schema_class    rd      1
-rss_bytes       rd      1
-rss_ptr         rd      1
 parseContext:
         rb      sizeof.AXParseContext
 classContext:

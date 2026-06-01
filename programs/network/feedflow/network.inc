@@ -19,6 +19,7 @@ end virtual
 ; * ebx = error code if eax is 0 (1 = Network error, 2 = Mem error, otherwise http_msg.flags)
 ;   otherwise size of the downloaded buffer
 download:
+        mov     [buffer_offset], 0
         mov     [buffer_capacity], INITIAL_BUFFER_CAPACITY
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC, [buffer_capacity]
         test    eax, eax
@@ -30,13 +31,13 @@ download:
         jz      .network_err
         mov     [identifier], eax
 
-.download_loop:
+  .download_loop:
         invoke  HTTP_receive, [identifier]
         test    eax, eax
         jz     .got_data
         jmp    .download_loop
 
-.got_data:
+  .got_data:
         mov     ebp, [identifier]
         test    [ebp + http_msg.flags], 0xffff0000       ; error?
         jnz     .http_error
@@ -50,7 +51,7 @@ download:
         cmp     eax, [buffer_capacity]
         jle     .append_data
 
-.double_capacity:
+  .double_capacity:
         shl     [buffer_capacity], 1
         cmp     eax, [buffer_capacity]
         jg      .double_capacity
@@ -60,7 +61,7 @@ download:
         jz      .mem_err
         mov     [buffer_ptr], eax
 
-.append_data:
+  .append_data:
         mov     esi, [ebp + http_msg.content_ptr]
         mov     edi, [buffer_ptr]
         add     edi, [buffer_offset]
@@ -72,7 +73,7 @@ download:
         mov     eax, [ebp + http_msg.content_received]
         mov     [buffer_offset], eax
 
-.check_done:
+  .check_done:
         test    dword [ebp + http_msg.flags], FLAG_GOT_ALL_DATA
         jz      .download_loop
 
@@ -85,17 +86,18 @@ download:
         mov     ebx, [buffer_offset]
         ret
 
-.network_err:
+  .network_err:
         mov     eax, 0
         mov     ebx, 1
         ret
 
-.mem_err:
+  .mem_err:
         mov     eax, 0
         mov     ebx, 2
         ret
 
-.http_error:
+  .http_error:
+        invoke  HTTP_free, [identifier]
         mov     eax, 0
         mov     ebx, [ebp + http_msg.flags]
         ret
@@ -103,12 +105,12 @@ download:
 ;=====================================================================
 
 iglobal
-buffer_offset      dd 0
+buffer_offset   dd ?
+identifier      dd ?
+buffer_capacity dd ?
+buffer_ptr      dd ?
 endg
 
 uglobal
-url             rb      1024
-identifier      rd      1
-buffer_capacity rd      1
-buffer_ptr      rd      1
+url             rb 1024
 endg

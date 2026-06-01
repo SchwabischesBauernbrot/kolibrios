@@ -44,7 +44,7 @@ START:
         je      .network
         jmp     .wrong_params
 
-.rss_parser:
+  .rss_parser:
         mov     esi, cmd_line_params
         call    populate_file_struct
         call    load_rss_file
@@ -58,7 +58,7 @@ START:
         cmp     eax, 1
         jz      .parse_error
 
-.network:
+  .network:
         mov     esi, cmd_line_params
         mov     edi, url
         call    copy_sz
@@ -68,36 +68,37 @@ START:
         call    net_payload
         jmp     .end
 
-.lib_error:
+  .lib_error:
         call    lib_err
         jmp     .end
 
-.parse_error:
+  .parse_error:
         call    parse_err
         jmp     .end
 
-.wrong_params:
+  .wrong_params:
         call    wrong_params
         jmp     .end
 
-.network_err:
+  .network_err:
         call    network_err
         jmp     .end
 
-.continue:
+  .continue:
         call    climb_tree
-.end:
+  .end:
         cmp     [out_file], 1
         jz      .out_file
         mov     edx, [status_text]
         call    append_test_buf_sz
-.out_file:
+  .out_file:
         mcall   SF_FILE, output_file
         mcall   SF_SYSTEM, SSF_SHUTDOWN, 2
 
 ;=====================================================================
 
-msg_no_params      db 'Error: No Parameters Provided', 0
+msg_no_params   db 'Error: No Parameters Provided', 0
+out_file        db 0
 
         align   4
 output_file:
@@ -141,9 +142,7 @@ I_END:
 cmd_line_params:
         rb      1024
 output_buffer:
-        rb      1024  ; dimension of the biggest test file
-rss_path        rd      1
-out_file        rb      1
+        rb      1024  ; size of the biggest test file
 
 IncludeUGlobals
 
