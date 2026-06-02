@@ -1,2 +1,3 @@
 if tup.getconfig("NO_FASM") ~= "" then return end
-tup.rule("mousepos.asm", "fasm %f %o " .. tup.getconfig("KPACK_CMD"), "mousepos")
+LANG = (tup.getconfig("LANG") == "") and "en_US" or tup.getconfig("LANG")
+tup.rule("mousepos.asm", "fasm -dlang=" .. LANG .. " %f %o " .. tup.getconfig("KPACK_CMD"), "mousepos")
