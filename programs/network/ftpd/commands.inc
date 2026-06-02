@@ -1370,6 +1370,10 @@ cmd_MKD:
         dec     edi
 
         lea     esi, [ebp + thread_data.buffer]
+        mov     ecx, 1024
+        cmp     byte [esi], '/'
+        jne     .loop2
+        inc     esi
     .loop2:
         lodsb
         cmp     al, 0x20
