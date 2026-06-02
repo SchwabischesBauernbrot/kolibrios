@@ -61,7 +61,7 @@ endg
 
   .draw:
         mov     [parsed_ok], 1
-        jmp     ev_redraw
+        jmp     event_loop
 
 
   .lib_err:
@@ -98,12 +98,13 @@ event_loop:
 
 ev_redraw:
         call    draw_window
-        mov     [first_draw], 1
         jmp     event_loop
 
 ;---------------------------------------------------------------------
 
 ev_key:
+       push     [hscroll.position]
+
        mcall    SF_GET_KEY
        cmp      ah, 184    ; PgUp
        jnz      .up
@@ -131,7 +132,7 @@ ev_key:
 
   .down:
        cmp     ah, 177     ; Down
-       jnz     event_loop
+       jnz     .cmp_position
        mov     eax, [hscroll.position]
        add     eax, FORCE
 
@@ -143,7 +144,12 @@ ev_key:
        mov     eax, ebx
   .position_assignment:
         mov     [hscroll.position], eax
-        jmp     ev_redraw
+
+  .cmp_position:
+        pop     eax
+        cmp     eax, [hscroll.position]
+        jne     ev_redraw
+        jmp     event_loop
 
 ;---------------------------------------------------------------------
 
@@ -168,22 +174,24 @@ ev_button:
 ;---------------------------------------------------------------------
 
 ev_mouse:
+        push    [hscroll.position]
+
         stdcall [scrollbar_v_mouse], hscroll
 
         mcall   SF_MOUSE_GET, SSF_BUTTON_EXT
         test    eax, eax
         jz      .scroll_wheel
-        jmp     ev_redraw
+        jmp     .cmp_position
 
   .scroll_wheel:
         mcall   SF_MOUSE_GET, SSF_SCROLL_DATA
         test    ax, ax
-        jz      event_loop
+        jz      .cmp_position
         movsx   ecx, ax
 
         mcall   SF_KEYBOARD, SSF_GET_CONTROL_KEYS
         test    eax, 11b       ; check left and right shift
-        jnz     event_loop
+        jnz     .cmp_position
 
         ; position = max(min(position + force * wheel, max_area - cur_area), 0)
         imul    ecx, FORCE
@@ -199,12 +207,16 @@ ev_mouse:
         xor     ecx, ecx
   .position_assignment:
         mov     [hscroll.position], ecx
-        jmp     ev_redraw
+
+  .cmp_position:
+        pop     eax
+        cmp     eax, [hscroll.position]
+        jne     ev_redraw
+        jmp     event_loop
 
 ;=====================================================================
 
 parsed_ok       db 0
-first_draw      db 0
 hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
 
         align   4

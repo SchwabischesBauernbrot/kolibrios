@@ -18,16 +18,6 @@ WIN     BOX 200, 200, 500, 400
 ;   Pass 0 (Math pass) - Computes scrollbar bounds and text wrapping limits.
 ;   Pass 1 (Draw pass) - Renders the UI elements and text to the screen.
 draw_window:
-        cmp     [first_draw], 0
-        jz      .first_draw
-        mcall   SF_THREAD_INFO, thread_info, -1
-        movzx   ecx, word [thread_info + 4]     ; position of the window of thread
-        mcall   SF_THREAD_INFO, thread_info,
-        movzx   ecx, word [thread_info + 6]     ; number of thread slot
-        mcall   SF_SYSTEM, SSF_GET_ACTIVE_WINDOW
-        cmp     eax, ecx
-        jnz     .skip_redraw
-  .first_draw:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
         mcall   , SSF_GET_FONT_SIZE
@@ -160,7 +150,6 @@ draw_window:
         jmp     .draw_enabled
   .end:
         mcall   SF_REDRAW, SSF_END_DRAW
-  .skip_redraw:
         ret
 
 ;---------------------------------------------------------------------
