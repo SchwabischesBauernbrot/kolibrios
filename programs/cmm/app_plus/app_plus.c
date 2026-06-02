@@ -145,7 +145,7 @@ void EventManualSearch()
 void EventOpenApp()
 {
 	if (RunProgram("/sys/syspanel", APP_PLUS_INI_PATH) < 0) {
-		notify("\"App+ can't start because\n/sys/syspanel does not exist\" -E");
+		notify("'App+ cannot start because\n/sys/syspanel does not exist' -E");
 	}
 }
 
