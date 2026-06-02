@@ -128,10 +128,10 @@ void DrawMouseImage(dword l,r,m,v) {
 	#define IMG_W 59
 	#define IMG_H 100
 
-	IF (l) pal.left = red; else pal.left = white; 
-	IF (r) pal.right = red; else pal.right = white; 
-	IF (m) pal.middle = red; 
-	ELSE IF (v) pal.middle = yellow; 
+	IF (l) pal.left = red; else pal.left = white;
+	IF (r) pal.right = red; else pal.right = white;
+	IF (m) pal.middle = red;
+	ELSE IF (v) pal.middle = yellow;
 	ELSE pal.middle = dgrey;
 
 	PutPaletteImage(#panels_img_data,IMG_W,IMG_H,18+30,18+16,8,#pal);
