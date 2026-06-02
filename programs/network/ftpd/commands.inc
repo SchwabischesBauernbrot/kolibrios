@@ -89,7 +89,7 @@ commands:               ; all commands must be in uppercase
         dd 'HELP', login_first, login_first, login_first, cmdHELP
         dd 'LIST', login_first, login_first, login_first, cmdLIST
 ;        dd 'MDTM', login_first, login_first, login_first, cmd_MDTM
-        dd 'MKD',  login_first, login_first, login_first, cmd_MKD
+        dd 'MKD',  login_first, login_first, login_first, cmdMKD
 ;        dd 'MODE', login_first, login_first, login_first, cmd_MODE
 ;        dd 'NLST', login_first, login_first, login_first, cmdNLST
         dd 'NOOP', login_first, login_first, login_first, cmdNOOP
@@ -1345,7 +1345,7 @@ cmdHELP:
 ;
 ;------------------------------------------------
 align 4
-cmd_MKD:
+cmdMKD:
 
         test    [ebp + thread_data.permissions], PERMISSION_WRITE
         jz      permission_denied
