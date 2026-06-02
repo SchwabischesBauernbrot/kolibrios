@@ -1354,6 +1354,9 @@ cmd_MKD:
         lea     edi, [ebp + thread_data.buffer]
         mov     ecx, 1024
 
+        cmp     byte[esi], 0x20
+        jb      .error
+
     .loop1:
         lodsb
         cmp     al, 0x20
