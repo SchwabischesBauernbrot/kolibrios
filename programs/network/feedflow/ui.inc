@@ -230,19 +230,24 @@ draw_bounded_text:
 ; * eax = XML node pointer
 ; * dl = attribute_printed flag
 ; * ebx = X*65536+Y, with Y coordinate updated
-draw_attribute:
-        push    ebp
-        mov     ebp, esp
-        sub     esp, 12
-        mov     dword [ebp-4], eax
-        mov     dword [ebp-8], 0      ; attribute_printed flag
-        mov     dword [ebp-12], 0
+proc draw_attribute
+
+locals
+        node_ptr        dd ?
+        attr_printed    dd ?
+        loop_counter    dd ?
+endl
+        mov     [node_ptr], eax
+        mov     [attr_printed], 0
+        mov     [loop_counter], 0
+
+
   .attr_loop:
-        mov     edi, [ebp-12]
+        mov     edi, [loop_counter]
         cmp     edi, RSS_ATTR_COUNT
         jge     .end_loop
 
-        mov     eax, [ebp-4]
+        mov     eax, [node_ptr]
         mov     ecx, edi
         imul    ecx, sizeof.AXAttribute
         call    extract_text
@@ -258,16 +263,16 @@ draw_attribute:
         jge     .end_loop
   .skip_check:
         call    draw_bounded_text
-        mov     byte [ebp-8], 1   ; set attribute_printed flag
+        mov     byte [attr_printed], 1
   .skip_attr:
-        inc     dword[ebp-12]
+        inc     dword [loop_counter]
         jmp     .attr_loop
   .end_loop:
-        mov     eax, [ebp-4]
-        mov     dl, [ebp-8]
-        mov     esp, ebp
-        pop     ebp
+        mov     eax, [node_ptr]
+        mov     dl, byte [attr_printed]
         ret
+
+endp
 
 ;=====================================================================
 
