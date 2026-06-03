@@ -9,17 +9,17 @@ python3 -c "print('NETWORK_TEST_PAYLOAD' * 8192)" > ./test_files/server_data/net
 cp ./test_files/server_data/network_success.txt ./test_files/network_success.txt
 cp ./test_files/server_data/network_large.txt ./test_files/network_large.txt
 
-python3 ./test_server.py > /dev/null 2>&1 & SERVER_PID=$!
+python3 ./http_server.py > /dev/null 2>&1 & SERVER_PID=$!
 
 trap "kill $SERVER_PID 2>/dev/null; rm -rf ./test_files/server_data ./test_files/network_success.txt ./test_files/network_large.txt autorun.dat ./test_files/feedflow_test;  exit" INT TERM EXIT 
 
-fasm ./test.asm ./test_files/feedflow_test
+fasm ./feedflow_test.asm ./test_files/feedflow_test
 
 echo "Starting Test Suite..."
 echo "========================================"
 
 for expected_path in ./test_files/*.expected; do
-    
+
     test_name=$(basename "$expected_path" .expected)
 
     if [ "$test_name" == "test_no_params" ]; then
@@ -78,7 +78,7 @@ EOF
         -netdev user,id=n1 -device rtl8139,netdev=n1 \
         -drive file=kolibri.img,format=raw,if=floppy \
         -drive file=fat:rw:./test_files,format=raw
-    
+
     if diff -q --strip-trailing-cr "./test_files/output.txt" "$expected_path" > /dev/null; then
         echo "✅ PASS: $test_name"
     else

@@ -17,10 +17,10 @@ include "../../../dll.inc"
 include "../../../encoding.inc"
 include "../rss_parser.inc"
 include "../strings.inc"
-include "test_rss_parser.inc"
+include "rss_parser_test.inc"
 include "../errors.inc"
 include "../network.inc"
-include "test_network.inc"
+include "network_test.inc"
 
 OUTPUT_PATH equ '/hd0/1/output.txt', 0
 RSS_ATTR_COUNT = 4
