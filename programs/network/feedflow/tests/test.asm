@@ -59,9 +59,7 @@ START:
         jz      .parse_error
 
   .network:
-        mov     esi, cmd_line_params
-        mov     edi, url
-        call    copy_sz
+        mov     eax, cmd_line_params
         call    download
         test    eax, eax
         jz      .network_err

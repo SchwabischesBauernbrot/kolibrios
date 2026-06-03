@@ -13,12 +13,13 @@ end virtual
 ; Downloads a file over HTTP in streaming mode into a dynamically
 ; allocated heap buffer, resizing as needed and null-terminating it.
 ; parameters:
-; * [url] = ASCIIZ string containing the target URL
+; * eax = pointer to the ASCIIZ string containing the target URL
 ; returned values:
 ; * eax = pointer to the downloaded buffer (0 = Error)
 ; * ebx = error code if eax is 0 (1 = Network error, 2 = Mem error, otherwise http_msg.flags)
 ;   otherwise size of the downloaded buffer
 download:
+        push    eax
         mov     [buffer_offset], 0
         mov     [buffer_capacity], INITIAL_BUFFER_CAPACITY
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC, [buffer_capacity]
@@ -26,7 +27,8 @@ download:
         jz      .mem_err
         mov     [buffer_ptr], eax
 
-        invoke  HTTP_get, url, 0, FLAG_STREAM or FLAG_REUSE_BUFFER, 0
+        pop     eax
+        invoke  HTTP_get, eax, 0, FLAG_STREAM or FLAG_REUSE_BUFFER, 0
         test    eax, eax
         jz      .network_err
         mov     [identifier], eax
@@ -112,5 +114,4 @@ buffer_ptr      dd ?
 endg
 
 uglobal
-url             rb 1024
 endg

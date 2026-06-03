@@ -22,6 +22,8 @@ include "network.inc"
 include "strings.inc"
 include "errors.inc"
 
+CLIMAXLEN = 65535
+
 ;=====================================================================
 
 START:
@@ -36,18 +38,15 @@ START:
         jz      .default_url
         cmp     dword [cmd_line_params], 'http'
         jnz     .wrong_params
-        mov     esi, cmd_line_params
+        mov     eax, cmd_line_params
         jmp     .custom_url
 
   .default_url:
 iglobal
 rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
 endg
-        mov     esi, rss_http_path
+        mov     eax, rss_http_path
   .custom_url:
-        mov     edi, url
-        call    copy_sz
-
         call    download
         test    eax, eax
         jz      .network_err
@@ -249,7 +248,7 @@ IncludeIGlobals
 I_END:
         align   4
 cmd_line_params:
-        rb      1024
+        rb      CLIMAXLEN
 
 IncludeUGlobals
 
