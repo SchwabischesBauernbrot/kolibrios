@@ -113,10 +113,12 @@ populate_file_struct:
         mov     dword [file_info_buf], rss_info_buffer
         push    esi
         mov     edi, rss_file_path
+        mov     ecx, 1024
         call    copy_sz
         pop     esi
         push    esi
         mov     edi, rss_info_path
+        mov     ecx, 1024
         call    copy_sz
         pop     esi
         ret
