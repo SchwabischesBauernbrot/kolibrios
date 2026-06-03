@@ -3,7 +3,7 @@
 ;; Copyright (C) KolibriOS team 2014-2017. All rights reserved.    ;;
 ;; Distributed under terms of the GNU General Public License       ;;
 ;;                                                                 ;;
-;;  httpget.asm - HTTP client for KolibriOS                    ;;
+;;  httpget.asm - HTTP client for KolibriOS                        ;;
 ;;                                                                 ;;
 ;;      hidnplayr@kolibrios.org                                    ;;
 ;;                                                                 ;;
