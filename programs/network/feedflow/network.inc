@@ -99,9 +99,9 @@ download:
         ret
 
   .http_error:
+        mov     ebx, [ebp + http_msg.flags]
         invoke  HTTP_free, [identifier]
         mov     eax, 0
-        mov     ebx, [ebp + http_msg.flags]
         ret
 
 ;=====================================================================
