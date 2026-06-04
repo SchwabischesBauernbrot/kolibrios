@@ -618,9 +618,9 @@ lb_tab_i18      db "ICONS18", 0
 lb_tab_i18w     db "ICONS18W", 0
 lb_tab_cbox     db "CHECKBOX", 0
 
-lb_tab_i32_res  db "32x32x32bpp", 0
-lb_tab_i18_res  db "18x18x32bpp", 0
-lb_tab_cbox_res db "13x13x24bpp", 0
+lb_tab_i32_res  db "32x32@32", 0
+lb_tab_i18_res  db "18x18@32", 0
+lb_tab_cbox_res db "13x13@24", 0
 
 ; ====================================================================
 
