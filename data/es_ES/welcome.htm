@@ -1,0 +1,95 @@
+<html>
+<title>Bienvenida</title>
+
+<body bgcolor=#fff>
+
+    <h1>
+        <font color=1BB71A>Bienvenido a KolibriOS</font>
+    </h1>
+    <pre style="white-space: pre-wrap; white-space: -moz-pre-wrap; white-space: -pre-wrap; white-space: -o-pre-wrap; word-wrap: break-word;">
+Estimados amigos,
+
+Lo que ves ahora es el sistema operativo m s compacto del mundo entero. KolibriOS es una obra de arte de la programaci¢n basada en l¢gica y caf‚.
+
+Como nadie lee los manuales, estoy aqu¡ para ayudar con los problemas m s comunes a los que se enfrentan los nuevos usuarios de KolibriOS. Este documento tambi‚n es lectura obligatoria para cualquier <b>bloguero de YouTube</b> que quiera hacer una rese¤a del sistema :)
+
+<dd><h3><kosicon n=5> Versi¢n para disquete</h3>
+El asterisco [*] en el Men£ significa que la aplicaci¢n no est  disponible en la versi¢n para disquete, solo en la distribuci¢n Grande (Flash/ISO/UEFI-HDD). No todos los programas est n disponibles desde el Men£, y es a prop¢sito, para animarte a explorar los archivos de KolibriOS por tu cuenta.
+
+<h3><kosicon n=25> Si tienes problemas con el USB</h3>
+Solo se admiten los puertos USB 1.1 y USB 2.0, no USB 3+. Y s¡, el controlador USB est  escrito enteramente en ensamblador. Algunas placas base tienen opciones como "USB Legacy Support" o algo parecido, que pueden ayudar al sistema a detectar tu dispositivo. Adem s, puede que unos puertos de tu placa funcionen y otros no, y solo Dios sabe por qu‚. As¡ que juega con los ajustes de la BIOS/UEFI y prueba distintos puertos.
+
+<h3><kosicon n=7> Sonido</h3>
+Lista de dispositivos compatibles:
+- La mayor¡a de tarjetas AC97: Intel, nForce, VIA
+- Varios dispositivos HD Audio: Intel, Realtek...
+- SIS PCI audio (Sis 7012)
+- Creative labs EMU10K1X (Dell OEM)
+- Media Forte FM801
+- ISA Sound Blaster 16
+  <i>Solo funciona ESTE modelo en concreto,
+  no otras tarjetas con emulaci¢n de SB16 por software</i>
+
+<h3><kosicon n=61> V¡deo</h3>
+Por defecto, solo puedes cambiar la resoluci¢n en la pantalla azul de arranque. Los modos que aparecen ah¡ los proporciona la BIOS de la tarjeta de v¡deo. Es imposible "simplemente a¤adir m s modos de pantalla a la lista". Si la BIOS de la tarjeta no ofrece ciertos modos, necesitas un controlador. No se puede escribir un controlador de v¡deo gen‚rico: hay que escribir uno aparte para cada modelo concreto de tarjeta.
+Los controladores de Intel y AMD para algunas tarjetas est n portados desde Linux y disponibles en la distribuci¢n Grande.
+
+Echa un vistazo a SYSPANEL. Funciones: cambiar la resoluci¢n dentro de KolibriOS, cursor por hardware (ya en desuso), aceleraci¢n de operaciones bit-blit.
+
+<h3><kosicon n=25> Wi-Fi</h3>
+No compatible. Has de saber que la especificaci¢n del Wi-Fi es tan compleja que escribir su c¢digo desde cero es casi imposible. Solo lo tienen los grandes SO como Windows / Linux / BSD. MacOS y Haiku simplemente portaron los controladores de BSD. No digo que portarlos a KolibriOS sea imposible, pero el esfuerzo necesario ser¡a enorme.
+
+<h3><kosicon n=25> LAN/Ethernet</h3>
+Lista de dispositivos compatibles:
+- 3c59x       3Com Fast EtherLink (3c59x/450/555/556/575/900/905/980)
+- ar81xx      Atheros 8131/8132/8151/8152/8161/8162/8171/8172
+              Killer  E2200/E2400/E2500
+- dec21x4x*   Accton en1207B-TX, DEC 21140, ..., VirtualPC
+- forcedeth*  Nvidia nForce chipset integrated Ethernet
+- i8255x      Intel eepro/100 (i8255x, i82562, i82801, ...), QEMU
+- i8254x      Intel PRO/1000 (i8254x), Virtualbox, BOCHS, QEMU
+- mtd80x      Myson MTD803
+- pcnet32     AMD PCnet (79c970, 79c978, 79c973, ...), Virtualbox, QEMU
+- r6040       RDC Semiconductors R6040
+- rhine       VIA Rhine II and III
+- rtl8029     Realtek 8029/8019, ne2000 PCI, BOCHS, QEMU
+- rtl8139     Realtek 8139 and clones, QEMU
+- rtl8169     Realtek 8110/8111/8167/8168/8169
+- sis900      SiS900, 7016
+
+* - en desarrollo
+
+Bendito sea nuestro amigo flamenco Jeffrey, que ha escrito ‚l solito casi toda la parte de red: la pila, los controladores y un mont¢n de aplicaciones (excepto WebView).
+
+<h3><kosicon n=12> WebView</h3>
+Nunca pretendi¢ ser un navegador, sino m s bien un Centro de ayuda basado en marcado HTML. Cumple bien ese prop¢sito, ¨no crees? A juzgar por el c¢digo actual de WebView (fue mi primera aplicaci¢n), nunca llegar  a ser un navegador web de verdad. Por favor, ay£danos: escribe o porta algo bueno. Por ejemplo, estar¡a bien intentar terminar el port de Netsurf.
+
+<h3><kosicon n=9> ¨C¢mo lograron tanto siendo tan peque¤os?</h3>
+- El n£cleo, casi todos los controladores y la mayor¡a de aplicaciones est n escritos en lenguaje ensamblador
+- Los archivos del IMG se empaquetan con el algoritmo LZMA de 7-Zip y se descomprimen en la RAM al acceder a ellos
+- La mayor¡a de las im genes se optimizan a mano: se usaron posterizaci¢n, dithering y otras t‚cnicas
+- Los nombres de archivo del IMG respetan el formato 8.3 (nombre.extensi¢n), que no malgasta espacio extra de FAT12
+- Los archivos del image se combinan en un £nico archivo
+- Cabecera binaria compacta en las aplicaciones, sin secciones
+- Se reutilizan recursos y se evita la duplicaci¢n de archivos, por ejemplo:
+    ~ Muchas aplicaciones usan bibliotecas compartidas
+    ~ KFM2 y Eolite son una sola aplicaci¢n, solo que con distinto aspecto
+    ~ APP+, Games Center y System Panel tambi‚n son una sola aplicaci¢n
+    ~ El juego Memory Blocks usa los iconos del sistema como im genes
+
+
+M s informaci¢n: <a href=http://wiki.kolibrios.org/wiki/Hardware_Support>http://wiki.kolibrios.org/wiki/Hardware_Support</a>
+</dd>
+
+<h3><kosicon n=13> Unas £ltimas palabras</h3>
+<font bg=#F9F0A3>Queremos expresar nuestra gratitud a cada colaborador de KolibriOS. Tambi‚n nos gustar¡a dar las gracias en especial a Ville M. Turjanmaa, autor de MenuetOS, el predecesor de nuestro sistema.
+
+Y, por £ltimo, queremos darte las gracias a ti, usuario valiente y curioso, ­porque lo hacemos todo por ti!
+
+­Que te diviertas!</font>
+
+Atentamente,
+el equipo de KolibriOS
+
+<img src=/kolibrios/res/system/signs.png alt="­Usa la distribuci¢n Grande para ver esta imagen!">
+<!-- En alg£n lugar de las profundidades de la Galaxia se encienden y se apagan estrellas, nacen imperios y se convierten en polvo. En esta oscuridad y decadencia impenetrables, hay personas que a£n siguen trabajando en KolibriOS. Pasar n muchos a¤os y quiz  t£ y yo ya no estemos, y nuestros bisnietos preguntar n: "¨Qui‚nes fueron aquellos locos que crearon un sistema operativo tan incre¡ble?" -->
