@@ -75,10 +75,11 @@
 /* defaults: season to taste */
 // #define SUNOS_EXT	1	/* stuff in SunOS strftime routine */
 // #define VMS_EXT		1	/* include %v for VMS date format */
-/// #define HPUX_EXT	1	/* non-conflicting stuff in HP-UX date */
+// #define HPUX_EXT	1	/* non-conflicting stuff in HP-UX date */
 // #define POSIX_SEMANTICS	1	/* call tzset() if TZ changes */
 // #define POSIX_2008	1	/* flag and fw for C, F, G, Y formats */
 // #define HAVE_NL_LANGINFO	1	/* locale-based values */
+// #define HAVE_ANY_TM 1
 
 // #undef strchr	/* avoid AIX weirdness */
 
@@ -379,7 +380,9 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
 
 #ifndef POSIX_SEMANTICS
     if (first) {
+#ifdef HAVE_ANY_TM
         tzset();
+#endif /* HAVE_ANY_TM */
         first = 0;
     }
 #else  /* POSIX_SEMANTICS */
@@ -822,6 +825,7 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
 #endif /* HAVE_TZNAME */
             break;
 #endif /* HAVE_ANY_TM */
+
 #ifdef SUNOS_EXT
         case 'k': /* hour, 24-hour clock, blank pad */
             sprintf(tbuf, "%2d", range(0, timeptr->tm_hour, 23));
