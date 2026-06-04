@@ -121,7 +121,7 @@ MODE_GUI:
                 mov     ebx, edi
                 imul    ebx, TAB_STEP
                 push    ebx
-                add     ebx, PAD * 2
+                add     ebx, PAD * 3
                 shl     ebx, 16
                 add     ebx, BTN.Y
                 mov     edx, [esi]
@@ -129,7 +129,7 @@ MODE_GUI:
                 add     ebx, 1 shl 16   ; bold: x+1, same string
                 mcall   SF_DRAW_TEXT
                 pop     ebx
-                add     ebx, PAD * 14
+                add     ebx, PAD * 13
                 shl     ebx, 16
                 add     ebx, BTN.Y
                 mov     edx, [esi + 4]
