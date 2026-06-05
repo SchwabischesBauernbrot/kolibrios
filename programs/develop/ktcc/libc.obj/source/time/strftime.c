@@ -60,6 +60,19 @@
  * December 2001
  */
 
+/*
+ * KolibriOS: vendored from Arnold Robbins' public-domain strftime
+ * (the "June 2015" revision, per the change log above). Public domain,
+ * therefore compatible with this GPL-2.0 source tree.
+ *
+ * Local configuration:
+ *   - Time-zone support is left disabled (HAVE_ANY_TM undefined): the %z
+ *     and %Z specifiers are not compiled and fall through to the default
+ *     handler, i.e. they are emitted literally ("%z"/"%Z").
+ *   - %s (seconds since the Epoch) is disabled (HAVE_MKTIME undefined).
+ * Keep changes to this file minimal to ease future syncs with upstream.
+ */
+
 #include <stdio.h>
 #include <ctype.h>
 #include <time.h>
@@ -375,7 +388,9 @@ strftime(char* s, size_t maxsize, const char* format, const struct tm* timeptr)
         return 0;
 
     /* quick check if we even need to bother */
-    if (strchr(format, '%') == NULL && strlen(format) + 1 >= maxsize)
+    /* KolibriOS: upstream used '>=', which wrongly failed when a %-less
+       format plus its terminating NUL exactly fills the buffer. */
+    if (strchr(format, '%') == NULL && strlen(format) + 1 > maxsize)
         return 0;
 
 #ifndef POSIX_SEMANTICS

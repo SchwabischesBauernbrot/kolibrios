@@ -177,25 +177,53 @@ struct TestData tests[] = {
     { &date_start_00, "%I:%M %p", "12:00 AM" }, // 00:00 ночи — это AM
 
     { &a, "%% %%", "% %" },
+
+    // Composite specifiers
+    { &a, "%c", "Thu Jun  4 23:52:24 2026" },
+    { &a, "%r", "11:52:24 PM" },
+
+    // ISO 8601 week number and week-based year
+    { &a, "%V", "23" },
+    { &a, "%G", "2026" },
+    { &date_start_00, "%V", "52" }, // 2000-01-01 belongs to ISO week 1999-W52
+    { &date_start_00, "%G", "1999" },
+
+    // Time zones are disabled in this build, so %z/%Z are emitted literally
+    { &a, "%z", "%z" },
+    { &a, "%Z", "%Z" },
+    // %s (seconds since the Epoch) is disabled as well
+    { &a, "%s", "%s" },
 };
 
 void run_tests()
 {
+    // NOTE: tm_wday/tm_yday are set explicitly in every test struct above,
+    // because this libc's mktime() neither normalizes the struct nor fills
+    // those fields. strftime reads them as given, so no mktime() call here.
     size_t num_tests = sizeof(tests) / sizeof(tests[0]);
     for (size_t i = 0; i < num_tests; i++) {
-        if (mktime(tests[i].t) == -1) {
-            printf("[WARN] mktime failed to normalize struct tm for Test #%u\n", i + 1);
-        }
-
         char test_label[256];
         snprintf(test_label, sizeof(test_label), "Test #%u (format: %s)", i + 1, tests[i].format);
         run_test(test_label, tests[i].t, tests[i].format, tests[i].expected);
     }
 }
 
+// strftime must return 0 (and not overflow) when the result does not fit.
+void run_truncation_test()
+{
+    char buffer[5];
+    // "2026-06-04" needs 11 bytes but only 5 are available
+    size_t r = strftime(buffer, sizeof(buffer), "%Y-%m-%d", &a);
+    if (r == 0)
+        printf("[PASS] truncation returns 0\n");
+    else
+        printf("[FAIL] truncation: expected 0, got %u (\"%s\")\n", (unsigned)r, buffer);
+}
+
 int main(int argc, char** argv)
 {
     run_tests();
+    run_truncation_test();
 
     return 0;
 }
