@@ -79,4 +79,6 @@ DLLAPI int abs(int);
 DLLAPI long labs(long);
 DLLAPI long long llabs(long long);
 
+DLLAPI int system(const char *cmd);
+
 #endif
