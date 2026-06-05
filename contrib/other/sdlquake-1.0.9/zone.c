@@ -263,11 +263,11 @@ void Z_CheckHeap (void)
 
 //============================================================================
 
-#define	HUNK_SENTINAL	0x1df001ed
+#define	HUNK_SENTINEL	0x1df001ed
 
 typedef struct
 {
-	int		sentinal;
+	int		sentinel;
 	int		size;		// including sizeof(hunk_t), -1 = not allocated
 	char	name[8];
 } hunk_t;
@@ -287,7 +287,7 @@ void R_FreeTextures (void);
 ==============
 Hunk_Check
 
-Run consistancy and sentinal trahing checks
+Run consistency and sentinel trahing checks
 ==============
 */
 void Hunk_Check (void)
@@ -296,8 +296,8 @@ void Hunk_Check (void)
 
 	for (h = (hunk_t *)hunk_base ; (byte *)h != hunk_base + hunk_low_used ; )
 	{
-		if (h->sentinal != HUNK_SENTINAL)
-			Sys_Error ("Hunk_Check: trahsed sentinal");
+		if (h->sentinel != HUNK_SENTINEL)
+			Sys_Error ("Hunk_Check: trahsed sentinel");
 		if (h->size < 16 || h->size + (byte *)h - hunk_base > hunk_size)
 			Sys_Error ("Hunk_Check: bad size");
 		h = (hunk_t *)((byte *)h+h->size);
@@ -352,10 +352,10 @@ void Hunk_Print (qboolean all)
 			break;
 
 	//
-	// run consistancy checks
+	// run consistency checks
 	//
-		if (h->sentinal != HUNK_SENTINAL)
-			Sys_Error ("Hunk_Check: trahsed sentinal");
+		if (h->sentinel != HUNK_SENTINEL)
+			Sys_Error ("Hunk_Check: trahsed sentinel");
 		if (h->size < 16 || h->size + (byte *)h - hunk_base > hunk_size)
 			Sys_Error ("Hunk_Check: bad size");
 
@@ -420,7 +420,7 @@ void *Hunk_AllocName (int size, char *name)
 	memset (h, 0, size);
 
 	h->size = size;
-	h->sentinal = HUNK_SENTINAL;
+	h->sentinel = HUNK_SENTINEL;
 	Q_strncpy (h->name, name, 8);
 
 	return (void *)(h+1);
@@ -511,7 +511,7 @@ void *Hunk_HighAllocName (int size, char *name)
 
 	memset (h, 0, size);
 	h->size = size;
-	h->sentinal = HUNK_SENTINAL;
+	h->sentinel = HUNK_SENTINEL;
 	Q_strncpy (h->name, name, 8);
 
 	return (void *)(h+1);

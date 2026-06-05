@@ -298,7 +298,7 @@ model_t *Mod_LoadModel (model_t *mod, qboolean crash)
 // fill it in
 //
 
-// call the apropriate loader
+// call the appropriate loader
 	mod->needload = NL_PRESENT;
 
 	switch (LittleLong(*(unsigned *)buf))

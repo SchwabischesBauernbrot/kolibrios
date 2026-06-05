@@ -101,7 +101,7 @@ typedef struct
 //  the texture rectangle.
 typedef struct
 {
-    // Block origin (allways UL),
+    // Block origin (always UL),
     // which has already accounted
     // for the internal origin of the patch.
     int		originx;
@@ -287,7 +287,7 @@ void R_GenerateComposite (int texnum)
     }
 
     // Now that the texture has been built in column cache,
-    //  it is purgable from zone memory.
+    //  it is purgeable from zone memory.
     Z_ChangeTag (block, PU_CACHE);
 }
 
