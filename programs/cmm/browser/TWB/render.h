@@ -23,7 +23,8 @@ void TWebBrowser::RenderLine(dword _line)
 
 		//there is some shit happens!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		if (pw > draw_w + BODY_MARGIN) {
-			//debugln("shit");
+			debugln("anomaly");
+			debugln(_line);
 		}
 		
 		if (debug_mode) {
@@ -85,7 +86,7 @@ void TWebBrowser::RenderTextbuf()
 			br = draw_w - draw_x + left_gap - BODY_MARGIN / list.font_w;
 			if (br < 0) br = 0;
 			while(br) {
-				if (ESBYTE[lbp + br]==' ') {
+				if (ESBYTE[lbp + br]==' ') || (ESBYTE[lbp + br]=='-') {
 					if (br < len) br++;
 					break;
 				}
@@ -110,7 +111,6 @@ void TWebBrowser::RenderTextbuf()
 			if (ESBYTE[lbp]) NewLine();
 		} else {
 			NewLine();
-			RenderLine(lbp);
 		}
 	}
 	RenderLine(lbp);
