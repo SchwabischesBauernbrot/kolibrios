@@ -45,6 +45,8 @@ struct tm a = {
     .tm_mday = 4,
     .tm_mon = 5,
     .tm_year = 2026 - 1900,
+    .tm_wday = 4,
+    .tm_yday = 154,
     .tm_isdst = -1
 };
 
@@ -56,6 +58,8 @@ struct tm date_leap = {
     .tm_hour = 12,
     .tm_min = 0,
     .tm_sec = 0,
+    .tm_wday = 4,
+    .tm_yday = 59,
     .tm_isdst = -1
 };
 
@@ -67,6 +71,8 @@ struct tm date_end_99 = {
     .tm_hour = 23,
     .tm_min = 59,
     .tm_sec = 59,
+    .tm_wday = 5,
+    .tm_yday = 364,
     .tm_isdst = -1
 };
 
@@ -78,6 +84,8 @@ struct tm date_start_00 = {
     .tm_hour = 0,
     .tm_min = 0,
     .tm_sec = 0,
+    .tm_wday = 6,
+    .tm_yday = 0,
     .tm_isdst = -1
 };
 
@@ -89,6 +97,8 @@ struct tm date_gagarin = {
     .tm_hour = 9,
     .tm_min = 7,
     .tm_sec = 0,
+    .tm_wday = 3,
+    .tm_yday = 101,
     .tm_isdst = -1
 };
 
@@ -100,6 +110,8 @@ struct tm date_epoch = {
     .tm_hour = 0,
     .tm_min = 0,
     .tm_sec = 0,
+    .tm_wday = 4,
+    .tm_yday = 0,
     .tm_isdst = -1
 };
 
@@ -111,6 +123,8 @@ struct tm date_noon = {
     .tm_hour = 12,
     .tm_min = 0,
     .tm_sec = 0,
+    .tm_wday = 4,
+    .tm_yday = 154,
     .tm_isdst = -1
 };
 
