@@ -1,6 +1,8 @@
+#include <stdbool.h>
+#include <sys/ksys.h>
 
 int cmd_shutdown(char param[]) {
-    kol_system_end(2);
-    return TRUE;
+    _ksys_shutdown(KSYS_SHD_POWEROFF);
+    return true;
 }
 

@@ -1,109 +1,96 @@
 
-#include "system/kolibri.h"
-#include "system/string.h"
+#include <string.h>
+#include <stdlib.h>
+#include <sys/ksys.h>
 
 #include "program_console.h"
 
-char		*buffer; // ¨á¯®«ì§ã¥âáï â®«ìª® ®¤­  ¨¬¥­®¢ ­­ ï ®¡« áâì, ¯®íâ®¬ã ¬®¦­® á¤¥« âì ¥ñ £«®¡ «ì­®© ¯¥à¥¬¥­­®©
-char		name[32]; // ¨¬ï ­ã¦­® ª ª ¤«ï á®§¤ ­¨ï ®¡« áâ¨, â ª ¨ ¤«ï ã¤ «¥­¨ï, ¯®íâ®¬ã ¬®¦­® á¤¥« âì ¥ñ £«®¡ «ì­®© ¯¥à¥¬¥­­®©
+char *buffer;  // ï¿½á¯®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ â®«ìª® ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½â®¬ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ á¤¥ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì­®ï¿½ ï¿½ï¿½à¥¬ï¿½ï¿½ï¿½ï¿½ï¿½
+char name[32]; // ï¿½ï¿½ï¿½ ï¿½ã¦­ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ á®§ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½, â ª ï¿½ ï¿½ï¿½ï¿½ ã¤ ï¿½ï¿½ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½â®¬ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ á¤¥ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì­®ï¿½ ï¿½ï¿½à¥¬ï¿½ï¿½ï¿½ï¿½ï¿½
 
-int sc_init() // ¨­¨æ¨ «¨§ æ¨ï - á®§¤ ­¨¥ ¨¬¥­®¢ ­­®© ®¡« áâ¨
+int sc_init() // ï¿½ï¿½ï¿½æ¨ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ - á®§ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 {
 
-char		*buf1k;
-unsigned	PID;
-int			result;
+	ksys_thread_t buf1k;
+	unsigned PID;
+	int result;
 
+	_ksys_thread_info(&buf1k, -1); // ï¿½ï¿½ï¿½ï¿½ç ¥ï¿½ ï¿½ï¿½ï¿½ï¿½ (-1) ï¿½ï¿½ï¿½ï¿½ï¿½ä¨ªï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½
+	PID = buf1k.pid;
 
-buf1k = malloc(1024);
-if (NULL == buf1k)
-	return -1;
+	itoa(PID, name); // ï¿½à¬¨ï¿½ã¥¬ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½à®ªï¿½
+	strcat(name, "-SHELL");
 
-kol_process_info(-1, buf1k); // ¯®«ãç ¥¬ ‘‚Ž‰ (-1) ¨¤¥­â¨ä¨ª â®à ¯à®æ¥áá  
-PID = *(buf1k+30);
-free(buf1k);
+	*buffer = NULL;
+	result = _ksys_shm_open(name, KSYS_SHM_OPEN_ALWAYS | KSYS_SHM_WRITE, 1024 * 16, &buffer); // á®§ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (16 ï¿½ï¿½ï¿½ï¿½ï¿½)
 
-itoa(PID, name); // ä®à¬¨àã¥¬ ¨§ ­®¬¥à  ¯à®æ¥áá  áâà®ªã
-strcat(name, "-SHELL");
-
-*buffer = NULL;
-result = kol_buffer_open(name, SHM_OPEN_ALWAYS | SHM_WRITE, 1024*16, &buffer); // á®§¤ ñ¬ ®¡« áâì (16 ª¡ ©â)
-
-return result;
+	return result;
 }
-
-
 
 void sc_puts(char *str)
 {
-*buffer = SC_PUTS;
-strcpy(buffer+1, str);
-while (*buffer) kol_sleep(5);
+	*buffer = SC_PUTS;
+	strcpy(buffer + 1, str);
+	while (*buffer)
+		_ksys_delay(5);
 }
-
 
 void sc_exit()
 {
-*buffer = SC_EXIT;
-while (*buffer) kol_sleep(5);
-kol_buffer_close(name);
+	*buffer = SC_EXIT;
+	while (*buffer)
+		_ksys_delay(5);
+	_ksys_shm_close(name);
 }
-
 
 void sc_gets(char *str)
 {
-*buffer = SC_GETS;
-while (*buffer) kol_sleep(5);
-strcpy(str, buffer+1);
+	*buffer = SC_GETS;
+	while (*buffer)
+		_ksys_delay(5);
+	strcpy(str, buffer + 1);
 }
-
 
 char sc_getc()
 {
-*buffer = SC_GETC;
-while (*buffer) kol_sleep(5);
-return *(buffer+1);
+	*buffer = SC_GETC;
+	while (*buffer)
+		_ksys_delay(5);
+	return *(buffer + 1);
 }
-
 
 void sc_putc(char c)
 {
-*buffer = SC_PUTC;
-*(buffer+1) = c;
-while (*buffer) kol_sleep(5);
+	*buffer = SC_PUTC;
+	*(buffer + 1) = c;
+	while (*buffer)
+		_ksys_delay(5);
 }
-
-
 
 void sc_cls()
 {
-*buffer = SC_CLS;
-while (*buffer) kol_sleep(5);
+	*buffer = SC_CLS;
+	while (*buffer)
+		_ksys_delay(5);
 }
-
-
-
 
 void kol_main()
 {
 
-char string[256];
+	char string[256];
 
-sc_init();
+	sc_init();
 
-sc_cls();
-sc_puts("This is a test console application for Shell\n\r");
-sc_puts("Type a string (255 symbols max): ");
-sc_gets(string);
-sc_puts("You typed:\n\r");
-sc_puts(string);
-sc_puts("Press any key: ");
-string[0] = sc_getc();
-sc_puts("\n\rYou pressed: ");
-sc_putc(string[0]);
+	sc_cls();
+	sc_puts("This is a test console application for Shell\n\r");
+	sc_puts("Type a string (255 symbols max): ");
+	sc_gets(string);
+	sc_puts("You typed:\n\r");
+	sc_puts(string);
+	sc_puts("Press any key: ");
+	string[0] = sc_getc();
+	sc_puts("\n\rYou pressed: ");
+	sc_putc(string[0]);
 
-sc_exit();
-
-
-
+	sc_exit();
 }

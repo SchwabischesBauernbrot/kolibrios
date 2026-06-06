@@ -1,3 +1,8 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+#include <sys/dir.h>
+#include <sys/ksys.h>
 
 int cmd_cd(char dir[])
 {
@@ -6,27 +11,27 @@ int cmd_cd(char dir[])
 
 	if (NULL == dir) {
 		printf(CMD_CD_USAGE);
-		return TRUE;
+		return true;
 	}
 
 	if ( 0 == strcmp(dir, ".") || 0 == strcmp(dir, "./") )
-		return TRUE;
+		return true;
 
 	if (  ( 0 == strcmp(dir, "..") ||  0 == strcmp(dir, "../") ) && ( 0 != strcmp(cur_dir, "/")) ) {
 		cur_dir[strlen(cur_dir)-1]='\0';
 		dir_truncate(cur_dir);
-		set_cwd(cur_dir);
-		return TRUE;
+		setcwd(cur_dir);
+		return true;
 	}
 
 	if ( '/' == dir[0]) {
 		if ( dir_check(dir) )
 			{
 			strcpy(cur_dir, dir);
-			set_cwd(cur_dir);
-			return TRUE;
+			setcwd(cur_dir);
+			return true;
 			}
-		return FALSE;
+		return false;
 	}
 	else {
 		strcpy(temp, cur_dir);
@@ -37,11 +42,11 @@ int cmd_cd(char dir[])
 		if ( dir_check(temp) ) {
 
 			strcpy(cur_dir, temp);
-			set_cwd(cur_dir);
-			return TRUE;
+			setcwd(cur_dir);
+			return true;
 		}
 
-		return FALSE;
+		return false;
 	}
 
 }

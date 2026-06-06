@@ -1,9 +1,10 @@
+#include <stdlib.h>
+#include <stdbool.h>
 
 int cmd_exit(char param[])
 {
     free(ALIASES);
-    con_exit(1);
-    kol_exit();
-    return TRUE;
+    exit(0);
+    return true;
 }
 

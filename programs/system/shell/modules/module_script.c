@@ -1,7 +1,11 @@
-
+#include <string.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
 int script_check(char file[]) {
-    kol_struct70	k70;
+    ksys70_t	k70;
     char		buf[4];
 
     k70.p00 = 0;
@@ -12,18 +16,18 @@ int script_check(char file[]) {
     k70.p20 = 0;
     k70.p21 = file;
 
-    kol_file_70(&k70);
+    _ksys70(&k70);
 
     if ( !strcmp(buf, script_sign) ) // if we found the script signature
-        return TRUE;
+        return true;
     else
-        return FALSE;
+        return false;
 }
 
 
 int script_run(char exec[], char args[]) {
-    kol_struct70	k70;
-    kol_struct_BDVK	bdvk;
+    ksys70_t	k70;
+    ksys_bdfe_t	bdvk;
     unsigned	result, i;
     unsigned	long long filesize, pos;
     char		*buf; // buffer, where script is copied
@@ -35,15 +39,15 @@ int script_run(char exec[], char args[]) {
     k70.p20 = 0;
     k70.p21 = exec;
 
-    result = kol_file_70(&k70); // get file info
+    result = _ksys70(&k70).status; // get file info
     if ( 0 != result ) 
-        return FALSE;
+        return false;
 
-    filesize = bdvk.p32; // get file size
+    filesize = bdvk.size; // get file size
 
     buf = malloc(filesize+256); // may fail for over 4Gb file, but impossible case
     if (NULL == buf)
-        return FALSE;
+        return false;
 
     buf[filesize]=0;
 
@@ -55,11 +59,11 @@ int script_run(char exec[], char args[]) {
     k70.p20 = 0;
     k70.p21 = exec;
 
-    result = kol_file_70(&k70); // read file to the buffer
+    result = _ksys70(&k70).status; // read file to the buffer
     if ( 0 != result ) 
         {
         free(buf);
-        return FALSE;
+        return false;
         }
 
     pos = 0;
@@ -92,5 +96,5 @@ int script_run(char exec[], char args[]) {
     }
 
     free(buf);
-    return TRUE;
+    return true;
 }

@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
 int cmd_kill(char param[])
 {
@@ -5,27 +8,30 @@ int cmd_kill(char param[])
 	int result;
 	int i;
 
-	if ( strlen(param) == 0 ) {
+	if (strlen(param) == 0)
+	{
 		printf(CMD_KILL_USAGE);
-		return TRUE;
+		return true;
 	}
 
-	if (!strcmp(param, "all")) {
-		for (i = 2;i<256;i++) {
-			kol_kill_process(i);
+	if (!strcmp(param, "all"))
+	{
+		for (i = 2; i < 256; i++)
+		{
+			_ksys_kill_by_slot(i);
 		}
-		return TRUE;
+		return true;
 	}
-	else {
+	else
+	{
 		process = atoi(param);
-		if ( 0 != process ) {
-			result = kol_process_kill_pid(process);
+		if (0 != process)
+		{
+			result = _ksys_kill_by_pid(process);
 			if (result < 0)
-				return FALSE;
+				return false;
 			else
-				return TRUE;
+				return true;
 		}
 	}
-
 }
-

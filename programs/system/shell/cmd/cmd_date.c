@@ -1,22 +1,27 @@
+#include <sys/ksys.h>
+#include <stdio.h>
+#include <stdbool.h>
 
 int cmd_date(char param[])
 {
-	unsigned date;
-	unsigned time;
+	ksys_date_t date;
+	ksys_time_t time;
 
-	date = kol_system_date_get();
-		printf(CMD_DATE_DATE_FMT, 
-		(date&0xf00000)>>20, (date&0xf0000)>>16,  // day
-		(date&0xf000)>>12, (date&0xf00)>>8, //month
-		(date&0xf0)>>4, (date&0xf) ); // year
+	// Получаем упакованную дату
+	date = _ksys_get_date();
+	printf(CMD_DATE_DATE_FMT,
+		   (date.day >> 4), (date.day & 0x0F),	   // day
+		   (date.month >> 4), (date.month & 0x0F), // month
+		   (date.year >> 4), (date.year & 0x0F)	   // year
+	);
 
+	// Получаем упакованное время
+	time = _ksys_get_time();
+	printf(CMD_DATE_TIME_FMT,
+		   (time.hour >> 4), (time.hour & 0x0F), // hours
+		   (time.min >> 4), (time.min & 0x0F),	 // minutes
+		   (time.sec >> 4), (time.sec & 0x0F)	 // seconds
+	);
 
-	time = kol_system_time_get();
-		printf(CMD_DATE_TIME_FMT, 
-		(time&0xf0)>>4, (time&0xf), // hours
-		(time&0xf000)>>12, (time&0xf00)>>8, // minutes
-		(time&0xf00000)>>20, (time&0xf0000)>>16 ); // seconds
-
-	return TRUE;
+	return true;
 }
-

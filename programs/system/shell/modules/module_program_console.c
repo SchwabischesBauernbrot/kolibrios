@@ -1,11 +1,14 @@
 
+#include <stdio.h>
+#include <string.h>
+#include <sys/ksys.h>
 #include "../program_console.h"
 
 
 int program_console(int pid) {
     char name[32];
     char *buffer;
-    char *buf1k;
+    ksys_thread_t buf1k;
     int result;
     int i;
     char command;
@@ -16,14 +19,13 @@ int program_console(int pid) {
     strcat(name, "-SHELL");
 
     buffer = NULL;
-    buf1k = NULL;
 
     for (i = 0; i < 30;  i++) {
-        result = kol_buffer_open(name, SHM_OPEN | SHM_WRITE, 0, &buffer);
+        result = _ksys_shm_open(name, KSYS_SHM_OPEN | KSYS_SHM_WRITE, 0, &buffer);
         if (buffer != NULL)
             break;
 
-        kol_sleep(2);
+        _ksys_delay(2);
     }
 
     if (buffer == NULL)
@@ -42,7 +44,7 @@ int program_console(int pid) {
                 break;
             
             case SC_OK:
-                kol_sleep(5);
+                _ksys_delay(5);
                 break;
 
             case SC_CLS:
@@ -61,21 +63,19 @@ int program_console(int pid) {
                 break;
                     
             case SC_GETC:
-                *(buffer+1) = (char) getch() ;
+                *(buffer+1) = (char) fgetc(stdin) ;
                 *buffer = SC_OK;
                 break;	
 
             case SC_GETS:
-                gets(buffer+1, size-2);
+                fgets(buffer+1, size-2, stdin);
                 *buffer = SC_OK;
                 break;	
         
             case SC_PID:
-                buf1k=malloc(1024);
-                kol_process_info(-1, buf1k);
-                memcpy(buffer+1, buf1k+30, sizeof(unsigned));
+                _ksys_thread_info(&buf1k, -1);
+                memcpy(buffer+1, &buf1k.pid, sizeof(unsigned));
                 *buffer = SC_OK;
-                free(buf1k);
                 break;
                 
             case SC_PING:

@@ -1,8 +1,9 @@
+#include <sys/ksys.h>
 
 int program_run(char cmd[], char param[])
 {
 
-	kol_struct70	k70;
+	ksys70_t	k70;
 
 	k70.p00 = 7;
 	k70.p04 = 0;
@@ -13,6 +14,6 @@ int program_run(char cmd[], char param[])
 	k70.p20 = 0;
 	k70.p21 = cmd;
 
-	return kol_file_70(&k70);
+	return _ksys70(&k70).status;
 }
 

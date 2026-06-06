@@ -1,31 +1,32 @@
+#include <string.h>
+#include <stdbool.h>
 
 /// ===========================================================
 
 int alias_check(char alias[])
 {
 
-unsigned i;
-char buf1[256];
-char buf2[256];
+	unsigned i;
+	char buf1[256];
+	char buf2[256];
 
-if ( !alias_split (alias, buf1, buf2))
-	return FALSE;
+	if (!alias_split(alias, buf1, buf2))
+		return false;
 
+	for (i = 0; i < NUM_OF_CMD; i++)
+		if (!strcmp(COMMANDS[i].name, buf1))
+			return -1;
 
-for (i = 0; i < NUM_OF_CMD; i++)
-	if ( !strcmp(COMMANDS[i].name, buf1) )
-		return -1;
+	if (NULL == ALIASES)
+		return false;
 
-if (NULL == ALIASES)
-	return FALSE;
-
-for (i = 0; i < ALIAS_NUM; i++)
+	for (i = 0; i < ALIAS_NUM; i++)
 	{
-	if ( !strcmp(ALIASES+256*i, buf1) )
-		return FALSE;
+		if (!strcmp(ALIASES + 256 * i, buf1))
+			return false;
 	}
 
-return TRUE;
+	return true;
 }
 
 /// ===========================================================
@@ -33,15 +34,15 @@ return TRUE;
 int alias_search(char alias[])
 {
 
-unsigned i;
+	unsigned i;
 
-for (i = 0; i < ALIAS_NUM; i++)
+	for (i = 0; i < ALIAS_NUM; i++)
 	{
-	if ( !strcmp(ALIASES+256*i, alias) )
-		return i;
+		if (!strcmp(ALIASES + 256 * i, alias))
+			return i;
 	}
 
-return -1;
+	return -1;
 }
 
 /// ===========================================================
@@ -49,20 +50,20 @@ return -1;
 int alias_add(char alias[])
 {
 
-char buf1[256];
-char buf2[256];
+	char buf1[256];
+	char buf2[256];
 
-if ( ALIAS_NUM > 255)
-	return FALSE;
+	if (ALIAS_NUM > 255)
+		return false;
 
-if ( !alias_split (alias, buf1, buf2))
-	return FALSE;
+	if (!alias_split(alias, buf1, buf2))
+		return false;
 
-strcpy (ALIASES+256*ALIAS_NUM, buf1);
-strcpy (ALIASES+256*ALIAS_NUM+64*1024, buf2);
-ALIAS_NUM++;
+	strcpy(ALIASES + 256 * ALIAS_NUM, buf1);
+	strcpy(ALIASES + 256 * ALIAS_NUM + 64 * 1024, buf2);
+	ALIAS_NUM++;
 
-return TRUE;
+	return true;
 }
 
 /// ===========================================================
@@ -70,58 +71,56 @@ return TRUE;
 void alias_list()
 {
 
-unsigned i;
+	unsigned i;
 
-if ( 0 == ALIAS_NUM)
-	return;
+	if (0 == ALIAS_NUM)
+		return;
 
-for (i = 0; i < ALIAS_NUM; i++)
-	printf ("  %s=%s\n\r",ALIASES+256*i, ALIASES+256*i+64*1024); 
+	for (i = 0; i < ALIAS_NUM; i++)
+		printf("  %s=%s\n\r", ALIASES + 256 * i, ALIASES + 256 * i + 64 * 1024);
 }
 
 /// ===========================================================
 
-int alias_split (char alias[], char s1[], char s2[])
+int alias_split(char alias[], char s1[], char s2[])
 {
 
-unsigned i, j;
+	unsigned i, j;
 
-if (NULL == strchr(alias, '='))
-	return FALSE;
+	if (NULL == strchr(alias, '='))
+		return false;
 
-for (i=0, j = 0;; i++)
+	for (i = 0, j = 0;; i++)
 	{
-	if ('=' == alias[i])
+		if ('=' == alias[i])
 		{
-		s1[i]='\0';
-		break;
+			s1[i] = '\0';
+			break;
 		}
-	s1[i]=alias[i];
+		s1[i] = alias[i];
 	}
 
-j = 0;
+	j = 0;
 
-for (;; i++, j++)
+	for (;; i++, j++)
 	{
-	s2[j]=alias[i];
-	if ('\0' == alias[i])
-		break;
+		s2[j] = alias[i];
+		if ('\0' == alias[i])
+			break;
 	}
 
-trim(s1); 
+	trim(s1);
 
-for (i=0;;i++)
+	for (i = 0;; i++)
 	{
-	s2[i] = s2[i+1];
-	if ('\0' == s2[i] )
-		break;
+		s2[i] = s2[i + 1];
+		if ('\0' == s2[i])
+			break;
 	}
 
-trim(s2);
+	trim(s2);
 
-return TRUE;
-
+	return true;
 }
 
 /// ===========================================================
-

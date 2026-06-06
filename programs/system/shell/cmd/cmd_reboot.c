@@ -1,9 +1,13 @@
+#include <string.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
+
 
 int cmd_reboot(char param[]) {
 	if (!strcmp(param, "kernel"))
-		kol_system_end(4);
+		_ksys_shutdown(KSYS_SHD_RESTART_KRN);
 	else
-		kol_system_end(3);
-	return TRUE;
+		_ksys_shutdown(KSYS_SHD_REBOOT);
+	return true;
 }
 

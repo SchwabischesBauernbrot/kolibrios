@@ -1,33 +1,47 @@
-#include "../system/kolibri.h"
+#include <stdio.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
-void get_str_meminfo(char *str) {
-    unsigned mem_all_mib = kol_system_mem() / 1024;
-    unsigned mem_free_mib = kol_system_memfree() / 1024;
+void get_str_meminfo(char *str)
+{
+    unsigned mem_all_mib = _ksys_get_full_ram() / 1024;
+    unsigned mem_free_mib = _ksys_get_ram_size() / 1024;
     sprintf(str, "%uMiB / %uMiB", mem_all_mib - mem_free_mib, mem_all_mib);
 }
 
-int cmd_kfetch(char param[]) {
-    struct kernel_version kv;
+int cmd_kfetch(char param[])
+{
+    ksys_kernel_version_t kv;
     int eol;
-    kol_get_kernel_ver(&kv);
+
+    _ksys_get_kernel_version(&kv);
+
     char str_os_rel_offset_dbgtag[24];
-    eol = sprintf(str_os_rel_offset_dbgtag, "%d.%d.%d.%d", kv.osrel[0],
-                  kv.osrel[1], kv.osrel[2], kv.osrel[3]);
-    if (kv.offset)
-        eol += sprintf(str_os_rel_offset_dbgtag + eol, "+%u", kv.offset);
-    if (kv.dbgtag)
-        sprintf(str_os_rel_offset_dbgtag + eol, "-%c", kv.dbgtag);
+    eol = sprintf(str_os_rel_offset_dbgtag, "%d.%d.%d.%d", kv.a,
+                  kv.b, kv.c, kv.d);
+
+    if (kv.commit_count)
+        eol += sprintf(str_os_rel_offset_dbgtag + eol, "+%u", kv.commit_count);
+
+    if (kv.debug_label)
+        sprintf(str_os_rel_offset_dbgtag + eol, "-%c", kv.debug_label);
+
     char str_krn_abi_cmtid[32];
-    eol = sprintf(str_krn_abi_cmtid, "ABI %u.%u", kv.abimaj, kv.abimin);
-    if (kv.cmtid)
-        sprintf(str_krn_abi_cmtid + eol, ", git %08x", kv.cmtid);
+    eol = sprintf(str_krn_abi_cmtid, "ABI %u.%u", kv.ABI_high, kv.ABI_low);
+
+    if (kv.commit_id)
+        sprintf(str_krn_abi_cmtid + eol, ", git %08x", kv.commit_id);
+
     char str_uptime[64];
     get_str_uptime(str_uptime, "%d day(s), %d:%d:%d.%d");
+
     char str_resolution[24];
     ksys_pos_t resol = _ksys_screen_size();
     sprintf(str_resolution, "%u x %u", resol.x + 1, resol.y + 1);
+
     char str_cpu_info[16];
     get_str_cpu_info(str_cpu_info);
+
     char str_meminfo[24];
     get_str_meminfo(str_meminfo);
 
@@ -53,9 +67,8 @@ int cmd_kfetch(char param[]) {
         "\033[0;34;40m   \033[0;31;40m     \033[0;32;40mS\033[0;34;40m@\033[0;5;34;40mX\033[0;1;35;45m.\033[0;1;34;44m8\033[0;5;35;45m \033[0;5;34;44m \033[0;1;30;45m8\033[0;5;35;44m:\033[0;5;37;45m@\033[0;1;30;40m8\033[0;31;40m.\033[0;34;40m \033[0;31;40m  \033[0;34;40m                 \033[0m\n\r"
         "\033[0;34;40m   \033[0;31;40m    \033[0;32;40m \033[0;31;40m.\033[0;32;40m;\033[0;34;40m;8\033[0;32;40m%%\033[0;5;34;40m8\033[0;34;40m8\033[0;1;30;44m8\033[0;1;30;40m8\033[0;34;40m;.\033[0;31;40m \033[0;34;40m  \033[0;31;40m \033[0;34;40m                 \033[0m\n\r"
         "\033[0;34;40m   \033[0;32;40m \033[0;31;40m     \033[0;32;40m.\033[0;31;40m.\033[0;32;40m.\033[0;31;40m.\033[0;32;40m.\033[0;31;40m:. \033[0;32;40m. \033[0;34;40m \033[0;31;40m \033[0;34;40m                   \033[0m\n\r",
-        
-        "\033[0;36mOS\033[0m: KolibriOS ", str_os_rel_offset_dbgtag, "\033[0;36mKernel\033[0m: ", str_krn_abi_cmtid, "\033[0;36mUptime\033[0m: ", str_uptime, "\033[0;36mResolution\033[0m: ", str_resolution, "\033[0;36mCPU\033[0m: ", str_cpu_info, "\033[0;36mMemory\033[0m: ", str_meminfo
-    );
 
-    return TRUE;
+        "\033[0;36mOS\033[0m: KolibriOS ", str_os_rel_offset_dbgtag, "\033[0;36mKernel\033[0m: ", str_krn_abi_cmtid, "\033[0;36mUptime\033[0m: ", str_uptime, "\033[0;36mResolution\033[0m: ", str_resolution, "\033[0;36mCPU\033[0m: ", str_cpu_info, "\033[0;36mMemory\033[0m: ", str_meminfo);
+
+    return true;
 }

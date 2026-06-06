@@ -1,12 +1,17 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
-int cmd_sleep(char param[]) {
+int cmd_sleep(char param[])
+{
 	int delay;
-	if (!strlen(param)) {
+	if (!strlen(param))	{
 		printf(CMD_SLEEP_USAGE);
-		return TRUE;
+		return true;
 	}
 	delay = atoi(param);
-	kol_sleep((unsigned)delay);
-	return TRUE;
+	_ksys_delay((unsigned)delay);
+	return true;
 }
-

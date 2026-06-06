@@ -1,9 +1,9 @@
 
 #define SHELL_VERSION "0.8.4"
 
-char	cmdline[256];
+char	cmdline[1];
 
-char    tmpstr[64];
+char    tmpstr[256];
 
 char		title[64];
 char		cur_dir[FILENAME_MAX];

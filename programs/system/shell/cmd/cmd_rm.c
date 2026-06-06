@@ -1,13 +1,18 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
 int cmd_rm(char file[]) {
 
-	kol_struct70	k70;
+	ksys70_t	k70;
 	char*		temp = (char*) malloc(FILENAME_MAX);
 	unsigned	result;
 
 	if (NULL == file || strlen(file) == 0) {
 		printf (CMD_RM_USAGE);
-		return TRUE;
+		return true;
 	}
 
 	if ( '/' == file[0])
@@ -16,7 +21,7 @@ int cmd_rm(char file[]) {
 
 		if ( !file_check(temp) )
 			{
-			return FALSE;
+			return false;
 			}
 		}
 	else 
@@ -28,7 +33,7 @@ int cmd_rm(char file[]) {
 		
 		if ( !file_check(temp) )
 			{
-			return FALSE;
+			return false;
 			}
 		}
 
@@ -40,14 +45,14 @@ int cmd_rm(char file[]) {
 	k70.p20 = 0;
 	k70.p21 = temp;
 
-	result = kol_file_70(&k70);
+	result = _ksys70(&k70).status;
   
   free(temp);
 
 	if (0 == result)
-		return TRUE;
+		return true;
 	else 
-		return FALSE;
+		return false;
 
 }
 

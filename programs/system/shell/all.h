@@ -8,33 +8,31 @@
 
 #include <stdio.h> // Added by Coldy (this should be right here)
 
-#include "system/boolean.h"
-#include "system/kolibri.h"
-//#include "system/stdlib.h"
-//#include "system/string.h"
-//#include "system/ctype.h"
-//#include <stdio.h>
+// #include "system/stdlib.h"
+// #include "system/string.h"
+// #include "system/ctype.h"
+// #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <sys/ksys.h>
 //--------
-int    strnicmp(const char* string1, const char* string2, unsigned count)
+int strnicmp(const char *string1, const char *string2, unsigned count)
 {
-int pc = 0;
-while (1)
+	int pc = 0;
+	while (1)
 	{
-	if (toupper(*string1)<toupper(*string2))
-		return -1;
-	if (toupper(*string1)>toupper(*string2))
-		return 1;
+		if (toupper(*string1) < toupper(*string2))
+			return -1;
+		if (toupper(*string1) > toupper(*string2))
+			return 1;
 
-	if (*string1=='\0' || pc == count)
-		return 0;
+		if (*string1 == '\0' || pc == count)
+			return 0;
 
-	string1++;
-	string2++;
-	pc++;
+		string1++;
+		string2++;
+		pc++;
 	}
 }
 //--------
@@ -66,10 +64,6 @@ void get_file_dir_loc(char *filepath, char *dir_path);
 #define con_cls               (*con_cls)
 #define con_get_cursor_pos    (*con_get_cursor_pos)
 #define con_set_cursor_pos    (*con_set_cursor_pos)
-
-#define printf con_printf
-#define gets con_gets
-#define getch con_getch2
 
 #include "cmd/cmd_about.c"
 #include "cmd/cmd_help.c"
@@ -111,5 +105,4 @@ void get_file_dir_loc(char *filepath, char *dir_path);
 #include "modules/module_alias.c"
 #include "modules/module_parameters.c"
 
-//typedef unsigned int size_t;
-
+// typedef unsigned int size_t;

@@ -18,4 +18,4 @@ end
 
 LIBS = ""
 
-link_tcc({"shell.c", "system/kolibri.c", extra_inputs = {"lang.h"}}, "shell"); 
+link_tcc({"shell.c", extra_inputs = {"lang.h"}}, "shell"); 

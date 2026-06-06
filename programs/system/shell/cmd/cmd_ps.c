@@ -1,31 +1,29 @@
+#include <string.h>
+#include <stdbool.h>
+#include <sys/ksys.h>
 
 int cmd_ps(char param[])
 {
-
-	int		i, n, sel;
-	char		*buf1k;
-	unsigned	PID;
-	short		STATE;
-
-	buf1k = malloc(1024);
-	if (NULL == buf1k)
-		return FALSE;
+	int i, n, sel;
+	ksys_thread_t buf1k;
+	unsigned PID;
+	short STATE;
 
 	sel = param && strlen(param) > 0;
 
-	printf ("      PID        NAME RAM KB\n\r", PID, buf1k+10);
+	printf("      PID        NAME RAM KB\n\r");
 
-	for (i = 1;;i++) {
-		n = kol_process_info(i, buf1k);
-		memcpy(&PID, buf1k+30 ,sizeof(unsigned));
-		STATE = *(buf1k+50);
+	for (i = 1;; i++) {
+		n = _ksys_thread_info(&buf1k, i);
+		PID = buf1k.pid;
+		STATE = buf1k.slot_state;
 		if (9 != STATE) {
-			if (!sel || 0 == strnicmp(param, buf1k+10, 10)) {
-				printf ("  %7u %11s %d\n\r", PID, buf1k+10, (*(int*)(buf1k+26)+1)/1024);
+			if (!sel || 0 == strnicmp(param, buf1k.name, 10)) {
+				printf("  %7u %11s %d\n\r", PID, buf1k.name, (*(int *)(buf1k.memused) + 1) / 1024);
 				if (sel) {
 					LAST_PID = PID;
-					int cpu_tck = kol_system_cpufreq() / 100;
-					printf ("  CPU %d%% RAM %d\n\r", *(int*)buf1k / cpu_tck , *(int*)(buf1k+26)+1);
+					int cpu_tck = _ksys_get_cpu_clock() / 100;
+					printf("  CPU %d%% RAM %d\n\r", buf1k.cpu_usage / cpu_tck, *(int *)(buf1k.memused) + 1);
 				}
 			}
 		}
@@ -33,8 +31,5 @@ int cmd_ps(char param[])
 			break;
 	}
 
-	free(buf1k);
-	return TRUE;
-
+	return true;
 }
-

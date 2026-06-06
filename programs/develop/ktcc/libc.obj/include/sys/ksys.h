@@ -113,7 +113,7 @@ typedef struct {
     ksys_time_t last_modification_time;
     ksys_date_t last_modification_date;
     uint64_t size;
-    char name[0];
+    char name[4];
 } ksys_bdfe_t;
 
 #define KSYS_THREAD_INFO_SIZE 1024
