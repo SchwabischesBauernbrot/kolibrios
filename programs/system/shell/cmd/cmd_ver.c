@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-void get_str_kernel_version(char *str, const char *fmt)
+void get_str_kernel_version(char *str, const char *fmt, size_t str_len)
 {
     ksys_kernel_version_t kv;
 
@@ -17,7 +17,7 @@ void get_str_kernel_version(char *str, const char *fmt)
     if (kv.commit_id)
         sprintf(str_cmtid, " (%08x)", kv.commit_id);
 
-    sprintf(str, fmt, kv.a, kv.b, kv.c, kv.d,
+    snprintf(str, str_len, fmt, kv.a, kv.b, kv.c, kv.d,
             str_offset, str_dbgtag, str_cmtid, kv.ABI_low, kv.ABI_high);
 }
 
@@ -51,7 +51,7 @@ int cmd_ver(char param[])
 {
     if (!strcmp(param, "kernel"))
     {
-        get_str_kernel_version(tmpstr, CMD_VER_FMT1);
+        get_str_kernel_version(tmpstr, CMD_VER_FMT1, sizeof(tmpstr));
         printf(tmpstr);
         return true;
     }

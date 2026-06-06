@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
 
@@ -12,7 +13,7 @@ int cmd_ls(char dir[])
 	unsigned *t;
 	unsigned type_of_file; // check is this a file or a folder
 	int i, result;
-	char *tmp = (char *)malloc(FILENAME_MAX);
+	char tmp[FILENAME_MAX];
 
 	bool single_column_mode = false;
 
@@ -36,7 +37,7 @@ int cmd_ls(char dir[])
 		if (dir[0] != '/') // if given directory is relative path, then append cur_dir on left side
 		{
 			strcpy(tmp, cur_dir);
-			if (tmp[strlen(tmp) - 1] != '/')
+			if (tmp[sizeof(tmp) - 1] != '/')
 			{
 				strcat(tmp, "/"); // add slash
 			}
@@ -49,7 +50,7 @@ int cmd_ls(char dir[])
 		}
 	}
 
-	result = _ksys70(&k70);
+	result = _ksys70(&k70).status;
 	if (!((result == 0) || (result == 6))) // check does the directory exists
 	{
 		free((void *)k70.p16);

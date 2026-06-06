@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <sys/ksys.h>
 
-void get_str_uptime(char *str, const char *fmt)
+void get_str_uptime(char *str, const char *fmt, size_t str_len)
 {
 	unsigned time_tick, up_days, up_hours, up_minutes, up_seconds, up_millisecs;
 
@@ -13,12 +13,12 @@ void get_str_uptime(char *str, const char *fmt)
 	up_seconds = (time_tick / 100) % 60;
 	up_millisecs = (time_tick * 10) % 100;
 
-	sprintf(str, fmt, up_days, up_hours, up_minutes, up_seconds, up_millisecs);
+	snprintf(str, str_len, fmt, up_days, up_hours, up_minutes, up_seconds, up_millisecs);
 }
 
 int cmd_uptime(char param[])
 {
-	get_str_uptime(tmpstr, CMD_UPTIME_FMT);
+	get_str_uptime(tmpstr, CMD_UPTIME_FMT, sizeof(tmpstr));
 	printf(tmpstr);
 	return true;
 }

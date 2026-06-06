@@ -6,8 +6,7 @@
 
 int cmd_rmdir(char dir[])
 {
-	char *temp = (char *)malloc(FILENAME_MAX);
-	ksys70_t k70;
+	char *temp;
 	unsigned result;
 
 	if (NULL == dir || strlen(dir) == 0) {
@@ -19,33 +18,26 @@ int cmd_rmdir(char dir[])
 		return false;
 	}
 
-	k70.p00 = 8;
-	k70.p04 = 0;
-	// k70.p08 = 0;
-	k70.p12 = 0;
-	k70.p16 = 0;
-	k70.p20 = 0;
-
 	if ('/' == dir[0])
-		k70.p21 = dir;
+		temp = dir;
 	else
 	{
+		temp = (char *)malloc(FILENAME_MAX);
+		*temp = '\0';
+
 		strcpy(temp, cur_dir);
 		if (temp[strlen(temp) - 1] != '/')
 			strcat(temp, "/"); // add slash
 		strcat(temp, dir);
-		k70.p21 = temp;
 	}
 
 	if (!dir_check(temp))
 		return false;
 
-	result = _ksys70(&k70).status;
+	result = _ksys_file_delete(temp);
 
-	free(temp);
+	if(temp != dir)
+		free(temp);
 
-	if (0 == result)
-		return true;
-	else
-		return false;
+	return 0 == result;
 }

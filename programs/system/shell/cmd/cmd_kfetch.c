@@ -33,7 +33,7 @@ int cmd_kfetch(char param[])
         sprintf(str_krn_abi_cmtid + eol, ", git %08x", kv.commit_id);
 
     char str_uptime[64];
-    get_str_uptime(str_uptime, "%d day(s), %d:%d:%d.%d");
+    get_str_uptime(str_uptime, "%d day(s), %d:%d:%d.%d", sizeof(str_uptime));
 
     char str_resolution[24];
     ksys_pos_t resol = _ksys_screen_size();

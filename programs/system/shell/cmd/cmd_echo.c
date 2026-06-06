@@ -6,19 +6,9 @@
 
 int newline_to_file(char *fn, unsigned long long pos)
 {
-	char *newline = "\n\r";
+	const char *newline = "\n\r";
 
-	ksys70_t k70_out;
-
-	k70_out.p00 = 3;
-	k70_out.p04 = pos; // offset
-	// k70_out.p08 = 0;
-	k70_out.p12 = 2;
-	k70_out.p16 = (unsigned)newline;
-	k70_out.p20 = 0;
-	k70_out.p21 = fn;
-
-	return _ksys70(&k70_out).status; // write
+	return _ksys_file_write(fn, pos, 2, newline).status; // write
 }
 
 int cmd_echo(char text[])
@@ -88,7 +78,8 @@ int cmd_echo(char text[])
 	}
 	else
 	{
-		char *filename_out = (char *)malloc(FILENAME_MAX); // abs path
+		char filename_out[FILENAME_MAX]; // abs path
+		*filename_out = '\0';
 
 		if (filename[0] != '/')
 		{
@@ -142,7 +133,7 @@ int cmd_echo(char text[])
 			k70_in.p21 = filename_out;
 
 			result = _ksys70(&k70_in).status; // get information about file
-			if (0 != result)			   // file doesn't exist, then rewrite
+			if (0 != result)				  // file doesn't exist, then rewrite
 			{
 				k70_out.p00 = 2;
 				k70_out.p04 = 0; // offset
@@ -153,7 +144,7 @@ int cmd_echo(char text[])
 				k70_out.p21 = filename_out;
 
 				result = _ksys70(&k70_out).status; // write
-				if (result != 0)				// unable to write
+				if (result != 0)				   // unable to write
 				{
 					free(filename_out);
 					return false;
@@ -175,7 +166,7 @@ int cmd_echo(char text[])
 			k70_out.p21 = filename_out;
 
 			result = _ksys70(&k70_out).status; // write
-			if (result != 0)				// unable to write
+			if (result != 0)				   // unable to write
 			{
 				free(filename_out);
 				return false;

@@ -9,7 +9,7 @@ int cmd_pkill(char param[])
     ksys_thread_t buf1k;
     unsigned PID=0;
     
-    if(!strlen(param)){
+    if(!strlen(param)) {
         printf(CMD_PKILL_HELP);
         return true;
 	}
@@ -29,7 +29,7 @@ int cmd_pkill(char param[])
         i++;
     }
 
-    if(!process_count){
+    if(!process_count) {
         printf(CMD_PKILL_NOT_FOUND);
     }
 

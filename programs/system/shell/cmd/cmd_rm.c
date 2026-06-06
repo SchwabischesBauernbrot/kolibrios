@@ -2,57 +2,47 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <sys/ksys.h>
 
-int cmd_rm(char file[]) {
+int cmd_rm(char file[])
+{
+	char *temp;
+	unsigned result;
 
-	ksys70_t	k70;
-	char*		temp = (char*) malloc(FILENAME_MAX);
-	unsigned	result;
-
-	if (NULL == file || strlen(file) == 0) {
-		printf (CMD_RM_USAGE);
+	if (NULL == file || strlen(file) == 0)
+	{
+		printf(CMD_RM_USAGE);
 		return true;
 	}
 
-	if ( '/' == file[0])
-		{
-		strcpy(temp, file);
+	if ('/' == file[0])
+	{
+		temp = file;
 
-		if ( !file_check(temp) )
-			{
-			return false;
-			}
-		}
-	else 
+		if (!file_check(temp))
 		{
+			return false;
+		}
+	}
+	else
+	{
+		temp = (char*)malloc(FILENAME_MAX);
+		*temp='\0';
+
 		strcpy(temp, cur_dir);
-		if (temp[strlen(temp)-1] != '/') 
+		if (temp[strlen(temp) - 1] != '/')
 			strcat(temp, "/"); // add slash
 		strcat(temp, file);
-		
-		if ( !file_check(temp) )
-			{
+
+		if (!file_check(temp))
+		{
 			return false;
-			}
 		}
+	}
 
-	k70.p00 = 8;
-	k70.p04 = 0;
-	//k70.p08 = 0;
-	k70.p12 = 0;
-	k70.p16 = 0;
-	k70.p20 = 0;
-	k70.p21 = temp;
+	result = remove(temp);
 
-	result = _ksys70(&k70).status;
-  
-  free(temp);
+	if(temp != file)
+		free(temp);
 
-	if (0 == result)
-		return true;
-	else 
-		return false;
-
+	return 0 == result;
 }
-

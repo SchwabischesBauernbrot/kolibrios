@@ -23,11 +23,6 @@ int cmd_touch(char file[])
 	if ('/' == file[0])
 	{
 		strcpy(temp, file);
-
-		if (!file_check(temp))
-			k70.p00 = 2;
-		else
-			k70.p00 = 3;
 	}
 	else
 	{
@@ -35,22 +30,14 @@ int cmd_touch(char file[])
 		if (temp[strlen(temp) - 1] != '/')
 			strcat(temp, "/"); // add slash
 		strcat(temp, file);
-		if (!file_check(temp))
-			k70.p00 = 2;
-		else
-			k70.p00 = 3;
 	}
-
-	k70.p04 = 0;
-	// k70.p08 = 0;
-	k70.p12 = 0;
-	k70.p16 = 0;
-	k70.p20 = 0;
-	k70.p21 = temp;
 
 	// printf("try to touch [%s], fn70(%d)\n\r", temp, k70.p00);
 
-	result = _ksys70(&k70).status;
+	if (!file_check(temp))
+		result = _ksys_file_create(temp);
+	else
+		result = _ksys_file_write(temp, 0, 0, NULL).status;
 
 	free(temp);
 
