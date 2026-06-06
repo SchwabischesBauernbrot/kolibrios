@@ -447,7 +447,7 @@ void EventToggleDebugMode()
 {
 	int cy = WB1.list.first;
 	debug_mode ^= 1;
-	EventRefreshPage();
+	WB1.Reparse();
 	WB1.list.first = WB1.list.cur_y = cy;
 	WB1.DrawPage();
 	if (debug_mode) {
@@ -799,11 +799,11 @@ bool UrlExtIs(dword base, ext)
 
 void DrawProgress()
 {
-	dword pct;
+	dword pct = 10, fullw = omnibox_edit.width + 23; // full omnibox width incl. icon
 	if (!http.transfer) return;
-	if (http_get_type==PAGE) && (prbar.max) pct = prbar.value*30/prbar.max; else pct = 10;
-	if (http_get_type==IMG) pct = prbar.value * 70 / prbar.max + 30;
-	DrawBar(omnibox_edit.left-1, omnibox_edit.top+20, pct*omnibox_edit.width+23/100, 2, 0x72B7EB);
+	if (http_get_type==IMG) pct = prbar.value*70/prbar.max + 30;
+	if (http_get_type==PAGE) && (prbar.max) pct = prbar.value*30/prbar.max;
+	DrawBar(omnibox_edit.left-1, omnibox_edit.top+20, pct*fullw/100, 2, 0x72B7EB);
 }
 
 void EventShowPageMenu()

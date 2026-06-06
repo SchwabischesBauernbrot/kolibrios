@@ -22,7 +22,7 @@ void TWebBrowser::RenderLine(dword _line)
 		zoom = list.font_w / BASIC_CHAR_W;
 
 		//there is some shit happens!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		if (pw > draw_w + BODY_MARGIN) {
+		if (debug_mode) && (pw > draw_w + BODY_MARGIN) {
 			debugln("anomaly");
 			debugln(_line);
 		}
@@ -95,10 +95,10 @@ void TWebBrowser::RenderTextbuf()
 		}
 		//Maybe a new line is too big for the whole new line? Then we have to split it
 		if (!br) && (len * list.font_w >= draw_w) {
-			br = draw_w - draw_x / list.font_w;
+			br = draw_w - draw_x + left_gap - BODY_MARGIN / list.font_w;
 			if (br < 0) {
 				NewLine();
-				br = draw_w - draw_x / list.font_w;
+				br = draw_w - draw_x + left_gap - BODY_MARGIN / list.font_w;
 			}
 		}
 
