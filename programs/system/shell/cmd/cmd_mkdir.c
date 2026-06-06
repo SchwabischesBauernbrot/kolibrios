@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <sys/dir.h>
 #include <sys/ksys.h>
+#include "../globals.h"
 
 int cmd_mkdir(char dir[])
 {

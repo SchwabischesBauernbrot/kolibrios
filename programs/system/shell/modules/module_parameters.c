@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include "../prototypes.h"
 
 int parameters_prepare(char *param, char *argv[])
 {

@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 int executable_run(char cmd[], char args[])
 {

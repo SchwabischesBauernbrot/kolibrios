@@ -1,6 +1,8 @@
 #include <sys/ksys.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <sys/ksys.h>
+#include "../globals.h"
 
 void get_str_kernel_version(char *str, const char *fmt, size_t str_len)
 {

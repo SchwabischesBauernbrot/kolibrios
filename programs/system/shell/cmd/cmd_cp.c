@@ -4,6 +4,8 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 int cmd_cp(char param[])
 {

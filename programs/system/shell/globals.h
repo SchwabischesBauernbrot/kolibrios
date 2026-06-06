@@ -1,3 +1,7 @@
+#ifndef SHELL_GLOABALS_H
+#define SHELL_GLOABALS_H
+
+#include <stdio.h>
 
 #define SHELL_VERSION "0.8.4"
 
@@ -86,3 +90,4 @@ int cmd_waitfor(char param[]);
 /// ===========================================================
 
 
+#endif // SHELL_GLOABALS_H

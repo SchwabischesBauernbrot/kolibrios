@@ -1,5 +1,7 @@
+#ifndef GLOBALS_ENG_H
+#define GLOBALS_ENG_H
 
-const command_t COMMANDS[]=
+const command_t COMMANDS[] =
 {
 	{"about",   "  Displays information about Shell\n\r", &cmd_about},
 	{"alias",   "  Allows the user view the current aliases\n\r", &cmd_alias},
@@ -66,3 +68,5 @@ const command_t COMMANDS[]=
 #define UNKNOWN_CMD_ERROR "  Error!\n\r"
 #define CON_APP_ERROR "  Error in console application.\n\r"
 #define FILE_NOT_FOUND_ERROR "  File '%s' not found.\n\r"
+
+#endif // GLOBALS_ENG_H

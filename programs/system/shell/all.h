@@ -6,16 +6,7 @@
 #include "lang.h"
 #endif
 
-#include <stdio.h> // Added by Coldy (this should be right here)
-
-// #include "system/stdlib.h"
-// #include "system/string.h"
-// #include "system/ctype.h"
-// #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <ctype.h>
-#include <sys/ksys.h>
 //--------
 int strnicmp(const char *string1, const char *string2, unsigned count)
 {
@@ -36,12 +27,6 @@ int strnicmp(const char *string1, const char *string2, unsigned count)
 	}
 }
 //--------
-
-#include "globals.h"
-#include "prototypes.h"
-
-// from main file (shell.c). TODO - in future move to library
-void get_file_dir_loc(char *filepath, char *dir_path);
 
 //#include "system/console.c"
 #include <conio.h>

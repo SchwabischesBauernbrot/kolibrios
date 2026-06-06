@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 int cmd_rm(char file[])
 {

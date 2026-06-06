@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
+#include "../globals.h"
 
 int cmd_exit(char param[])
 {

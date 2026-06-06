@@ -1,3 +1,6 @@
+#ifndef GLOBALS_RUS_H
+#define GLOBALS_RUS_H
+
 /* WARNING: SAVE ONLY IN CP866 ENCODING! */
 
 const command_t COMMANDS[]=
@@ -66,3 +69,5 @@ const command_t COMMANDS[]=
 #define UNKNOWN_CMD_ERROR "  Ошибка!\n\r"
 #define CON_APP_ERROR "  Ошибка в консольном приложении.\n\r"
 #define FILE_NOT_FOUND_ERROR "  Файл '%s' не найден.\n\r"
+
+#endif // GLOBALS_RUS_H

@@ -1,5 +1,8 @@
 #include <string.h>
+#include <stdio.h>
 #include <stdbool.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 /// ===========================================================
 

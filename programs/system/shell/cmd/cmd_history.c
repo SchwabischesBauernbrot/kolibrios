@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include "../globals.h"
 
 int cmd_history(char arg[])
 {

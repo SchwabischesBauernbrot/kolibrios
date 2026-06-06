@@ -1,6 +1,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
 
 int cmd_ps(char param[])
 {

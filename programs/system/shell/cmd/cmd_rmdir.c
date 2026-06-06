@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 int cmd_rmdir(char dir[])
 {

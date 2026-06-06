@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
+#include "../prototypes.h"
 
 int cmd_alias(char arg[]) {
 	int result;

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
 
 int newline_to_file(char *fn, unsigned long long pos)
 {

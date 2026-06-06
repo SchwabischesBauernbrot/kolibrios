@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 void command_history_add()
 {

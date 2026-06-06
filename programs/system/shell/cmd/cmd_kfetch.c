@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
 
 void get_str_meminfo(char *str)
 {

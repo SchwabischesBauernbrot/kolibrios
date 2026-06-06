@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
 
 /* waits for LASTPID or pid in param */
 int cmd_waitfor(char param[])

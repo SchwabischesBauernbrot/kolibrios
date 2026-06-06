@@ -1,3 +1,5 @@
+#ifndef SHELL_PROTOTYPES_H
+#define SHELL_PROTOTYPES_H
 
 /// ===========================================================
 
@@ -27,5 +29,9 @@ void alias_list();
 int parameters_prepare(char *param, char* argv[]);
 void parameters_free(int argc, char* argv[]);
 
+// from main file (shell.c). TODO - in future move to library
+void get_file_dir_loc(char *filepath, char *dir_path);
+
 /// ===========================================================
 
+#endif // SHELL_PROTOTYPES_H

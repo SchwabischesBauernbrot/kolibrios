@@ -1,8 +1,8 @@
-#include <conio.h>
+#include <stdio.h>
 #include <stdbool.h>
 
 int cmd_clear(char param[]) {
-    con_cls();
+    printf("\033[H\033[J");
     return true;
 }
 

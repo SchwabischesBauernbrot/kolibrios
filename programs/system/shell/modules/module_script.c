@@ -2,26 +2,16 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../globals.h"
+#include "../prototypes.h"
 
 int script_check(char file[])
 {
-    ksys70_t k70;
     char buf[4];
 
-    k70.p00 = 0;
-    k70.p04 = 0;
-    // k70.p08 = 0;
-    k70.p12 = 4; // read 4 bytes
-    k70.p16 = (unsigned)buf;
-    k70.p20 = 0;
-    k70.p21 = file;
+    _ksys_file_read(file, 0, sizeof(buf), buf);
 
-    _ksys70(&k70);
-
-    if (!strcmp(buf, script_sign)) // if we found the script signature
-        return true;
-    else
-        return false;
+    return !strcmp(buf, script_sign); // if we found the script signature
 }
 
 int script_run(char exec[], char args[])
