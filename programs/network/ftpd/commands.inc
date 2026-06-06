@@ -1350,11 +1350,11 @@ cmdMKD:
         test    [ebp + thread_data.permissions], PERMISSION_WRITE
         jz      permission_denied
 
-        mov     eax, 4;  Unknown filesystem error
+        mov     eax, 4                                       ; Unknown filesystem error
         cmp     ecx, 1024 + 4
         jae     .error
 
-        sub     ecx, 5
+        cmp     byte [ebp + thread_data.buffer + 4], 0x20    ; argument given?
         jb      .error
 
         call    create_path
@@ -1394,12 +1394,12 @@ cmdMKD:
         jnz     .error
 
         ; RFC 959: reply 257 "<pathname>" created.
-        lea     edi, [ebp + thread_data.buffer]
+        lea     edi, [ebp + thread_data.fpath]
         mov     eax, '257 '
         stosd
         mov     al, '"'
         stosb
-        lea     esi, [ebp + thread_data.fpath]
+        lea     esi, [ebp + thread_data.buffer + 4]
         mov     ecx, 1024
     .reply_name:
         lodsb
@@ -1417,7 +1417,7 @@ cmdMKD:
         jmp     .reply_copy
     .reply_send:
         mov     ecx, [ebp + thread_data.socketnum]
-        lea     edx, [ebp + thread_data.buffer]
+        lea     edx, [ebp + thread_data.fpath]
         mov     esi, edi
         sub     esi, edx
         xor     edi, edi
