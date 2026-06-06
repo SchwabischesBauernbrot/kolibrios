@@ -1399,14 +1399,24 @@ cmdMKD:
         stosd
         mov     al, '"'
         stosb
-        lea     esi, [ebp + thread_data.buffer + 4]
-        mov     ecx, 1024
+        lea     esi, [ebp + thread_data.work_dir]   ; current dir, ends with '/'
+    .reply_wd:
+        lodsb
+        cmp     al, 0x20
+        jb      .reply_name
+        stosb
+        jmp     .reply_wd
     .reply_name:
+        lea     esi, [ebp + thread_data.buffer + 4] ; new dir name
+        cmp     byte [esi], '/'
+        jne     .reply_name_loop
+        inc     esi
+    .reply_name_loop:
         lodsb
         cmp     al, 0x20
         jb      .reply_tail
         stosb
-        loop    .reply_name
+        jmp     .reply_name_loop
     .reply_tail:
         mov     esi, str_dir_created            ; '" created', 13, 10, 0
     .reply_copy:
