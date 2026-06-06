@@ -1350,37 +1350,28 @@ cmdMKD:
         test    [ebp + thread_data.permissions], PERMISSION_WRITE
         jz      permission_denied
 
-        lea     esi, [esi + 4]
-        lea     edi, [ebp + thread_data.buffer]
-        mov     ecx, 1024
+        mov     eax, 4;  Unknown filesystem error
+        cmp     ecx, 1024 + 4
+        jae     .error
 
-        cmp     byte[esi], 0x20
+        sub     ecx, 5
         jb      .error
-
-    .loop1:
-        lodsb
-        cmp     al, 0x20
-        jb      .done
-        stosb
-        loop    .loop1
-    .done:
-        mov     byte [edi], 0x00
 
         call    create_path
         dec     edi
 
-        lea     esi, [ebp + thread_data.buffer]
+        lea     esi, [ebp + thread_data.buffer + 4]
         mov     ecx, 1024
         cmp     byte [esi], '/'
-        jne     .loop2
+        jne     .copy
         inc     esi
-    .loop2:
+    .copy:
         lodsb
         cmp     al, 0x20
-        jb      .new_dir_ready
+        jb      .copied
         stosb
-        loop    .loop2
-    .new_dir_ready:
+        loop    .copy
+    .copied:
         mov     byte [edi], 0x00
 
         lea     ebx, [ebp + thread_data.fpath]
@@ -1402,11 +1393,39 @@ cmdMKD:
         test    eax, eax
         jnz     .error
 
-        sendFTP "257 Directory created"
+        ; RFC 959: reply 257 "<pathname>" created.
+        lea     edi, [ebp + thread_data.buffer]
+        mov     eax, '257 '
+        stosd
+        mov     al, '"'
+        stosb
+        lea     esi, [ebp + thread_data.fpath]
+        mov     ecx, 1024
+    .reply_name:
+        lodsb
+        cmp     al, 0x20
+        jb      .reply_tail
+        stosb
+        loop    .reply_name
+    .reply_tail:
+        mov     esi, str_dir_created            ; '" created', 13, 10, 0
+    .reply_copy:
+        lodsb
+        test    al, al
+        jz      .reply_send
+        stosb
+        jmp     .reply_copy
+    .reply_send:
+        mov     ecx, [ebp + thread_data.socketnum]
+        lea     edx, [ebp + thread_data.buffer]
+        mov     esi, edi
+        sub     esi, edx
+        xor     edi, edi
+        mcall   send
         ret
     .error:
         call    console_fs_error
-        sendFTP "550 Create directory operation failed."
+        sendFTP "550 Create directory operation failed"
         ret
 ;------------------------------------------------
 ; "USER"

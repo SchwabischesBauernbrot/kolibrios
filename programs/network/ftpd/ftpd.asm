@@ -356,6 +356,7 @@ str_logged_in   db 'Login ok',10,0
 str_pass_ok     db 'Password ok',10,0
 str_pass_err    db 'Password/Username incorrect',10,0
 str_pwd         db 'Current directory is "%s"\n',0
+str_dir_created db '" created', 13, 10, 0
 str_err2        db 'ERROR: cannot open the directory.',10,0
 str_datasock    db 'Passive data socket connected.',10,0
 str_datasock2   db 'Active data socket connected.',10,0
@@ -475,5 +476,4 @@ diff16 "i_end", 0, $
         alive           db ?
 
 mem:
-
 
