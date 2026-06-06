@@ -244,7 +244,7 @@ typedef struct {
     uint8_t a, b, c, d;
     uint8_t debug_label;
     uint8_t ABI_low;
-    uint8_t ABI_high;
+    uint16_t ABI_high;
     uint32_t commit_id;
     uint16_t reserved;
     uint16_t commit_count;
@@ -821,7 +821,7 @@ KOSAPI void _ksys_minimize_current_windows(void)
 
 KOSAPI int _ksys_get_kernel_version(ksys_kernel_version_t* info)
 {
-    int err;
+    int err = 0;
 
     asm_inline(
         "int $0x40"
