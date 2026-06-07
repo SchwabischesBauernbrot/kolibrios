@@ -39,7 +39,7 @@ required background clears
 required update regions
 
 
-syncronous draw mode or async
+synchronous draw mode or async
 One off screen buffer, with updates either copied or xblited
 Need to double buffer?
 

@@ -132,7 +132,7 @@ void Z_Free (void* ptr)
     if (block->user > (void **)0x100)
     {
 	// smaller values are not pointers
-	// Note: OS-dependend?
+	// Note: OS-dependent?
 
 	// clear the user's mark
 	*block->user = 0;

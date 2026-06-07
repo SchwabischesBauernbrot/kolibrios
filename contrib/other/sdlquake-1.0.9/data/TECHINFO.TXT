@@ -1024,7 +1024,7 @@ extensively over ethernet and you should encounter no problems
 with it.  Their SLIP and PPP have not been tested.  When connecting
 to a server using TCP/IP (UDP actually), you specifiy it's "dot notation"
 address (like 123.45.67.89).  You only need to specify the unique portion
-of the adress.  For example, if your IP address is 123.45.12.34
+of the address.  For example, if your IP address is 123.45.12.34
 and the server's is 123.45.56.78, you could use "connect 56.78".
 
 Playing over the Internet
@@ -1768,7 +1768,7 @@ Quake servers on the local network, "+connect 192.12.34.56" or
 Quake server.
 
 There is another way to not show the demos; one that also keeps your
-customizations in a seperate directory from the data files in the
+customizations in a separate directory from the data files in the
 Quake distribution.
 
 Do this in the quake directory (the directory where you installed Quake;
@@ -1792,7 +1792,7 @@ that file.
 Now you can run "q" and quake will start off with the main menu displayed
 instead of running the demos.
 
-You can also make a seperate subdirectory for this if you'd like.  For
+You can also make a separate subdirectory for this if you'd like.  For
 example, make a directory named "mine" in the quake directory.  Create
 the "quake.rc" file as specified above in this directory.  Use
 "-game mine" instead of "-game ." in your batch file.

@@ -808,7 +808,7 @@ void R_PrecacheLevel (void)
     // Note that F_SKY1 is the name used to
     //  indicate a sky floor/ceiling as a flat,
     //  while the sky texture is stored like
-    //  a wall texture, with an episode dependend
+    //  a wall texture, with an episode dependent
     //  name.
     texturepresent[skytexture] = 1;
 

@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 entity_t	r_worldentity;
 
-qboolean	r_cache_thrash;		// compatability
+qboolean	r_cache_thrash;		// compatibility
 
 vec3_t		modelorg, r_entorigin;
 entity_t	*currententity;
@@ -551,7 +551,7 @@ void R_DrawAliasModel (entity_t *e)
     GL_Bind(paliashdr->gl_texturenum[currententity->skinnum][anim]);
 
 	// we can't dynamically colormap textures, so they are cached
-	// seperately for the players.  Heads are just uncolored.
+	// separately for the players.  Heads are just uncolored.
 	if (currententity->colormap != vid.colormap && !gl_nocolors.value)
 	{
 		i = currententity - cl_entities;
@@ -606,7 +606,7 @@ void R_DrawEntitiesOnList (void)
 	if (!r_drawentities.value)
 		return;
 
-	// draw sprites seperately, because of alpha blending
+	// draw sprites separately, because of alpha blending
 	for (i=0 ; i<cl_numvisedicts ; i++)
 	{
 		currententity = cl_visedicts[i];

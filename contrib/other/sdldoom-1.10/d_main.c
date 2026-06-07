@@ -379,7 +379,7 @@ void D_DoomLoop (void)
 
     while (1)
     {
-	// frame syncronous IO operations
+	// frame synchronous IO operations
 	I_StartFrame ();
 
 	// process one or more tics
@@ -450,7 +450,7 @@ void D_AdvanceDemo (void)
 
 //
 // This cycles through the demo sequences.
-// FIXME - version dependend demo numbers?
+// FIXME - version dependent demo numbers?
 //
  void D_DoAdvanceDemo (void)
 {

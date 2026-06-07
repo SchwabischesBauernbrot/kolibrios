@@ -325,7 +325,7 @@ void Cmd_Echo_f (void)
 ===============
 Cmd_Alias_f
 
-Creates a new command that executes a command string (possibly ; seperated)
+Creates a new command that executes a command string (possibly ; separated)
 ===============
 */
 
@@ -498,7 +498,7 @@ void Cmd_TokenizeString (char *text)
 		}
 
 		if (*text == '\n')
-		{	// a newline seperates commands in the buffer
+		{	// a newline separates commands in the buffer
 			text++;
 			break;
 		}
@@ -686,7 +686,7 @@ void Cmd_ForwardToServer (void)
 Cmd_CheckParm
 
 Returns the position (1 to argc-1) in the command's argument list
-where the given parameter apears, or 0 if not present
+where the given parameter appears, or 0 if not present
 ================
 */
 
