@@ -17,14 +17,8 @@ int vsprintf(char* s, const char* format, va_list arg)
 int vprintf(const char* format, va_list arg)
 {
     int len = 0;
-    char* s = malloc(STDIO_MAX_MEM);
-    if (!s) {
-        errno = ENOMEM;
-        return errno;
-    }
+
     con_init();
-    len = vsnprintf(s, STDIO_MAX_MEM, format, arg);
-    con_write_string(s, len);
-    free(s);
+    len = vfprintf(stdout, format, arg);
     return (len);
 }
