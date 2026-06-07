@@ -8,13 +8,30 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      TOKEN: ${{ github.token }}
+      API: ${{ github.api_url }}
+      REPO: ${{ github.repository }}
+      BRANCH: ci/token-test-pr
     steps:
       - uses: actions/checkout@v4
-      - run: date > ci-token-test.txt
-      - uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ github.token }}
-          branch: ci/token-test-pr
-          title: CI token test
-          commit-message: CI token test
-          body: Testing whether the built-in token can open a PR and trigger the build CI.
+      - name: Push branch and create PR via Gitea API (built-in token)
+        run: |
+          set -x
+          git config user.name  ci-test
+          git config user.email ci@test
+          git checkout -B "$BRANCH"
+          date > ci-token-test.txt
+          git add ci-token-test.txt
+          git commit -m "ci token test"
+          git push -f origin "$BRANCH"
+
+          echo "=== creating PR via Gitea API with built-in token ==="
+          http=$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST \
+            -H "Authorization: token ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"head\":\"${BRANCH}\",\"base\":\"main\",\"title\":\"CI token test\"}" \
+            "${API}/repos/${REPO}/pulls")
+          echo "HTTP status: $http"
+          echo "Response body:"; cat /tmp/resp.json; echo
+          test "$http" = "201"
