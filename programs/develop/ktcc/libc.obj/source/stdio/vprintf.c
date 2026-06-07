@@ -18,7 +18,6 @@ int vprintf(const char* format, va_list arg)
 {
     int len = 0;
 
-    con_init();
     len = vfprintf(stdout, format, arg);
     return (len);
 }
