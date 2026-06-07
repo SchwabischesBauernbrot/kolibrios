@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -31,7 +30,7 @@ int vfprintf(FILE* file, const char* format, va_list arg)
         return -1;
     }
 
-    if (printed >= STDIO_MAX_MEM) {
+    if (printed >= sizeof(buf)) {
         write_buff = malloc(printed + 1);
         if (!write_buff) {
             errno = ENOMEM;
@@ -56,7 +55,7 @@ int vfprintf(FILE* file, const char* format, va_list arg)
     }
 
     if (rc < printed || rc > INT_MAX) {
-        errno = EIO; 
+        errno = EIO;
         return -1;
     }
 
