@@ -1350,12 +1350,11 @@ cmdMKD:
         test    [ebp + thread_data.permissions], PERMISSION_WRITE
         jz      permission_denied
 
-        mov     eax, 4                                       ; Unknown filesystem error
         cmp     ecx, 1024 + 4
-        jae     .error
+        jae     .bad_request
 
-        cmp     byte [ebp + thread_data.buffer + 4], 0x20    ; argument given?
-        jb      .error
+        cmp     byte [ebp + thread_data.buffer + 4], 0x20       ; argument given?
+        jb      .bad_request
 
         call    create_path
         dec     edi
@@ -1391,7 +1390,7 @@ cmdMKD:
         add     esp, 6*4 + 1
 
         test    eax, eax
-        jnz     .error
+        jnz     .fs_error
 
         ; RFC 959: reply 257 "<pathname>" created.
         lea     edi, [ebp + thread_data.fpath]
@@ -1433,8 +1432,9 @@ cmdMKD:
         xor     edi, edi
         mcall   send
         ret
-    .error:
+    .fs_error:          ; real filesystem error: log it to console
         call    console_fs_error
+    .bad_request:       ; malformed request: nothing to log
         sendFTP "550 Create directory operation failed"
         ret
 ;------------------------------------------------
