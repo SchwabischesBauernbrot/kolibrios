@@ -1,0 +1,20 @@
+name: token-test
+on:
+  push:
+    branches: [ci/token-test]
+jobs:
+  t:
+    runs-on: kolibri-toolchain
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: date > ci-token-test.txt
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ github.token }}
+          branch: ci/token-test-pr
+          title: CI token test
+          commit-message: CI token test
+          body: Testing whether the built-in token can open a PR and trigger the build CI.
