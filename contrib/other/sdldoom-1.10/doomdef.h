@@ -99,7 +99,7 @@ typedef enum
 
 // It is educational but futile to change this
 //  scaling e.g. to 2. Drawing of status bar,
-//  menues etc. is tied to the scale implied
+//  menus etc. is tied to the scale implied
 //  by the graphics.
 #define	SCREEN_MUL		1
 #define	INV_ASPECT_RATIO	0.625 // 0.75, ideally

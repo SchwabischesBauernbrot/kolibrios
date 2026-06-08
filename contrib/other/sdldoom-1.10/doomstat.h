@@ -126,7 +126,7 @@ extern int snd_DesiredSfxDevice;
 
 // Depending on view size - no status bar?
 // Note that there is no way to disable the
-//  status bar explicitely.
+//  status bar explicitly.
 extern  boolean statusbaractive;
 
 extern  boolean automapactive;	// In AutoMap mode?

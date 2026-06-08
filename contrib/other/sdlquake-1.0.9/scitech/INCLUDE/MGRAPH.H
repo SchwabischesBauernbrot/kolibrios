@@ -753,7 +753,7 @@ typedef struct {
 /* Text settings structure */
 
 typedef struct {
-	m_int			horizJust;		/* Horizontal justfication			*/
+	m_int			horizJust;		/* Horizontal justification			*/
 	m_int			vertJust;		/* Vertical justification			*/
 	m_int			dir;			/* Text drawing direction			*/
 	m_int 			szNumerx;		/* Text x size numerator			*/

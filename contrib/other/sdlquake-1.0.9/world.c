@@ -465,7 +465,7 @@ void SV_LinkEdict (edict_t *ent, qboolean touch_triggers)
 	else
 		InsertLinkBefore (&ent->area, &node->solid_edicts);
 
-// if touch_triggers, touch all entities at this node and decend for more
+// if touch_triggers, touch all entities at this node and descend for more
 	if (touch_triggers)
 		SV_TouchLinks ( ent, sv_areanodes );
 }

@@ -83,7 +83,7 @@ again.
 leaving it set so Quake will then run in that mode.  We suggest that you
 test a mode by pressing the 'T' key before setting it by pressing the Enter
 key.  Note that a selection made with the Enter key remains in effect only
-until Quake is exited (or a new mode is set).  You must explictly make a mode
+until Quake is exited (or a new mode is set).  You must explicitly make a mode
 the default mode by pressing the 'D' key in order to automatically set that
 mode when you start Quake up in the future.
 

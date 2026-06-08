@@ -243,7 +243,7 @@ void R_DrawColumnLow (void)
 
     do
     {
-	// Hack. Does not work corretly.
+	// Hack. Does not work correctly.
 	*dest2 = *dest = dc_colormap[dc_source[(frac>>FRACBITS)&127]];
 	dest += SCREENWIDTH;
 	dest2 += SCREENWIDTH;
@@ -687,7 +687,7 @@ void R_DrawSpanLow (void)
 
 //
 // R_InitBuffer
-// Creats lookup tables that avoid
+// Creates lookup tables that avoid
 //  multiplies and other hazzles
 //  for getting the framebuffer address
 //  of a pixel to draw.

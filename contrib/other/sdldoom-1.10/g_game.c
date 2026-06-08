@@ -934,7 +934,7 @@ void G_DoReborn (int playernum)
     {
 	// respawn at the start
 
-	// first dissasociate the corpse
+	// first disassociate the corpse
 	players[playernum].mo->player = NULL;
 
 	// spawn at random spot if in death match
