@@ -1418,7 +1418,7 @@ region_t * MGLAPI MGL_rgnSolidEllipse(rect_t extentRect);
 region_t * MGLAPI MGL_rgnSolidEllipseArc(rect_t extentRect,m_int startAngle,m_int endAngle);
 #endif
 
-/* Region alegbra */
+/* Region algebra */
 
 #ifndef	MGL_LITE
 region_t * MGLAPI MGL_sectRegion(const region_t *r1,const region_t *r2);

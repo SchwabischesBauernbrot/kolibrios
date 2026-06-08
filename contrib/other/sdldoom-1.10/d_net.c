@@ -686,7 +686,7 @@ void TryRunTics (void)
     if (!demoplayback)
     {
 	// ideally nettics[0] should be 1 - 3 tics above lowtic
-	// if we are consistantly slower, speed up time
+	// if we are consistently slower, speed up time
 	for (i=0 ; i<MAXPLAYERS ; i++)
 	    if (playeringame[i])
 		break;

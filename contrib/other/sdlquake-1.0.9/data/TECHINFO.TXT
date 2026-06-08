@@ -961,10 +961,10 @@ hostname
 sys_ticrate
    Only used by dedicated servers.  This determines the rate at which the
    server will send out updates to the clients.  The default value is 0.05
-   (20 updatesper second).  For servers where bandwidth is limited, using
+   (20 updates per second).  For servers where bandwidth is limited, using
    modems or the internet for example, it is advisable to lower this value
    to 0.1 (10 updates per second).  This will have a very minor effect on
-   responsiveness, but will half to outbound bandwitdh required making the
+   responsiveness, but will half to outbound bandwidth required making the
    modem players a lot happier.
 
 

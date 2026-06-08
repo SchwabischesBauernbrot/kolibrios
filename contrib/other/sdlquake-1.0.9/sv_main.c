@@ -1067,7 +1067,7 @@ void SV_SpawnServer (char *server)
 	}
 
 //
-// make cvars consistant
+// make cvars consistent
 //
 	if (coop.value)
 		Cvar_SetValue ("deathmatch", 0);

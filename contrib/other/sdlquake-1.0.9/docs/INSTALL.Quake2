@@ -35,7 +35,7 @@ As root.  Once the CD is mounted, run the setup script on the CD as root.
 The script will ask some questions about what options you want to install
 and automatically install the software into /usr/local/games/quake2.
 
-Make sure you have the appropirate hardware, drivers and libraries installed
+Make sure you have the appropriate hardware, drivers and libraries installed
 for the renderer you are going to play on.
 
 Quake2 for Linux supports the following renderers:

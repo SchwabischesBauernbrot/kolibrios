@@ -304,7 +304,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 
 		time_left -= time_left * trace.fraction;
 
-	// cliped to another plane
+	// clipped to another plane
 		if (numplanes >= MAX_CLIP_PLANES)
 		{	// this shouldn't really happen
 			VectorCopy (vec3_origin, ent->v.velocity);

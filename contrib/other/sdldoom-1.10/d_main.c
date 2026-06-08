@@ -1039,7 +1039,7 @@ printf("added\n");
 		    I_Error("\nThis is not the registered version.");
     }
 
-    // Iff additonal PWAD files are used, print modified banner
+    // Iff additional PWAD files are used, print modified banner
     if (modifiedgame)
     {
 	/*m*/printf (

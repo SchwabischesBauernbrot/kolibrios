@@ -180,7 +180,7 @@ R_MapPlane
 
 //
 // R_ClearPlanes
-// At begining of frame.
+// At beginning of frame.
 //
 void R_ClearPlanes (void)
 {
