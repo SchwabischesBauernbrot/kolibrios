@@ -26,7 +26,7 @@
 
 ;Тут определены все сообщения, которые нужны в процессе отладки, и совсем не нужны в рабочей копии программы.
 If DEBUG
-cseg_msg        db '       - Adress of code segment',0
+cseg_msg        db '       - Address of code segment',0
 stack_msg       db 'Set stack & segments is have completed',0
 show_string     db 'Have loaded size:'
 show_decode     db '      ',0

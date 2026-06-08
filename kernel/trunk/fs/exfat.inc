@@ -38,7 +38,7 @@ ClstHeap_change     db  ?   ; 1=Cluster Heap has changed
 createOption        db  ?
                     rb  2
 Lock                MUTEX   ; currently operations with one partition
-; can not be executed in parallel since the legacy code is not ready
+; cannot be executed in parallel since the legacy code is not ready
 FAT_START           dd  ?   ; start of fat table
 ROOT_START          dd  ?   ; start of rootdir
 SECTORS_PER_CLUSTER dd  ?

@@ -263,7 +263,7 @@ endg
 ;* If the function finished successfully:           *
 ;* in ATABasePortAddr - base address of HDD;        *
 ;* in DevErrorCode - zero.                          *
-;* If error has occured then in DevErrorCode will   *
+;* If error has occurred then in DevErrorCode will   *
 ;* be the error code.                               *
 ;****************************************************
 SendCommandToHDD:

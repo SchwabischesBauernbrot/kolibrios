@@ -49,7 +49,7 @@ fat_change          db  ?   ; 1=fat has changed
 createOption        db  ?
                     rb  1
 Lock                MUTEX   ; currently operations with one partition
-; can not be executed in parallel since the legacy code is not ready
+; cannot be executed in parallel since the legacy code is not ready
 SECTORS_PER_FAT     dd  ?
 NUMBER_OF_FATS      dd  ?
 SECTORS_PER_CLUSTER dd  ?

@@ -330,7 +330,7 @@ endl
   .opt_maxseg:
         lodsb
         cmp     al, 4
-        jne     .no_options                     ; error occured, ignore all options!
+        jne     .no_options                     ; error occurred, ignore all options!
 
         test    [edx + TCP_header.Flags], TH_SYN
         jz      @f

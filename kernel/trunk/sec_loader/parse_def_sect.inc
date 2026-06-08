@@ -39,7 +39,7 @@ ATTR_ARCHIVE    equ     0x20
 
 show_error_1    equ     0x1     ;кончились данные - не запланированный конец секции
 show_error_2    equ     0x2     ;нет завершающего символа в размере рам диска.
-show_error_3    equ     0x4     ; рам диск будет иметь размер =64 кб. 
+show_error_3    equ     0x4     ; рам диск будет иметь размер =64 кб.
 show_error_4    equ     0x8     ;
 
 macro use_parse_def_sect
@@ -51,7 +51,7 @@ macro use_parse_def_sect
         sub     si, 2
         mov     cx, [si]        ;загрузим указатель наследующию секцию
 
-        xor     ax, ax  ;обнулим аx для очистки флагов  
+        xor     ax, ax  ;обнулим аx для очистки флагов
 
         sub     cx, di          ;вот теперь имеем истиный размер
         mov     save_cx_d, cx   ;сохраним значение cx своей переменной
@@ -61,7 +61,7 @@ macro use_parse_def_sect
 ;;;;
 ;ВХод в обработку парсинга значений секций. es:di - указатель на начало секции cx размер секции доступной для парсинга
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;соглашение не разрушаем bp, es, cs, sp         
+;соглашение не разрушаем bp, es, cs, sp
 ;use_Loader_Image       ;загрузить образ выше 1 мб
 use_RamdiskFS
 ;проверяется самый последний.
@@ -70,7 +70,7 @@ use_LoaderModule    ;особенность - передает управлен�
 
 macro use_LoaderModule
 ;как вариант сейчас используется модель, при загрузке модуля на него передается управление, решение временое
-;управление будет передаваться только после обработки всей секции 
+;управление будет передаваться только после обработки всей секции
 {
 local .found_end_str
 
@@ -80,7 +80,7 @@ local .found_end_str
 .start_p_LM:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      ._afterLoaderModule     ;нету? ну ладно - следующее значение тогда ) 
+        jz      ._afterLoaderModule     ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'L'
         jnz     .start_p_LM
 ;проверка на значение LoaderModule
@@ -108,10 +108,10 @@ local .found_end_str
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
         jcxz    .rest_value_loop_LM          ;not found param timeout
-        
+
         cmp     ah, byte [es:di-1]   ;find '='
         jnz     .rest_value_loop_LM
-        
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -133,7 +133,7 @@ local .found_end_str
 
 
         mov     word [es:di-4], ax
-        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не считаем 
+        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не считаем
 ;;;;;; поиск конца строчки
 @@:
         mov     al, byte [es:di]
@@ -212,11 +212,11 @@ use_RamdiskSize ;значение возвращается в bx
         shl     eax, 10 ;*1024 = get size in byte
         mov     save_ramdisksize, eax   ; сорханим размер в byte
 
-get_type_FS     ;получим тип файловой системы + создадим ее 
+get_type_FS     ;получим тип файловой системы + создадим ее
 
-        
+
 ._not_memory_in_sys:
-        
+
 if DEBUG
 ;pause
         xor     ax, ax
@@ -241,7 +241,7 @@ local ._end_parse_RS
 .start_p_RS:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      ._end_parse_RS  ;нету? ну ладно - следующее значение тогда ) 
+        jz      ._end_parse_RS  ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'R'
         jnz     .start_p_RS
 ;проверка на значения RamdiskSize
@@ -268,11 +268,11 @@ local ._end_parse_RS
 .correct_is_not_set_RS:
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
-        jcxz    .end_get_RS_ERROR_1          ;not found param 
-        
+        jcxz    .end_get_RS_ERROR_1          ;not found param
+
         cmp     ah, byte [es:di-1]   ;find '='
-        jnz     .start_p_RS                     ; перейдем на начало и попробуем найти еще секцию 
-        
+        jnz     .start_p_RS                     ; перейдем на начало и попробуем найти еще секцию
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -291,7 +291,7 @@ local ._end_parse_RS
         cmp     al, 'K'
         jz      .correct_size_RS
         jmp     .end_get_RS_ERROR_2
-.correct_val_RS:        
+.correct_val_RS:
         imul    bx, 10
         xor     al, 0x30
         add     bl, al
@@ -315,14 +315,14 @@ local ._end_parse_RS
         mov     di, ax
         mov     cx, bx
         jmp     .start_p_RS
-        
-        
-        
+
+
+
 .end_get_RS_ERROR_1:
 ;сообщение об ошибке - данный участок кода не был корректно обработан :(
         or      show_errors_sect, show_error_1
         jmp     ._end_parse_RS
-.end_get_RS_ERROR_2:    
+.end_get_RS_ERROR_2:
         or      show_errors_sect, show_error_2
 
 ._end_parse_RS:
@@ -339,12 +339,12 @@ if DEBUG
         call    printplain
 
         popa
-end if  
+end if
 
 }
 
 macro use_free_memory
-{       
+{
 local _support_function_use_free_memory
 ;макрос для получения общего числа доступной памяти в кб, для формирования рам диска за пределами 1 мб.
 ;используется 0х88 функция 0х15 прерывания
@@ -353,7 +353,7 @@ local _support_function_use_free_memory
         int     0x15
         jnc     ._support_function_use_free_memory
         xor     ax, ax
-;возвращает в ax число в кб 
+;возвращает в ax число в кб
 ._support_function_use_free_memory:
         mov     free_ad_memory, ax ; если не поддерживается биосом, то в ax=0
 if DEBUG
@@ -369,7 +369,7 @@ if DEBUG
         call    printplain
 
         popad
-end if  
+end if
 
 
 
@@ -387,7 +387,7 @@ macro get_type_FS ;получить и создать образ для зада
 .start_g_tpe_RFS:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      ._end_parse_FRS ;._end_get_type_RFS     ;нету? ну ладно - следующее значение тогда ) 
+        jz      ._end_parse_FRS ;._end_get_type_RFS     ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'R'
         jnz     .start_g_tpe_RFS
 ;проверка на значения RamdiskSize
@@ -415,11 +415,11 @@ macro get_type_FS ;получить и создать образ для зада
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
         test    cx, cx
-        jz      .end_get_FRS_ERROR_1          ;not found param 
-        
+        jz      .end_get_FRS_ERROR_1          ;not found param
+
         cmp     ah, byte [es:di-1]   ;find '='
-        jnz     .start_g_tpe_RFS                        ; перейдем на начало и попробуем найти еще секцию 
-        
+        jnz     .start_g_tpe_RFS                        ; перейдем на начало и попробуем найти еще секцию
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -434,17 +434,17 @@ macro get_type_FS ;получить и создать образ для зада
         repe cmpsb
         jnz     .krfs_cmp          ;is not compare
 
-make_FAT_RamFS  ;сделать 
+make_FAT_RamFS  ;сделать
 
 if DEBUG
         pusha
         mov     si, make_fat12_RFS_msg
         call    printplain
         popa
-end if  
+end if
         jmp     ._end_parse_FRS
 
-.krfs_cmp:              
+.krfs_cmp:
         mov     cx, bx
         mov     di, ax
 
@@ -460,14 +460,14 @@ end if
         mov     cx, bx
         mov     di, ax
         jmp     .start_g_tpe_RFS
-        
-        
-        
+
+
+
 .end_get_FRS_ERROR_1:
 ;сообщение об ошибке - данный участок кода не был корректно обработан :(
         or      show_errors_sect, show_error_1
         jmp     ._end_parse_FRS
-.end_get_FRS_ERROR_2:   
+.end_get_FRS_ERROR_2:
         or      show_errors_sect, show_error_2
 
 ._end_parse_FRS:
@@ -476,7 +476,7 @@ if DEBUG
         mov     si, get_type_FS_msg
         call    printplain
         popa
-end if  
+end if
 
 
 
@@ -494,11 +494,11 @@ use_RamdiskSector       ;возращаемое значение в ax разм�
         cmp     ax, 4096;по спецификации значение должно быть в пределах от 1 до 4096
         ja      .RS1
         test    ax, ax
-        jnz     @f      ;ошибка если сюда прыгнули все таки ... 
+        jnz     @f      ;ошибка если сюда прыгнули все таки ...
 
 .RS1:
         mov     word [fat12_buffer.BPB_BytsPerSec], 512
-;;;;;;;;;;скажем что по дефолту будем юзать значение... 
+;;;;;;;;;;скажем что по дефолту будем юзать значение...
 @@:
         mov     word [fat12_buffer.BPB_BytsPerSec], ax;тут все ок
 
@@ -506,7 +506,7 @@ use_RamdiskSector       ;возращаемое значение в ax разм�
 use_RamdiskCluster      ;возращаемое значение в al
         cmp     al, 128
         ja      @f
-;       test    al,0x1  ;проверка на кратность ) 
+;       test    al,0x1  ;проверка на кратность )
 ;       jnz     @f
 
         mov     byte [fat12_buffer.BPB_SecPerClus], al
@@ -514,16 +514,16 @@ use_RamdiskCluster      ;возращаемое значение в al
         ;incorrect value will be set dafault
 
 ;ниже некорректное значение в т.к. размер кратен 2 и в диапазоне от 1 до 128 включительно
-; мы должны ругнуться на это 
-;@@:    ;mov    byte [fat12_buffer.BPB_SecPerClus],1    
+; мы должны ругнуться на это
+;@@:    ;mov    byte [fat12_buffer.BPB_SecPerClus],1
 
-;;;;; определеим какая у нас будет использоваться FAT 
+;;;;; определеим какая у нас будет использоваться FAT
 ;по условию, fat12<4085<=fat16<65525<=fat32
 ; fat12_buffer.BPB_BytsPerSec*fat12_buffer.BPB_SecPerClus = кол-во секторов
         movzx   eax, word [fat12_buffer.BPB_BytsPerSec]
         movzx   ebx, byte [fat12_buffer.BPB_SecPerClus]
 
-        imul    ebx, eax;тут размерность сектора 
+        imul    ebx, eax;тут размерность сектора
         mov     eax, save_ramdisksize ;размер запрошенного рам диска в байтах
         cdq
         idiv    ebx
@@ -558,7 +558,7 @@ use_RamdiskCluster      ;возращаемое значение в al
 ;       mov     word [fat12_buffer.BPB_FATSz16],0x9     ;Для FAT12/FAT16 это количество секторов одной FAT. ??
 ;;;; заполним BPB_RootEntCnt Для FAT12 и FAT16 дисков, это поле содержит число
 ;32-байтных элементов корневой директории. Для FAT32 дисков, это поле должно
-;быть 0. Пока константа, нужно будет позже доделать. 
+;быть 0. Пока константа, нужно будет позже доделать.
         mov     eax, root_dir_entry_count
         mov     word [fat12_buffer.BPB_RootEntCnt], ax  ; count of 32-byte dir. entries (224*32 = 14 sectors= 7 kb)
 ;по документации рекомендуют отрезать 16 кб для рут дир но это оч много, даже для коос. имхо для начала хватит и 7 кб
@@ -592,8 +592,8 @@ use_RamdiskCluster      ;возращаемое значение в al
 ;BPB_ResvdSecCnt + RootDirSectors
         movzx   ebx, word [fat12_buffer.BPB_RsvdSecCnt]
         add     ebx, eax
-         
-;DskSize у нас это значение уже получено и доступно 
+
+;DskSize у нас это значение уже получено и доступно
         movzx   eax, word [fat12_buffer.BPB_TotSec16]   ;должен быть в секторах
         sub     eax, ebx
 
@@ -642,7 +642,7 @@ end if
 ;       mov     word [fat12_buffer.BPB_FATSz16],0x9     ;Для FAT12/FAT16 это количество секторов одной FAT. ??
 ;;;; заполним BPB_RootEntCnt Для FAT12 и FAT16 дисков, это поле содержит число
 ;32-байтных элементов корневой директории. Для FAT32 дисков, это поле должно
-;быть 0. Пока константа, нужно будет позже доделать. 
+;быть 0. Пока константа, нужно будет позже доделать.
         mov     eax, root_dir_entry_count
         mov     word [fat12_buffer.BPB_RootEntCnt], ax  ; count of 32-byte dir. entries (224*32 = 14 sectors= 7 kb)
 ;по документации рекомендуют отрезать 16 кб для рут дир но это оч много, даже для коос. имхо для начала хватит и 7 кб
@@ -660,7 +660,7 @@ end if
 ;применим следующее очистим and и добавим 512 байт. таким образом выравним на 512 байт
 ;но т.к. все равно делить нижний код нам не нужен
 ;       and     eax,0xfff200
-;       add     eax,0x200       ;добавим 512 байт        для 1.44 дискеты идеально подходит ))  
+;       add     eax,0x200       ;добавим 512 байт        для 1.44 дискеты идеально подходит ))
 
         inc     ax
 ;по идее должно на каждую фат таблицу
@@ -669,7 +669,7 @@ end if
 ;FATSz = сейчас частное в eax
         mov     word [fat12_buffer.BPB_FATSz16], ax
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-get_firstDataSector ;получить смещение до данных 
+get_firstDataSector ;получить смещение до данных
 ;создадим певую запись в фат по определенному адресу.
 first_create_fat_table
 ;закиним BPB файловой системы за 1 мб.
@@ -687,7 +687,7 @@ use_RamdiskFile
 ; BPB_ResvdSecCnt значение только 1 для fat12/16
 ;в eax указатель на root dir. для дискеты fat12 должно получиться при кол-во копий fat 1  = 1+ (1*1) =2 или 3
 
-if DEBUG        
+if DEBUG
         pusha
 ;       mov     ax,point_default
 ;        mov     ax,cx
@@ -703,7 +703,7 @@ if DEBUG
 ;       xor     ax,ax
 ;       int     0x16
         popa
-end if  
+end if
 
 
 
@@ -715,14 +715,14 @@ end if
 
 macro use_RamdiskSector
 {
-;для некоторых FS будет игнорироваться 
+;для некоторых FS будет игнорироваться
         mov     di, point_default  ;restore value
         mov     cx, save_cx_d
 
 .start_RamdiskSector:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      .end_RamdiskSector      ;нету? ну ладно - следующее значение тогда ) 
+        jz      .end_RamdiskSector      ;нету? ну ладно - следующее значение тогда )
 
         cmp     al, 'R'
         jnz     .start_RamdiskSector
@@ -751,11 +751,11 @@ macro use_RamdiskSector
 .correct_is_not_set_RamdiskSector:
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
-        jcxz    .end_get_RamS_ERROR_1          ;not found param 
-        
+        jcxz    .end_get_RamS_ERROR_1          ;not found param
+
         cmp     ah, byte [es:di-1]   ;find '='
-        jnz     .start_RamdiskSector                    ; перейдем на начало и попробуем найти еще секцию 
-        
+        jnz     .start_RamdiskSector                    ; перейдем на начало и попробуем найти еще секцию
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -802,7 +802,7 @@ if DEBUG
         call    printplain
 
         popa
-end if  
+end if
 
 ;       pop     di
 ;       pop     es
@@ -810,7 +810,7 @@ end if
 
 macro use_RamdiskCluster
 {
-;для некоторых FS будет игнорироваться 
+;для некоторых FS будет игнорироваться
 ;       push    es
 ;       push    di
         mov     di, point_default  ;restore value
@@ -820,7 +820,7 @@ macro use_RamdiskCluster
 .start_RamdiskCluster:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      .end_RamdiskCluster     ;нету? ну ладно - следующее значение тогда ) 
+        jz      .end_RamdiskCluster     ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'R'
         jnz     .start_RamdiskCluster
 ;проверка на значения RamdiskSize
@@ -848,11 +848,11 @@ macro use_RamdiskCluster
 .correct_is_not_set_RamdiskCluster:
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
-        jcxz    .end_get_RamSC_ERROR_1          ;not found param 
-        
+        jcxz    .end_get_RamSC_ERROR_1          ;not found param
+
         cmp     ah, byte [es:di-1]   ;find '='
-        jnz     .start_RamdiskCluster                   ; перейдем на начало и попробуем найти еще секцию 
-        
+        jnz     .start_RamdiskCluster                   ; перейдем на начало и попробуем найти еще секцию
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -887,7 +887,7 @@ if DEBUG
         call    printplain
 
         popa
-end if  
+end if
 
 }
 
@@ -906,7 +906,7 @@ local .found_end_str
 .start_p_LI:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      .exit   ;нету? ну ладно - следующее значение тогда ) 
+        jz      .exit   ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'L'
         jnz     .start_p_LI
 ;проверка на значение LoaderModule
@@ -924,7 +924,7 @@ local .found_end_str
         mov     cx, bx
 
 ;       test    status_flag,flag_found_LM               ;оценка флагов
-;       jz      .correct_is_not_set_LI          
+;       jz      .correct_is_not_set_LI
 
 ;       mov     si,found_equal_timeout                          ;мы нашли что флаг уже установлен, информируем
 ;       call    printplain
@@ -934,10 +934,10 @@ local .found_end_str
         mov     ax, 0x3d20         ;cut al=' ' ah='='
         repe scasb
         jcxz    .rest_value_loop_LI          ;not found param timeout
-        
+
         cmp     ah, byte [es:di-1]   ;find '='
         jnz     .rest_value_loop_LI
-        
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -959,7 +959,7 @@ local .found_end_str
 
 
         mov     word [es:di-4], ax
-        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не считаем 
+        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не считаем
 ;;;;;; поиск конца строчки
 @@:
         mov     al, byte [es:di]
@@ -1050,7 +1050,7 @@ local   .error
 .start_loop:
         call    get_firs_sym    ;get first symbol on new line
         test    cx, cx
-        jz      ._end   ;нету? ну ладно - следующее значение тогда ) 
+        jz      ._end   ;нету? ну ладно - следующее значение тогда )
         cmp     al, 'R'
         jnz     .start_loop
 ;проверка на значение RamdiskFile
@@ -1066,7 +1066,7 @@ local   .error
         add     bx, cx
         mov     cx, bx
 ;       test    status_flag,flag_found_LM               ;оценка флагов
-;       jz      .correct_is_not_set_LM          
+;       jz      .correct_is_not_set_LM
 
 ;       mov     si,found_equal_timeout                          ;мы нашли что флаг уже установлен, информируем
 ;       call    printplain
@@ -1077,10 +1077,10 @@ local   .error
         repe scasb
         test    ecx, ecx
         jz      .rest_value_loop   ;not found param timeout
-        
+
         cmp     ah, byte [es:di-1] ;find '='
         jnz     .rest_value_loop
-        
+
         repe scasb                 ;cut ' '
         inc     cx
         dec     di
@@ -1098,7 +1098,7 @@ local   .error
 ;
 @@:
         mov     al, byte [es:di]
-        cmp     al, ','         ; т.е. ищем разделитель 
+        cmp     al, ','         ; т.е. ищем разделитель
         jz      .found_end_str
         inc     di
         dec     cx
@@ -1138,7 +1138,7 @@ check_name_file
 
 
         mov     word [es:di-4], ax
-        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не читаем 
+        mov     word [es:di-2], 16      ;кол-во блоков по 4 кб =64 кб т.е. больше не читаем
 
         mov     di, point_to_dest_file_name
 
@@ -1155,7 +1155,7 @@ if DEBUG
         call    printplain
 
         popad
-end if  
+end if
 
         push    word [es:di]
         push    cx
@@ -1187,13 +1187,13 @@ end if
         cmp     bx, 2
         ja      .error
 ; сейчас у нас в dx:ax размер файла, который мы загрузили.
-; возможна ситуация, когда в bx=1 т.е. есть еще данные на диске 
+; возможна ситуация, когда в bx=1 т.е. есть еще данные на диске
         mov     status_flag_loader_f, bx
 
         shl     edx, 16
         mov     dx, ax
 ;       shr     edx,10  ;размер файла в кб.
-;;в edx размер в байтах.        
+;;в edx размер в байтах.
         mov     save_file_size, edx
         mov     eax, edx
 ;восстановим полностью файл сценария
@@ -1203,7 +1203,7 @@ end if
         pop     di
         pop     word [es:di-2]
         pop     dword [es:di-6]
-        
+
 
 if DEBUG
         pushad
@@ -1216,7 +1216,7 @@ if DEBUG
         call    printplain
 
         popad
-end if  
+end if
 
 
 
@@ -1232,7 +1232,7 @@ end if
 ;       movzx   bx,byte [fat12_buffer.BPB_SecPerClus] ;кол-во секторов в кластере
 ;       imul    ax,bx
 ;сейчас в eax размер кластера (512) байт
-;в edx длина файла в байтах до 64 кб    
+;в edx длина файла в байтах до 64 кб
 ;закиним файл за 1 мб
 ;1 нам нужно составить фат таблицу т.е. произвести разметку рамдиска, затем перенесем по адресу файл
 
@@ -1244,7 +1244,7 @@ move_file_up
 ;проверим, загружен ли до конца файл? т.е. если размер файла больше чем 64 кб, то будет подгружать оставшиеся блоки
         cmp     status_flag_loader_f, 0x1
         jnz     @f
-;нужно дозагузить данные файла и перенести их за 1-ый мб согласно фат структуре 
+;нужно дозагузить данные файла и перенести их за 1-ый мб согласно фат структуре
 
 
 
@@ -1258,12 +1258,12 @@ move_file_up
 ;тут организован цикл по загрузке файлов в корневую директорию
         mov     di, save_di_RAMDISK
         mov     cx, save_cx_RAMDISK
-if DEBUG        
+if DEBUG
         pusha
         xor     ax, ax
         int     0x16
         popa
-end if  
+end if
 
 
         jmp     .start_loop
@@ -1286,10 +1286,10 @@ move_up_fat_and_root_d
 
 
 
-;загрузка блока 
+;загрузка блока
 ;       mov     ah,0x87
 ;       mov     cx,     ;size in byte
-        
+
 
 ;es:si point to descripts
 
@@ -1309,11 +1309,11 @@ macro use_BPB_RAM ;закинуть самые первые 512 байт за 1-
         mov     ah, 0x87
         int     0x15
         pop     es
-;add 512 byte for destination adress
+;add 512 byte for destination address
 ;       add     dword [si+8*3+2], 512
 ;        test    ah, ah
-;        jz     
-if DEBUG        
+;        jz
+if DEBUG
         pusha
         mov     ax, word [si+8*2+2]
         mov     cx, 0x0a
@@ -1323,7 +1323,7 @@ if DEBUG
         mov     si, BPB_msg
         call    printplain
         popa
-end if  
+end if
 }
 macro first_create_fat_table
 ;данный макрос создает оформляет 3 первых байта fat таблицы, и устанавливает указатель на следующий блок, и вносит 0 значение
@@ -1345,7 +1345,7 @@ if DEBUG
         add     ax, 0x1000
 ;       mov     ax,ds
         mov     cx, 0xa
-               
+
         mov     di, first_entry_in_fat
         mov     dword [di], '    '
         mov     word [di+4], '  '
@@ -1356,15 +1356,15 @@ if DEBUG
 
         xor     ax, ax
         int     0x16
-      
+
         popad
 end if
 
 
         push    di   ;  push    word info_real_mode_size+0x1000   ;cледующий сегмент за загруженным участком
-        
+
         xor     di, di
-        mov     point_to_free_root, di  ;значение смещения =0 в корневой фат таблице описания 
+        mov     point_to_free_root, di  ;значение смещения =0 в корневой фат таблице описания
 
         pop     ds   ; загружен следующий сегмент т.е. пустой сегмент
 
@@ -1376,7 +1376,7 @@ end if
         pop     ds
         mov     point_next_fat_str, 3
 
-if DEBUG        
+if DEBUG
         pushad
         mov     ax, point_next_fat_str
         mov     cx, 0x0a
@@ -1386,12 +1386,12 @@ if DEBUG
         mov     si, fat_create_msg
         call    printplain
         popad
-end if  
+end if
 
 }
 macro register_file_in_fat
 ;макрос регистрации файла в файловой структуре Fat
-;пока поддерживается только фат12, пока )) 
+;пока поддерживается только фат12, пока ))
 ;вычисление смежных кластеров и занесение инфы в fat/
 {
 local   .step2
@@ -1406,15 +1406,15 @@ local   .eof_file
         add     ax, 0x1000
         mov     es, ax ;        push    word info_real_mode_size+0x1000   ;сегмент следующий за загруженным блоком в 64 кб
 
-; определяем тип фат пока не определяем, пока только фат 12 
-; 12 бит, для вычесления соседних каластеров. 
+; определяем тип фат пока не определяем, пока только фат 12
+; 12 бит, для вычесления соседних каластеров.
         mov     di, firstDataSect    ;в секторах
         sub     di, size_root_dir
 ;теперь в ax размер в секторах начала рут дир
         shl     di, 9;imul 512
         add     di, point_to_free_root  ;смещение в уже записанных 32-х структурах.
 ;необходимо внести значение в рут дир т.е. 32 байта
-if DEBUG        
+if DEBUG
         pushad
 ;       mov     ax,point_default
 ;        mov     ax,
@@ -1430,7 +1430,7 @@ if DEBUG
 ;       xor     ax,ax
 ;       int     0x16
         popad
-end if  
+end if
 
 
 
@@ -1469,7 +1469,7 @@ end if
 ;DIR_WrtDate
         mov     word [es:di], 0x032b
         add     di, 2
-        
+
         mov     ax, point_next_fat_str
         mov     word [es:di], ax
         add     di, 2
@@ -1489,15 +1489,15 @@ end if
 ;ax=ThisFATEntOffset= rem (FATOffset / BPB_BytsPerSec) четный или нечетный указатель.
         mov     si, ax
 ;нам нужно в цикле записать все кластеры которые будут использованы для размещения файла.
-;узнаем размер кластера. 
+;узнаем размер кластера.
         movzx   eax, word [fat12_buffer.BPB_BytsPerSec]
         movzx   ebx, byte [fat12_buffer.BPB_SecPerClus]
         imul    eax, ebx
 ;ax - размер кластера.
 ;сейчас будем записывать во временный буфер фат таблицу для выбранного файла. Поскольку мы его загрузили возможно не полностью
-;мы обработаем запись для фат полностью, в не зависимости от предела буфера где возможна часть файла.   
+;мы обработаем запись для фат полностью, в не зависимости от предела буфера где возможна часть файла.
         mov     ebx, save_file_size     ;размер файла в байтах
-        
+
 @@:
         sub     ebx, eax
         cmp     ebx, eax
@@ -1547,7 +1547,7 @@ end if
         mov     eax, save_file_size
         mov     dword [es:di], eax
 
-if DEBUG        
+if DEBUG
         pushad
 
         mov     di, firstDataSect    ;в секторах
@@ -1568,7 +1568,7 @@ if DEBUG
         mov     byte [ds:si], al
         inc     si
         loop    @b
-        
+
         mov     di, si
         inc     di
         pop     ax
@@ -1619,7 +1619,7 @@ macro get_firstDataSector
         idiv    bx
         mov     DataClasters, ax
 
-if DEBUG        
+if DEBUG
         pushad
         mov     ax, firstDataSect       ;первый сектор данных
         mov     cx, 0x0a
@@ -1646,7 +1646,7 @@ if DEBUG
         call    printplain
         popad
 
-end if  
+end if
 
 }
 
@@ -1686,7 +1686,7 @@ local   .loop_size_root_dir
 ;di= Это смещение от начала буфера до рут директории. в пределах 64 кб.
 ;загрузим значение - т.е. кол-во элементов, которые мы можем просматривать.
         mov     dx, root_dir_entry_count
-        
+
         mov     ax, info_real_mode_size
         add     ax, 0x1000
 
@@ -1694,7 +1694,7 @@ local   .loop_size_root_dir
         mov     gs, ax
 .loop_size_root_dir:
 DEBUG1 equ 0
-if DEBUG1        
+if DEBUG1
         pushad
         push    di
         mov     eax, dword[gs:di]
@@ -1733,12 +1733,12 @@ if DEBUG1
         xor     ax, ax
         int     0x16
         popad
-end if  
+end if
 
         xor     bx, bx
         mov     cx, 11  ;size of name in struct FAT
 
-@@:     
+@@:
         mov     al, byte [ds:si+bx]     ;ds:si - point to name of convertion variable.
         mov     ah, byte [gs:di+bx]     ;gs:di - point to name in fat struct
         inc     bx
@@ -1781,7 +1781,7 @@ end if
 
 .exit:
 
-if DEBUG        
+if DEBUG
         pushad
 ;Show size
         lea     si, [check_name_fat_msg_n]
@@ -1793,7 +1793,7 @@ if DEBUG
 @@:
         call    printplain
         popad
-end if  
+end if
 
 }
 
@@ -1819,7 +1819,7 @@ local   .st5
         or      first_input, -1 ;при первом входе устанавливаем флаг
         mov     cx, 11  ;длинна имени в стуктуре фат таблицы
 
-@@:     
+@@:
         mov     al, byte [es:di]
         cmp     al, 0xa
         jz      .st4_s
@@ -1864,7 +1864,7 @@ local   .st5
         cmp     al, 0x7c
         jz      .error
 
-        
+
         cmp     first_input, -1
         jnz     .next_step
         and     first_input, 0  ;сборосим флаг.
@@ -1883,7 +1883,7 @@ local   .st5
         jbe     .st2
 
 
-.st3:   
+.st3:
         mov     byte [si], al
         inc     si
         dec     cx
@@ -1896,7 +1896,7 @@ local   .st5
 .st2:
         cmp     al, 0x60
         jbe     .st2_l
-        
+
         xor     al, 0x20;сделаем заглавные буквы
 .st2_l:
         mov     byte [si], al
@@ -1922,9 +1922,9 @@ local   .st5
         or      ax, -1
 @@:
 
-if DEBUG        
+if DEBUG
         pushad
-        
+
         mov     si, convertion_file_name_msg_y
         test    ax, ax
         jz      @f
@@ -1937,7 +1937,7 @@ if DEBUG
         call    printplain
         popad
 
-end if  
+end if
 }
 
 macro move_file_up
@@ -1967,7 +1967,7 @@ local   .correct_on_byte
 
         imul    eax, ebx
 ;       shl     eax,9   ;умножим на 512
-        
+
 if DEBUG
         pushad
         xor     eax, eax
@@ -1984,7 +1984,7 @@ if DEBUG
 
 end if
 
-;       mov     bx,word [fat12_buffer.BPB_BytsPerSec] 
+;       mov     bx,word [fat12_buffer.BPB_BytsPerSec]
 ;       movzx   dx,byte [fat12_buffer.BPB_SecPerClus]
 ;       imul    bx,dx
 ;       cwd
@@ -2011,7 +2011,7 @@ end if
 
 
 
-        mov     ecx, 0x00010000         ;65536 
+        mov     ecx, 0x00010000         ;65536
         sub     save_file_size, ecx     ;отнимим
 ;       jmp     .st1                    ;получим 0х8000
 
@@ -2042,7 +2042,7 @@ end if
 .st1:
         shr     ecx, 1    ; преобразовать значение для 0x87 function
 
-;перенесем блок за 1 мб        
+;перенесем блок за 1 мб
         push    es
         push    ds
         pop     es

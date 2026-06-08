@@ -276,7 +276,7 @@ ipv4_input:
 ; Check if the packet is fragmented
 
         test    [edx + IPv4_header.FlagsAndFragmentOffset], 1 shl 5     ; Is 'more fragments' flag set ?
-        jnz     .has_fragments                                          ; If so, we definately have a fragmented packet
+        jnz     .has_fragments                                          ; If so, we definitely have a fragmented packet
 
         test    [edx + IPv4_header.FlagsAndFragmentOffset], 0xff1f      ; If flag is not set, but there is a fragment offset, the packet is last in series of fragmented packets
         jnz     .is_last_fragment
