@@ -3,15 +3,7 @@
 ; ==========================================
 
 RSS_ATTR_COUNT equ 4
-
 FONT_WIDTH = 8
-LINE_MARGIN = 5
-SCROLLBAR_SZ = 20
-FORCE = 50
-TEXT.X = 20
-TEXT.Y = 10
-
-WIN     BOX 200, 200, 500, 400
 
 ; Renders the main application window, scrollbar, and parsed RSS text.
 ; Uses a two-pass rendering mechanism controlled by [draw_enabled]:
@@ -21,7 +13,7 @@ draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
         mcall   , SSF_GET_FONT_SIZE
-        add     eax, LINE_MARGIN
+        add     eax, [line_margin]
         mov     [line_height], ax
         mcall   SF_STYLE_SETTINGS, SSF_GET_SKIN_HEIGHT
         mov     ecx, eax
@@ -37,7 +29,10 @@ draw_window:
         mcall   SF_CREATE_WINDOW, , , , , window_title
         cmp     [parsed_ok], 1
         jz      .get_window_size
-        mcall   SF_DRAW_TEXT, <TEXT.X, TEXT.Y*2>, 0xB0000000, [status_text]
+        mov     ecx, [text_x]
+        mov     edx, [text_y]
+        shl     edx, 1
+        mcall   SF_DRAW_TEXT, <ecx, edx>, 0xB0000000, [status_text]
         jmp    .end_draw
 
   .get_window_size:
@@ -57,7 +52,8 @@ draw_window:
         mov     eax, [win_cols.work_graph]
         mov     [hscroll.line_color], eax
         mov     eax, [WIN.width]
-        sub     eax, SCROLLBAR_SZ
+        movzx   ecx, word [hscroll.x_size]
+        sub     eax, ecx
         mov     [hscroll.x_pos], ax
         mov     eax, [WIN.height]
         mov     [hscroll.y_size], ax
@@ -78,20 +74,25 @@ draw_window:
         cmp     [draw_enabled], 0
         jz      .math_pass
         add     bx, [line_height]
-        add     bx, TEXT.Y
+        add     bx, word [text_y]
         mov     word [hscroll.max_area], bx
         mov     dword [hscroll.all_redraw], 1
         stdcall [scrollbar_v_draw], hscroll
   .math_pass:
-        mov     ebx, (TEXT.X shl 16) + TEXT.Y
+        mov     ebx, [text_x]
+        shl     ebx, 16
+        add     ebx, [text_y]
         cmp     [draw_enabled], 0
         jz     .compute_max_chars
         sub     bx, word [hscroll.position]
 
   .compute_max_chars:
         mov     eax, [WIN.width]
-        sub     eax, TEXT.X*2
-        sub     eax, SCROLLBAR_SZ
+        mov     ecx, [text_x]
+        shl     ecx, 1
+        sub     eax, ecx
+        movzx   ecx, word [hscroll.x_size]
+        sub     eax, ecx
         xor     edx, edx
         mov     ecx, FONT_WIDTH
         div     ecx
@@ -128,7 +129,9 @@ draw_window:
         cmp     [draw_enabled], 0
         jz      .skip_check
         mov     ecx, [WIN.height]
-        sub     ecx, TEXT.Y*2
+        mov     edx, [text_y]
+        shl     edx, 1
+        sub     ecx, edx
         cmp     bx, cx
         jge     .end_draw
   .skip_check:
@@ -186,7 +189,7 @@ draw_bounded_text:
         mov     esi, [max_chars]
         cmp     [draw_enabled], 0
         jz      .skip_draw
-        cmp     bx, TEXT.Y
+        cmp     bx, word [text_y]
         jl      .skip_draw
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
   .skip_draw:
@@ -195,7 +198,9 @@ draw_bounded_text:
         cmp     [draw_enabled], 0
         jz      .skip_check
         mov     eax, [WIN.height]
-        sub     eax, TEXT.Y*2
+        mov     ecx, [text_y]
+        shl     ecx, 1
+        sub     eax, ecx
         cmp     bx, ax
         jge     .stack_cleanup
   .skip_check:
@@ -215,7 +220,7 @@ draw_bounded_text:
         jz      .end
         cmp     [draw_enabled], 0
         jz      .end
-        cmp     bx, TEXT.Y
+        cmp     bx, word [text_y]
         jl      .end
         mcall   SF_DRAW_TEXT, , 0x30000000, ,
   .end:
@@ -258,7 +263,9 @@ endl
         cmp     [draw_enabled], 0
         jz      .skip_check
         mov     eax, [WIN.height]
-        sub     eax, TEXT.Y*2
+        mov     ecx, [text_y]
+        shl     ecx, 1
+        sub     eax, ecx
         cmp     bx, ax
         jge     .end_loop
   .skip_check:
@@ -283,6 +290,10 @@ window_title    db 'FeedFlow', 0
 max_chars       dd ?
 line_height     dw ?
 draw_enabled    db ?
+WIN             BOX
+text_x          dd ?
+text_y          dd ?
+line_margin     dd ?
 endg
 
 uglobal

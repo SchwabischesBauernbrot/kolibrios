@@ -8,7 +8,7 @@ dd      I_END
 dd      MEM
 dd      STACKTOP
 dd      cmd_line_params
-dd      0
+dd      path
 
 include "../../proc32.inc"
 include "../../macros.inc"
@@ -21,6 +21,7 @@ include "ui.inc"
 include "network.inc"
 include "strings.inc"
 include "errors.inc"
+include "config.inc"
 
 CLIMAXLEN = 65535
 
@@ -34,6 +35,8 @@ START:
         test    eax, eax
         jnz     .lib_err
 
+        call    load_ini_configs
+
         cmp     byte [cmd_line_params], 0
         jz      .default_url
         cmp     dword [cmd_line_params], 'http'
@@ -42,10 +45,10 @@ START:
         jmp     .custom_url
 
   .default_url:
+       mov     eax, rss_http_path
 iglobal
 rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
 endg
-        mov     eax, rss_http_path
   .custom_url:
         call    download
         test    eax, eax
@@ -114,7 +117,7 @@ ev_key:
        cmp      ah, 178    ; Up
        jnz      .pg_down
        mov      eax, [hscroll.position]
-       sub      eax, FORCE
+       sub      eax, [hscroll.ar_offset]
 
   .check_up:
        cmp      eax, 0
@@ -133,7 +136,7 @@ ev_key:
        cmp     ah, 177     ; Down
        jnz     .cmp_position
        mov     eax, [hscroll.position]
-       add     eax, FORCE
+       add     eax, [hscroll.ar_offset]
 
   .check_down:
        mov     ebx, [hscroll.max_area]
@@ -193,7 +196,7 @@ ev_mouse:
         jnz     .cmp_position
 
         ; position = max(min(position + force * wheel, max_area - cur_area), 0)
-        imul    ecx, FORCE
+        imul    ecx, [hscroll.ar_offset]
         add     ecx, [hscroll.position]
         mov     eax, [hscroll.max_area]
         sub     eax, [hscroll.cur_area]
@@ -216,14 +219,15 @@ ev_mouse:
 ;=====================================================================
 
 parsed_ok       db 0
-hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
+hscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
 
         align   4
 @IMPORT:
         library \
                 asmXml,  "xml.obj",     \
                 box_lib, "box_lib.obj", \
-                lib_http, "http.obj"
+                lib_http, "http.obj",   \
+                libini, "libini.obj"
 
         import asmXml, \
                initializeParser,       'ax_initializeParser',      \
@@ -243,12 +247,17 @@ hscroll scrollbar SCROLLBAR_SZ, 0, 0, 0, SCROLLBAR_SZ, 0, 0, 0, 0, 0, 0, FORCE
                HTTP_receive,           'receive', \
                HTTP_free,              'free'
 
+        import libini, \
+               ini.get_int,            'ini_get_int'
+
 IncludeIGlobals
 
 I_END:
         align   4
 cmd_line_params:
         rb      CLIMAXLEN
+
+path    rb      1024
 
 IncludeUGlobals
 
