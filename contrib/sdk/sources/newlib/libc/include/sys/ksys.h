@@ -159,7 +159,7 @@ typedef struct {
 
 typedef union {
     struct {
-        uint32_t cpu_usage;             // CPU usage (cycles per secondes)
+        uint32_t cpu_usage;             // CPU usage (cycles per second)
         uint16_t pos_in_window_stack;   // position of the thread window in the window stack
         uint16_t slot_num_window_stack; // slot number in window stack
         uint16_t __reserved1;           // reserved
@@ -811,7 +811,7 @@ KOSAPI void _ksys_shutdown(uint32_t shd_param)
 
 /*====== Function 18, subfunction 10 - minimize current window. ========*/
 
-KOSAPI void _ksys_minimize_current_windows(void)
+KOSAPI void _ksys_minimize_current_window(void)
 {
     asm_inline(
         "int $0x40" ::"a"(18), "b"(10));
@@ -1184,6 +1184,30 @@ KOSAPI uint64_t _ksys_get_ns_count(void)
         "int $0x40"
         : "=A"(val)
         : "a"(26), "b"(10));
+    return val;
+}
+
+/*===================== Function 26, subfunction 11 ====================*/
+
+KOSAPI int _ksys_get_HD(void)
+{
+    int val;
+    asm_inline(
+        "int $0x40"
+        : "=a"(val)
+        : "a"(26), "b"(11));
+    return val;
+}
+
+/*===================== Function 26, subfunction 12 ====================*/
+
+KOSAPI int _ksys_get_PCI(void)
+{
+    int val;
+    asm_inline(
+        "int $0x40"
+        : "=a"(val)
+        : "a"(26), "b"(12));
     return val;
 }
 
