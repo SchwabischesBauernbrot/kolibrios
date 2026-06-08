@@ -274,7 +274,7 @@ endl
         test    dl, TH_FIN
         jz      .enter_persist                          ; no reason to send, enter persist state
 
-; Do so if we didnt do it already
+; Do so if we didn't do it already
 
         test    [eax + TCP_SOCKET.t_flags], TF_SENTFIN
         jz      .send

@@ -390,7 +390,7 @@ mouse._.move_handler:
         shl     esi, BSF sizeof.WDATA
         add     esi, window_data
 
-        ; if resizing cursor we need (eax) isnt set already, set it
+        ; if resizing cursor we need (eax) is not set already, set it
         cmp     eax, [esi + WDATA.cursor]
         je      @f
 
