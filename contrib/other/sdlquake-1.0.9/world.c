@@ -715,7 +715,7 @@ qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec
 ==================
 SV_ClipMoveToEntity
 
-Handles selection or creation of a clipping hull, and offseting (and
+Handles selection or creation of a clipping hull, and offsetting (and
 eventually rotation) of the end points
 ==================
 */

@@ -24,7 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #if 0
 // FIXME
-the complex cases add new polys on most lines, so dont optimize for keeping them the same
+the complex cases add new polys on most lines, so don't optimize for keeping them the same
 have multiple free span lists to try to get better coherence?
 low depth complexity -- 1 to 3 or so
 

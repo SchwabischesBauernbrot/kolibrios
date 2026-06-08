@@ -54,7 +54,7 @@ typedef struct entity_s
 	int						frame;
 	float					syncbase;		// for client-side animations
 	byte					*colormap;
-	int						effects;		// light, particals, etc
+	int						effects;		// light, particles, etc
 	int						skinnum;		// for Alias models
 	int						visframe;		// last frame this entity was
 											//  found in an active leaf

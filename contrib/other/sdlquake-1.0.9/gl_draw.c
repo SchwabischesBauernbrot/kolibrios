@@ -90,8 +90,8 @@ void GL_Bind (int texnum)
 
   scrap allocation
 
-  Allocate all the little status bar obejcts into a single texture
-  to crutch up stupid hardware / drivers
+  Allocate all the little status bar objects into a single texture
+  to support hardware / drivers
 
 =============================================================================
 */

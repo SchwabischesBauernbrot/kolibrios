@@ -11,7 +11,7 @@ If you are running win-95, your desktop must be set to 32k or 64k colors
 before running glquake.  NT can switch automatically.
 
 Theoretically, glquake will run on any compliant OpenGL that supports the
-texture objects extensions, but unless it is very powerfull hardware that
+texture objects extensions, but unless it is very powerful hardware that
 accelerates everything needed, the game play will not be acceptable.  If it
 has to go through any software emulation paths, the performance will likely
 by well under one frame per second.

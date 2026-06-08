@@ -944,7 +944,7 @@ Command line parameters
 	If you do not specify a number <n> after -listen it will default to 8.
 	The maximum allowed value is 16.  A dedicated Quake server stays in
 	text mode.  This is the Quake console with most commands still
-	available; those that make no sense (like vid_mode) are ommitted.
+	available; those that make no sense (like vid_mode) are omitted.
 
 Console Variables
 -----------------
@@ -1206,7 +1206,7 @@ You need to increase the number specified by "FILES=" in the DOS
 config.sys file.
 
 Severe lag using TCP/IP under Win95:
-	- Occasionaly when you first connect in to a Quake game using Win95
+	- Occasionally when you first connect in to a Quake game using Win95
 TCP/IP you will experience severe lag and not be able to control your
 player's actions.  This usually clears up in 10 to 15 seconds.
 	- There is apparently a strange limbo state for Microsoft's File and
