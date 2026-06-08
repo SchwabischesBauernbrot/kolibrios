@@ -173,7 +173,7 @@ void *Z_TagMalloc (int size, int tag)
 
 	do
 	{
-		if (rover == start)	// scaned all the way around the list
+		if (rover == start)	// scanned all the way around the list
 			return NULL;
 		if (rover->tag)
 			base = rover = rover->next;

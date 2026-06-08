@@ -1162,7 +1162,7 @@ boolean PIT_VileCheck (mobj_t*	thing)
 
 //
 // A_VileChase
-// Check for ressurecting a body
+// Check for resurrecting a body
 //
 void A_VileChase (mobj_t* actor)
 {
@@ -1197,7 +1197,7 @@ void A_VileChase (mobj_t* actor)
 	    {
 		// Call PIT_VileCheck to check
 		// whether object is a corpse
-		// that canbe raised.
+		// that can be raised.
 		if (!P_BlockThingsIterator(bx,by,PIT_VileCheck))
 		{
 		    // got one!

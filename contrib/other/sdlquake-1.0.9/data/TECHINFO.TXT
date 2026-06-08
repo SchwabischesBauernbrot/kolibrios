@@ -1018,11 +1018,11 @@ Beame & Whiteside TCP/IP
 ------------------------
 
 This is the only DOS TCP/IP stack supported in the test release.
-It is not shareware...it's what we use on our network (in case you
+It is not shareware... it's what we use on our network (in case you
 were wondering why this particular stack).  This has been "tested"
 extensively over ethernet and you should encounter no problems
 with it.  Their SLIP and PPP have not been tested.  When connecting
-to a server using TCP/IP (UDP actually), you specifiy it's "dot notation"
+to a server using TCP/IP (UDP actually), you specify it's "dot notation"
 address (like 123.45.67.89).  You only need to specify the unique portion
 of the address.  For example, if your IP address is 123.45.12.34
 and the server's is 123.45.56.78, you could use "connect 56.78".
@@ -1568,10 +1568,10 @@ Watch out for limbo subsystems
 ------------------------------
 Microsoft's File and Print sharing and IPX protocol stack have both been
 known to cause strange problems when they are in a limbo state.  The limbo
-state is seems to be an uninstall that did not complete succesfully.  Both
+state seems to be an uninstall that did not complete successfully.  Both
 of these cause poor network play performance. If you are experiencing
-severe lag, check the File and Print services.  If you the warning "IPX
-driver send failue: 04", check the IPX protocol stack.  They need to be
+severe lag, check the File and Print services.  If you get the warning "IPX
+driver send failure: 04", check the IPX protocol stack.  They need to be
 either completely installed or removed; the problems only occur when they
 get into this strange semi-installed state.
 

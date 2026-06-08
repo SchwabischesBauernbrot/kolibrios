@@ -128,7 +128,7 @@ void Host_Error (char *error, ...)
 		Sys_Error ("Host_Error: recursively entered");
 	inerror = true;
 
-	SCR_EndLoadingPlaque ();		// reenable screen updates
+	SCR_EndLoadingPlaque ();		// re-enable screen updates
 
 	va_start (argptr,error);
 	vsprintf (string,error,argptr);

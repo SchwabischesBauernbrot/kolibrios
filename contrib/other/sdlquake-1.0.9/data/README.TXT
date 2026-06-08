@@ -240,7 +240,7 @@ Solution: If you get stuck, use the 'kill' console command. It is a good
 idea to save your game often.
 
 Problem: View centering problems. Sometimes during a game, the view will not
-center properly.  The end result is the player view looking up torwards the
+center properly.  The end result is the player view looking up towards the
 ceiling while walking.
 Solution: Exit to the next level or use the 'kill' console command..
 
@@ -449,7 +449,7 @@ joystick buttons, type "joybuttons 2" at the quake console or in your
 The "mlook" button command now lets the joystick as well as the mouse control
 pitch angles.
 
-The "sidestep" buttom command works on joysticks as with mice and keyboard
+The "sidestep" button command works on joysticks as with mice and keyboard
 movement.
 
 The "invert mouse up/down" menu option also inverts the joystick pitch

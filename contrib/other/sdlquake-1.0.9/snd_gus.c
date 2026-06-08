@@ -314,7 +314,7 @@ static void add_field(char *instring, int section, long offset)
    field_buffers[current_field_buffer].offset=offset;
 }
 
-// Identical to fgets except the string is trucated at the first ';',
+// Identical to fgets except the string is truncated at the first ';',
 // carriage return or line feed.
 static char *stripped_fgets(char *s, int n, FILE *f)
 {
@@ -331,7 +331,7 @@ static char *stripped_fgets(char *s, int n, FILE *f)
 }
 
 //***************************************************************************
-// Externally accessable routines
+// Externally accessible routines
 //***************************************************************************
 // Opens an .INI file. Works like fopen
 FILE *ini_fopen(const char *filename, const char *modes)

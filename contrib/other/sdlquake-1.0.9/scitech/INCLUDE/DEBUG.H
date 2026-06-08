@@ -149,7 +149,7 @@ extern main();
 #endif
 
 /* We have the following defines to define the calling conventions for
- * publicly accesible functions:
+ * publicly accessible functions:
  *
  *  _PUBAPI - Compiler default calling conventions for all public 'C' functions
  *  _ASMAPI - Calling conventions for all public assembler functions

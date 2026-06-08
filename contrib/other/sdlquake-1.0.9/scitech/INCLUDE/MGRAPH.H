@@ -1300,7 +1300,7 @@ m_int 	ASMAPI MGL_scanRightWhileColor(m_int x,m_int y,color_t color);
 m_int	ASMAPI MGL_scanLeftWhileColor(m_int x,m_int y,color_t color);
 #endif
 
-/* Psuedo 3D border drawing */
+/* Pseudo 3D border drawing */
 
 #ifndef	MGL_LITE
 void	MGLAPI MGL_drawBorderCoord(m_int left,m_int top,m_int right,m_int bottom,m_int style,m_int thickness);

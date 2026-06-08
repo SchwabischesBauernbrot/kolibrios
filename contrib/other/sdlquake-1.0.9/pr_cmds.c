@@ -1823,7 +1823,7 @@ void PF_sqrt (void)
 
 void PF_Fixme (void)
 {
-	PR_RunError ("unimplemented bulitin");
+	PR_RunError ("unimplemented built-in");
 }
 
 

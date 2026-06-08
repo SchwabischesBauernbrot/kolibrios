@@ -101,7 +101,7 @@ void F_StartFinale (void)
     automapactive = false;
 
     // Okay - IWAD dependent stuff.
-    // This has been changed severly, and
+    // This has been changed severely, and
     //  some stuff might have changed in the process.
     switch ( gamemode )
     {

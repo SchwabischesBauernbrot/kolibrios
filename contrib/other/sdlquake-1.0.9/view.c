@@ -24,10 +24,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /*
 
-The view is allowed to move slightly from it's true position for bobbing,
+The view is allowed to move slightly from its true position for bobbing,
 but if it exceeds 8 pixels linear distance (spherical, not box), the list of
 entities sent from the server may not include everything in the pvs, especially
-when crossing a water boudnary.
+when crossing a water boundary.
 
 */
 

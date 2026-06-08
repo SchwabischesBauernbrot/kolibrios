@@ -630,7 +630,7 @@ void Key_Event (int key, qboolean down)
 		shift_down = down;
 
 //
-// handle escape specialy, so the user can never unbind it
+// handle escape specially, so the user can never unbind it
 //
 	if (key == K_ESCAPE)
 	{

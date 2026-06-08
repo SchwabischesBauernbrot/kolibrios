@@ -303,7 +303,7 @@ void		NET_Close (struct qsocket_s *sock);
 // should be called when it is convenient
 
 // Server calls when a client is kicked off for a game related misbehavior
-// like an illegal protocal conversation.  Client calls when disconnecting
+// like an illegal protocol conversation.  Client calls when disconnecting
 // from a server.
 // A netcon_t number will not be reused until this function is called for it
 
