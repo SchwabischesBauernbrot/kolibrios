@@ -43,7 +43,7 @@ Cache_??? Cache memory is for objects that can be dynamically loaded and
 can usefully stay persistent between levels.  The size of the cache
 fluctuates from level to level.
 
-To allocate a cachable object
+To allocate a cacheable object
 
 
 Temp_??? Temp memory is used for file loading and surface caching.  The size
@@ -65,7 +65,7 @@ surface cache
 
 <--- high hunk used
 
-cachable memory
+cacheable memory
 
 <--- low hunk used
 

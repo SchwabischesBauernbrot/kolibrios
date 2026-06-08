@@ -488,7 +488,7 @@ void I_UpdateSound(void *unused, Uint8 *stream, int len)
 	dl = 0;
 	dr = 0;
 
-	// Love thy L2 chache - made this a loop.
+	// Love thy L2 cache - made this a loop.
 	// Now more channels could be set at compile time
 	//  as well. Thus loop those  channels.
 	for ( chan = 0; chan < NUM_CHANNELS; chan++ )

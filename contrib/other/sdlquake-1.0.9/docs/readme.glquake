@@ -124,7 +124,7 @@ some hardware run faster.  If this is cleared, the 3dfx will back up a number
 of frames and not be very playable.
 
 gl_flashblend 0
-By default, glquake just draws a shaded ball around objects that are emiting
+By default, glquake just draws a shaded ball around objects that are emitting
 light.  Clearing this variable will cause it to properly relight the world
 like normal quake, but it can be a significant speed hit on some systems.
 

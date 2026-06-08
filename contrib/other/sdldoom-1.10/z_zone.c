@@ -36,7 +36,7 @@ rcsid[] = "$Id: z_zone.c,v 1.4 1997/02/03 16:47:58 b1 Exp $";
 //  and there will never be two contiguous free memblocks.
 // The rover can be left pointing at a non-empty block.
 //
-// It is of no value to free a cachable block,
+// It is of no value to free a cacheable block,
 //  because it will get overwritten automatically if needed.
 //
 
