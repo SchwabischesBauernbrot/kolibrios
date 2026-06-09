@@ -16,13 +16,13 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 // NB: this file is stored in CP866 (for the Russian strings below).
 //     Edit it with a CP866-aware editor, not UTF-8.
 #ifdef LANG_RUS
-?define MSG_USAGE    "'unimg\nРаспаковщик образов FAT12.\nИспользование: unimg /путь/к/образу [\"/папка/вывода\"]' -tI"
-?define MSG_READ     "'unimg\nНе удалось прочитать файл:\n\n%s' -tE"
-?define MSG_FORMAT   "'unimg\nНеизвестный формат.\n%s' -tE"
-?define MSG_MKDIR    "'unimg\nНе удалось создать папку вывода:\n\n%s' -tE"
-?define MSG_DONE     "'unimg\nРаспаковано в:\n\n%s' -tO"
-?define MSG_NOMEM    "'unimg\nНедостаточно памяти для извлечения файла!' -tE"
-?define MSG_OOB      "'unimg\nСмещение кластера FAT вне границ!' -tE"
+?define MSG_USAGE    "'unimg\nРаспаковщик дискет FAT12.\nИспользование: unimg /путь/к/образу [\"/папка/вывода\"]' -tI"
+?define MSG_READ     "'unimg\nОшибка чтения файла\n%s' -tE"
+?define MSG_FORMAT   "'unimg\nОбраз не FAT12.\n%s' -tE"
+?define MSG_MKDIR    "'unimg\nОшибка создания папки\n%s' -tE"
+?define MSG_DONE     "'unimg\nРаспаковано в:\n%s' -tO"
+?define MSG_NOMEM    "'unimg\nНедостаточно памяти' -tE"
+?define MSG_OOB      "'unimg\nКластера FAT вне границ' -tE"
 ?define INFO_NAME    "\nВнутреннее имя      "
 ?define INFO_BPS     "\nБайт на сектор      "
 ?define INFO_SPC     "\nСекторов в кластере "
@@ -36,12 +36,12 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 ?define INFO_DATAOFF "\nОбласть данных      "
 #else
 ?define MSG_USAGE    "'unimg\nFAT12 floppy image unpacker.\nUsage: unimg /path/to/img [\"/output/dir\"]' -tI"
-?define MSG_READ     "'unimg\nCannot read file:\n\n%s' -tE"
-?define MSG_FORMAT   "'unimg\nUnknown format.\n%s' -tE"
-?define MSG_MKDIR    "'unimg\nCannot create output folder:\n\n%s' -tE"
-?define MSG_DONE     "'unimg\nUnpacked to:\n\n%s' -tO"
-?define MSG_NOMEM    "'unimg\nNot enough memory to extract a file!' -tE"
-?define MSG_OOB      "'unimg\nFAT cluster offset out of bounds!' -tE"
+?define MSG_READ     "'unimg\nFile read error\n%s' -tE"
+?define MSG_FORMAT   "'unimg\nNot a FAT12 image.\n%s' -tE"
+?define MSG_MKDIR    "'unimg\nCannot create output folder\n%s' -tE"
+?define MSG_DONE     "'unimg\nUnpacked to\n%s' -tO"
+?define MSG_NOMEM    "'unimg\nOut of memory' -tE"
+?define MSG_OOB      "'unimg\nFAT cluster out of bounds' -tE"
 ?define INFO_NAME    "\nInternal name       "
 ?define INFO_BPS     "\nBytes per sector    "
 ?define INFO_SPC     "\nSectors per cluster "
@@ -92,7 +92,7 @@ void fat12__open()
 
 dword GetImageInfo(dword buf)
 {
-	strcpy(buf, INFO_NAME);    strncpy(buf+21, img_ptr+3, 8);
+	//strcpy(buf, INFO_NAME);    strncpy(buf+21, img_ptr+3, 8);
 	strcat(buf, INFO_BPS);     strcat(buf, itoa(bps));
 	strcat(buf, INFO_SPC);     strcat(buf, itoa(spc));
 	strcat(buf, INFO_RSC);     strcat(buf, itoa(rsc));
