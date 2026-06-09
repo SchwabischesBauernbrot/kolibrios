@@ -63,21 +63,38 @@ fileSizeHigh    dd  ?
 ends
 
 struct BGDESCR  ; block group descriptor
-blockBitmap         dd  ?
-inodeBitmap         dd  ?
-inodeTable          dd  ?
-blocksFree          dw  ?
-inodesFree          dw  ?
-directoriesCount    dw  ?
-reserved            rb  14
+blockBitmap_lo      dd  ?
+inodeBitmap_lo      dd  ?
+inodeTable_lo       dd  ?
+blocksFree_lo       dw  ?
+inodesFree_lo       dw  ?
+directoriesCount_lo dw  ?
+flags               dw  ?
+excludeBitmap_lo    dd  ?
+blockBitmapCsum_lo  dw  ?
+inodeBitmapCsum_lo  dw  ?
+itableUnused_lo     dw  ?
+checksum            dw  ?
+; === 64-bit ===
+blockBitmap_hi      dd  ?
+inodeBitmap_hi      dd  ?
+inodeTable_hi       dd  ?
+blocksFree_hi       dw  ?
+inodesFree_hi       dw  ?
+directoriesCount_hi dw  ?
+itableUnused_hi     dw  ?
+excludeBitmap_hi    dd  ?
+blockBitmapCsum_hi  dw  ?
+inodeBitmapCsum_hi  dw  ?
+reserved            dd  ?
 ends
 
 struct SUPERBLOCK
 inodesTotal         dd  ?
-blocksTotal         dd  ?
-blocksReserved      dd  ?
-blocksFree          dd  ?
-inodesFree          dd  ?
+blocksTotal_lo      dd  ?
+blocksReserved_lo   dd  ?
+blocksFree_lo       dd  ?
+inodesFree_lo          dd  ?
 firstGroupBlock     dd  ?
 sectorsPerBlockLog  dd  ?   ; shift for 1024
 fragmentSizeLog     dd  ?
@@ -106,6 +123,27 @@ incompatibleFlags   dd  ?
 RO_compatibleFlags  dd  ?
 UUID                rb  16
 volumeLabel         rb  16
+lastMounted         rb  64
+algorithmBitmap     dd  ?
+preallocFields      dd  ?
+journalUUID         rb  16
+journalInode        dd  ?
+journalDevice       dd  ?
+lastOrphan          dd  ?
+hashSeed            rd  4
+hashVersion         db  ?
+journalBackupType   db  ?
+descSize            dw  ?
+defaultMountOpts    dd  ?
+firstMetaBg         dd  ?
+mkfsTime            dd  ?
+journalBlocks       rd  17
+blocksTotal_hi      dd  ?
+blocksReserved_hi   dd  ?
+blocksFree_hi       dd  ?
+minExtraISize       dw  ?
+wantExtraISize      dw  ?
+Flags               dd  ?
 ends
 
 ; ext4 extent tree
@@ -153,6 +191,7 @@ EXT2_GOOD_OLD_FIRST_INO = 11
 ; Implemented "incompatible" features:
 ; 2 = have file type in directory entry
 ; 40h = extents
+; 80h = 64bit
 ; 200h = flexible block groups
 INCOMPATIBLE_SUPPORT = 242h
 ; Read only support for "incompatible" features:
@@ -166,6 +205,8 @@ READ_ONLY_SUPPORT = 3
 struct EXTFS PARTITION
 Lock                MUTEX
 mountType           dd  ?
+descShift           db  ?
+descSize            dd  ?
 bytesPerBlock       dd  ?
 sectorsPerBlock     dd  ?
 dwordsPerBlock      dd  ?
@@ -355,12 +396,22 @@ ext2_create_partition:
 .read_only:
         or      [ebp+EXTFS.mountType], READ_ONLY
 @@:
+        mov     ax, 5
+        test    [ebx+SUPERBLOCK.incompatibleFlags], 80h
+        jz      @f
+        bsf     ax, [ebx+SUPERBLOCK.descSize]
+@@:
+        mov     [ebp+EXTFS.descShift], al
+        xor     edx, edx
+        bts     edx, eax
+        mov     [ebp+EXTFS.descSize], edx
         mov     eax, [ebx+SUPERBLOCK.inodesTotal]
         dec     eax
         xor     edx, edx
         div     [ebx+SUPERBLOCK.inodesPerGroup]
         inc     eax
-        shl     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
         push    eax eax
         call    kernel_alloc
         pop     ecx
@@ -455,14 +506,17 @@ extfsExtentFree:
         jc      .ret
         push    edx
         mov     ebx, [ebp+EXTFS.descriptorTable]
-        shl     eax, 5
+        push    ecx
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
+        pop     ecx
         add     ebx, eax
         mov     eax, ecx
         mul     [ebp+EXTFS.sectorsPerBlock]
-        add     [ebx+BGDESCR.blocksFree], cx
-        add     [ebp+EXTFS.superblock.blocksFree], ecx
+        add     [ebx+BGDESCR.blocksFree_lo], cx
+        add     [ebp+EXTFS.superblock.blocksFree_lo], ecx
         sub     [ebp+EXTFS.inodeBuffer.sectorsUsed], eax
-        push    [ebx+BGDESCR.blockBitmap]
+        push    [ebx+BGDESCR.blockBitmap_lo]
         call    extfsWriteDescriptor
         pop     eax
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
@@ -520,18 +574,19 @@ extfsInodeAlloc:
         xor     edx, edx
         div     [ebp+EXTFS.superblock.inodesPerGroup]
         mov     ebx, [ebp+EXTFS.descriptorTable]
-        shl     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
         add     ebx, eax
         push    ebx
 .test_block_group:
         push    ebx
-        cmp     [ebx+BGDESCR.blocksFree], 0
+        cmp     [ebx+BGDESCR.blocksFree_lo], 0
         jz      .next
-        cmp     [ebx+BGDESCR.inodesFree], 0
+        cmp     [ebx+BGDESCR.inodesFree_lo], 0
         jz      .next
-        dec     [ebx+BGDESCR.inodesFree]
-        dec     [ebp+EXTFS.superblock.inodesFree]
-        push    [ebx+BGDESCR.inodeBitmap]
+        dec     [ebx+BGDESCR.inodesFree_lo]
+        dec     [ebp+EXTFS.superblock.inodesFree_lo]
+        push    [ebx+BGDESCR.inodeBitmap_lo]
         call    extfsWriteDescriptor
         pop     eax
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
@@ -557,7 +612,10 @@ extfsInodeAlloc:
         call    extfsWriteBlock
         pop     eax
         sub     eax, [ebp+EXTFS.descriptorTable]
-        shr     eax, 5
+        push    ecx
+        mov     cl, [ebp+EXTFS.descShift]
+        shr     eax, cl
+        pop     ecx
         mul     [ebp+EXTFS.superblock.inodesPerGroup]
         lea     ebx, [eax+ecx+1]
         xor     eax, eax
@@ -569,12 +627,12 @@ extfsInodeAlloc:
         pop     ebx
         cmp     ebx, [esp]
         jc      .backward
-        add     ebx, 32
+        add     ebx, [ebp+EXTFS.descSize]
         cmp     ebx, [ebp+EXTFS.descriptorTableEnd]
         jc      .test_block_group
         mov     ebx, [esp]
 .backward:
-        sub     ebx, 32
+        sub     ebx, [ebp+EXTFS.descSize]
         cmp     ebx, [ebp+EXTFS.descriptorTable]
         jnc     .test_block_group
         movi    eax, ERROR_DISK_FULL
@@ -591,14 +649,15 @@ extfsExtentAlloc:
         xor     edx, edx
         div     [ebp+EXTFS.superblock.inodesPerGroup]
         mov     ebx, [ebp+EXTFS.descriptorTable]
-        shl     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
         add     ebx, eax
         push    ebx
 .test_block_group:
         push    ebx
-        cmp     [ebx+BGDESCR.blocksFree], 0
+        cmp     [ebx+BGDESCR.blocksFree_lo], 0
         jz      .next
-        mov     eax, [ebx+BGDESCR.blockBitmap]
+        mov     eax, [ebx+BGDESCR.blockBitmap_lo]
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
         mov     edx, eax
         mov     edi, ebx
@@ -697,15 +756,16 @@ extfsExtentAlloc:
         call    extfsWriteBlock
         mov     ebx, [esp]
         mov     ecx, [esp+8]
-        sub     [ebx+BGDESCR.blocksFree], cx
+        sub     [ebx+BGDESCR.blocksFree_lo], cx
         jnc     @f
-        mov     [ebx+BGDESCR.blocksFree], 0
+        mov     [ebx+BGDESCR.blocksFree_lo], 0
 @@:
-        sub     [ebp+EXTFS.superblock.blocksFree], ecx
+        sub     [ebp+EXTFS.superblock.blocksFree_lo], ecx
         call    extfsWriteDescriptor
         pop     eax ebx
         sub     eax, [ebp+EXTFS.descriptorTable]
-        shr     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shr     eax, cl
         mul     [ebp+EXTFS.superblock.blocksPerGroup]
         mov     ebx, eax
         add     ebx, esi
@@ -723,12 +783,12 @@ extfsExtentAlloc:
         pop     ebx
         cmp     ebx, [esp]
         jc      .backward
-        add     ebx, 32
+        add     ebx, [ebp+EXTFS.descSize]
         cmp     ebx, [ebp+EXTFS.descriptorTableEnd]
         jc      .test_block_group
         mov     ebx, [esp]
 .backward:
-        sub     ebx, 32
+        sub     ebx, [ebp+EXTFS.descSize]
         cmp     ebx, [ebp+EXTFS.descriptorTable]
         jnc     .test_block_group
         movi    eax, ERROR_DISK_FULL
@@ -893,9 +953,12 @@ getInodeLocation:
         dec     eax
         xor     edx, edx
         div     [ebp+EXTFS.superblock.inodesPerGroup]
-        shl     eax, 5
+        push    ecx
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
+        pop     ecx
         add     eax, [ebp+EXTFS.descriptorTable]
-        mov     ebx, [eax+BGDESCR.inodeTable]
+        mov     ebx, [eax+BGDESCR.inodeTable_lo]
         imul    ebx, [ebp+EXTFS.sectorsPerBlock]
         movzx   eax, [ebp+EXTFS.superblock.inodeSize]
         mul     edx
@@ -1833,14 +1896,14 @@ findInode:
 ; Symlink path is in symlink_workspace. esi points to the remaining path (tail).
 ; Shift tail by symlink size to prevent overwriting during insertion.
         push    edi ecx eax
-        
+
         ; Find tail length
         mov     edi, esi
         mov     ecx, -1
         xor     al, al
         repnz scasb
         not     ecx                     ; ecx = tail length including null
-        
+
         ; Boundary overflow check
         mov     eax, [ebx+INODE.fileSize]
         lea     edi, [esi + eax]
@@ -1848,13 +1911,13 @@ findInode:
         lea     eax, [ebp+EXTFS.symlink_workspace + maxPathLength]
         cmp     edi, eax
         ja      .error_nested
-        
+
         ; Shift
         mov     eax, [ebx+INODE.fileSize]
         lea     edi, [esi + ecx - 1]
         add     edi, eax
         lea     esi, [esi + ecx - 1]
-        
+
         std
         rep movsb
         cld
@@ -1877,21 +1940,21 @@ findInode:
         jae     .error_slow
 
         push    ecx edx edi
-        
+
         call    extfsGetExtent
         jc      .error_slow
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
         call    extfsReadBlock
         jc      .error_slow
-        
+
         pop     edi edx ecx
-        
-        push    esi 
+
+        push    esi
         mov     esi, [ebp+EXTFS.tempBlockBuffer]
         mov     ecx, edx
         rep movsb
         pop     esi
-        
+
         jmp     .symlink_merge
 
 ; The target path is short enough, it's stored in the inode's block numbers.
@@ -1902,7 +1965,7 @@ findInode:
 
 .symlink_merge:
         pop     esi                  ; Restore the remaining path
-        
+
         cmp     byte [esi], 0
         jne     .symlink_copy_remaining
         mov     byte [edi], 0
@@ -1930,16 +1993,16 @@ findInode:
         inc     esi
         mov     dword [esp], ROOT_INODE
         mov     dword [esp+4], ROOT_INODE
-        
+
         push    esi
         lea     esi, [ebp+EXTFS.rootInodeBuffer]
         lea     edi, [ebp+EXTFS.inodeBuffer]
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
         rep movsb
         pop     esi
-        
+
         lea     edx, [ebp+EXTFS.inodeBuffer]
-        
+
         cmp     byte [esi], 0
         jz      .ret
         jmp     .next_path_part
@@ -2532,14 +2595,15 @@ ext_Delete:
         div     [ebp+EXTFS.superblock.inodesPerGroup]
         push    edx
         mov     ebx, [ebp+EXTFS.descriptorTable]
-        shl     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
         add     ebx, eax
         cmp     edi, DIRECTORY
         jnz     @f
-        dec     [ebx+BGDESCR.directoriesCount]
+        dec     [ebx+BGDESCR.directoriesCount_lo]
 @@:
-        inc     [ebx+BGDESCR.inodesFree]
-        push    [ebx+BGDESCR.inodeBitmap]
+        inc     [ebx+BGDESCR.inodesFree_lo]
+        push    [ebx+BGDESCR.inodeBitmap_lo]
         call    extfsWriteDescriptor
         pop     eax
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
@@ -2555,7 +2619,7 @@ ext_Delete:
         btr     [eax], edx
         mov     eax, ecx
         call    extfsWriteBlock
-        inc     [ebp+EXTFS.superblock.inodesFree]
+        inc     [ebp+EXTFS.superblock.inodesFree_lo]
 .hardlinks:
         mov     eax, esi
         lea     ebx, [ebp+EXTFS.inodeBuffer]
@@ -2636,9 +2700,10 @@ ext_CreateFolder:
         xor     edx, edx
         div     [ebp+EXTFS.superblock.inodesPerGroup]
         mov     ebx, [ebp+EXTFS.descriptorTable]
-        shl     eax, 5
+        mov     cl, [ebp+EXTFS.descShift]
+        shl     eax, cl
         add     ebx, eax
-        inc     [ebx+BGDESCR.directoriesCount]
+        inc     [ebx+BGDESCR.directoriesCount_lo]
         call    extfsWriteDescriptor
 .success:
 .error:
