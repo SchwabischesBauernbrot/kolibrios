@@ -11,7 +11,6 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 #define MEMSIZE 1024*30
 #define ENTRY_POINT #main
 
-#include "../lib/kolibri.h"
 #include "../lib/fs.h"
 
 // NB: this file is stored in CP866 (for the Russian strings below).
