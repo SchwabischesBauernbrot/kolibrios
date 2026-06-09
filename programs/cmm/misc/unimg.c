@@ -1,6 +1,6 @@
 /*  # KolibriOS Image Unpacker #
 
-Extracts files from FAT12 KolibriOS image to specified folder.
+FAT12 floppy image unpacker.
 
 Usage:  unimg path/to/img [output/folder]
         If output folder is skipped, the image will be unpacked at /TMP0/1/[file-name.ext]
