@@ -12,6 +12,8 @@
 #include "mbedtls/platform.h"
 #include "mbedtls/threading.h"
 #include "mbedtls/private/error_common.h"
+#include "psa/crypto.h"
+#include "psa/crypto_platform.h"
 
 #include <stddef.h>
 #include <string.h>
@@ -154,10 +156,106 @@ void mbedtls_zeroize_and_free(void *buf, size_t len)
              ( defined(_POSIX_THREAD_SAFE_FUNCTIONS ) && \
                 _POSIX_THREAD_SAFE_FUNCTIONS >= 200112L ) ) */
 
+#if defined(KOLIBRI) || defined(_KOLIBRI) || defined(_KOLIBRI_)
+#include <stdint.h>
+#include <time.h>
+
+#undef PLATFORM_UTIL_USE_GMTIME
+#define PLATFORM_UTIL_USE_GMTIME
+#endif
+
 struct tm *mbedtls_platform_gmtime_r(const mbedtls_time_t *tt,
                                      struct tm *tm_buf)
 {
-#if defined(_WIN32) && !defined(PLATFORM_UTIL_USE_GMTIME)
+#if defined(KOLIBRI) || defined(_KOLIBRI) || defined(_KOLIBRI_)
+    int64_t total_seconds;
+    int64_t total_days;
+    int64_t epoch_days;
+    int year;
+    int month;
+    int days_remaining;
+    int current_day_of_year;
+    int hour;
+    int minute;
+    int second;
+    int is_leap_year;
+    int year_length;
+    int month_length;
+
+    if (tt == NULL || tm_buf == NULL) {
+        return NULL;
+    }
+
+    total_seconds = (int64_t)(*tt);
+    total_days = total_seconds / 86400LL;
+    total_seconds %= 86400LL;
+
+    if (total_seconds < 0) {
+        total_seconds += 86400LL;
+        total_days -= 1;
+    }
+
+    epoch_days = total_days;
+    year = 1970;
+
+    while (total_days < 0) {
+        --year;
+        is_leap_year = ((year % 4) == 0 && (year % 100) != 0) || ((year % 400) == 0);
+        total_days += is_leap_year ? 366 : 365;
+    }
+
+    days_remaining = (int)total_days;
+
+    while (1) {
+        is_leap_year = ((year % 4) == 0 && (year % 100) != 0) || ((year % 400) == 0);
+        year_length = is_leap_year ? 366 : 365;
+        
+        if (days_remaining < year_length) {
+            break;
+        }
+        days_remaining -= year_length;
+        ++year;
+    }
+
+    current_day_of_year = days_remaining;
+    month = 1;
+
+    while (month <= 12) {
+        static const int days_per_month[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        month_length = days_per_month[month - 1];
+        
+        is_leap_year = ((year % 4) == 0 && (year % 100) != 0) || ((year % 400) == 0);
+        if (month == 2 && is_leap_year) {
+            month_length = 29;
+        }
+        
+        if (days_remaining < month_length) {
+            break;
+        }
+        days_remaining -= month_length;
+        ++month;
+    }
+
+    if (month > 12) {
+        return NULL;
+    }
+
+    hour = (int)(total_seconds / 3600LL);
+    minute = (int)((total_seconds / 60LL) % 60LL);
+    second = (int)(total_seconds % 60LL);
+
+    tm_buf->tm_sec = second;
+    tm_buf->tm_min = minute;
+    tm_buf->tm_hour = hour;
+    tm_buf->tm_mday = days_remaining + 1;
+    tm_buf->tm_mon = month - 1;
+    tm_buf->tm_year = year - 1900;
+    tm_buf->tm_wday = (int)((4 + (epoch_days % 7) + 7) % 7);
+    tm_buf->tm_yday = current_day_of_year;
+    tm_buf->tm_isdst = 0;
+
+    return tm_buf;
+#elif defined(_WIN32) && !defined(PLATFORM_UTIL_USE_GMTIME)
 #if defined(__STDC_LIB_EXT1__)
     return (gmtime_s(tt, tm_buf) == 0) ? NULL : tm_buf;
 #else
@@ -203,7 +301,12 @@ void (*mbedtls_test_hook_test_fail)(const char *, int, const char *);
 #include <unistd.h>
 #endif
 
-#if (defined(_POSIX_VERSION) && _POSIX_VERSION >= 199309L) || defined(__HAIKU__)
+#if defined(KOLIBRI) || defined(_KOLIBRI) || defined(_KOLIBRI_)
+mbedtls_ms_time_t mbedtls_ms_time(void)
+{
+    return (mbedtls_ms_time_t) (_ksys_get_tick_count() * 10);
+}
+#elif (defined(_POSIX_VERSION) && _POSIX_VERSION >= 199309L) || defined(__HAIKU__)
 mbedtls_ms_time_t mbedtls_ms_time(void)
 {
     int ret;
