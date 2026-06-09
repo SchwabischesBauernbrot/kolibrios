@@ -53,11 +53,11 @@ dword GetImageInfo(dword buf)
 {
 	strcpy(buf, "\nInternal name       "); strncpy(buf+21, img_ptr+3, 8);
 	strcat(buf, "\nBytes per sector    "); strcat(buf, itoa(bps));
-	strcat(buf, "\nSectors per claster "); strcat(buf, itoa(spc));
+	strcat(buf, "\nSectors per cluster "); strcat(buf, itoa(spc));
 	strcat(buf, "\nReserved sectors    "); strcat(buf, itoa(rsc));
 	strcat(buf, "\nNumber of FATs      "); strcat(buf, itoa(nfat));
 	strcat(buf, "\nMax root entries    "); strcat(buf, itoa(mre));
-	strcat(buf, "\nBytest per claster  "); strcat(buf, itoa(bpc));
+	strcat(buf, "\nBytes per cluster   "); strcat(buf, itoa(bpc));
 	strcat(buf, "\nSectors per FAT     "); strcat(buf, itoa(spf));
 	strcat(buf, "\nFirst FAT           "); strcat(buf, itoa(fat_off));
 	strcat(buf, "\nRoot directory      "); strcat(buf, itoa(root_off));
@@ -81,16 +81,17 @@ void extract_file(dword buf, int size, int cluster)
 {
 	int written, n, src;
 	written = 0;
-	while (cluster < 0xFF7) {
+	while (cluster >= 2) && (cluster < 0xFF7) {
 		src = cluster_to_offset(cluster);
 		n = bpc;
-		cluster = next_cluster(cluster);
-		if (cluster >= 0xFF7) {
-			n = size - written;
-			if (n <= 0) break;
-		}
+		// clamp to remaining size
+		if (written + n > size) n = size - written;
+		if (n <= 0) break;
+		// Stop on a corrupt FAT chain pointing outside the image
+		if (src < 0) || (src + n > img_sz) break;
 		memmov(buf + written, img_ptr + src, n);
 		written += n;
+		cluster = next_cluster(cluster);
 	}
 }
 
@@ -170,12 +171,15 @@ int handle_entry(int off)
 		handle_folder(cluster);
 	} else {
 		size = fat_u32(off + 28);
-		make_parent_dirs(#cur_path);
 		if (size > 0) {
 			buf = malloc(size);
-			extract_file(buf, size, cluster);
-			CreateFile(size, buf, #cur_path);
-			free(buf);
+			if (!buf) {
+				notify("'unimg\nNot enough memory to extract a file!' -tE");
+			} else {
+				extract_file(buf, size, cluster);
+				CreateFile(size, buf, #cur_path);
+				free(buf);
+			}
 		} else {
 			CreateFile(0, img_ptr, #cur_path);
 		}
@@ -254,6 +258,7 @@ Usage: unimg /path/to/img [\"/output/dir\"]' -tI", NULL);
 		NotifyAndExit("'unimg\nUnknown format.\n%s' -tE", #img_info);
 	}
 
+	make_parent_dirs(#cur_path);
 	if (CreateDir(#cur_path)) {
 		NotifyAndExit("'unimg\nCannot create output folder:\n\n%s' -tE", #cur_path);
 	}
