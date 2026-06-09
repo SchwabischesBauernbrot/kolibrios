@@ -905,6 +905,9 @@ inline signed csshexdec(dword text)
 :dword miniprintf(dword dst, format, insert_line)
 {
 	dword in_pos = strchr(format, '%');
+	if (!in_pos) || (!insert_line) {
+		strcpy(dst, format);
+	}
 	EBX = ESBYTE[EAX+1];
 	if (EBX == 's') {
 		strncpy(dst, format, in_pos - format);
