@@ -117,6 +117,33 @@ int main()
     sscanf(st5, "%e", &eval);
     assert(eval == 123.45f);
 
+    /* Signed exponent must be parsed (regression guard for e+/e-). */
+    assert(strtod("12e+3", NULL) == 12000.0);
+    float epos;
+    sscanf("12E+3", "%f", &epos);
+    assert(epos == 12000.0f);
+    double eneg = strtod("3000e-3", NULL);
+    assert(eneg > 2.9 && eneg < 3.1);
+
+    /* Uppercase float specifiers behave like lowercase in scanf. */
+    float gup;
+    assert(sscanf("123.45", "%G", &gup) == 1);
+    assert(gup == 123.45f);
+
+    /* No valid number: value 0, endptr unchanged, scanf reports no match. */
+    char* sdot = ".";
+    char* edot;
+    assert(strtod(sdot, &edot) == 0.0);
+    assert(edot == sdot);
+    float fdot;
+    assert(sscanf(".", "%f", &fdot) == 0);
+
+    /* Malformed exponent: value ends before 'e', sign preserved. */
+    char* sbad = "-1.5e";
+    char* ebad;
+    assert(strtod(sbad, &ebad) == -1.5);
+    assert(*ebad == 'e');
+
     int nums[10] = { 5, 3, 9, 1, 8, 4, 2, 0, 7, 6 };
     qsort(nums, 10, sizeof(int), (int (*)(const void*, const void*))comp);
     for (int i = 0; i < 10; i++) {

@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
 
 #ifndef LONG_BIT
 #define LONG_BIT (CHAR_BIT * sizeof(long))
@@ -223,9 +222,12 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                     val = (q - buffer);
                     goto set_integer;
                 
-                case 'f': /* Float or Double*/
-                case 'e':
+                case 'e': /* Float / double / long double */
+                case 'E':
+                case 'f':
+                case 'F':
                 case 'g':
+                case 'G':
                     sign = 1;
                     goto scan_float;
 
@@ -297,7 +299,7 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                         converted++;
                 set_float:
                     if (!(flags & FL_SPLAT)) {
-                       switch (rank) {
+                        switch (rank) {
                         case rank_long:
                             *va_arg(ap, double*)
                                 = val_ld;
@@ -306,13 +308,13 @@ int vsscanf(const char* buffer, const char* format, va_list ap)
                             *va_arg(ap, long double*)
                                 = val_ld;
                             break;
-                        case rank_int:    
+                        case rank_int:
                         default:
                             *va_arg(ap, float*)
                                 = val_ld;
                             break;
-                       } 
-                    }   
+                        }
+                    }
                     break;
 
                 case 'c': /* Character */

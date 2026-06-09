@@ -1,5 +1,4 @@
 /* Copyright (C) 1994 DJ Delorie, see COPYING.DJ for details */
-#include <math.h>
 #include <stddef.h>
 
 #ifndef unconst
@@ -15,9 +14,10 @@ long double strntold(const char* s, char** sret, size_t n)
     int esign;
     int i;
     int flags = 0;
+    const char* start = s; /* original ptr; endptr on no conversion (per strtod) */
 
     r = 0.0;
-    sign = 1.0;
+    sign = 1;
     e = 0;
     esign = 1;
 
@@ -65,19 +65,20 @@ long double strntold(const char* s, char** sret, size_t n)
 
     if (flags == 0) {
         if (sret)
-            *sret = unconst(s, char*);
+            *sret = unconst(start, char*);
         return 0;
     }
 
     if (((*s == 'e') || (*s == 'E')) && n) {
+        const char* exp_pos = s; /* rewind here if the exponent is malformed */
         s++;
         n--;
-        if (*s == '+' & n)
+        if ((*s == '+') && n)
         {
             s++;
             n--;
         }
-        else if (*s == '-' & n) {
+        else if ((*s == '-') && n) {
             s++;
             esign = -1;
             n--;
@@ -85,8 +86,8 @@ long double strntold(const char* s, char** sret, size_t n)
 
         if ((*s < '0') || (*s > '9') || !n) {
             if (sret)
-                *sret = unconst(s, char*);
-            return r;
+                *sret = unconst(exp_pos, char*);
+            return r * sign;
         }
 
         while ((*s >= '0') && (*s <= '9') && n) {

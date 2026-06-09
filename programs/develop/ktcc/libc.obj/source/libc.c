@@ -57,6 +57,8 @@
 #include "stdio/vfprintf.c"
 #include "stdio/vprintf.c"
 #include "stdio/vsnprintf.c"
+/* strntold() is used by vsscanf() below; include its definition first */
+#include "stdlib/strntold.c"
 #include "stdio/vsscanf.c"
 
 #include "string/memccpy.c"
@@ -98,7 +100,6 @@
 #include "stdlib/qsort.c"
 #include "stdlib/rand.c"
 #include "stdlib/realloc.c"
-#include "stdlib/strntold.c"
 #include "stdlib/strtod.c"
 #include "stdlib/strtof.c"
 #include "stdlib/strtold.c"
