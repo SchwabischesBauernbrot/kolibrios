@@ -38,7 +38,7 @@ macro use_parse_loader
         mov     bx, cx  ;cохраним в регистры значения счетчика и указателя
         mov     ax, di
 
-;       mov     word [bp-4],.start  ;is alredy set, see up
+;       mov     word [bp-4],.start  ;is already set, see up
         mov     si, parse_loader
         mov     cx, parse_loader_e - parse_loader
         repe cmpsb
@@ -70,7 +70,7 @@ end if
 .loader_f_end:
         sub     bx, cx  ;bx = n byte presend in section [loader]
         mov     di, dx  ;restore di
-;////////////////parse parametrs in section [loader]
+;////////////////parse parameters in section [loader]
 ;//timeout=5
 ;//default=main
 ;        mov    di,dx   ;set pointer on section [loader]   i think it's not need
@@ -191,7 +191,7 @@ end if
 .start_d:
         call    get_firs_sym    ;get first symbol on new line
 .first_ret_d:                     ;первый возврат
-        jcxz    .correct_exit   ;.end_loader     ;found or not found parametrs in section  exit in section
+        jcxz    .correct_exit   ;.end_loader     ;found or not found parameters in section  exit in section
         cmp     al, '['
         jz      .found_sect_d
         jmp     .start_d

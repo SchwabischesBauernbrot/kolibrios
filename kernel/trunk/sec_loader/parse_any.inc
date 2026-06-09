@@ -481,7 +481,7 @@ macro get_frame_buffer
 .start_mfb:
         call    get_firs_sym    ;get first symbol on new line
 .first_ret_mfb:                     ;первый возврат
-        jcxz    .val_buff_comp  ;.end_loader     ;found or not found parametrs in section  exit in section
+        jcxz    .val_buff_comp  ;.end_loader     ;found or not found parameters in section  exit in section
         cmp     al, '['
         jnz     .start_mfb
 

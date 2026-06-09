@@ -511,7 +511,7 @@ use_RamdiskCluster      ;возращаемое значение в al
 
         mov     byte [fat12_buffer.BPB_SecPerClus], al
 
-        ;incorrect value will be set dafault
+        ;incorrect value will be set default
 
 ;ниже некорректное значение в т.к. размер кратен 2 и в диапазоне от 1 до 128 включительно
 ; мы должны ругнуться на это
@@ -1676,7 +1676,7 @@ local   .loop_size_root_dir
         test    ax, ax
         jnz     .exit
 
-        lea     si, [shot_name_fat]     ; desination name of file
+        lea     si, [shot_name_fat]     ; destination name of file
 
 ;вычислим указатель на корневую директорию
         mov     di, firstDataSect
@@ -1765,7 +1765,7 @@ end if
 ;       jnz     @b
         loop    @b
 
-;.succesfuly:
+;.successfully:
 ;печально, такое имя уже имеется :(
         or      ax, -1
         jmp     .exit
