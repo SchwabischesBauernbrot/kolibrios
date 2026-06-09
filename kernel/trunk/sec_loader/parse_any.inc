@@ -494,7 +494,7 @@ macro get_frame_buffer
         sub     si, 2
         dec     dx
         jnz     .start_mfb
-;bufer is full
+;buffer is full
         jmp     @f
 .val_buff_comp:
         push    save_cx

@@ -138,7 +138,7 @@ endl
         jb      .drop_no_socket                 ; If not, drop the packet
         mov     [dataoffset], eax
 
-        sub     ecx, eax                                                ; substract TCP header size from total segment size
+        sub     ecx, eax                                                ; subtract TCP header size from total segment size
         jb      .drop_no_socket                                         ; If total segment size is less then the advertised header size, drop packet
         DEBUGF  DEBUG_NETWORK_VERBOSE, "TCP_input: %u bytes of data\n", ecx
 
@@ -1155,7 +1155,7 @@ endl
 ;-----------------------------------------------------------------------------------
 
 ; If the window gives us less then sstresh packets in flight, open exponentially.
-; Otherwise, open lineary
+; Otherwise, open linearly
 
         mov     esi, [ebx + TCP_SOCKET.SND_CWND]
         mov     eax, [ebx + TCP_SOCKET.t_maxseg]
@@ -1242,7 +1242,7 @@ endl
 
 ;-----------------------------------------------------------------------------------
 ;
-; State specific ACK handeling
+; State specific ACK handling
 ;
 ;-----------------------------------------------------------------------------------
 

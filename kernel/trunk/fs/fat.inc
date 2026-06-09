@@ -59,7 +59,7 @@ FAT_START           dd  ?   ; start of fat table
 ROOT_START          dd  ?   ; start of rootdir (only fat16)
 ROOT_SECTORS        dd  ?   ; count of rootdir sectors (only fat16)
 DATA_START          dd  ?   ; start of data area (=first cluster 2)
-LAST_CLUSTER        dd  ?   ; last availabe cluster
+LAST_CLUSTER        dd  ?   ; last available cluster
 ADR_FSINFO          dd  ?   ; used only by fat32
 fatRESERVED         dd  ?
 fatBAD              dd  ?
