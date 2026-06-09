@@ -115,7 +115,7 @@ int2strnz:
         ret
 
 ;-------------------------------------------------------
-;Write message about incorrect v_mode and write message about jmp on swith v_mode
+; Write message about incorrect v_mode and about jmp on switching v_mode
 v_mode_error:
         _setcursor 19,2
         mov     si, fatalsel
@@ -437,7 +437,7 @@ if ~ defined extended_primary_loader
 
         mov     si, modes_table
 ;        cmp     ax,modes_table
-;        jb      .zerro           ;check on correct if bellow
+;        jb      .zerro           ;check on correct if below
 ;        cmp     ax,word [end_cursor]
 ;        ja      .zerro           ;check on correct if anymore
 end if

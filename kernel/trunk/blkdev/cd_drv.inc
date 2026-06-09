@@ -171,7 +171,7 @@ endg
 ;-----------------------------------------------------------------------------
 ;****************************************************
 ;*    SEND TO ATAPI DEVICE PACKET COMMAND,          *
-;* THAT MEANS TRASMIT ONE DATA SECTOR OF SIZE       *
+;* THAT MEANS TRANSMIT ONE DATA SECTOR OF SIZE      *
 ;*     2048 BYTE FROM DEVICE TO HOST                *
 ;* Input parameters are passed through global       *
 ;* variables:                                       *

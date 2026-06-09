@@ -160,7 +160,7 @@ struct PORT_DATA
     clb           dd ? ; Command list base
     fb            dd ? ; FIS base
     ctba_arr      rd 32 ; ctba_arr[0] = clb[0].ctba, ... and so on.
-    port          dd ? ; address of correspoding HBA_PORT structure
+    port          dd ? ; address of corresponding HBA_PORT structure
     portno        dd ? ; port index, 0..31
     drive_type    db ? ; drive type
     sector_count  dq ? ; number of sectors

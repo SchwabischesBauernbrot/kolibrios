@@ -225,7 +225,7 @@ Remarks:
 ======================================================================
 =============== Function 7 - draw image in the window. ===============
 ======================================================================
-Paramters:
+Parameters:
   * eax = 7 - function number
   * ebx = pointer to the image in the format BBGGRRBBGGRR...
   * ecx = [size on axis x]*65536 + [size on axis y]
@@ -684,7 +684,7 @@ Remarks:
   eax - SF_GET_BUTTON (17)
 ======================================================================
 ===================== Function 18, subfunction 1 =====================
-============= Make deactive the window of the given thread. ==========
+================ Deactivate the window of a given thread. ============
 ======================================================================
 Parameters:
   * eax = 18 - function number
@@ -1120,20 +1120,20 @@ Parameters:
 Returned value:
   * function does not return value
 
--------------- Subsubfunction 6 - get doubleclick delay. -------------
+-------------- Subsubfunction 6 - get double-click delay. ------------
 Parameters:
   * eax = 18 - function number
   * ebx = 19 - subfunction number
   * ecx = 6 - subsubfunction number
 Returned value:
-  * eax = current doubleclick delay (100 = 1 second)
+  * eax = current double-click delay (100 = 1 second)
 
--------------- Subsubfunction 7 - set doubleclick delay. -------------
+-------------- Subsubfunction 7 - set double-click delay. ------------
 Parameters:
   * eax = 18 - function number
   * ebx = 19 - subfunction number
   * ecx = 7 - subsubfunction number
-  * dl  = new value for doubleclick delay (100 = 1 second)
+  * dl  = new value for double-click delay (100 = 1 second)
 Returned value:
   * function does not return value
 
@@ -1765,7 +1765,7 @@ Remarks:
 ======================================================================
 =================== Function 36 - read screen area. ==================
 ======================================================================
-Paramters:
+Parameters:
   * eax = 36 - function number
   * ebx = pointer to the previously allocated memory area,
         where will be placed the image in the format BBGGRRBBGGRR...
@@ -1841,7 +1841,7 @@ events:
 
   * bit 23 is set = horizontal scroll is used
 
-  * bit 24 is set = doubleclick by left button
+  * bit 24 is set = double-click by left button
 
 -------------------- Subfunction 4 - load cursor ---------------------
 Parameters:
@@ -2924,7 +2924,7 @@ execution of some functions; by the agreement kernel messages
 begins from the prefix "K : ".
 For view of the debug board the application 'board' was created,
 which reads data from the buffer and displays them in its window.
-'board' interpretes the sequence of codes 13,10 as newline.
+'board' interprets the sequence of codes 13,10 as newline.
 A character with null code in an end of line is not necessary,
 but also does not prevent.
 Because debugger has been written, the value of the debug board
@@ -5283,7 +5283,7 @@ Parameters:
   * ebx = 1 - subfunction number
   * ecx = futex handle
 Returned value:
-  * eax = 0 - successfull, -1 on error
+  * eax = 0 - successful, -1 on error
 Remarks:
   * The kernel destroys the futexes automatically when the process
     terminates.
@@ -5301,7 +5301,7 @@ Parameters:
   * edx = futex control value (dword)
   * esi = timeout in hundredths of a second, 0 - wait forever
 Returned value:
-  * eax = 0 - successfull
+  * eax = 0 - successful
          -1 - timeout
          -2 - futex control value doesn't match
 

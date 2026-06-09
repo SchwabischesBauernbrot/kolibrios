@@ -69,7 +69,7 @@ ReadRepCounter  DB ?
 ; Recalibration operation repetition counter
 RecalRepCounter DB ?
 endg
-; Memory area for storing the readed sector
+; Memory area for storing the read sector
 ;FDD_DataBuffer:  times 512 db 0   ;DB 512 DUP (?)
 fdd_motor_status db 0
 timer_fdd_motor  dd 0
