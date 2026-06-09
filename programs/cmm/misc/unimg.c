@@ -14,6 +14,48 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 #include "../lib/kolibri.h"
 #include "../lib/fs.h"
 
+// NB: this file is stored in CP866 (for the Russian strings below).
+//     Edit it with a CP866-aware editor, not UTF-8.
+#ifdef LANG_RUS
+?define MSG_USAGE    "'unimg\nРаспаковщик образов FAT12.\nИспользование: unimg /путь/к/образу [\"/папка/вывода\"]' -tI"
+?define MSG_READ     "'unimg\nНе удалось прочитать файл:\n\n%s' -tE"
+?define MSG_FORMAT   "'unimg\nНеизвестный формат.\n%s' -tE"
+?define MSG_MKDIR    "'unimg\nНе удалось создать папку вывода:\n\n%s' -tE"
+?define MSG_DONE     "'unimg\nРаспаковано в:\n\n%s' -tO"
+?define MSG_NOMEM    "'unimg\nНедостаточно памяти для извлечения файла!' -tE"
+?define MSG_OOB      "'unimg\nСмещение кластера FAT вне границ!' -tE"
+?define INFO_NAME    "\nВнутреннее имя      "
+?define INFO_BPS     "\nБайт на сектор      "
+?define INFO_SPC     "\nСекторов в кластере "
+?define INFO_RSC     "\nРезервных секторов  "
+?define INFO_NFAT    "\nКоличество FAT      "
+?define INFO_MRE     "\nЗаписей в корне     "
+?define INFO_BPC     "\nБайт в кластере     "
+?define INFO_SPF     "\nСекторов на FAT     "
+?define INFO_FATOFF  "\nПервая FAT          "
+?define INFO_ROOTOFF "\nКорневой каталог    "
+?define INFO_DATAOFF "\nОбласть данных      "
+#else
+?define MSG_USAGE    "'unimg\nFAT12 floppy image unpacker.\nUsage: unimg /path/to/img [\"/output/dir\"]' -tI"
+?define MSG_READ     "'unimg\nCannot read file:\n\n%s' -tE"
+?define MSG_FORMAT   "'unimg\nUnknown format.\n%s' -tE"
+?define MSG_MKDIR    "'unimg\nCannot create output folder:\n\n%s' -tE"
+?define MSG_DONE     "'unimg\nUnpacked to:\n\n%s' -tO"
+?define MSG_NOMEM    "'unimg\nNot enough memory to extract a file!' -tE"
+?define MSG_OOB      "'unimg\nFAT cluster offset out of bounds!' -tE"
+?define INFO_NAME    "\nInternal name       "
+?define INFO_BPS     "\nBytes per sector    "
+?define INFO_SPC     "\nSectors per cluster "
+?define INFO_RSC     "\nReserved sectors    "
+?define INFO_NFAT    "\nNumber of FATs      "
+?define INFO_MRE     "\nMax root entries    "
+?define INFO_BPC     "\nBytes per cluster   "
+?define INFO_SPF     "\nSectors per FAT     "
+?define INFO_FATOFF  "\nFirst FAT           "
+?define INFO_ROOTOFF "\nRoot directory      "
+?define INFO_DATAOFF "\nData region         "
+#endif
+
 dword img_ptr;
 dword img_sz;
 
@@ -51,17 +93,17 @@ void fat12__open()
 
 dword GetImageInfo(dword buf)
 {
-	strcpy(buf, "\nInternal name       "); strncpy(buf+21, img_ptr+3, 8);
-	strcat(buf, "\nBytes per sector    "); strcat(buf, itoa(bps));
-	strcat(buf, "\nSectors per cluster "); strcat(buf, itoa(spc));
-	strcat(buf, "\nReserved sectors    "); strcat(buf, itoa(rsc));
-	strcat(buf, "\nNumber of FATs      "); strcat(buf, itoa(nfat));
-	strcat(buf, "\nMax root entries    "); strcat(buf, itoa(mre));
-	strcat(buf, "\nBytes per cluster   "); strcat(buf, itoa(bpc));
-	strcat(buf, "\nSectors per FAT     "); strcat(buf, itoa(spf));
-	strcat(buf, "\nFirst FAT           "); strcat(buf, itoa(fat_off));
-	strcat(buf, "\nRoot directory      "); strcat(buf, itoa(root_off));
-	strcat(buf, "\nData region         "); strcat(buf, itoa(data_off));
+	strcpy(buf, INFO_NAME);    strncpy(buf+21, img_ptr+3, 8);
+	strcat(buf, INFO_BPS);     strcat(buf, itoa(bps));
+	strcat(buf, INFO_SPC);     strcat(buf, itoa(spc));
+	strcat(buf, INFO_RSC);     strcat(buf, itoa(rsc));
+	strcat(buf, INFO_NFAT);    strcat(buf, itoa(nfat));
+	strcat(buf, INFO_MRE);     strcat(buf, itoa(mre));
+	strcat(buf, INFO_BPC);     strcat(buf, itoa(bpc));
+	strcat(buf, INFO_SPF);     strcat(buf, itoa(spf));
+	strcat(buf, INFO_FATOFF);  strcat(buf, itoa(fat_off));
+	strcat(buf, INFO_ROOTOFF); strcat(buf, itoa(root_off));
+	strcat(buf, INFO_DATAOFF); strcat(buf, itoa(data_off));
 }
 
 int cluster_to_offset(int c)
@@ -174,7 +216,7 @@ int handle_entry(int off)
 		if (size > 0) {
 			buf = malloc(size);
 			if (!buf) {
-				notify("'unimg\nNot enough memory to extract a file!' -tE");
+				notify(MSG_NOMEM);
 			} else {
 				extract_file(buf, size, cluster);
 				CreateFile(size, buf, #cur_path);
@@ -199,7 +241,7 @@ void handle_folder(int cluster)
 		// Check that offset don't go negative
 		// and we don't read over img size (img_sz)
 		if (off < 0) || (off + bpc > img_sz) {
-			notify("'unimg\nFAT cluster offset out of bounds!' -tE");
+			notify(MSG_OOB);
 			return;
 		}
 
@@ -227,9 +269,7 @@ void main()
 	mem_init();
 
 	if (!param[0]) {
-		NotifyAndExit("'unimg
-FAT12 floppy image unpacker.
-Usage: unimg /path/to/img [\"/output/dir\"]' -tI", NULL);
+		NotifyAndExit(MSG_USAGE, NULL);
 	}
 
 	if (i = strchr(#param, '"')) {
@@ -249,23 +289,23 @@ Usage: unimg /path/to/img [\"/output/dir\"]' -tI", NULL);
 
 	read_file(#img_file, #img_ptr, #img_sz);
  	if (!img_ptr) || (!img_sz) {
- 		NotifyAndExit("'unimg\nCannot read file:\n\n%s' -tE", #img_file);
+ 		NotifyAndExit(MSG_READ, #img_file);
 	}
 
 	fat12__open();
 	if (root_off > img_sz) || (data_off > img_sz) {
 		GetImageInfo(#img_info);
-		NotifyAndExit("'unimg\nUnknown format.\n%s' -tE", #img_info);
+		NotifyAndExit(MSG_FORMAT, #img_info);
 	}
 
 	make_parent_dirs(#cur_path);
 	if (CreateDir(#cur_path)) {
-		NotifyAndExit("'unimg\nCannot create output folder:\n\n%s' -tE", #cur_path);
+		NotifyAndExit(MSG_MKDIR, #cur_path);
 	}
 
 	for (i = 0; i < mre; i++) {
 		if (handle_entry(i * 32 + root_off) < 0) break;
 	}
 
-	NotifyAndExit("'unimg\nUnpacked to:\n\n%s' -tO", #cur_path);
+	NotifyAndExit(MSG_DONE, #cur_path);
 }
