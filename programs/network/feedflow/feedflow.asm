@@ -22,6 +22,7 @@ include "network.inc"
 include "strings.inc"
 include "errors.inc"
 include "config.inc"
+include "database.inc"
 
 CLIMAXLEN = 65535
 
@@ -36,6 +37,7 @@ START:
         jnz     .lib_err
 
         call    load_ini_configs
+        call    load_db
 
         cmp     byte [cmd_line_params], 0
         jz      .default_url
@@ -227,28 +229,35 @@ hscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
                 asmXml,  "xml.obj",     \
                 box_lib, "box_lib.obj", \
                 lib_http, "http.obj",   \
-                libini, "libini.obj"
+                libini, "libini.obj",   \
+                libio, "libio.obj"
 
-        import asmXml, \
-               initializeParser,       'ax_initializeParser',      \
-               releaseParser,          'ax_releaseParser',         \
-               parse,                  'ax_parse',                 \
-               initializeClassParser,  'ax_initializeClassParser', \
-               releaseClassParser,     'ax_releaseClassParser',    \
-               classFromElement,       'ax_classFromElement',      \
-               classFromString,        'ax_classFromString'
+         import asmXml, \
+                initializeParser,       'ax_initializeParser',      \
+                releaseParser,          'ax_releaseParser',         \
+                parse,                  'ax_parse',                 \
+                initializeClassParser,  'ax_initializeClassParser', \
+                releaseClassParser,     'ax_releaseClassParser',    \
+                classFromElement,       'ax_classFromElement',      \
+                classFromString,        'ax_classFromString'
 
-        import box_lib, \
-               scrollbar_v_draw,       'scrollbar_v_draw', \
-               scrollbar_v_mouse,      'scrollbar_v_mouse'
+         import box_lib, \
+                scrollbar_v_draw,       'scrollbar_v_draw', \
+                scrollbar_v_mouse,      'scrollbar_v_mouse'
 
-        import lib_http, \
-               HTTP_get,               'get', \
-               HTTP_receive,           'receive', \
-               HTTP_free,              'free'
+         import lib_http, \
+                HTTP_get,               'get', \
+                HTTP_receive,           'receive', \
+                HTTP_free,              'free'
 
-        import libini, \
-               ini.get_int,            'ini_get_int'
+         import libini, \
+                ini.get_int,            'ini_get_int'
+
+         import libio, \
+                file.size,              'file_size', \
+                file.open,              'file_open', \
+                file.read,              'file_read', \
+                file.write,             'file_write'
 
 IncludeIGlobals
 
