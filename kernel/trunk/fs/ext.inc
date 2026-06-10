@@ -89,6 +89,16 @@ inodeBitmapCsum_hi  dw  ?
 reserved            dd  ?
 ends
 
+macro load_bgd_64 dest_hi, dest_lo, base_reg, field {
+    local .done
+    mov     dest_lo, [base_reg + BGDESCR.#field#_lo]
+    xor     dest_hi, dest_hi
+    cmp     [ebp+EXTFS.descShift], 6
+    jc      .done
+    mov     dest_hi, [base_reg + BGDESCR.#field#_hi]
+.done:
+}
+
 struct SUPERBLOCK
 inodesTotal         dd  ?
 blocksTotal_lo      dd  ?
@@ -464,15 +474,18 @@ ext_free:
 extfsWriteBlock:
         push    fs_write64_sys
         jmp     @f
-; in: eax = block number, ebx -> buffer
+; in: edx:eax = block number, ebx -> buffer
 extfsReadBlock:
         push    fs_read64_sys
 @@:
-        push    ecx edx
+        push    ecx
+        mov     ecx, edx
+        imul    ecx, [ebp+EXTFS.sectorsPerBlock]
+        mul     [ebp+EXTFS.sectorsPerBlock]
+        add     edx, ecx
         mov     ecx, [ebp+EXTFS.sectorsPerBlock]
-        mul     ecx
-        call    dword[esp+8]
-        pop     edx ecx
+        call    dword [esp+4]
+        pop     ecx
         add     esp, 4
         test    eax, eax
         jz      @f
@@ -489,9 +502,11 @@ extfsWriteDescriptor:
         sub     ebx, [ebp+EXTFS.descriptorTable]
         shr     ebx, 9
         add     eax, ebx
+        adc     edx, 0
         shl     ebx, 9
         add     ebx, [ebp+EXTFS.descriptorTable]
-        call    fs_write32_sys
+        mov     ecx, 1
+        call    fs_write64_sys
         ret
 
 extfsExtentFree:
@@ -949,23 +964,27 @@ extfsGetExtent:
 
 getInodeLocation:
 ; in: eax = inode number
-; out: eax = inode sector, edx = offset in sector
+; out: edx:eax = inode sector, ecx = offset in sector
         dec     eax
         xor     edx, edx
         div     [ebp+EXTFS.superblock.inodesPerGroup]
-        push    ecx
         mov     cl, [ebp+EXTFS.descShift]
         shl     eax, cl
-        pop     ecx
+        push    edx
         add     eax, [ebp+EXTFS.descriptorTable]
-        mov     ebx, [eax+BGDESCR.inodeTable_lo]
-        imul    ebx, [ebp+EXTFS.sectorsPerBlock]
-        movzx   eax, [ebp+EXTFS.superblock.inodeSize]
-        mul     edx
-        mov     edx, eax
-        shr     eax, 9
-        and     edx, 511
+        mov     ebx, eax
+        load_bgd_64 ecx, eax, ebx, inodeTable
+        imul    ecx, [ebp+EXTFS.sectorsPerBlock]
+        mul     [ebp+EXTFS.sectorsPerBlock]
+        add     edx, ecx
+        pop     ebx
+        movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
+        imul    ebx, ecx
+        mov     ecx, ebx
+        shr     ebx, 9
+        and     ecx, 511
         add     eax, ebx
+        adc     edx, 0
         ret
 
 writeInode:
@@ -984,18 +1003,23 @@ writeInode:
         rep movsb
 @@:
         call    getInodeLocation
+        push    edx eax ecx
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
-        mov     ecx, eax
-        call    fs_read32_sys
+        mov     ecx, 1
+        call    fs_read64_sys
+        pop     edi ; Offset
         test    eax, eax
-        jnz     @f
-        mov     eax, ecx
+        jz      .no_error
+        add     esp, 8
+        jmp     @f
+.no_error:
+        pop     eax edx
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
-        mov     edi, edx
         add     edi, ebx
         mov     esi, [esp]
         rep movsb
-        call    fs_write32_sys
+        mov     ecx, 1
+        call    fs_write64_sys
 .ret:
         pop     ebx ecx esi edi edx
         ret
@@ -1010,8 +1034,11 @@ readInode:
         push    edx edi esi ecx ebx
         mov     edi, ebx
         call    getInodeLocation
+        push    ecx ; Save the offset
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
-        call    fs_read32_sys
+        mov     ecx, 1
+        call    fs_read64_sys
+        pop     edx ; Restore the offset
         test    eax, eax
         jnz     @b
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
