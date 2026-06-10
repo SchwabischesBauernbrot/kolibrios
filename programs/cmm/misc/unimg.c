@@ -1,6 +1,6 @@
 /*  # KolibriOS Image Unpacker #
 
-FAT12 floppy image unpacker.
+FAT12 image unpacker.
 
 Usage:  unimg path/to/img [output/folder]
         If output folder is skipped, the image will be unpacked at /TMP0/1/[file-name.ext]
@@ -16,7 +16,7 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 // NB: this file is stored in CP866 (for the Russian strings below).
 //     Edit it with a CP866-aware editor, not UTF-8.
 #ifdef LANG_RUS
-?define MSG_USAGE    "'unimg\nРаспаковщик дискет FAT12.\nИспользование: unimg /путь/к/образу [\"/папка/вывода\"]' -tI"
+?define MSG_USAGE    "'unimg\nРаспаковщик образов FAT12.\nИспользование: unimg /путь/к/образу [\"/папка/вывода\"]' -tI"
 ?define MSG_READ     "'unimg\nОшибка чтения файла\n%s' -tE"
 ?define MSG_FORMAT   "'unimg\nОбраз не FAT12.\n%s' -tE"
 ?define MSG_MKDIR    "'unimg\nОшибка создания папки\n%s' -tE"
@@ -35,7 +35,7 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 ?define INFO_ROOTOFF "\nКорневой каталог    "
 ?define INFO_DATAOFF "\nОбласть данных      "
 #else
-?define MSG_USAGE    "'unimg\nFAT12 floppy image unpacker.\nUsage: unimg /path/to/img [\"/output/dir\"]' -tI"
+?define MSG_USAGE    "'unimg\nFAT12 image unpacker.\nUsage: unimg /path/to/img [\"/output/dir\"]' -tI"
 ?define MSG_READ     "'unimg\nFile read error\n%s' -tE"
 ?define MSG_FORMAT   "'unimg\nNot a FAT12 image.\n%s' -tE"
 ?define MSG_MKDIR    "'unimg\nCannot create output folder\n%s' -tE"
@@ -92,7 +92,7 @@ void fat12__open()
 
 dword GetImageInfo(dword buf)
 {
-	//strcpy(buf, INFO_NAME);    strncpy(buf+21, img_ptr+3, 8);
+	strcpy(buf, INFO_NAME);    strncpy(buf+21, img_ptr+3, 8);
 	strcat(buf, INFO_BPS);     strcat(buf, itoa(bps));
 	strcat(buf, INFO_SPC);     strcat(buf, itoa(spc));
 	strcat(buf, INFO_RSC);     strcat(buf, itoa(rsc));
@@ -185,8 +185,8 @@ int entry_short_name(int off, dword out)
 
 int handle_entry(int off)
 {
-	char name[13];
-	int  nlen, attr, cluster, size, saved_len;
+	char  name[13];
+	int   nlen, attr, cluster, size, saved_len;
 	dword buf;
 
 	if (off < 0) || (off + 32 > img_sz) {
@@ -235,7 +235,7 @@ void handle_folder(int cluster)
 {
 	int off, entries, i;
 	while (cluster >= 2) && (cluster < 0xFF7) {
-		off     = cluster_to_offset(cluster);
+		off = cluster_to_offset(cluster);
 
 		// Check that offset don't go negative
 		// and we don't read over img size (img_sz)
