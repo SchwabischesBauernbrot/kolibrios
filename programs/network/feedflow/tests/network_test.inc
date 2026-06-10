@@ -1,3 +1,6 @@
+; ==========================================
+; Network Interface Tests
+;===========================================
 
 ; Validates the downloaded network payload size against local test files.
 ; parameters:

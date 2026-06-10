@@ -138,7 +138,7 @@ I_END:
 
         align   4
 cmd_line_params:
-        rb      1024
+        rb      4096
 output_buffer:
         rb      1024  ; size of the biggest test file
 

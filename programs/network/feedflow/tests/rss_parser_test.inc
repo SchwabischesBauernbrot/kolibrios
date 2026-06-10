@@ -113,12 +113,12 @@ populate_file_struct:
         mov     dword [file_info_buf], rss_info_buffer
         push    esi
         mov     edi, rss_file_path
-        mov     ecx, 1024
+        mov     ecx, 4096
         call    copy_sz
         pop     esi
         push    esi
         mov     edi, rss_info_path
-        mov     ecx, 1024
+        mov     ecx, 4096
         call    copy_sz
         pop     esi
         ret
@@ -225,7 +225,7 @@ rss_file_bytes:
 rss_file_ptr:
         rd      1
 rss_file_path:
-        rb      1024 ; rss_path
+        rb      4096 ; rss_path
 
 rss_file_info:
         rd      1 ; SSF_GET_INFO
@@ -233,5 +233,5 @@ rss_file_info:
 file_info_buf:
         rd      1 ; rss_info_buffer
 rss_info_path:
-        rb      1024 ; rss_path
+        rb      4096 ; rss_path
 endg
