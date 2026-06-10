@@ -35,6 +35,26 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 ?define INFO_ROOTOFF "\nКорневой каталог    "
 ?define INFO_DATAOFF "\nОбласть данных      "
 #else
+#ifdef LANG_SPA
+?define MSG_USAGE    "'unimg\nDescompresor de imagenes FAT12.\nUso: unimg /ruta/a/imagen [\"/carpeta/salida\"]' -tI"
+?define MSG_READ     "'unimg\nError al leer el archivo\n%s' -tE"
+?define MSG_FORMAT   "'unimg\nNo es una imagen FAT12.\n%s' -tE"
+?define MSG_MKDIR    "'unimg\nNo se pudo crear la carpeta\n%s' -tE"
+?define MSG_DONE     "'unimg\nDescomprimido en\n%s' -tO"
+?define MSG_NOMEM    "'unimg\nSin memoria' -tE"
+?define MSG_OOB      "'unimg\nCluster FAT fuera de limites' -tE"
+?define INFO_NAME    "\nNombre interno      "
+?define INFO_BPS     "\nBytes por sector    "
+?define INFO_SPC     "\nSect. por cluster   "
+?define INFO_RSC     "\nSect. reservados    "
+?define INFO_NFAT    "\nNumero de FATs      "
+?define INFO_MRE     "\nEntradas raiz max   "
+?define INFO_BPC     "\nBytes por cluster   "
+?define INFO_SPF     "\nSectores por FAT    "
+?define INFO_FATOFF  "\nPrimera FAT         "
+?define INFO_ROOTOFF "\nDirectorio raiz     "
+?define INFO_DATAOFF "\nRegion de datos     "
+#else
 ?define MSG_USAGE    "'unimg\nFAT12 image unpacker.\nUsage: unimg /path/to/img [\"/output/dir\"]' -tI"
 ?define MSG_READ     "'unimg\nFile read error\n%s' -tE"
 ?define MSG_FORMAT   "'unimg\nNot a FAT12 image.\n%s' -tE"
@@ -53,6 +73,7 @@ Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 ?define INFO_FATOFF  "\nFirst FAT           "
 ?define INFO_ROOTOFF "\nRoot directory      "
 ?define INFO_DATAOFF "\nData region         "
+#endif
 #endif
 
 dword img_ptr;
