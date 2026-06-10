@@ -1,12 +1,16 @@
-/*  # KolibriOS Image Unpacker #
+// SPDX-License-Identifier: GPL-2.0-only
+//
+// unimg - FAT12 (floppy) image unpacker
+// Copyright (C) 2020-2026 KolibriOS Team
+//
+// Contributor Magomed Kostoev (Boppan, mkostoevr) - initial version in C
+// Contributor Kyryl Lipatov (Leency) - rewrite to C--, support any image type
+// Contributor Burer - Russian and Spanish translations, small fixes
+//
+// Usage:
+// unimg /path/to/img ["/output/dir"]
+// If output folder is not specified, image will be unpacked at /tmp0/1/[img_name.img_ext]
 
-FAT12 image unpacker.
-
-Usage:  unimg path/to/img [output/folder]
-        If output folder is skipped, the image will be unpacked at /TMP0/1/[file-name.ext]
-
-Author: Magomed Kostoev (Boppan, mkostoevr): author of initial version in C
-Kyryl Lipatov (Leency): rewrite to C--, use any image type. */
 
 #define MEMSIZE 1024*30
 #define ENTRY_POINT #main
@@ -211,7 +215,7 @@ int handle_entry(int off)
 	dword buf;
 
 	if (off < 0) || (off + 32 > img_sz) {
-		return -1; 
+		return -1;
 	}
 
 	nlen = entry_short_name(off, #name);
