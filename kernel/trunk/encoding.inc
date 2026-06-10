@@ -125,7 +125,7 @@ declare_encoding latin1
 
 ; CP850 encoding
 ;   Code points 0x00 to 0x7F are common for CP437/850/866
-;   Code points 0x80 to 0xDC are common for CP437/850
+;   Code points mapped below are common for CP437/850
 declare_encoding cp850
 {
   if char = 0xBF        ; '¿' U+00BF - Inverted Question Mark
