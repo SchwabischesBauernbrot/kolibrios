@@ -2,14 +2,26 @@
 ; Error Handler
 ; ==========================================
 
-lib_err:
-        mcall   SF_FILE, notify_lib_err
+; sends a system notification via /sys/@notify
+; parameters:
+; * eax = pointer to formatted notification string
+notify:
+        push    eax
+        mov     [notify_msg], eax
+        mcall   SF_FILE, notify_struct
         cmp     eax, 0
         jl      .notify_err
+        pop     eax
         ret
 
   .notify_err:
-        mov     [status_text], msg_notify_err
+        pop     eax
+        mov     [status_text], eax
+        ret
+
+lib_err:
+        mov     eax, msg_lib_err
+        call    notify
         ret
 
 mem_err:
@@ -81,13 +93,13 @@ msg_err_transfer        db 'Error: Data transfer was interrupted or failed.', 0
 msg_err_space           db 'Error: Download buffer needs more space.', 0
 msg_unkn_http_err       db 'Error: Unknown HTTP failure.', 0
 msg_wrong_params        db 'Error: Parameter must be an http URL.', 0
-msg_notify_err          db 'Error: Notify Failed to Start', 0
 
         align   4
-notify_lib_err:
+notify_struct:
         dd      SSF_START_APP
         dd      0
-        dd      msg_lib_err
+notify_msg:
+        dd      0
         dd      0
         dd      0
         db      '/sys/@notify', 0
