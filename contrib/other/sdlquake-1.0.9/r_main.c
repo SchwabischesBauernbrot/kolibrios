@@ -402,7 +402,7 @@ void R_ViewChanged (vrect_t *pvrect, int lineadj, float aspect)
 
 // values for perspective projection
 // if math were exact, the values would range from 0.5 to to range+0.5
-// hopefully they wll be in the 0.000001 to range+.999999 and truncate
+// hopefully they will be in the 0.000001 to range+.999999 and truncate
 // the polygon rasterization will never render in the first row or column
 // but will definitely render in the [range] row and column, so adjust the
 // buffer origin to get an exact edge to edge fill

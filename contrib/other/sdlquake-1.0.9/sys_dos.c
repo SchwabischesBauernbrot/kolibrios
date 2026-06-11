@@ -68,7 +68,7 @@ extern char	start_of_memory __asm__("start");
 
 //=============================================================================
 
-// this is totally dependent on cwsdpmi putting the stack right after tge
+// this is totally dependent on cwsdpmi putting the stack right after the
 // global data
 
 // This does evil things in a Win95 DOS box!!!

@@ -44,7 +44,7 @@ void D_AddFile (char *file);
 // D_DoomMain()
 // Not a globally visible function, just included for source reference,
 // calls all startup code, parses command line options.
-// If not overriden by user input, calls N_AdvanceDemo.
+// If not overridden by user input, calls N_AdvanceDemo.
 //
 void D_DoomMain (void);
 
