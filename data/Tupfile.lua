@@ -42,7 +42,6 @@ img_files = {
  {"LIB/KMENU.OBJ", "common/lib/kmenu.obj"},
  {"LIB/PIXLIB.OBJ", "common/lib/pixlib.obj"},
  {"MEDIA/AC97SND", "common/media/ac97snd"},
- {"MEDIA/PIXIESKN.PNG", SRC_PROGS .. "/cmm/pixie2/pixieskn.png"},
  {"MEDIA/IMGF/IMGF", "common/media/ImgF/ImgF"},
  {"MEDIA/IMGF/CEDG.OBJ", "common/media/ImgF/cEdg.obj"},
  {"MEDIA/IMGF/DITHER.OBJ", "common/media/ImgF/dither.obj"},
@@ -695,6 +694,7 @@ tup.append_table(img_files, {
  {"GAMES/MINE", VAR_PROGS .. "/games/mine/mine"},
  {"GAMES/NUMBERS", VAR_PROGS .. "/games/FindNumbers/FindNumbers"},
  {"MEDIA/PIXIE", VAR_PROGS .. "/cmm/pixie2/pixie.com"},
+ {"MEDIA/PIXIESKN.PNG", SRC_PROGS .. "/cmm/pixie2/pixieskn.png"},
  {"MEDIA/ICONEDIT", VAR_PROGS .. "/cmm/iconedit/iconedit.com"},
  {"NETWORK/DL", VAR_PROGS .. "/cmm/downloader/dl.com"},
  {"NETWORK/WEBVIEW", VAR_PROGS .. "/cmm/browser/WebView.com"},
@@ -718,7 +718,6 @@ if tup.getconfig('NO_MSVC') ~= 'full' then
 tup.append_table(img_files, {
  {"GRAPH", VAR_PROGS .. "/other/graph/graph"},
  {"TABLE", VAR_PROGS .. "/other/table/table"},
- {"MEDIA/AC97SND", VAR_PROGS .. "/media/ac97snd/ac97snd.bin"},
  {"GAMES/KOSILKA", VAR_PROGS .. "/games/kosilka/kosilka"},
  {"GAMES/RFORCES", VAR_PROGS .. "/games/rforces/rforces"},
  {"GAMES/XONIX", VAR_PROGS .. "/games/xonix/xonix"},
