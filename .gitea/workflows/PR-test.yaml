@@ -10,8 +10,11 @@ on:
 
 jobs:
   build:
-    name: 'Build'
+    name: 'Build (${{ matrix.lang }})'
     runs-on: kolibri-toolchain
+    strategy:
+      matrix:
+        lang: [en_US, ru_RU, es_ES]
 
     steps:
       - name: Checkout
@@ -102,101 +105,40 @@ jobs:
           cd ${{ gitea.workspace }}
 
           export ROOT=${{ gitea.workspace }}
-          echo "CONFIG_KPACK_CMD= && kpack --nologo %o"                                   | tee en_US.config ru_RU.config es_ES.config
-          echo "CONFIG_KERPACK_CMD= && kerpack %o"                                        | tee -a en_US.config ru_RU.config es_ES.config
-          echo "CONFIG_PESTRIP_CMD= && EXENAME=%o fasm $ROOT/data/common/pestrip.asm %o"  | tee -a en_US.config ru_RU.config es_ES.config
-          echo "CONFIG_NO_MSVC=full"                                                      | tee -a en_US.config ru_RU.config es_ES.config
-          echo "CONFIG_INSERT_REVISION_ID=1"                                              | tee -a en_US.config ru_RU.config es_ES.config
+          echo "CONFIG_KPACK_CMD= && kpack --nologo %o"                                  >> ${{ matrix.lang }}.config
+          echo "CONFIG_KERPACK_CMD= && kerpack %o"                                       >> ${{ matrix.lang }}.config
+          echo "CONFIG_PESTRIP_CMD= && EXENAME=%o fasm $ROOT/data/common/pestrip.asm %o" >> ${{ matrix.lang }}.config
+          echo "CONFIG_NO_MSVC=full"                                                     >> ${{ matrix.lang }}.config
+          echo "CONFIG_INSERT_REVISION_ID=1"                                             >> ${{ matrix.lang }}.config
+          echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
+          echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
 
           tup -v
           tup init
 
-          # Configure en_US
-          echo "CONFIG_LANG=en_US"       >> en_US.config
-          echo "CONFIG_BUILD_TYPE=en_US" >> en_US.config
-          tup variant en_US.config
 
-          # Configure ru_RU
-          echo "CONFIG_LANG=ru_RU"       >> ru_RU.config
-          echo "CONFIG_BUILD_TYPE=ru_RU" >> ru_RU.config
-          tup variant ru_RU.config
+          tup variant ${{ matrix.lang }}.config
 
-          # Configure es_ES
-          echo "CONFIG_LANG=es_ES"       >> es_ES.config
-          echo "CONFIG_BUILD_TYPE=es_ES" >> es_ES.config
-          tup variant es_ES.config
-
-      # -------------------------- Build en_US ------------------------- #
-      - name: (en_US) Build KolibriOS
+      - name: (${{ matrix.lang }}) Build KolibriOS
         run: |
           export PATH=/home/autobuild/tools/win32/bin:$PATH
           source kos32-export-env-vars ${{ gitea.workspace }}
-          tup build-en_US
+          tup build-${{ matrix.lang }}
 
-      - name: (en_US) Upload floppy image
+      - name: (${{ matrix.lang }}) Upload floppy image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-en_US-${{ steps.vars.outputs.sha_short }}.img
-          path: build-en_US/data/kolibri.img
+          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.img
+          path: build-${{ matrix.lang }}/data/kolibri.img
 
-      - name: (en_US) Upload CD image
+      - name: (${{ matrix.lang }}) Upload CD image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-en_US-${{ steps.vars.outputs.sha_short }}.iso
-          path: build-en_US/data/kolibri.iso
+          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.iso
+          path: build-${{ matrix.lang }}/data/kolibri.iso
 
-      - name: (en_US) Upload raw image
+      - name: (${{ matrix.lang }}) Upload raw image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-en_US-${{ steps.vars.outputs.sha_short }}.raw
+          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.raw
           path: build-en_US/data/kolibri.raw
-
-      # -------------------------- Build ru_RU ------------------------- #
-      - name: (ru_RU) Build KolibriOS
-        run: |
-          export PATH=/home/autobuild/tools/win32/bin:$PATH
-          source kos32-export-env-vars ${{ gitea.workspace }}
-          tup build-ru_RU
-
-      - name: (ru_RU) Upload floppy image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-ru_RU-${{ steps.vars.outputs.sha_short }}.img
-          path: build-ru_RU/data/kolibri.img
-
-      - name: (ru_RU) Upload CD image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-ru_RU-${{ steps.vars.outputs.sha_short }}.iso
-          path: build-ru_RU/data/kolibri.iso
-
-      - name: (ru_RU) Upload raw image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-ru_RU-${{ steps.vars.outputs.sha_short }}.raw
-          path: build-ru_RU/data/kolibri.raw
-
-      # -------------------------- Build es_ES ------------------------- #
-      - name: (es_ES) Build KolibriOS
-        run: |
-          export PATH=/home/autobuild/tools/win32/bin:$PATH
-          source kos32-export-env-vars ${{ gitea.workspace }}
-          tup build-es_ES
-
-      - name: (es_ES) Upload floppy image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-es_ES-${{ steps.vars.outputs.sha_short }}.img
-          path: build-es_ES/data/kolibri.img
-
-      - name: (es_ES) Upload CD image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-es_ES-${{ steps.vars.outputs.sha_short }}.iso
-          path: build-es_ES/data/kolibri.iso
-
-      - name: (es_ES) Upload raw image
-        uses: actions/upload-artifact@v3
-        with:
-          name: kolibrios-es_ES-${{ steps.vars.outputs.sha_short }}.raw
-          path: build-es_ES/data/kolibri.raw
