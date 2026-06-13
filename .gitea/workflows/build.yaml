@@ -120,14 +120,8 @@ jobs:
             echo "cache_restored=false" >> $GITEA_OUTPUT
           fi
 
-      - name: Init tup
-        if: steps.check-tup-cache.outputs.cache_restored != 'true'
-        run: |
-          echo ${{ steps.check-tup-cache.outputs.cache_restored }}
-          cd ${{ gitea.workspace }}
-          tup init
-
       - name: Configure tup
+        if: steps.check-tup-cache.outputs.cache_restored != 'true'
         run: |
           cd ${{ gitea.workspace }}
 
@@ -140,6 +134,7 @@ jobs:
           echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
           echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
 
+          tup init
           tup variant ${{ matrix.lang }}.config
 
       - name: Build KolibriOS
