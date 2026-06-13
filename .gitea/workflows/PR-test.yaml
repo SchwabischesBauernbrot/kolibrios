@@ -107,7 +107,7 @@ jobs:
           path: |
             .tup
             build-${{ matrix.lang }}
-          key: tup-main-${{ gitea.sha }}
+          key: tup-${{ gitea.event.pull_request.head.sha }}
           restore-keys: |
             tup-
 
