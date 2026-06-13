@@ -114,6 +114,7 @@ jobs:
       - name: Init tup
         if: steps.cache-tup.outputs.cache-hit != 'true'
         run: |
+          echo ${{ steps.cache-tup.outputs.cache-hit }}
           cd ${{ gitea.workspace }}
           tup init
 
