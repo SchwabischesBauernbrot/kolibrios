@@ -93,16 +93,9 @@ jobs:
           mv /root/autobuild /home/autobuild
         if: steps.cache-toolchain.outputs.cache-hit != 'true'
 
-      - name: Save toolchain
-        if: steps.cache-toolchain.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: /home/autobuild
-          key: kolibri-toolchain-${{ steps.toolchain-hash.outputs.hash }}
-
       - name: Cache Tup
         id: cache-tup
-        uses: actions/cache@v3
+        uses: actions/cache/restore@v4
         with:
           path: |
             .tup
