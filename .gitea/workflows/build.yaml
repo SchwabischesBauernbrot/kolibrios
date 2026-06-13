@@ -111,10 +111,19 @@ jobs:
           restore-keys: |
             tup-
 
-      - name: Init tup
-        if: steps.cache-tup.outputs.cache-hit != 'true'
+      - name: Check if cache was restored
+        id: check-tup-cache
         run: |
-          echo ${{ steps.cache-tup.outputs.cache-hit }}
+          if [ -d ${{ gitea.workspace}}/.tup ] ; then
+            echo "cache_restored=true" >> $GITEA_OUTPUT
+          else
+            echo "cache_restored=false" >> $GITEA_OUTPUT
+          fi
+
+      - name: Init tup
+        if: steps.check-tup-cache.outputs.cache-hit != 'true'
+        run: |
+          echo ${{ steps.check-tup-cache.outputs.cache-hit }}
           cd ${{ gitea.workspace }}
           tup init
 
