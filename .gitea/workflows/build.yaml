@@ -111,21 +111,24 @@ jobs:
           restore-keys: |
             tup-
 
+      - name: Init tup
+        if: steps.cache-tup.outputs.cache-hit != 'true'
+        run: |
+          cd ${{ gitea.workspace }}
+          tup init
+
       - name: Configure tup
         run: |
           cd ${{ gitea.workspace }}
 
           export ROOT=${{ gitea.workspace }}
-          echo "CONFIG_KPACK_CMD= && kpack --nologo %o"                                  >> ${{ matrix.lang }}.config
+          echo "CONFIG_KPACK_CMD= && kpack --nologo %o"                                   > ${{ matrix.lang }}.config
           echo "CONFIG_KERPACK_CMD= && kerpack %o"                                       >> ${{ matrix.lang }}.config
           echo "CONFIG_PESTRIP_CMD= && EXENAME=%o fasm $ROOT/data/common/pestrip.asm %o" >> ${{ matrix.lang }}.config
           echo "CONFIG_NO_MSVC=full"                                                     >> ${{ matrix.lang }}.config
           echo "CONFIG_INSERT_REVISION_ID=1"                                             >> ${{ matrix.lang }}.config
           echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
           echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
-
-          tup -v
-          tup init
 
           tup variant ${{ matrix.lang }}.config
 
