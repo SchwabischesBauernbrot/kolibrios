@@ -125,7 +125,6 @@ jobs:
         run: python3 .gitea/workflows/sync-tup-ctime.py
 
       - name: Configure tup
-        if: steps.check-tup-cache.outputs.cache_restored != 'true'
         run: |
           cd ${{ gitea.workspace }}
 
@@ -138,6 +137,10 @@ jobs:
           echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
           echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
 
+      - name: Init tup
+        if: steps.check-tup-cache.outputs.cache_restored != 'true'
+        run: |
+          export ROOT=${{ gitea.workspace }}
           tup init
           tup variant ${{ matrix.lang }}.config
 
