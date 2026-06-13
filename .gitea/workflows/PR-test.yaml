@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# SPDX-FileCopyrightText: 2025 KolibriOS team
+# SPDX-FileCopyrightText: 2026 KolibriOS team
 
 name: 'Build system'
 
@@ -120,15 +120,12 @@ jobs:
             echo "cache_restored=false" >> $GITEA_OUTPUT
           fi
 
-      - name: Init tup
-        if: steps.check-tup-cache.outputs.cache-hit != 'true'
-        run: |
-          echo ${{ steps.check-tup-cache.outputs.cache-hit }}
-          cd ${{ gitea.workspace }}
-          tup init
-
+      - name: Sync tup DB with filesystem ctime
+        if: steps.check-tup-cache.outputs.cache_restored == 'true'
+        run: python3 .gitea/workflows/sync-tup-ctime.py
 
       - name: Configure tup
+        if: steps.check-tup-cache.outputs.cache_restored != 'true'
         run: |
           cd ${{ gitea.workspace }}
 
@@ -141,9 +138,10 @@ jobs:
           echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
           echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
 
+          tup init
           tup variant ${{ matrix.lang }}.config
 
-      - name: (${{ matrix.lang }}) Build KolibriOS
+      - name: Build KolibriOS
         run: |
           export PATH=/home/autobuild/tools/win32/bin:$PATH
           source kos32-export-env-vars ${{ gitea.workspace }}
