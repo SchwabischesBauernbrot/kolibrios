@@ -155,15 +155,21 @@ jobs:
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.img
           path: build-${{ matrix.lang }}/data/kolibri.img
+          archive: false
+          retention-days: 90
 
       - name: Upload CD image
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.iso
           path: build-${{ matrix.lang }}/data/kolibri.iso
+          archive: false
+          retention-days: 30
 
       - name: Upload raw image
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.raw
           path: build-en_US/data/kolibri.raw
+          archive: false
+          retention-days: 15
