@@ -203,9 +203,9 @@ EXT2_GOOD_OLD_FIRST_INO = 11
 ; 40h = extents
 ; 80h = 64bit
 ; 200h = flexible block groups
-INCOMPATIBLE_SUPPORT = 242h
+INCOMPATIBLE_SUPPORT = 2C2h
 ; Read only support for "incompatible" features:
-INCOMPATIBLE_READ_SUPPORT = 240h
+INCOMPATIBLE_READ_SUPPORT = 2C0h
 
 ; Implemented "read-only" features:
 ; 1 = sparse superblock
@@ -474,18 +474,15 @@ ext_free:
 extfsWriteBlock:
         push    fs_write64_sys
         jmp     @f
-; in: edx:eax = block number, ebx -> buffer
+; in: eax = block number, ebx -> buffer
 extfsReadBlock:
         push    fs_read64_sys
 @@:
-        push    ecx
-        mov     ecx, edx
-        imul    ecx, [ebp+EXTFS.sectorsPerBlock]
+        push    ecx edx
         mul     [ebp+EXTFS.sectorsPerBlock]
-        add     edx, ecx
         mov     ecx, [ebp+EXTFS.sectorsPerBlock]
-        call    dword [esp+4]
-        pop     ecx
+        call    dword [esp+8]
+        pop     edx ecx
         add     esp, 4
         test    eax, eax
         jz      @f
