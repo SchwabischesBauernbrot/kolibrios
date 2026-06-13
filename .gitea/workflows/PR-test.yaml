@@ -116,7 +116,6 @@ jobs:
           tup -v
           tup init
 
-
           tup variant ${{ matrix.lang }}.config
 
       - name: (${{ matrix.lang }}) Build KolibriOS
@@ -125,19 +124,19 @@ jobs:
           source kos32-export-env-vars ${{ gitea.workspace }}
           tup build-${{ matrix.lang }}
 
-      - name: (${{ matrix.lang }}) Upload floppy image
+      - name: Upload floppy image
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.img
           path: build-${{ matrix.lang }}/data/kolibri.img
 
-      - name: (${{ matrix.lang }}) Upload CD image
+      - name: Upload CD image
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.iso
           path: build-${{ matrix.lang }}/data/kolibri.iso
 
-      - name: (${{ matrix.lang }}) Upload raw image
+      - name: Upload raw image
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.raw
