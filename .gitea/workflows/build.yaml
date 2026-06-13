@@ -120,6 +120,10 @@ jobs:
             echo "cache_restored=false" >> $GITEA_OUTPUT
           fi
 
+      - name: Sync tup DB with filesystem ctime
+        if: steps.check-tup-cache.outputs.cache_restored == 'true'
+        run: python3 .gitea/workflows/sync-tup-ctime.py
+
       - name: Configure tup
         if: steps.check-tup-cache.outputs.cache_restored != 'true'
         run: |
