@@ -5,8 +5,8 @@ name: 'Check kernel codestyle'
 
 on:
   pull_request:
-    # branches:
-    #   - 'main'
+    branches:
+      - 'main'
     paths:
       - 'kernel/**'
 
