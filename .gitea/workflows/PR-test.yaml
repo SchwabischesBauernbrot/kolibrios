@@ -100,6 +100,17 @@ jobs:
           path: /home/autobuild
           key: kolibri-toolchain-${{ steps.toolchain-hash.outputs.hash }}
 
+      - name: Cache Tup
+        id: cache-tup
+        uses: actions/cache@v3
+        with:
+          path: |
+            .tup
+            build-${{ matrix.lang }}
+          key: tup-main-${{ gitea.sha }}
+          restore-keys: |
+            tup-
+
       - name: Configure tup
         run: |
           cd ${{ gitea.workspace }}
