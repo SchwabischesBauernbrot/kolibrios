@@ -24,10 +24,6 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Get describe
-        id: vars
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITEA_OUTPUT
-
       - name: Get toolchain hash
         id: toolchain-hash
         run: |
@@ -144,10 +140,14 @@ jobs:
           source kos32-export-env-vars ${{ gitea.workspace }}
           tup build-${{ matrix.lang }}
 
+      - name: Get describe
+        id: vars
+        run: echo "descr=$(git describe --tags)" >> $GITEA_OUTPUT
+
       - name: Upload floppy image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.img
+          name: kolibrios-${{ steps.vars.outputs.descr}}-${{ matrix.lang }}.img
           path: build-${{ matrix.lang }}/data/kolibri.img
           archive: false
           retention-days: 90
@@ -155,7 +155,7 @@ jobs:
       - name: Upload CD image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.iso
+          name: kolibrios-${{ steps.vars.outputs.descr}}-${{ matrix.lang }}.iso
           path: build-${{ matrix.lang }}/data/kolibri.iso
           archive: false
           retention-days: 30
@@ -163,7 +163,7 @@ jobs:
       - name: Upload raw image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.raw
+          name: kolibrios-${{ steps.vars.outputs.descr}}-${{ matrix.lang }}.raw
           path: build-${{ matrix.lang }}/data/kolibri.raw
           archive: false
           retention-days: 15
