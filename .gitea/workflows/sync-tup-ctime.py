@@ -16,10 +16,13 @@ if not os.path.isfile(db_path):
     sys.exit(f"Database not found: {db_path}")
 
 db = sqlite3.connect(db_path)
+# Map every node id -> (parent dir id, name). Any node type can be a parent
+# directory in the chain (generated/variant dirs are not type 0/2), so the map
+# must cover all of them or path resolution yields a bare filename and stat fails.
 nodes = {
     node_id: (parent_id, name)
     for node_id, parent_id, name in db.execute(
-        "select id, dir, name from node where type in (0, 2)"
+        "select id, dir, name from node"
     )
 }
 paths, updated, skipped = {}, 0, []
@@ -28,8 +31,9 @@ for node_id, dir_id, name, ntype, old_sec, old_ns in db.execute(
     "select id, dir, name, type, mtime, mtime_ns from node where type in (0, 2, 4)"
 ):
     if dir_id not in paths:
-        parts, cur = [], dir_id
-        while cur in nodes:
+        parts, cur, seen = [], dir_id, set()
+        while cur in nodes and cur not in seen:
+            seen.add(cur)
             cur, part = nodes[cur]
             parts.append(part)
         paths[dir_id] = "/".join(reversed(parts))
