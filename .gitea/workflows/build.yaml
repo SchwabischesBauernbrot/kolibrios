@@ -163,6 +163,6 @@ jobs:
         uses: actions/upload-artifact@v3
         with:
           name: kolibrios-${{ matrix.lang }}-${{ steps.vars.outputs.sha_short }}.raw
-          path: build-en_US/data/kolibri.raw
+          path: build-${{ matrix.lang }}/data/kolibri.raw
           archive: false
           retention-days: 15

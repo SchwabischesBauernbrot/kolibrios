@@ -18,7 +18,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        sparse-checkout: 'kernel/trunc/**'
+        with:
+          sparse-checkout: |
+            kernel/trunk
+            .gitea/workflows
 
       - name: Check codestyle
         run: |

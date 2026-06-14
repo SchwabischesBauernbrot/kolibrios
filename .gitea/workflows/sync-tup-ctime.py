@@ -22,10 +22,10 @@ nodes = {
         "select id, dir, name from node where type in (0, 2)"
     )
 }
-paths, updated, skipped = {}, 0, 0
+paths, updated, skipped = {}, 0, []
 
-for node_id, dir_id, name, old_sec, old_ns in db.execute(
-    "select id, dir, name, mtime, mtime_ns from node where type in (0, 2, 4)"
+for node_id, dir_id, name, ntype, old_sec, old_ns in db.execute(
+    "select id, dir, name, type, mtime, mtime_ns from node where type in (0, 2, 4)"
 ):
     if dir_id not in paths:
         parts, cur = [], dir_id
@@ -37,7 +37,7 @@ for node_id, dir_id, name, old_sec, old_ns in db.execute(
     try:
         stat = os.stat(path)
     except OSError:
-        skipped += 1
+        skipped.append((path, ntype))
         continue
     sec = int(stat.st_ctime)
     ns = stat.st_ctime_ns - sec * 1_000_000_000
@@ -49,4 +49,13 @@ for node_id, dir_id, name, old_sec, old_ns in db.execute(
 db.commit()
 db.close()
 
-print(f"Updated ctime for {updated} nodes, skipped {skipped} missing files")
+print(f"Updated ctime for {updated} nodes, skipped {len(skipped)} missing files")
+
+if skipped:
+    from collections import Counter
+    by_type = Counter(ntype for _, ntype in skipped)
+    print("Skipped by node type: "
+          + ", ".join(f"type {t}: {c}" for t, c in sorted(by_type.items())))
+    print("Skipped (missing) files:")
+    for path, ntype in sorted(skipped):
+        print(f"  [type {ntype}] {path}")
