@@ -22,6 +22,7 @@ jobs:
         with:
           submodules: true
           fetch-depth: 0
+          filter: blob:none
 
       - name: Get describe
         id: vars
