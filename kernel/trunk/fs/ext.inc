@@ -203,9 +203,9 @@ EXT2_GOOD_OLD_FIRST_INO = 11
 ; 40h = extents
 ; 80h = 64bit
 ; 200h = flexible block groups
-INCOMPATIBLE_SUPPORT = 2C2h
+INCOMPATIBLE_SUPPORT = 22C2h
 ; Read only support for "incompatible" features:
-INCOMPATIBLE_READ_SUPPORT = 2C0h
+INCOMPATIBLE_READ_SUPPORT = 22C0h
 
 ; Implemented "read-only" features:
 ; 1 = sparse superblock
@@ -234,6 +234,9 @@ inodeBuffer         INODE
 align3  rb  800h-EXTFS.align3
 symlink_workspace   rb maxPathLength
 symlink_depth       dd  ?
+c_inode             dd  ?
+c_sz                dd  ?
+c_curino            dd  ?
 ends
 
 ext_report_unsupported_features:
@@ -2086,12 +2089,14 @@ ext_ReadFolder:
         jz      .root_folder
         call    findInode
         jc      .error_ret
+        mov     [ebp+EXTFS.c_curino], esi
         lea     esi, [ebp+EXTFS.inodeBuffer]
         test    [esi+INODE.accessMode], FLAG_FILE
         jnz     .error_not_found
         jmp     @f
 
 .root_folder:
+        mov     [ebp+EXTFS.c_curino], ROOT_INODE
         lea     esi, [ebp+EXTFS.rootInodeBuffer]
         lea     edi, [ebp+EXTFS.inodeBuffer]
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
@@ -2124,7 +2129,8 @@ ext_ReadFolder:
         mov     [edi+24], eax
         mov     ecx, [edi+16]
 .find_wanted_start:
-        jecxz   .find_wanted_end
+        test    ecx, ecx
+        jz      .find_wanted_end
 .find_wanted_cycle:
         cmp     [ebx+DIRENTRY.inodeNumber], 0
         jz      @f
@@ -2159,7 +2165,17 @@ ext_ReadFolder:
         ret
 
 .wanted_end:
-        loop    .find_wanted_cycle
+        mov     eax, [ebp+EXTFS.c_curino]
+        cmp     eax, [ebp+EXTFS.c_inode]
+        jne     @f
+        mov     eax, [ebp+EXTFS.c_sz]
+        test    eax, eax
+        jz      @f
+        mov     [edi+4], eax
+        jmp     .end_dir
+@@:
+        dec     ecx
+        jnz     .find_wanted_cycle
 .find_wanted_end:
         mov     ecx, [edi+20]
 .wanted_start:
@@ -2255,6 +2271,10 @@ ext_ReadFolder:
         jmp     @b
 
 .end_dir:
+        mov     eax, [ebp+EXTFS.c_curino]
+        mov     [ebp+EXTFS.c_inode], eax
+        mov     eax, [edi+4]
+        mov     [ebp+EXTFS.c_sz], eax
         call    ext_unlock
         mov     edx, [edi+28]
         mov     ebx, [edi+8]
