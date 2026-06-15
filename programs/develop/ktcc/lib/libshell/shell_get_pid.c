@@ -3,7 +3,7 @@
 
 unsigned shell_get_pid()
 {
-    unsigned pid;
+    unsigned pid = 0;
 
     __shell_init();
     if (__shell_is_init == __SHELL_INIT_OK)

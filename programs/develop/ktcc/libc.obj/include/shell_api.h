@@ -34,9 +34,9 @@ __EXTERN enum __SHELL_INIT_STATE __shell_is_init;
 __EXTERN void __shell_init();
 
 #define __SHELL_WAIT()        \
-    while (*__shell_shm) {    \
+    do {                      \
         _ksys_thread_yield(); \
-    }
+    } while (*__shell_shm);
 
 __EXTERN int shell_ping();
 __EXTERN unsigned shell_get_pid();
