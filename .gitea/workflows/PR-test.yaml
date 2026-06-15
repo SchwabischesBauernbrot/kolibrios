@@ -138,22 +138,26 @@ jobs:
           source kos32-export-env-vars ${{ gitea.workspace }}
           tup build-${{ matrix.lang }}
 
+      - name: Get describe
+        id: vars
+        run: echo "descr=$(git describe --tags)" >> $GITEA_OUTPUT
+
       - name: Upload floppy image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ gitea.sha }}-${{ matrix.lang }}.img
+          name: kolibrios-${{ steps.vars.outputs.descr }}-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}.img
           path: build-${{ matrix.lang }}/data/kolibri.img
 
       - name: Upload CD image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ gitea.sha }}-${{ matrix.lang }}.iso
+          name: kolibrios-${{ steps.vars.outputs.descr }}-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}.iso
           path: build-${{ matrix.lang }}/data/kolibri.iso
 
       - name: Upload raw image
         uses: actions/upload-artifact@v3
         with:
-          name: kolibrios-${{ gitea.sha }}-${{ matrix.lang }}.raw
+          name: kolibrios-${{ steps.vars.outputs.descr }}-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}.raw
           path: build-${{ matrix.lang }}/data/kolibri.raw
 
 
