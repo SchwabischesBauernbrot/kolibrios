@@ -28,7 +28,7 @@ int main()
 
     // Создание потоков
     for (long i = 0; i < NUM_THREADS; i++) {
-        if (_ksys_create_thread(thread_writer, 32 * 1024)) {
+        if (_ksys_create_thread(thread_writer, 32 * 1024)==-1) {
             perror("can't crate thread\n");
             return 1;
         }
