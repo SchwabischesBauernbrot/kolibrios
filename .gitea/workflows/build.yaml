@@ -97,9 +97,9 @@ jobs:
           path: |
             .tup
             build-${{ matrix.lang }}
-          key: tup-${{ gitea.sha }}
+          key: tup-main-${{ matrix.lang }}-${{ gitea.sha }}
           restore-keys: |
-            tup-
+            tup-main-${{ matrix.lang }}-
 
       - name: Check if cache was restored
         id: check-tup-cache

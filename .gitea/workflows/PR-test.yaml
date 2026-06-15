@@ -92,14 +92,15 @@ jobs:
 
       - name: Cache Tup
         id: cache-tup
-        uses: actions/cache/restore@v4
+        uses: actions/cache@v4
         with:
           path: |
             .tup
             build-${{ matrix.lang }}
-          key: tup-${{ gitea.event.pull_request.head.sha }}
+          key: tup-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-${{ gitea.event.pull_request.head.sha }}
           restore-keys: |
-            tup-
+            tup-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-
+            tup-main-${{ matrix.lang }}-
 
       - name: Check if cache was restored
         id: check-tup-cache
