@@ -90,22 +90,29 @@ jobs:
           mv /root/autobuild /home/autobuild
         if: steps.cache-toolchain.outputs.cache-hit != 'true'
 
-      - name: Cache Tup
-        id: cache-tup
+      - name: Cache tup DB
+        id: cache-tupdb
         uses: actions/cache@v4
         with:
-          path: |
-            .tup
-            build-${{ matrix.lang }}
-          key: tup-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-${{ gitea.event.pull_request.head.sha }}
+          path: .tup
+          key: tupdb-pr-${{ gitea.event.pull_request.number }}-${{ gitea.event.pull_request.head.sha }}
           restore-keys: |
-            tup-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-
-            tup-main-${{ matrix.lang }}-
+            tupdb-pr-${{ gitea.event.pull_request.number }}-
+            tupdb-main-
 
-      - name: Check if cache was restored
+      - name: Cache build dir
+        uses: actions/cache@v4
+        with:
+          path: build-${{ matrix.lang }}
+          key: build-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-${{ gitea.event.pull_request.head.sha }}
+          restore-keys: |
+            build-pr-${{ gitea.event.pull_request.number }}-${{ matrix.lang }}-
+            build-main-${{ matrix.lang }}-
+
+      - name: Check if tup DB was restored
         id: check-tup-cache
         run: |
-          if [ -d ${{ gitea.workspace}}/.tup ] ; then
+          if [ -d ${{ gitea.workspace }}/.tup ] ; then
             echo "cache_restored=true" >> $GITEA_OUTPUT
           else
             echo "cache_restored=false" >> $GITEA_OUTPUT
@@ -119,18 +126,23 @@ jobs:
         if: steps.check-tup-cache.outputs.cache_restored != 'true'
         run: |
           cd ${{ gitea.workspace }}
-
           export ROOT=${{ gitea.workspace }}
-          echo "CONFIG_KPACK_CMD= && kpack --nologo %o"                                   > ${{ matrix.lang }}.config
-          echo "CONFIG_KERPACK_CMD= && kerpack %o"                                       >> ${{ matrix.lang }}.config
-          echo "CONFIG_PESTRIP_CMD= && EXENAME=%o fasm $ROOT/data/common/pestrip.asm %o" >> ${{ matrix.lang }}.config
-          echo "CONFIG_NO_MSVC=full"                                                     >> ${{ matrix.lang }}.config
-          echo "CONFIG_INSERT_REVISION_ID=1"                                             >> ${{ matrix.lang }}.config
-          echo "CONFIG_LANG=${{ matrix.lang }}"                                          >> ${{ matrix.lang }}.config
-          echo "CONFIG_BUILD_TYPE=${{ matrix.lang }}"                                    >> ${{ matrix.lang }}.config
-
+          # Configure every language variant so the shared .tup DB is the same
+          # for all matrix jobs (one cached DB + per-language build dirs), and
+          # so CONFIG_NO_MSVC is always baked in regardless of which job runs.
+          for L in en_US ru_RU es_ES; do
+            {
+              echo "CONFIG_KPACK_CMD= && kpack --nologo %o"
+              echo "CONFIG_KERPACK_CMD= && kerpack %o"
+              echo "CONFIG_PESTRIP_CMD= && EXENAME=%o fasm $ROOT/data/common/pestrip.asm %o"
+              echo "CONFIG_NO_MSVC=full"
+              echo "CONFIG_INSERT_REVISION_ID=1"
+              echo "CONFIG_LANG=$L"
+              echo "CONFIG_BUILD_TYPE=$L"
+            } > "$L.config"
+          done
           tup init
-          tup variant ${{ matrix.lang }}.config
+          for L in en_US ru_RU es_ES; do tup variant "$L.config"; done
 
       - name: Build KolibriOS
         run: |
