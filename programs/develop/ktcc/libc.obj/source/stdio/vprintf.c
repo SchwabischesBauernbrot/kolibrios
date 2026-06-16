@@ -2,11 +2,6 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-#include <stdlib.h>
-
-#include "conio.h"
-#include <sys/ksys.h>
-#include <errno.h>
 #include <limits.h>
 
 int vsprintf(char* s, const char* format, va_list arg)

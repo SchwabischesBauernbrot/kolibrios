@@ -5,8 +5,7 @@
 
 int vfprintf(FILE* file, const char* format, va_list arg)
 {
-    char buf[STDIO_MAX_MEM];
-    char* write_buff = buf;
+    char* buf;
     int printed = 0;
     size_t rc = 0;
     va_list arg_copy;
@@ -21,40 +20,49 @@ int vfprintf(FILE* file, const char* format, va_list arg)
         return -1;
     }
 
+    buf = malloc(STDIO_MAX_MEM);
+    if (!buf) {
+        errno = ENOMEM;
+        return -1;
+    }
+
     va_copy(arg_copy, arg);
-    printed = vsnprintf(buf, sizeof(buf), format, arg_copy);
+    printed = vsnprintf(buf, STDIO_MAX_MEM, format, arg_copy);
     va_end(arg_copy);
 
     if (printed == -1) {
+        free(buf);
         errno = EILSEQ;
         return -1;
     }
 
-    if (printed >= sizeof(buf)) {
-        write_buff = malloc(printed + 1);
-        if (!write_buff) {
+    // output didn't fit into STDIO_MAX_MEM, grow the buffer to the exact size
+    if ((size_t)printed >= STDIO_MAX_MEM) {
+        char* bigger = realloc(buf, (size_t)printed + 1);
+        if (!bigger) {
+            free(buf);
             errno = ENOMEM;
             return -1;
         }
+        buf = bigger;
 
         va_copy(arg_copy, arg);
-        printed = vsnprintf(write_buff, ((size_t)printed) + 1, format, arg_copy);
+        printed = vsnprintf(buf, (size_t)printed + 1, format, arg_copy);
         va_end(arg_copy);
 
         if (printed == -1) {
-            free(write_buff);
+            free(buf);
             errno = EILSEQ;
             return -1;
         }
     }
 
-    rc = fwrite(write_buff, sizeof(char), printed, file);
-
-    if (buf != write_buff) {
-        free(write_buff);
+    if (printed) {
+        rc = fwrite(buf, sizeof(char), printed, file);
     }
+    free(buf);
 
-    if (rc < printed || rc > INT_MAX) {
+    if (rc < (size_t)printed) {
         errno = EIO;
         return -1;
     }
