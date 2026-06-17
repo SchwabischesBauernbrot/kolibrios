@@ -1,9 +1,6 @@
 ; SPDX-License-Identifier: NOASSERTION
 ;
 
-; Text encoded with Code Page 866 - Cyrillic
-
-
 ;------------------------------------------------------------------------------
 ;   @SS - screensaver
 ;------------------------------------------------------------------------------
@@ -70,12 +67,12 @@ still:
 	cmp	al,5		; background redraw?
 	jz	bgr_changed
 ; mouse event
-	mcall	37,2		; проверим кнопки
+	mcall	37,2		; let's check the buttons
 	and	al,3
-	cmp	al,3		; нажаты обе кнопки мыши?
+	cmp	al,3		; are both mouse buttons pressed?
 	jnz	still
 
-	mcall	37,0		; проверим координаты
+	mcall	37,0		; let's check the coordinates
 	cmp	[top_right_corner],eax
 	jnz	still
 ;------------------------------------------------------------------------------
@@ -368,7 +365,7 @@ IM_END: 	; UNINITIALIZED DATA
 top_right_corner	rd 1
 align 4
 lcolor	dd ?
-x_max	dw ?	; размеры экрана
+x_max	dw ?	; screen sizes
 y_max	dw ?
 I_Param:
 fileinfo_buffer:
