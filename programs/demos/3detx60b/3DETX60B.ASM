@@ -1,14 +1,10 @@
 ; SPDX-License-Identifier: NOASSERTION
 ;
 
-; Text encoded with Code Page 866 - Cyrillic
-
+;   3D TEXTURED ENGINE
+;   AUTHOR: Pavlushin Evgeni (╨Я╨░╨▓╨╗╤О╤И╨╕╨╜ ╨Х╨▓╨│╨╡╨╜╨╕╨╣)
 ;
-;    3D ТЕКСТУРИРОВАНЫЙ ДВИЖОК  3D TEXTURED ENGINE
-;    АВТОР: Павлюшин Евгений    AUTOR: Pavlushin Evgeni
-;
-;    Компилируется с помощью FASM ассемблера для MenuetOS
-;    Compile with FASM assembler for MenuetOS
+;   Compile with FASM assembler
 ;
 ; 20.11.04   Fast point calc & triangle draw
 ;            Little matrix no (trangle massive)
@@ -53,15 +49,15 @@ DSCREEN_Y equ SCREEN_Y-1 ;200
 MATRIX_XSIZE equ 64;32;64;100  ;Ground matrix size
 MATRIX_YSIZE equ 64;32;64;100
 SECTOR_SIZE  equ 100           ;Size of matrix sector
-MAP_XSIZE equ 128               ;Rezolution of map file
+MAP_XSIZE equ 128               ;Resolution of map file
 MAP_YSIZE equ 128
 
     org    0x0
-    db     'MENUET01'              ; 8 байт интдефикатор
-    dd     0x01                    ; версия заголовка
-    dd     START                   ; адресс начала кода
-    dd     I_END                   ; размер программы
-    dd     I_END+(SCREEN_X*SCREEN_Y*3+50000)   ; размер памяти для прогграммы
+    db     'MENUET01'              ; 8 byte identifier
+    dd     0x01                    ; header version
+    dd     START                   ; code start address
+    dd     I_END                   ; program size
+    dd     I_END+(SCREEN_X*SCREEN_Y*3+50000)   ; program memory size
     dd     I_END+(SCREEN_X*SCREEN_Y*3+10000)   ; esp
     dd     0x0 , 0x0               ; I_Param , I_Icon
 
@@ -70,7 +66,7 @@ include '..\..\macros.inc'
 include 'ascgl.inc'
 include 'ascl.inc'
 
-START:                          ; начало приложения
+START:
 ; Draw window at first
      call draw_window
 
@@ -308,7 +304,7 @@ loomat:
     mov esi,glm_img_area+8
     mov edi,ground_level_map
 loox:
-; draw_courner_points
+; draw_corner_points
     mov eax,[esi]
     call get_z
 ;    mov [edi],eax
@@ -388,15 +384,15 @@ skip_moddata:
 
 
 ;Main loop
-still:                          ; основной цикл
-    mov  eax,11                 ; проверка состояния окна
+still:                          ; main loop
+    mov  eax,11                 ; checking window status
     mcall
 
-    cmp  eax,1                  ; окно сдвинули его нужно перерисовать
+    cmp  eax,1                  ; the window was moved, redraw it
     je   red
-    cmp  eax,2                  ; нажата клавиша на клавиатуре
+    cmp  eax,2                  ; key pressed
     je   key
-    cmp  eax,3                  ; нажата кнопка в окне
+    cmp  eax,3                  ; button pressed in window
     je   button
 
 ;    delay 10
@@ -767,7 +763,7 @@ exit:
 ;   *********************************************
 
 draw_window:
-    mov  eax,12                    ; function 12:tell os about windowdraw
+    mov  eax,12                    ; function 12: tell os about windowdraw
     mov  ebx,1                     ; 1, start of draw
     mcall
                                    ; DRAW WINDOW
@@ -877,7 +873,7 @@ clrzbuf:                         ; clear zbuf
 ;        X = X * COS(zang) - Y * SIN(zang) / 256
 ;        Y = X * SIN(zang) + Y * COS(zang) / 256
 ;
-;   Divide by 256 coz we have multiplyd our sin values with 256 too.
+;   Divide by 256 as we multiplied our sin values by 256.
 ;   This example isn't too fast right now but it'll work just fine.
 ;
 ;===========================================================================
@@ -956,7 +952,7 @@ no_shift_glm:
 ;*****************
 
     mov [mapoff],-1      ;-1 at start
-    mov [massize],0      ;restet triangle massive counter
+    mov [massize],0      ;reset triangle massive counter
 
     mov ebp,[Ymap]
     imul ebp,MAP_XSIZE;64;3*64  ;MAP_XSIZE
@@ -1713,7 +1709,7 @@ TranslatePoint:            ; Rotates the point around x,y,z
 ;  ShowPoint
 ;*************
 
-; Calculates screenposition and
+; Calculates screen position and
 ; plots the point on the screen
     mov     eax,[Xoff]           ; Xoff*X / Z+Zoff = screen x
     mov     ecx,esi
@@ -1793,7 +1789,7 @@ mipmapwork dd 0
 temp1 dd 0
 temp2 dd 0
 
-;  4.24.2005 Textured triangle algorythm
+;  4.24.2005 Textured triangle algorithm
 ;  created by Pavlushin Evgeni waptap[at]mail.ru
 ;  on base tex3 from Mikolaj Felix mfelix@polbox.com
 

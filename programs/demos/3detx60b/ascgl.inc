@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 lang equ ru_RU
 
 ;
@@ -462,9 +465,9 @@ nbc:
 	xor ecx,ecx
 	ret
 end if
-bounce:	
+bounce:
 	mov otv,1
-exit:	
+exit:
 }
 
 macro rgbtobgr image
@@ -816,13 +819,13 @@ _null equ 0x1000 ; 0x1000
 ;    end if
 ;sss:
 
-    mov  esi,gifsrc           ;Указатель на ГИФ фаил в памяти
-    mov  edi,imgsrc           ;Указатель на список картинок
+    mov  esi,gifsrc           ; Pointer to a GIF file in memory
+    mov  edi,imgsrc           ; Pointer to a list of images
 
     if defined gif_hash_offset
-    mov  eax,gif_hash_offset    ;Рабочая область минимум 4096*4 байт
+    mov  eax,gif_hash_offset  ; Working area minimum 4096*4 bytes
     else
-    mov  eax,hasharea         ;Рабочая область минимум 4096*4 байт
+    mov  eax,hasharea         ; Working area minimum 4096*4 bytes
     end if
 
     call ReadGIF
@@ -1103,13 +1106,13 @@ local Gif_output, next, loop2
 
 _null fix 0x1000 ; 0x1000
 
-    mov  esi,gifsrc           ;Указатель на ГИФ фаил в памяти
-    mov  edi,imgsrc           ;Указатель на список картинок
+    mov  esi,gifsrc           ; Pointer to a GIF file in memory
+    mov  edi,imgsrc           ; Pointer to a list of images
 
     if defined gif_hash_offset
-    mov  eax,gif_hash_offset    ;Рабочая область минимум 4096*4 байт
+    mov  eax,gif_hash_offset  ; Working area minimum 4096*4 bytes
     else
-    mov  eax,hasharea         ;Рабочая область минимум 4096*4 байт
+    mov  eax,hasharea         ; Working area minimum 4096*4 bytes
     end if
 
     call ReadGIF
@@ -1382,4 +1385,3 @@ loop2:
 
 gifmacend:
 }
-
