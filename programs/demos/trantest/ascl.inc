@@ -50,7 +50,7 @@ open:
     mov  ebx,fileinfo
     mcall
     mov  eax,[file_load_area+2]
-    shr  eax,9 ; поделим на 512 и прибавим 1 - получим число блоков
+    shr  eax,9 ; divide by 512 and add 1 - to get the number of blocks
     inc  eax
     mov  dword [fileinfo+8],eax
     mov  eax,58
@@ -373,7 +373,7 @@ new_d:
     dec edi
     loop new_d
 
-; wirite 1 byte space to param
+; write 1 byte space to param
     mov [param+4],byte 32    ;Space for next parametr
 ; and 1 byte type of dialog to param
     mov [param+5],byte 'S'   ;Get Open dialog (Use 'S' for Save dialog)
@@ -423,7 +423,7 @@ getmesloop:
     cmp eax,7
     je  mgetmes
 
-; Get number of procces
+; Get number of process
     mov ebx,procinfo
     mov ecx,-1
     mov eax,9
