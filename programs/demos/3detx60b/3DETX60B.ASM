@@ -390,9 +390,9 @@ still:                          ; main loop
 
     cmp  eax,1                  ; the window was moved, redraw it
     je   red
-    cmp  eax,2                  ; key pressed
+    cmp  eax,2                  ; key pressed on the keyboard
     je   key
-    cmp  eax,3                  ; button pressed in window
+    cmp  eax,3                  ; button pressed in the window
     je   button
 
 ;    delay 10
