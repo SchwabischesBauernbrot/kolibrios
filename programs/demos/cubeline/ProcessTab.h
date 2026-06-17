@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: NOASSERTION
 
 #pragma pack(push, 1)
 struct process_table_entry_

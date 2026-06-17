@@ -1,14 +1,16 @@
-/*
-ѕример вз€т из набора примеров к компил€тору XS Compiler
+// SPDX-License-Identifier: NOASSERTION
 
-iadn
-http://www.iadn.narod.ru
-iadn@bk.ru
+/*
+    The example is taken from a set of examples for the XS Compiler
+
+    iadn
+    http://www.iadn.narod.ru
+    iadn@bk.ru
 */
 
 #include <string.h>
 #include<menuet/os.h>
-#include <kosgl.h> //TinyGL
+#include <kosgl.h> // TinyGL
 
 #include "SysCall.h"
 #include "ProcessTab.h"
@@ -80,7 +82,7 @@ static void draw_cube()
       glVertex3f(x,0.5,-0.5);
       glColor3f(x+0.5,0,0);
       glVertex3f(x,-0.5,-0.5);
-      
+
       // the back
       glColor3f(x+0.5,1,1);
       glVertex3f(x,0.5,0.5);
@@ -124,26 +126,26 @@ static void draw_cube()
       glColor3f(0,1,z+0.5);
       glVertex3f(-0.5,0.5,z);
       glColor3f(0,0,z+0.5);
-      glVertex3f(-0.5,-0.5,z); 
+      glVertex3f(-0.5,-0.5,z);
    }
 
   glEnd();
 }
 
-static void DrawGL() 
+static void DrawGL()
 {
-  glLoadIdentity();                                                                               // устанавливаем еденичную матрицу
-  glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);           
+  glLoadIdentity(); // set the identity matrix
+  glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glTranslatef(0.0, 0.0, -3.0);             
-  glRotatef(angle, 1.0, 0.0, 0.0);   
-  glRotatef(2.0*angle, 0.0, 1.0, 0.0);   
+  glTranslatef(0.0, 0.0, -3.0);
+  glRotatef(angle, 1.0, 0.0, 0.0);
+  glRotatef(2.0*angle, 0.0, 1.0, 0.0);
   glRotatef(3.0*angle, 0.0, 0.0, 1.0);
 
   draw_cube();
 
-  kosglSwapBuffers(); 
- } 
+  kosglSwapBuffers();
+ }
 
 static void reshape()
 {
@@ -153,12 +155,12 @@ static void reshape()
    glLoadIdentity();
    gluPerspective(45.0, (GLfloat)pri->winx_size/pri->winy_size, 1.0, 300.0);
    glMatrixMode(GL_MODELVIEW);
-   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );     
-} 
+   glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+}
 
 static void disabletgl()
 {
-	kosglDestroyContext(cgl); 
+	kosglDestroyContext(cgl);
 	delete pri;
 }
 
@@ -174,7 +176,7 @@ static void draw_window(void)
 {
 	// start redraw
 	__menuet__window_redraw(1);
-	// define&draw window
+	// define & draw window
 	__menuet__define_window(win.x,win.y,win.dx,win.dy,TYPEWIN(0,0,0,1,skin,0,0,0),0,0);
     // end redraw
     __menuet__window_redraw(2);
@@ -184,7 +186,7 @@ static void draw_window(void)
 
 int main(void)
 {
-	 
+
   win.x = 100;
   win.y = 100;
   win.dx = 400;
@@ -194,37 +196,37 @@ int main(void)
 
   cgl = kosglCreateContext( 0, 0);
   kosglMakeCurrent( 0, 20, win.dx, win.dy-20, cgl);
- 
+
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
   glClearDepth(1.0);
   glEnable( GL_CULL_FACE );
-  glEnable(GL_DEPTH_TEST);  
-     
+  glEnable(GL_DEPTH_TEST);
+
   pri=new process_table_entry_;
   SysCall(66,1,1);
-  
+
   reshape();
-  
+
 do{
 
  if (angle < 360.0) angle += 0.001 + 0.1*Fps (330,8);
-               else angle = 0.0;  
- 
+               else angle = 0.0;
+
  DrawGL();
-				
+
 		  switch(__menuet__check_for_event())
 		      {
-		          case 1: draw_window();				  	   	  
+		          case 1: draw_window();
 				  	   	  reshape();
 				  	   	  break;
-				  	   	  
-		          case 2: 		          
+
+		          case 2:
 		          	   switch(__menuet__getkey()){
 
 						   case KEY_F:
-                                    if(!FullScreen){									 
+                                    if(!FullScreen){
 									 skin=0;
 									 SysCall(67,0,0,SysCall(14)>>16,SysCall(14)&0xffff);
 									 draw_window();
@@ -233,17 +235,17 @@ do{
 									}
 									else{
 									 skin=3;
-									 draw_window();								 
+									 draw_window();
 									 SysCall(67,win.x,win.y,win.dx,win.dy);
 									 reshape();
 									 FullScreen = 0;
 									};
 						  			break;
-		          
+
                            case KEY_ESC: disabletgl();
 						  				 return 0;}
 						  				 break;
-						  			
+
 			  	  case 3: disabletgl();
 						  return 0;
 		      }
