@@ -113,7 +113,7 @@ typedef struct {
     ksys_time_t last_modification_time;
     ksys_date_t last_modification_date;
     uint64_t size;
-    char name[4];
+    char name[0];
 } ksys_bdfe_t;
 
 #define KSYS_THREAD_INFO_SIZE 1024
@@ -848,7 +848,7 @@ KOSAPI int _ksys_kill_by_pid(uint32_t PID)
 {
     int val;
     asm_inline(
-        "int $0x40" 
+        "int $0x40"
         : "=a"(val)
         : "a"(18), "b"(18), "c"(PID)
     );
@@ -1104,7 +1104,7 @@ KOSAPI int _ksys_keyboard_layout(ksys_keyboard_layout_t layout, unsigned char* b
 {
     int err;
     asm_inline(
-        "int $0x40" 
+        "int $0x40"
         :"=a"(err)
         :"a"(26), "b"(2), "c"(layout), "d"(buf) : "memory");
     return err;
