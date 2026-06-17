@@ -9,7 +9,6 @@ char	cmdline[1];
 
 char    tmpstr[256];
 
-char		title[64];
 char		cur_dir[FILENAME_MAX];
 
 /// ===========================================================

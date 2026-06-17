@@ -121,24 +121,17 @@ int main(int argc, char **argv)
     }
 
     NUM_OF_CMD = sizeof(COMMANDS) / sizeof(COMMANDS[0]);
-    strcpy(title, "SHELL ");
-    strcat(title, SHELL_VERSION);
-    con_init_opt(-1, -1, -1, -1, title);
+
+    printf("\033]0;%s\007", "SHELL " SHELL_VERSION);
 
     // printf("argc = %d\ncmdline = '%s'\n", argc, cmdline);
 
-    if (sizeof(ksys70_t) != 25)
-    {
-        printf("Invalid struct align ksys70_t, need to fix compile options\n\r");
-        exit(1);
-    }
-
     // strcpy(cur_dir, PATH);
     // dir_truncate(cur_dir);
-    getcwd(cur_dir, sizeof cur_dir);
+    getcwd(cur_dir, sizeof(cur_dir));
     // printf("curdir %s\n", cur_dir);
 
-    con_set_cursor_height(con_get_font_height() - 1);
+    //con_set_cursor_height(con_get_font_height() - 1);
 
     ALIASES = malloc(128 * 1024);
 

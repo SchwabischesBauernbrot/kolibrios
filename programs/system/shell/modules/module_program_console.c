@@ -48,7 +48,7 @@ int program_console(int pid) {
                 break;
 
             case SC_CLS:
-                con_cls();
+                puts("\x1B[H\x1B[2J");
                 *buffer = SC_OK;
                 break;
                 

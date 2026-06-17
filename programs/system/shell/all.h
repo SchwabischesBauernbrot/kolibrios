@@ -1,3 +1,5 @@
+#ifndef SHELL_ALL_H
+#define SHELL_ALL_H
 
 /// ===========================================================
 
@@ -27,28 +29,6 @@ int strnicmp(const char *string1, const char *string2, unsigned count)
 	}
 }
 //--------
-
-//#include "system/console.c"
-#include <conio.h>
-#define con_exit              (*con_exit)
-#define con_set_title         (*con_set_title)
-#define con_write_asciiz      (*con_write_asciiz)
-#define con_write_string      (*con_write_string)
-#define con_printf            (*con_printf)
-#define con_get_flags         (*con_get_flags)
-#define con_set_flags         (*con_set_flags)
-#define con_get_font_height   (*con_get_font_height)
-#define con_get_cursor_height (*con_get_cursor_height)
-#define con_set_cursor_height (*con_set_cursor_height)
-#define con_getch             (*con_getch)
-#define con_getch2            (*con_getch2)
-#define con_kbhit             (*con_kbhit)
-#define con_gets              (*con_gets)
-#define con_gets2_callback    (* con_gets2_callback)
-#define con_gets2             (*con_gets2)
-#define con_cls               (*con_cls)
-#define con_get_cursor_pos    (*con_get_cursor_pos)
-#define con_set_cursor_pos    (*con_set_cursor_pos)
 
 #include "cmd/cmd_about.c"
 #include "cmd/cmd_help.c"
@@ -90,4 +70,4 @@ int strnicmp(const char *string1, const char *string2, unsigned count)
 #include "modules/module_alias.c"
 #include "modules/module_parameters.c"
 
-// typedef unsigned int size_t;
+#endif //SHELL_ALL_H
