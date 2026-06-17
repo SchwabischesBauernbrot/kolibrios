@@ -1,1 +1,1 @@
-Лого KolibriOS - Lrz
+KolibriOS Logo - Lrz
