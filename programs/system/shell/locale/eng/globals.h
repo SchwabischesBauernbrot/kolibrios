@@ -1,6 +1,8 @@
 #ifndef GLOBALS_ENG_H
 #define GLOBALS_ENG_H
 
+#include "../../types.h"
+
 const command_t COMMANDS[] =
 {
 	{"about",   "  Displays information about Shell\n\r", &cmd_about},

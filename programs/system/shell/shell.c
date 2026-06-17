@@ -120,8 +120,6 @@ int main(int argc, char **argv)
         }
     }
 
-    NUM_OF_CMD = sizeof(COMMANDS) / sizeof(COMMANDS[0]);
-
     printf("\033]0;%s\007", "SHELL " SHELL_VERSION);
 
     // printf("argc = %d\ncmdline = '%s'\n", argc, cmdline);

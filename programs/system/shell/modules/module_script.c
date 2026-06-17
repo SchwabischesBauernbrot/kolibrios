@@ -21,7 +21,6 @@ int script_run(char exec[], char args[])
     unsigned long long filesize, pos;
     char *buf; // buffer, where script is copied
 
-
     result = _ksys_file_info(exec, &bdvk); // get file info
     if (0 != result)
         return false;

@@ -70,4 +70,4 @@ int strnicmp(const char *string1, const char *string2, unsigned count)
 #include "modules/module_alias.c"
 #include "modules/module_parameters.c"
 
-#endif //SHELL_ALL_H
+#endif // SHELL_ALL_H

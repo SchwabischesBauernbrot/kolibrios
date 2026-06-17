@@ -1,5 +1,5 @@
-#ifndef SHELL_GLOABALS_H
-#define SHELL_GLOABALS_H
+#ifndef SHELL_GLOBALS_H
+#define SHELL_GLOBALS_H
 
 #include <stdio.h>
 
@@ -32,18 +32,6 @@ char script_sign[] = {"#SHS"};
 
 /// ===========================================================
 
-int NUM_OF_CMD;
-
-/// ===========================================================
-
-typedef struct
-{
-	const char* name;
-	const char* help;
-	const void* handler;
-} command_t;
-
-/// ===========================================================
 
 int cmd_about(char arg[]);
 int cmd_alias(char arg[]);
@@ -88,5 +76,9 @@ int cmd_waitfor(char param[]);
 
 /// ===========================================================
 
+const int NUM_OF_CMD = sizeof(COMMANDS) / sizeof(COMMANDS[0]);
 
-#endif // SHELL_GLOABALS_H
+/// ===========================================================
+
+
+#endif // SHELL_GLOBALS_H
