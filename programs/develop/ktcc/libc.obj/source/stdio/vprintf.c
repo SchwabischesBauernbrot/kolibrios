@@ -11,8 +11,5 @@ int vsprintf(char* s, const char* format, va_list arg)
 
 int vprintf(const char* format, va_list arg)
 {
-    int len = 0;
-
-    len = vfprintf(stdout, format, arg);
-    return (len);
+    return vfprintf(stdout, format, arg);
 }

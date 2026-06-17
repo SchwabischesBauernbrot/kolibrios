@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdarg.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -38,6 +39,7 @@ int vfprintf(FILE* file, const char* format, va_list arg)
 
     // output didn't fit into STDIO_MAX_MEM, grow the buffer to the exact size
     if ((size_t)printed >= STDIO_MAX_MEM) {
+        // TODO: replace with a faster realloc when it is implemented
         char* bigger = realloc(buf, (size_t)printed + 1);
         if (!bigger) {
             free(buf);
