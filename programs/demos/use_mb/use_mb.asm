@@ -1,22 +1,26 @@
-;Огромная благодарность Maxxxx32, Diamond, Heavyiron
-;и другим программистам, а также
-;Теплову Алексею (<Lrz> www.lrz.land.ru)
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Many thanks to Maxxxx32, Diamond, Heavyiron and other programmers as well
+; ╨в╨╡╨┐╨╗╨╛╨▓╤Г ╨Р╨╗╨╡╨║╤Б╨╡╤О (<Lrz> www.lrz.land.ru)
+
 use32
   org 0
-  db 'MENUET01' ;идентиф. исполняемого файла всегда 8 байт
+  db 'MENUET01' ; 8 byte identifier
   dd 0,start,i_end,mem,stacktop,0,cur_dir_path
 
 include '../../KOSfuncs.inc'
 include '../../macros.inc'
 include '../../proc32.inc'
 include '../../load_lib.mac'
-include 'lang.inc'
+include 'lang.inc' ; Language support for locales: ru_RU, en_US (default).
+include '../../encoding.inc' ; Cyrillic text encoded as CP866
 
 @use_library
 
 align 4
 start:
-  mcall SF_SET_EVENTS_MASK,0x25 ;маска ожидаемых событий
+  mcall SF_SET_EVENTS_MASK,0x25 ; expected event mask
 
   sys_load_library  msgbox_name, library_path, system_path, msgbox_lib_import
 
@@ -59,7 +63,7 @@ red_win:
   mov edx,3
   mcall
 
-  mov eax,4 ;рисование текста
+  mov eax,4 ; drawing text
   mov ebx,50*65536+115
   mov ecx,0x4000d0
   or  ecx,0x80000000
@@ -120,7 +124,7 @@ align 4
 still:
   mcall SF_WAIT_EVENT
 
-  cmp al,1 ;изм. положение окна
+  cmp al,1 ; change window position
   jz red_win
   cmp al,3
   jz button
@@ -169,12 +173,12 @@ but_5:
   jmp still
 
 if lang eq ru_RU
-  txt1 db 'простое',0
-  txt2 db '3 кнопки',0
-  txt3 db '3 строки',0
-  txt4 db 'большое',0
-  txt5 db 'mb_reinit',0
-  hed db 'Пример использования MsgBox',0
+  txt1 cp866 '╨┐╤А╨╛╤Б╤В╨╛╨╡',0
+  txt2 cp866 '3 ╨║╨╜╨╛╨┐╨║╨╕',0
+  txt3 cp866 '3 ╤Б╤В╤А╨╛╨║╨╕',0
+  txt4 cp866 '╨▒╨╛╨╗╤М╤И╨╛╨╡',0
+  txt5 cp866 'mb_reinit',0
+  hed cp866 '╨Я╤А╨╕╨╝╨╡╤А ╨╕╤Б╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╨╜╨╕╤П MsgBox',0
 else
   txt1 db 'Simple',0
   txt2 db '3 buttons',0
@@ -182,7 +186,7 @@ else
   txt4 db 'Big',0
   txt5 db 'mb_reinit',0
   hed db 'MsgBox usage example',0
-end if	
+end if
 ;sc system_colors
 
 
@@ -191,8 +195,8 @@ msgbox_1:
   dw 0
   db 'MBox',0 ;+2 = +MB_TEXT_OFFSET
 if lang eq ru_RU
-  db 'Пример',0
-  db 'Вижу',0 ;button1
+  cp866 '╨Я╤А╨╕╨╝╨╡╤А',0
+  cp866 '╨Т╨╕╨╢╤Г',0 ;button1
 else
   db 'Example',0
   db 'I see!',0 ;button1
@@ -202,10 +206,10 @@ msgbox_2:
   dw 0
   db 'MBox 3 buttons',0 ;+2 = +MB_TEXT_OFFSET
 if lang eq ru_RU
-  db 'Пример с 3-мя кнопками',0
-  db 'Да',0 ;button1
-  db 'Отмена',0 ;button2
-  db 'Помощь',0 ;button3
+  cp866 '╨Я╤А╨╕╨╝╨╡╤А ╤Б 3-╨╝╤П ╨║╨╜╨╛╨┐╨║╨░╨╝╨╕',0
+  cp866 '╨Ф╨░',0 ;button1
+  cp866 '╨Ю╤В╨╝╨╡╨╜╨░',0 ;button2
+  cp866 '╨Я╨╛╨╝╨╛╤Й╤М',0 ;button3
 else
   db '3 buttons example',0
   db 'Yes',0 ;button1
@@ -220,17 +224,17 @@ msgbox_3:
   dw 0
   db 'MBox 3 lines',0 ;+2 = +MB_TEXT_OFFSET
 if lang eq ru_RU
-  db 'Строка 1',13,'Строка 2',13,'Строка 3',0
-  db '2020 г.',0 ;button1
+  cp866 '╨б╤В╤А╨╛╨║╨░ 1',13,'╨б╤В╤А╨╛╨║╨░ 2',13,'╨б╤В╤А╨╛╨║╨░ 3',0
+  cp866 '2020 ╨│.',0 ;button1
 else
   db 'Line 1',13,'Line 2',13,'Line 3',0
   db 'Year 2020',0 ;button1
-end if	
+end if
   db 0
 msgbox_4:
   dw 0
 if lang eq ru_RU
-  db 'Введите день',0 ;+2 = +MB_TEXT_OFFSET
+  cp866 '╨Т╨▓╨╡╨┤╨╕╤В╨╡ ╨┤╨╡╨╜╤М',0 ;+2 = +MB_TEXT_OFFSET
 else
   db 'Select day',0 ;+2 = +MB_TEXT_OFFSET
 end if
@@ -254,7 +258,7 @@ end if
   db '       @......@....@..@....@.........@',13
   db '        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@',0
 if lang eq ru_RU
-  db 'Пн',0,'Вт',0,'Ср',0,'Чт',0,'Пт',0,'Сб',0,'Воскресение',0
+  cp866 '╨Я╨╜',0,'╨Т╤В',0,'╨б╤А',0,'╨з╤В',0,'╨Я╤В',0,'╨б╨▒',0,'╨Т╨╛╤Б╨║╤А╨╡╤Б╨╡╨╜╨╕╨╡',0
 else
   db 'Sun',0,'Mon',0,'Tue',0,'Wed',0,'Thu',0,'Fri',0,'Sat',0
 end if
@@ -262,10 +266,10 @@ end if
 msgbox_5:
   dw 0
 if lang eq ru_RU
-  db 'Сообщение',0 ;+2 = +MB_TEXT_OFFSET
-  db 'Выполняю процесс ...',0
-  db 'Остановить',0
-  db 'Прервать',0
+  cp866 '╨б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╨╡',0 ;+2 = +MB_TEXT_OFFSET
+  cp866 '╨Т╤Л╨┐╨╛╨╗╨╜╤П╤О ╨┐╤А╨╛╤Ж╨╡╤Б╤Б ...',0
+  cp866 '╨Ю╤Б╤В╨░╨╜╨╛╨▓╨╕╤В╤М',0
+  cp866 '╨Я╤А╨╡╤А╨▓╨░╤В╤М',0
 else
   db 'Message',0 ;+2 = +MB_TEXT_OFFSET
   db 'Running process ...',0
@@ -276,9 +280,9 @@ end if
 msgbox_5_2:
   dw 0
 if lang eq ru_RU
-  db 'Сообщение',0 ;+2 = +MB_TEXT_OFFSET
-  db 'Все закончено',0
-  db 'Закрыть окно',0
+  cp866 '╨б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╨╡',0 ;+2 = +MB_TEXT_OFFSET
+  cp866 '╨Т╤Б╨╡ ╨╖╨░╨║╨╛╨╜╤З╨╡╨╜╨╛',0
+  cp866 '╨Ч╨░╨║╤А╤Л╤В╤М ╨╛╨║╨╜╨╛',0
 else
   db 'Message',0 ;+2 = +MB_TEXT_OFFSET
   db 'All finished',0
@@ -327,13 +331,13 @@ fun_show_help:
   ret
 sh_help db 0
 if lang eq ru_RU
-txt_help db 'Помощь...'
+txt_help cp866 '╨Я╨╛╨╝╨╛╤Й╤М...'
 else
 txt_help db 'Help...'
 end if
 
 align 16
-i_end: ;конец кода
+i_end: ; end of code
     rb 1024
   thread:
     rb 1024
