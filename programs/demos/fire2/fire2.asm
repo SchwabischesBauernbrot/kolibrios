@@ -146,12 +146,12 @@ ll_7:  stosd
        loop ll_7
 
 fire:
-; _WARNING_! Here's the most interesting part.
+; ATTENTION: Here's the most interesting part -
 ; Combustion algorithm.
 	mov esi,[count1]
         mov edx,[count2]
         mov     ecx, 10000h
-Flame: cmp     esi,0xFA00*3+my_img ; Pseudo-random point within the screen range
+Flame: cmp     esi,0xFA00*3+my_img ; Pseudorandom point within the screen range
        jae     NxtP             ; if NO - take the next one
        lodsd
        dec esi                  ; Read its color.

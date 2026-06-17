@@ -4,9 +4,9 @@
 #include "SysCall.h"
 
 /*******************************************************************************
-FPS DETECTION FUNCTION
-x,y -FPS output coordinates to the window
-returns the time in hundredths of a second spent on 1 cycle
+    FPS DETECTION FUNCTION
+    x,y - FPS output coordinates to the window
+    returns the time in hundredths of a second spent on 1 cycle
 */
 
 int time1=0;
@@ -14,11 +14,11 @@ int time2=0;
 int fps1=0;
 int timerend=0;
 
-int Fps (long x, long y)// function determines the FPS
+int Fps (long x, long y) // function determines the FPS
 {
 	int tr;
 
-	time1 = SysCall(26,9);// determine the elapsed time of the system startup
+	time1 = SysCall(26,9); // determine the elapsed time of the system startup
 
 	if (timerend==0)
 	{
@@ -34,7 +34,7 @@ int Fps (long x, long y)// function determines the FPS
 	}
 	else
 	{
-		// output fps number
+		// display fps number
 		SysCall(13,(x<<16)+23,(y<<16)+7,0x00555555); // DRAW A STRIPE
     	SysCall(47,4<<16,fps1,(x<<16)+y,0xfafafa); // DISPLAY A NUMBER IN THE APPLICATION WINDOW
 		fps1=0;

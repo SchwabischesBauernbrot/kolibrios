@@ -176,7 +176,7 @@ static void draw_window(void)
 {
 	// start redraw
 	__menuet__window_redraw(1);
-	// define & draw window
+	// define and draw window
 	__menuet__define_window(win.x,win.y,win.dx,win.dy,TYPEWIN(0,0,0,1,skin,0,0,0),0,0);
     // end redraw
     __menuet__window_redraw(2);

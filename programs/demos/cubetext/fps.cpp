@@ -5,7 +5,7 @@
 
 /*******************************************************************************
     FPS DETECTION FUNCTION
-    x,y -FPS output coordinates to the window
+    x,y - FPS output coordinates to the window
     returns the time in hundredths of a second spent on 1 cycle
 */
 

@@ -2,8 +2,9 @@
 
 #ifndef __cplusplus
 
-// "inline" functions for calling KolibriOS system functions in C -number of parameters in the function name
-// SysCall# (system_function_number, parameters,...)
+// "inline" functions for calling KolibriOS system functions in C.
+// The number of parameters are in the function name -
+//      SysCall# (system_function_number, parameters, ...)
 
 static inline int SysCall1 (int EAX__) __attribute__((always_inline));
 static inline int SysCall2 (int EAX__, int EBX__) __attribute__((always_inline));

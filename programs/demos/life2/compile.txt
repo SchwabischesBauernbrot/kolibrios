@@ -1,6 +1,6 @@
-Для компиляции необходим kos32-bcc (патч в папке kos32-bcc примененный к Borland C++), а также FASM.
-life_bmp.bat создаёт необходимый для компиляции h-файл с картинками.
-cpp2asm.bat компилирует С++-исходник в TASM-исходник,
-	а потом превращает его в FASM-исходник.
-После этого, возможно, понадобится перенести в f_life2.asm строки с equ из файла f_life2.asm в его начало.
-Компиляция бинарника - как обычно, fasm f_life2.asm life2.
+Compilation requires kos32-bcc (a patch in the kos32-bcc folder applied to Borland C++), as well as FASM.
+life_bmp.bat creates the h-file with pictures necessary for compilation.
+cpp2asm.bat compiles C++ source into TASM source,
+	and then turns it into a FASM source.
+After this, you may need to move the lines with equ from the f_life2.asm file to the beginning of it in f_life2.asm.
+Compiling the binary -as usual, fasm f_life2.asm life2.
