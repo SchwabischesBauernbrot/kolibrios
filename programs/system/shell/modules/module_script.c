@@ -7,9 +7,9 @@
 
 int script_check(char file[])
 {
-    char buf[4];
+    char buf[sizeof(script_sign)];
 
-    _ksys_file_read(file, 0, sizeof(buf), buf);
+    _ksys_file_read(file, 0, sizeof(buf) - 1, buf); // sizeof(buf)-1 because needed `\0` in the end
 
     return !strcmp(buf, script_sign); // if we found the script signature
 }
