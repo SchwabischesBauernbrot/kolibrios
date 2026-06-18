@@ -12,32 +12,28 @@
 
 #define SHELL_VERSION "0.8.4"
 
-char	cmdline[1];
-
-char    tmpstr[256];
-
-char		cur_dir[FILENAME_MAX];
-
-/// ===========================================================
-
-char		*ALIASES = NULL;
-unsigned	ALIAS_NUM = 0;
-
-/// ===========================================================
+#define script_sign "#SHS"
 
 #define CMD_HISTORY_NUM 11
 
-char		CMD[FILENAME_MAX * 2];
-char		CMD_HISTORY[CMD_HISTORY_NUM][FILENAME_MAX * 2];
-char		CMD_NUM = 0;
-char		CMD_HISTORY_NUM_REAL = 0;
-unsigned 	LAST_PID = 0;
+/// ===========================================================
+
+extern char cmdline[1];
+extern char cur_dir[FILENAME_MAX];
 
 /// ===========================================================
 
-const char script_sign[] = "#SHS";
+extern char *ALIASES;
+extern unsigned ALIAS_NUM;
 
 /// ===========================================================
 
+extern char CMD[FILENAME_MAX * 2];
+extern char CMD_HISTORY[CMD_HISTORY_NUM][FILENAME_MAX * 2];
+extern char CMD_NUM;
+extern char CMD_HISTORY_NUM_REAL;
+extern unsigned LAST_PID;
+
+/// ===========================================================
 
 #endif // SHELL_GLOBALS_H

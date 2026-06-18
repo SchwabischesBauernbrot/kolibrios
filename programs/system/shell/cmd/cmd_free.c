@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
+#include "../locale/locale.h"
 
 int cmd_memory(char param[])
 {

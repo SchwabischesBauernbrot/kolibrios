@@ -1,14 +1,10 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
-
-void get_str_meminfo(char *str)
-{
-    unsigned mem_all_mib = _ksys_get_full_ram() / 1024;
-    unsigned mem_free_mib = _ksys_get_ram_size() / 1024;
-    sprintf(str, "%uMiB / %uMiB", mem_all_mib - mem_free_mib, mem_all_mib);
-}
+#include "../prototypes.h"
+#include "../funcs.h"
 
 int cmd_kfetch(char param[])
 {

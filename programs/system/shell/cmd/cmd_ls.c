@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
+#include "../funcs.h"
 
 int cmd_ls(char dir[])
 {

@@ -35,13 +35,13 @@ char *UNKNOWN_CMD_ERROR;
 char *CON_APP_ERROR;
 char *FILE_NOT_FOUND_ERROR;
 
-char** HELPS;
+char **HELPS;
 
 void init_locale()
 {
     ksys_lang_t a = _ksys_get_lang();
 
-    if(a == KSYS_LANG_RU)
+    if (a == KSYS_LANG_RU)
     {
         set_rus();
     }

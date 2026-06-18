@@ -1,8 +1,10 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include <sys/dir.h>
 #include <sys/ksys.h>
-#include "all.h"
+#include "globals.h"
+#include "prototypes.h"
 
 int dir_check(char dir[])
 /// just checks, if dir[] is really a directory

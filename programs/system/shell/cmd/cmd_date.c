@@ -1,6 +1,7 @@
 #include <sys/ksys.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include "../locale/locale.h"
 
 int cmd_date(char param[])
 {

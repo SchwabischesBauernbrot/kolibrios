@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
 int executable_run(char cmd[], char args[])
 {

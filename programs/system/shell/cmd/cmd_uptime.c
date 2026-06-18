@@ -19,6 +19,7 @@ void get_str_uptime(char *str, const char *fmt, size_t str_len)
 
 int cmd_uptime(char param[])
 {
+	char tmpstr[256];
 	get_str_uptime(tmpstr, CMD_UPTIME_FMT, sizeof(tmpstr));
 	printf(tmpstr);
 	return true;

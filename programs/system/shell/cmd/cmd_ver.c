@@ -1,27 +1,10 @@
-#include <sys/ksys.h>
+#include <string.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <sys/ksys.h>
 #include "../globals.h"
+#include "../funcs.h"
 
-void get_str_kernel_version(char *str, const char *fmt, size_t str_len)
-{
-    ksys_kernel_version_t kv;
-
-    _ksys_get_kernel_version(&kv);
-    char str_offset[256] = {'\0'};
-    if (kv.commit_count)
-        sprintf(str_offset, "+%u", kv.commit_count);
-    char str_dbgtag[256] = {'\0'};
-    if (kv.debug_label)
-        sprintf(str_dbgtag, "-%c", kv.debug_label);
-    char str_cmtid[256] = {'\0'};
-    if (kv.commit_id)
-        sprintf(str_cmtid, " (%08x)", kv.commit_id);
-
-    snprintf(str, str_len, fmt, kv.a, kv.b, kv.c, kv.d,
-            str_offset, str_dbgtag, str_cmtid, kv.ABI_low, kv.ABI_high);
-}
 
 void get_str_cpu_info(char *str)
 {
@@ -53,6 +36,7 @@ int cmd_ver(char param[])
 {
     if (!strcmp(param, "kernel"))
     {
+        char tmpstr[256];
         get_str_kernel_version(tmpstr, CMD_VER_FMT1, sizeof(tmpstr));
         printf(tmpstr);
         return true;

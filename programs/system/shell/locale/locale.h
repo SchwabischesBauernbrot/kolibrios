@@ -35,10 +35,8 @@ extern char *UNKNOWN_CMD_ERROR;
 extern char *CON_APP_ERROR;
 extern char *FILE_NOT_FOUND_ERROR;
 
-extern char** HELPS;
-
+extern char **HELPS;
 
 void init_locale();
-
 
 #endif // SHELL_LOCALE_H
