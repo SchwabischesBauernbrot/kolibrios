@@ -25,7 +25,7 @@ int cmd_help(char cmd[])
 		for (i = 0; i < NUM_OF_CMD; i++)
 			if (!strcmp(cmd, COMMANDS[i].name))
 			{
-				printf(COMMANDS[i].help);
+				printf(HELPS[i]);
 				return true;
 			}
 

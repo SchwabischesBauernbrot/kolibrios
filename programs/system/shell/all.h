@@ -3,11 +3,6 @@
 
 /// ===========================================================
 
-#ifndef AUTOBUILD
-// autobuild does not create lang.h, but defines LANG_{RUS,ENG} directly
-#include "lang.h"
-#endif
-
 #include <ctype.h>
 //--------
 int strnicmp(const char *string1, const char *string2, unsigned count)

@@ -110,6 +110,8 @@ void trim(char string[])
 // entry point
 int main(int argc, char **argv)
 {
+    init_locale();
+
     int i;
     for (i = 1; i < argc; i++)
     {
