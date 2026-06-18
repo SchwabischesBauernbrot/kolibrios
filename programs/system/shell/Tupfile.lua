@@ -18,4 +18,27 @@ end
 
 LIBS = ""
 
-link_tcc({"shell.c", extra_inputs = {"lang.h"}}, "shell"); 
+local headers = {
+    "types.h",
+    "prototypes.h",
+    "globals.h",
+    "all.h",
+    "program_console.h"
+}
+
+local Modules = {
+    "modules/module_alias.c",
+    "modules/module_command.c",
+    "modules/module_executable.c",
+    "modules/module_parameters.c",
+    "modules/module_program.c",
+    "modules/module_script.c",
+}
+
+local extra_inputs = {}
+tup.append_table(extra_inputs, Modules)
+tup.append_table(extra_inputs, headers)
+
+table.insert(extra_inputs, "lang.h")
+
+link_tcc({"shell.c", extra_inputs = extra_inputs}, "shell"); 
