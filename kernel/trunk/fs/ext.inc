@@ -206,8 +206,8 @@ align2  rb  600h-EXTFS.align2
 inodeBuffer         INODE
 align3  rb  800h-EXTFS.align3
 symlink_workspace   rb maxPathLength
-symlink_depth       db  ?
-MOUNT_POLICY        db MOUNT_POLICY_NOATIME ; TODO: add proper mount syscall
+symlink_depth       dd  ?
+MOUNT_POLICY        dd  ? ; TODO: add proper mount syscall
 ends
 
 ext_report_unsupported_features:
@@ -373,6 +373,7 @@ ext2_create_partition:
         add     eax, [ebp+EXTFS.bytesPerBlock]
         mov     [ebp+EXTFS.tempBlockBuffer], eax
         mov     [ebp+EXTFS.mountType], 0
+        mov     [ebp+EXTFS.MOUNT_POLICY], MOUNT_POLICY_NOATIME
         test    [ebx+SUPERBLOCK.RO_compatibleFlags], not READ_ONLY_SUPPORT
         jnz     .read_only
         test    [ebx+SUPERBLOCK.incompatibleFlags], INCOMPATIBLE_READ_SUPPORT
@@ -997,6 +998,10 @@ readInode:
         jz      .zero_all
 
         movzx   eax, word [esi]
+        cmp     eax, 32
+        jbe     @f
+        mov     eax, 32
+@@:
         mov     ecx, eax
         rep movsb
         mov     ecx, 32
@@ -1678,7 +1683,7 @@ linkInode:
 .no_extra_mTime:
         stdcall ext_write_time, eax, edx
 
-        mov     eax, [esp]
+        mov     eax, [esp+4]
         lea     ebx, [ebp+EXTFS.inodeBuffer]
         call    writeInode
 @@:
@@ -1695,7 +1700,7 @@ linkInode:
 
 unlinkInode:
 ; in: eax = directory inode number, esi = inode to unlink
-        push    edi
+        push    eax edi
         lea     ebx, [ebp+EXTFS.inodeBuffer]
         call    readInode
         jc      .ret
@@ -1757,8 +1762,13 @@ unlinkInode:
 .no_extra_mTime:
         stdcall ext_write_time, eax, edx
 
+        mov     eax, [esp+4]
+        lea     ebx, [ebp+EXTFS.inodeBuffer]
+        call    writeInode
+
 .ret:
         pop     edi
+        pop     eax
         ret
 
 findInode:
@@ -1769,7 +1779,7 @@ findInode:
 ; [ebp+EXTFS.inodeBuffer] = last inode
 ; ecx = parent inode number
 ; CF=1 -> file not found, edi=0 -> error
-        mov     dword [ebp+EXTFS.symlink_depth], SYMLINK_MAX_DEPTH
+        mov     [ebp+EXTFS.symlink_depth], SYMLINK_MAX_DEPTH
         push    esi
         lea     esi, [ebp+EXTFS.rootInodeBuffer]
         lea     edi, [ebp+EXTFS.inodeBuffer]
@@ -1892,12 +1902,12 @@ findInode:
         ret
 
 .resolve_symlink:
-        dec     dword [ebp+EXTFS.symlink_depth]
+        dec     [ebp+EXTFS.symlink_depth]
         jns     @f
         movi    eax, ERROR_TOO_MANY_LINKS
         jmp     .error
 @@:
-        cmp     dword [ebp+EXTFS.symlink_depth], SYMLINK_MAX_DEPTH - 1
+        cmp     [ebp+EXTFS.symlink_depth], SYMLINK_MAX_DEPTH - 1
         je      .setup_extraction       ; First hop - esi in shell memory
 
 .nested_symlink:
@@ -2292,9 +2302,6 @@ ext_ReadFolder:
         mov     esi, ebx
         lea     edi, [edx+8]
         call    ext_read_all_times
-        mov     eax, [esp+16]
-        mov     eax, [eax+DIRENTRY.inodeNumber]
-        call    update_aTime
         pop     edx
         or      dword [edx], KOS_DIRECTORY
         test    [esi+INODE.accessMode], FLAG_FILE
