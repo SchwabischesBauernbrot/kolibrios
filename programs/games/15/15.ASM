@@ -1,11 +1,14 @@
+; SPDX-License-Identifier: NOASSERTION
 ;
+
 ;   The famous game 15
 ;   Author: Lloyd, coded by Ivushkin Andrey
 ;   Compile with FASM
 ;
 
-include 'lang.inc' ; Language support for locales: ru_RU (CP866), it_IT, de_DE, en_US.
-include '..\..\macros.inc' ; decreases program size (not required)
+include 'lang.inc' ; Language support for locales: ru_RU, it_IT, de_DE, en_US.
+include '../../encoding.inc' ; Cyrillic text encoded as CP866
+include '../../macros.inc' ; decreases program size (not required)
 
 StatusColor equ 0x00ffffff
 StatusColor2 equ 0x00dc1e14
@@ -151,7 +154,7 @@ still:                  ; MAIN PROGRAM CYCLE
     inc  [move_count]
     call draw_moves
 fail:
-    jmp  still          ; ¢®§¢à é ¥¬áï
+    jmp  still          ; Let's go back
 
 ;   *******************************
 ;   *******  WINDOW DRAWING *******
@@ -420,7 +423,7 @@ conf db 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,15
 
 txtMoves:
 if lang eq ru_RU
-     db '•®¤®¢:'
+     cp866 'Ð¥Ð¾Ð´Ð¾Ð²:'
 else if lang eq it_IT
      db 'Movimenti:'
 else if lang eq de_DE
@@ -432,7 +435,7 @@ lenMoves:
 
 txtSh:
 if lang eq ru_RU
-     db '’ á®¢ª '
+     cp866 'Ð¢Ð°ÑÐ¾Ð²ÐºÐ°'
 else if lang eq it_IT
      db 'Mischia'
 else if lang eq de_DE
@@ -444,7 +447,7 @@ lenSh:
 
 txtCnf:
 if lang eq ru_RU
-     db '‚ë¡¥à¨â¥ § ¤ çã ¨ ­ ¦¬¨â¥->'
+     cp866 'Ð’Ñ‹Ð±ÐµÑ€Ð¸Ñ‚Ðµ Ð·Ð°Ð´Ð°Ñ‡Ñƒ Ð¸ Ð½Ð°Ð¶Ð¼Ð¸Ñ‚Ðµ->'
 else if lang eq it_IT
      db 'Seleziona un compito, poi premi->'
 else if lang eq de_DE
@@ -454,9 +457,9 @@ else ; Default to en_US
 end if
 lenCnf:
 
-txtTitle:              ; áâà®ª  § £®«®¢ª 
+txtTitle:              ; header line
 if lang eq ru_RU
-     db   'ˆ£à  15 - § ¤ ç  X', 0
+     cp866   'Ð˜Ð³Ñ€Ð° 15 - Ð·Ð°Ð´Ð°Ñ‡Ð° X', 0
 else if lang eq it_IT
      db 'Gioco del quindici - partita X', 0
 else if lang eq de_DE
@@ -467,7 +470,7 @@ end if
 
 txtVictory:
 if lang eq ru_RU
-     db '‚ë à¥è¨«¨ § ¤ çã!  ¦¬¨â¥->'
+     cp866 'Ð’Ñ‹ Ñ€ÐµÑˆÐ¸Ð»Ð¸ Ð·Ð°Ð´Ð°Ñ‡Ñƒ! ÐÐ°Ð¶Ð¼Ð¸Ñ‚Ðµ->'
 else if lang eq it_IT
      db 'Gioco completato! Premi ->'
 else if lang eq de_DE
@@ -479,7 +482,7 @@ lenVictory:
 
 arrow equ lenVictory-2
 
-I_END:  ; ª®­¥æ ¯à®£à ¬¬ë
+I_END:  ; end of program
 ;null db ?
 move_count dw ?
 cptr db ?
