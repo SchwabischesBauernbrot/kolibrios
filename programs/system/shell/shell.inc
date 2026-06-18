@@ -86,29 +86,29 @@ _sc_init:
  mov ebx, 11
  int 0x40
 
- mov eax, 68 ; выделить память
+ mov eax, 68 ; ╨▓╤Л╨┤╨╡╨╗╨╕╤В╤М ╨┐╨░╨╝╤П╤В╤М
  mov ebx, 12
  mov ecx, 1024
  int 0x40
 
  mov [sc_process], eax
 
- mov eax, 9 ; получить информацию о текущем процессе
+ mov eax, 9 ; ╨┐╨╛╨╗╤Г╤З╨╕╤В╤М ╨╕╨╜╤Д╨╛╤А╨╝╨░╤Ж╨╕╤О ╨╛ ╤В╨╡╨║╤Г╤Й╨╡╨╝ ╨┐╤А╨╛╤Ж╨╡╤Б╤Б╨╡
  mov ebx, [sc_process]
  mov ecx, -1
  int 0x40
 
- mov dword eax, [ebx+30] ; получаем PID текщего процесса
+ mov dword eax, [ebx+30] ; ╨┐╨╛╨╗╤Г╤З╨░╨╡╨╝ PID ╤В╨╡╨║╤Й╨╡╨│╨╛ ╨┐╤А╨╛╤Ж╨╡╤Б╤Б╨░
  mov [sc_pid], eax
 
- mov eax, 68 ; освободить память
+ mov eax, 68 ; ╨╛╤Б╨▓╨╛╨▒╨╛╨┤╨╕╤В╤М ╨┐╨░╨╝╤П╤В╤М
  mov ebx, 13
  mov ecx, [sc_process]
  int 0x40
 
  call _sc_pid2name
 
- mov eax, 68 ; открыть именованную область
+ mov eax, 68 ; ╨╛╤В╨║╤А╤Л╤В╤М ╨╕╨╝╨╡╨╜╨╛╨▓╨░╨╜╨╜╤Г╤О ╨╛╨▒╨╗╨░╤Б╤В╤М
  mov ebx, 22
  mov dword ecx, sc_name
  mov edx, 4096
@@ -188,7 +188,7 @@ _sc_exit:
  jmp @b
 
 @@:
- mov eax, 68 ;закрыть именованную область
+ mov eax, 68 ;╨╖╨░╨║╤А╤Л╤В╤М ╨╕╨╝╨╡╨╜╨╛╨▓╨░╨╜╨╜╤Г╤О ╨╛╨▒╨╗╨░╤Б╤В╤М
  mov ebx, 23
  mov dword ecx, sc_name
  int 0x40
