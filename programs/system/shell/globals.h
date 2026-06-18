@@ -10,7 +10,7 @@
 
 /// ===========================================================
 
-#define SHELL_VERSION "0.8.4"
+#define SHELL_VERSION "0.9.0"
 
 #define script_sign "#SHS"
 
@@ -18,7 +18,7 @@
 
 /// ===========================================================
 
-extern char cmdline[1];
+extern char cmdline[256];
 extern char cur_dir[FILENAME_MAX];
 
 /// ===========================================================

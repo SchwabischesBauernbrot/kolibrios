@@ -1,6 +1,6 @@
 #include "globals.h"
 
-char cmdline[1];
+char cmdline[256];
 
 char cur_dir[FILENAME_MAX];
 
