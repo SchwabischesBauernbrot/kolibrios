@@ -1675,16 +1675,16 @@ linkInode:
         mov     eax, edx
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
         call    extfsWriteBlock
-        lea     eax, [ebp+EXTFS.inodeBuffer.mTime]
+        lea     ebx, [ebp+EXTFS.inodeBuffer]
+        lea     eax, [ebx+INODE.mTime]
         mov     edx, -1
-        cmp     [ebp+EXTFS.inodeBuffer.extraISize], 12
+        cmp     [ebx+INODE.extraISize], 12
         jb      .no_extra_mTime
-        lea     edx, [ebp+EXTFS.inodeBuffer.mTimeExtra]
+        lea     edx, [ebx+INODE.mTimeExtra]
 .no_extra_mTime:
         stdcall ext_write_time, eax, edx
 
         mov     eax, [esp+4]
-        lea     ebx, [ebp+EXTFS.inodeBuffer]
         call    writeInode
 @@:
         pop     edx ecx ecx ebx edi esi
@@ -1754,16 +1754,16 @@ unlinkInode:
         mov     eax, edi
         mov     ebx, [ebp+EXTFS.tempBlockBuffer]
         call    extfsWriteBlock
-        lea     eax, [ebp+EXTFS.inodeBuffer.mTime]
+        lea     ebx, [ebp+EXTFS.inodeBuffer]
+        lea     eax, [ebx+INODE.mTime]
         mov     edx, -1
-        cmp     [ebp+EXTFS.inodeBuffer.extraISize], 12
+        cmp     [ebx+INODE.extraISize], 12
         jb      .no_extra_mTime
-        lea     edx, [ebp+EXTFS.inodeBuffer.mTimeExtra]
+        lea     edx, [ebx+INODE.mTimeExtra]
 .no_extra_mTime:
         stdcall ext_write_time, eax, edx
 
         mov     eax, [esp+4]
-        lea     ebx, [ebp+EXTFS.inodeBuffer]
         call    writeInode
 
 .ret:
@@ -2591,7 +2591,7 @@ ext_GetFileInfo:
         mov     [edi], ax
         ret
 
-proc ext_write_time time_ptr, extra_time_ptr
+proc ext_write_time uses ebx esi edi, time_ptr, extra_time_ptr
         call    fsGetTime
         xor     edx, edx
         add     eax, UNIXTIME_TO_KOS_OFFSET
