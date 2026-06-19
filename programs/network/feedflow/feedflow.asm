@@ -16,15 +16,15 @@ include "../../KOSfuncs.inc"
 include "../../dll.inc"
 include "../../encoding.inc"
 include "../../develop/libraries/box_lib/trunk/box_lib.mac"
+include "ini_loader.inc"
 include "rss_parser.inc"
 include "ui.inc"
 include "network.inc"
 include "strings.inc"
 include "errors.inc"
-include "config.inc"
-include "database.inc"
 
 CLIMAXLEN = 65535
+PATHMAXLEN = 1024
 
 ;=====================================================================
 
@@ -36,22 +36,11 @@ START:
         test    eax, eax
         jnz     .lib_err
 
-        call    load_ini_configs
-        call    load_db
+        call    load_prefs
+        call    load_feeds
 
-        cmp     byte [cmd_line_params], 0
-        jz      .default_url
-        cmp     dword [cmd_line_params], 'http'
-        jnz     .wrong_params
-        mov     eax, cmd_line_params
-        jmp     .custom_url
+        mov     eax, [edx + FEED.url_ptr]
 
-  .default_url:
-       mov     eax, rss_http_path
-iglobal
-rss_http_path   db 'http://feeds.arstechnica.com/arstechnica/index', 0
-endg
-  .custom_url:
         call    download
         test    eax, eax
         jz      .network_err
@@ -229,8 +218,7 @@ hscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
                 asmXml,  "xml.obj",     \
                 box_lib, "box_lib.obj", \
                 lib_http, "http.obj",   \
-                libini, "libini.obj",   \
-                libio, "libio.obj"
+                libini, "libini.obj"
 
          import asmXml, \
                 initializeParser,       'ax_initializeParser',      \
@@ -251,13 +239,11 @@ hscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
                 HTTP_free,              'free'
 
          import libini, \
-                ini.get_int,            'ini_get_int'
+                ini.get_int,            'ini_get_int', \
+                ini.get_str,            'ini_get_str', \
+                ini.enum_sections,      'ini_enum_sections', \
+                ini.enum_keys,          'ini_enum_keys'
 
-         import libio, \
-                file.size,              'file_size', \
-                file.open,              'file_open', \
-                file.read,              'file_read', \
-                file.write,             'file_write'
 
 IncludeIGlobals
 
@@ -266,7 +252,7 @@ I_END:
 cmd_line_params:
         rb      CLIMAXLEN
 
-path    rb      1024
+path    rb      PATHMAXLEN
 
 IncludeUGlobals
 

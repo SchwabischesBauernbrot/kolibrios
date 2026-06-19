@@ -19,18 +19,22 @@ notify:
         mov     [status_text], eax
         ret
 
+
 lib_err:
         mov     eax, msg_lib_err
         call    notify
         ret
 
+
 mem_err:
         mov     [status_text], msg_mem_err
         ret
 
+
 parse_err:
         mov     [status_text], msg_parse_err
         ret
+
 
 network_err:
         cmp     ebx, 1
@@ -62,8 +66,15 @@ network_err:
         mov     [status_text], msg_unkn_http_err
         ret
 
+
 wrong_params:
         mov     [status_text], msg_wrong_params
+        ret
+
+
+feed_alloc_err:
+        mov     eax, msg_feed_alloc_err
+        call    notify
         ret
 
 ;---------------------------------------------------------------------
@@ -93,6 +104,7 @@ msg_err_transfer        db 'Error: Data transfer was interrupted or failed.', 0
 msg_err_space           db 'Error: Download buffer needs more space.', 0
 msg_unkn_http_err       db 'Error: Unknown HTTP failure.', 0
 msg_wrong_params        db 'Error: Parameter must be an http URL.', 0
+msg_feed_alloc_err      db '"Feedflow: Due to a memory error some feeds could not be loaded" -E', 0
 
         align   4
 notify_struct:
