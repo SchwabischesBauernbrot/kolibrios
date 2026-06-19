@@ -1,3 +1,5 @@
+; SPDX-License-Identifier: NOASSERTION
+;
 
 ; Author: RU095@YANDEX.RU
 
@@ -12,8 +14,8 @@ use32
   dd	 0x0
   dd	 0x0
 
-include '..\..\macros.inc' ; макросы облегчают жизнь ассемблерщиков!
-include '..\..\encoding.inc'
+include '../../macros.inc'
+include '../../encoding.inc' ; Cyrillic text encoded as CP866
 
 include 'ASCL.INC'
 include 'ASCGL.INC'
@@ -23,11 +25,11 @@ WND_COLOR equ 0x74000000
 gif_hash_offset = gif_hash_area
 COLOR_ORDER equ MENUETOS
 
-DELAY equ  2	     ; Задержка перед переходом к следующему кадру в мсек
+DELAY equ  2        ; Delay before moving to the next frame in ms
 
 START:
 ;****************
-; Открываем фаил
+; Open the file
 ;****************
 openfile:
 ;    and  [entered],0
@@ -63,24 +65,24 @@ no_event:
     jmp  still
 
   key:
- ; блока движения персонажа
+ ; character movement block
     mov  eax,2
     int  0x40
-     cmp  ah, 179	   ; право  4
+     cmp  ah, 179	   ; Right  4
      je go_mov
-     cmp  ah, 176	   ; лево  1
+     cmp  ah, 176	   ; On the left  1
      je go_mov
-     cmp  ah, 178	   ; верх  3
+     cmp  ah, 178	   ; Top  3
      je go_mov
-     cmp  ah, 177	   ; низ  2
+     cmp  ah, 177	   ; Through  2
      je go_mov
-     cmp  ah, 120	   ; низ  2
+     cmp  ah, 120	   ; Through  2
      je go_fire
-     cmp  ah, 122	   ; низ  2
+     cmp  ah, 122	   ; Through  2
      je go_fire
-     cmp  ah, 239	   ; низ  2
+     cmp  ah, 239	   ; Through  2
      je go_fire_left
-     cmp  ah, 231	   ; низ  2
+     cmp  ah, 231	   ; Through  2
      je go_fire
 
 
@@ -89,7 +91,7 @@ no_event:
     go_mov:
        ;mov ebx, [v_mov2]
        mov [v_mov2], ah
-       sub word [v_mov2], 175	; отнимаем от кода клавиши 175 и остается 1,2,3 или 4 соответственно направления движения персонажа
+       sub word [v_mov2], 175	; subtract 175 from the key code and what remains is 1,2,3 or 4 directions of character movement, respectively
       jmp no_mov    ; if not left, right, up, down, then go NO MOV
 
     go_fire_left:
@@ -100,7 +102,7 @@ no_event:
     go_fire:
        call fire
     no_mov:
- ; конец блока движения персонажа
+ ; end of character movement block
     jmp  still
 
   button:
@@ -116,7 +118,7 @@ no_event:
     jmp  still
 
 ;   *********************************************
-;   *******  ОПРЕДЕЛЕНИЕ И ОТРИСОВКА ОКНА *******
+;   *******  DEFINING AND DRAWING A WINDOW ******
 ;   *********************************************
 
 draw_window:
@@ -148,44 +150,44 @@ draw_window:
 ret
 
 ;*******************************************
-; LABIRINT
+; Labyrinth
 ;*******************************************
 
  labirint:
 
-   ; вывод блоков лабиринта
+   ; output of maze blocks
    cycle:
 
     mov     eax, [Lab]
-    shl     eax, 5	    ; сдвиг регистра в право на 5 позиции все равно что умножили на 32
+    shl     eax, 5	    ; 5 right-shifts is equivalent to multiplying by 32
     mov     [perem1], eax
     mov     eax, [Lab]
-    shr     eax, 4	    ; сдвиг регистра в лево
-    shl     eax, 5	    ; сдвиг обратно (все равно что целочисленное делениена 256)
+    shr     eax, 4	    ; shift case left
+    shl     eax, 5	    ; shift back (same as integer division by 256)
     mov     [perem2], eax
-    shl     eax, 4	    ; все равно что отнимаем от координат ненужный прирост -> У-256*X
-    sbb  dword [perem1], eax;
+    shl     eax, 4	    ; it’s the same as subtracting an unnecessary increase from the coordinates -> y-256*X
+    sbb  dword [perem1], eax
 
   mov	 ebx, [Lab]
   sbb	 ebx, 1
-  mov	  eax,[Dangeon + ebx]	 ; берет байт из дангеон + смещение
+  mov	  eax,[Dangeon + ebx]	 ; takes a byte from dungeon + offset
 
-  cmp  ah, 1   ;
+  cmp  ah, 1
   je go_block
 
-  cmp  ah, 0   ;
+  cmp  ah, 0
   je back_block
 
-  cmp  ah, 12	; закраска фона за алмазом
+  cmp  ah, 12	; paint the background behind the diamond
   je back_block
 
-  cmp  ah, 3   ;
+  cmp  ah, 3
   je boom_block
 
-  cmp  ah, 16	;
+  cmp  ah, 16
   je door_block
 
-  cmp  ah, 2   ; закраска фона за алмазом
+  cmp  ah, 2   ; paint the background behind the diamond
   je cool_block
 
   jmp end_block
@@ -206,7 +208,7 @@ ret
     imgtoimg img_door1,dword [perem1],dword [perem2],canvas
 
     mov eax, [gold]
-    cmp ax, 10	      ; если собрано более 10 алмазов дверь открыта
+    cmp ax, 10	      ; if more than 10 diamonds are collected the door is open
     jna end_block
     imgtoimg img_door2,dword [perem1],dword [perem2],canvas
    jmp end_block
@@ -214,20 +216,20 @@ ret
 
   boom_block:
     imgtoimg img_area,dword [perem1],dword [perem2],canvas
-	   mov ebp,18 ; кадр
+	   mov ebp,18 ; frame
 	   mov eax, dword [perem1]
 	   mov dword [X_anime], eax
 	   mov eax, dword [perem2]
 	   mov dword [Y_anime], eax
 	   call animashka
 
-	     mov ecx, [timer1]	 ;
+	     mov ecx, [timer1]
 	     and ecx, 15
 	     cmp ecx, 0
 	     jne  end_block
 
 	       mov    ebx, [Lab]
-		mov	byte [Dangeon + ebx], 0    ; берет байт из дангеон + смещение
+		mov	byte [Dangeon + ebx], 0 ; takes a byte from dungeon + offset
 
 
   end_block:
@@ -235,9 +237,9 @@ ret
     add word [Lab],1
     mov     eax, [Lab]
 
-   cmp	   eax, 256		      ;   if eax == 0
-   je	   cycle_end		     ;   jump to cycle_end:
-   jmp	   cycle		    ;
+   cmp	   eax, 256      ;   if eax == 0
+   je	   cycle_end     ;   jump to cycle_end:
+   jmp	   cycle
 
    cycle_end:
 
@@ -248,28 +250,28 @@ ret
 
 
 ;*******************************************
-; ЛЕСТНИЦА
+; Ladder
 ;*******************************************
  lestniza:
-   ; вывод блоков лабиринта
+   ; output of maze blocks
    cycle2:
 
     mov     eax, [Lab]
-    shl     eax, 5	    ; сдвиг регистра в право на 5 позиции все равно что умножили на 32
+    shl     eax, 5	    ; 5 right-shifts is equivalent to multiplying by 32
     mov     [perem1], eax
     mov     eax, [Lab]
-    shr     eax, 4	    ; сдвиг регистра в лево
-    shl     eax, 5	    ; сдвиг обратно (все равно что целочисленное делениена 256)
+    shr     eax, 4	    ; shift case left
+    shl     eax, 5	    ; shift back (same as integer division by 256)
     mov     [perem2], eax
-    shl     eax, 4	    ; все равно что отнимаем от координат ненужный прирост -> У-256*X
-    sbb  dword [perem1], eax;
+    shl     eax, 4	    ; it’s the same as subtracting an unnecessary increase from the coordinates -> y-256*X
+    sbb  dword [perem1], eax
 
 
   mov	 ebx, [Lab]
   sbb	 ebx, 1
   mov	  eax,[Dangeon + ebx]	 ; берет байт из дангеон + смещение
 
-  cmp  ah, 8   ;
+  cmp  ah, 8
   je go_lestniza
 
   jmp end_lestniza
@@ -283,7 +285,7 @@ ret
 
    cmp	   eax, 256		      ;   if eax == 0
    je	   cycle2_end		      ;   jump to cycle_end:
-   jmp	   cycle2		     ;
+   jmp	   cycle2
 
    cycle2_end:
 
@@ -304,32 +306,32 @@ ret
    cycle3:
 
     mov     eax, [Lab]
-    shl     eax, 5	    ; сдвиг регистра в право на 5 позиции все равно что умножили на 32
+    shl     eax, 5	    ; 5 right-shifts is equivalent to multiplying by 32
     mov     [perem1], eax
     mov     eax, [Lab]
-    shr     eax, 4	    ; сдвиг регистра в лево
-    shl     eax, 5	    ; сдвиг обратно (все равно что целочисленное делениена 256)
+    shr     eax, 4	    ; shift case left
+    shl     eax, 5	    ; shift back (same as integer division by 256)
     mov     [perem2], eax
-    shl     eax, 4	    ; все равно что отнимаем от координат ненужный прирост -> У-256*X
+    shl     eax, 4	    ; it’s the same as subtracting an unnecessary increase from the coordinates -> y-256*X
     sbb  dword [perem1], eax;
 
 
   mov	 ebx, [Lab]
   sbb	 ebx, 1
-  mov	  eax,[Dangeon + ebx]	 ; берет байт из дангеон + смещение
+  mov	  eax,[Dangeon + ebx]	 ; takes a byte from dungeon + offset
 
-  cmp  ah, 4   ;
+  cmp  ah, 4
   je go_water
 
-  cmp  ah, 12	;  рисование алмазов
+  cmp  ah, 12	; diamond painting
   je go_almaz
 
   jmp end_water
   go_water:
-  mov	  eax,0    ;
+  mov	  eax,0
   mov	  eax, [timer1];
   and  eax, 15
-  cmp  eax, 7	;
+  cmp  eax, 7
   jb go_water2
 
     imgtoimg img_water1,dword [perem1],dword [perem2],canvas
@@ -341,14 +343,14 @@ ret
   jmp end_water
   go_almaz:
 
-  mov	  eax,0    ;
+  mov	  eax,0
   mov	  eax, [timer1];
   and  eax, 31
 
    cmp eax, 10
    ja almaz2
 
-   mov ebp,14 ; кадр
+   mov ebp,14 ; frame
    mov eax, dword [perem1]
    mov dword [X_anime], eax
    mov eax, dword [perem2]
@@ -360,7 +362,7 @@ ret
    cmp eax, 20
    ja almaz3
 
-   mov ebp,15 ; кадр
+   mov ebp,15 ; frame
    mov eax, dword [perem1]
    mov dword [X_anime], eax
    mov eax, dword [perem2]
@@ -369,7 +371,7 @@ ret
    jmp end_water
 
    almaz3:
-   mov ebp,16 ; кадр
+   mov ebp,16 ; frame
    mov eax, dword [perem1]
    mov dword [X_anime], eax
    mov eax, dword [perem2]
@@ -382,9 +384,9 @@ ret
     add word [Lab],1
     mov     eax, [Lab]
 
-   cmp	   eax, 256		      ;   if eax == 0
-   je	   cycle3_end		      ;   jump to cycle_end:
-   jmp	   cycle3		     ;
+   cmp	   eax, 256         ;   if eax == 0
+   je	   cycle3_end       ;   jump to cycle_end:
+   jmp	   cycle3
 
    cycle3_end:
 
@@ -396,18 +398,17 @@ ret
 
 
 ;*******************************************
-; Выводим следующий кадр из списка картинок
+; Display the next frame from the list of images
 ;*******************************************
 draw_subimage:
-  ;aframetoimg Image,32, 32,canvas,0x00ffffff ; НЕВИДИМЫЙ, прозрачный ЦВЕТ ИЛИ НЕ РИСУЕМЫЙ
-
+  ;aframetoimg Image,32, 32,canvas,0x00ffffff ; INVISIBLE, TRANSPARENT COLOR OR NOT DRAWABLE
   call labirint
   call lestniza
   call enemy_mas
   call enemy_mov
 ;-------------------------------------------------------------------------------
     mov ebx, [gold]
-    cmp bx, 5		;увеличение скорости врагов если украл более 9
+    cmp bx, 5		; increase the speed of enemies if you steal more than 9
     jna lov_velo
      call enemy_mas
      call enemy_mov
@@ -415,7 +416,7 @@ draw_subimage:
 ;-------------------------------------------------------------------------------
 ;-------------------------------------------------------------------------------
     mov ebx, [gold]
-    cmp bx, 9		;увеличение скорости врагов если украл более 9
+    cmp bx, 9		; increase the speed of enemies if you steal more than 9
     jna lov_velo2
      call enemy_mas
      call enemy_mov
@@ -446,26 +447,26 @@ ret
 
 ;@@@@@@@@@@@@@@@@@@
 animashka:
-;!!!ВАЖНО перед вызовом процедуры должен быть установлен ebx[номер кадра] и x,y
+; IMPORTANT! Before calling the procedure, ebx[frame number] must be set and x,y
 
   mov edi,coords
-  mov esi, Image ; гиф анимашка в памяти
+  mov esi, Image ; gif animation in memory
 ;
-;  mov ebp, dword [edi+8] ;ecx здесь конкретный номер выводимого кадра
-;  inc ebp ; увеличение кадра
-;  cmp ebp,3 ;  максимальное количество кадров !!!!!!!
-;  jna ok_fr ; если выводимы кадр меньше максимального количества кадров
-;!!!!!!!!!  mov ebp,2 ;обнуление кадра
+;  mov ebp, dword [edi+8] ; ecx here is the specific number of the output frame
+;  inc ebp ; frame enlargement
+;  cmp ebp,3 ;  maximum number of frames!
+;  jna ok_fr ; if the output frame is less than the maximum number of frames
+;!!!!!!!!!  mov ebp,2 ; frame reset
 
 ok_fr:
-  mov dword [edi+8], ebp ;номер выводимого кадра
+  mov dword [edi+8], ebp ; output frame number
 loo:
-  cmp ebp,0  ; если кадр нулевой то сразу на вывод ?
+  cmp ebp,0  ; If the frame is zero, is it sent straight to output?
   je  setpic
-  movzx eax,word [esi+4]   ; если нет то увеличиваем х у ?
+  movzx eax,word [esi+4]   ; if not, then increase x y?
   movzx ebx,word [esi+6]
-  mul ebx ;dword [esi+4] умножает ebx на eax и результат в eax edx
-  mov ebx,3 ; количество кадров ???
+  mul ebx ; dword [esi+4] multiplies ebx by eax and the result is eax edx
+  mov ebx,3 ; number of frames???
   mul ebx
   add eax,8
   add esi,eax
@@ -474,9 +475,9 @@ loo:
 setpic:
 
   pushad
-; aframetoimg esi,dword [edi], dword [edi+4],canvas,0x00ffffff ; НЕВИДИМЫЙ, прозрачный ЦВЕТ ИЛИ НЕ РИСУЕМЫЙ
-;  aframetoimg esi,32, 32,canvas,0x00ffffff ; НЕВИДИМЫЙ, прозрачный ЦВЕТ ИЛИ НЕ РИСУЕМЫЙ
-  aframetoimg esi,dword [X_anime],dword [Y_anime],canvas,0x00ffffff ; НЕВИДИМЫЙ, прозрачный ЦВЕТ ИЛИ НЕ РИСУЕМЫЙ
+; aframetoimg esi,dword [edi], dword [edi+4],canvas,0x00ffffff ; INVISIBLE, TRANSPARENT COLOR OR NOT DRAWABLE
+;  aframetoimg esi,32, 32,canvas,0x00ffffff ; INVISIBLE, TRANSPARENT COLOR OR NOT DRAWABLE
+  aframetoimg esi,dword [X_anime],dword [Y_anime],canvas,0x00ffffff ; INVISIBLE, TRANSPARENT COLOR OR NOT DRAWABLE
   ;call enemy_mas
   popad
 ret
@@ -485,12 +486,12 @@ ret
 
  ;-------------- TIMER --------------
  timer:
-     mov     eax,0    ;
-     mov     eax,[timer1]    ;
+     mov     eax,0
+     mov     eax,[timer1]
      add     eax, 1;
      mov     [timer1], eax
 
-     cmp     eax, 64   ;      таймер от 0 до 64
+     cmp     eax, 64   ;      timer from 0 to 64
      je nul_timer
      jmp timer_dalee
      nul_timer :
@@ -507,9 +508,9 @@ ret
 ; ENEMY
 ;*******************************************
 
- enemy_mas:	  ; вывод ENEmy    ENEMYYYYYYYYYYYYYYY ENEMYYYYYYYYYYYYYY !!!
+ enemy_mas:	  ; output ENEMY ENEMYYYYYYYYYYY ENEMYYYYYYYYYYY !!!
 
-  mov word [Lab2], 0 ; все делать в WORD один элемент в массиве +2 следующий враг соотвтетственно 6*2= + 12
+  mov word [Lab2], 0 ; do everything in WORD one element in the array +2 next enemy accordingly 6*2= + 12
 
  cycle4:
 
@@ -519,27 +520,27 @@ ret
   mov	 esi, 0
 
   mov	 word bx, [Lab2]
-  mov	 word ax,[Enemy+bx]    ; берет байт из Enemy + смещение
+  mov	 word ax,[Enemy+bx]    ; takes a byte from Enemy + offset
 
-  cmp  ax, 1   ;   обычный враг номер 1
+  cmp  ax, 1   ;   common enemy number 1
   je go_enemy
 
   jmp end_enemy
   go_enemy:
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; X coordinate of this enemy
   mov	 word ax, [Enemy + bx]
   mov	 word [X_enemy], ax
 
-  add	 word bx, 2 ; Y кооридината данного врага
+  add	 word bx, 2 ; Y coordinate of this enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [Y_enemy], ax
 
-  add	 word bx, 2 ; положение в массиве данного врага
+  add	 word bx, 2 ; position in the array of a given enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [lab_enemy], ax
 
-  add	 word bx, 2 ; направление движения данного врага
+  add	 word bx, 2 ; direction of movement of this enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [mov_enemy], ax
 
@@ -547,9 +548,9 @@ ret
   mov	 word ax, [Enemy + ebx]
   mov	 word [life_enemy], ax
 
-  cmp  ax, 499;            ; замороженные враги
+  cmp  ax, 499;            ; frozen enemies
   ja enemy_dalee
-   mov ebp,2 ; кадр
+   mov ebp,2 ; Frame
    mov eax, dword [X_enemy]
    mov dword [X_anime], eax
    mov eax, dword [Y_enemy]
@@ -560,17 +561,17 @@ ret
 
 
   enemy_dalee:
-  xor	  eax,eax    ;
-  mov	  eax, [X_enemy]    ;
+  xor	  eax,eax
+  mov	  eax, [X_enemy]
   and  eax, 15
-  cmp  ax, 7;
+  cmp  ax, 7
   ja enemy_1
 
   jmp enemy_2
 
    enemy_1:
 
-   mov ebp,0 ; кадр
+   mov ebp,0 ; Frame
    mov eax, dword [X_enemy]
    mov dword [X_anime], eax
    mov eax, dword [Y_enemy]
@@ -580,7 +581,7 @@ ret
    jmp enemy_bmp_end
 
    enemy_2:
-   mov ebp,1 ; кадр
+   mov ebp,1 ; Frame
    mov eax, dword [X_enemy]
    mov dword [X_anime], eax
    mov eax, dword [Y_enemy]
@@ -598,7 +599,7 @@ ret
 
     add     word [Lab2],12
 
-   jmp	   cycle4		     ;
+   jmp	   cycle4
 
    cycle4_end:
 
@@ -608,7 +609,7 @@ ret
 ;   ENEMY MOV
 ;$$$$$$$$$$$$$$$$$$$$$$$$$$
 enemy_mov:
-  mov word [Lab2], 0 ; все делать в WORD один элемент в массиве +2 следующий враг соотвтетственно 6*2= + 12
+  mov word [Lab2], 0 ; do everything in WORD one element in the array +2 next enemy accordingly 6*2= + 12
 
  cycle5:
 
@@ -618,27 +619,27 @@ enemy_mov:
   mov	 esi, 0
 
   mov	 word bx, [Lab2]
-  mov	 word ax,[Enemy+bx]    ; берет байт из Enemy + смещение
+  mov	 word ax,[Enemy+bx]    ; takes a byte from Enemy + offset
 
-  cmp  ax, 1   ;   обычный враг номер 1
+  cmp  ax, 1   ;   common enemy number 1
   je go_mov_enemy
 
   jmp end_mov_enemy
   go_mov_enemy:
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; X coordinate of this enemy
   mov	 word ax, [Enemy + bx]
   mov	 word [X_enemy], ax
 
-  add	 word bx, 2 ; Y кооридината данного врага
+  add	 word bx, 2 ; Y coordinate of this enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [Y_enemy], ax
 
-  add	 word bx, 2 ; положение в массиве данного врага
+  add	 word bx, 2 ; position in the array of a given enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [lab_enemy], ax
 
-  add	 word bx, 2 ; направление движения данного врага
+  add	 word bx, 2 ; direction of movement of this enemy
   mov	 word ax, [Enemy + ebx]
   mov	 word [mov_enemy], ax
 
@@ -646,7 +647,7 @@ enemy_mov:
   mov	 word ax, [Enemy + ebx]
   mov	 word [life_enemy], ax
 
-  cmp  ax, 499;            ; замороженные враги
+  cmp  ax, 499;            ; frozen enemies
   ja  dalee_enemy_mov
   add ax, 1
 
@@ -655,7 +656,7 @@ enemy_mov:
   jmp end_mov_enemy
 
   dalee_enemy_mov:
-     ; блок поедания героя
+     ; hero eating block
       mov  ax, [Xpl]
       add  ax, 23
       cmp ax, [X_enemy]
@@ -674,7 +675,7 @@ enemy_mov:
 	  delay 150
 
        ne_em:
-     ;Блок попадания 1 пули
+     ; 1 bullet hit block
 
   mov	 word bx, 0
   mov	 word ax,[Bullet + ebx]
@@ -706,43 +707,43 @@ enemy_mov:
     no_bullet:
 
 
-     ;БЛОК ПРИРОСТА ДВИЖЕНИЯ ВРАГОВ
-	mov word ax, [mov_enemy]		      ;
-	cmp ax, 1	     ; left                   ;
-	jne next_2				      ;
-	  sbb	 word [X_enemy], 1		      ;
-	  mov	 word ax, [X_enemy]		      ;
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 2 ; X кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
-						      ;
-	next_2: 				      ;
-	cmp ax, 2	     ; down                   ;
-	jne next_3				      ;
-	  add	 word [Y_enemy], 1		      ;
-	  mov	 word ax, [Y_enemy]		      ;
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 4 ; Y кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
-						      ;
-	next_3: 				      ;
-	cmp ax, 3	     ; up                     ;
-	jne next_4				      ;
-	  sbb	 word [Y_enemy], 1		      ;
-	  mov	 word ax, [Y_enemy]		      ;
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 4 ; Y кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
-						      ;
-	next_4: 				      ;
-	cmp ax, 4	     ; right                  ;
+     ;ENEMIES' MOVEMENT INCREMENT BLOCK
+	mov word ax, [mov_enemy]
+	cmp ax, 1	     ; left
+	jne next_2
+	  sbb	 word [X_enemy], 1
+	  mov	 word ax, [X_enemy]
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 2 ; X coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
+
+	next_2:
+	cmp ax, 2	     ; down
+	jne next_3
+	  add	 word [Y_enemy], 1
+	  mov	 word ax, [Y_enemy]
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 4 ; Y coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
+
+	next_3:
+	cmp ax, 3	     ; up
+	jne next_4
+	  sbb	 word [Y_enemy], 1
+	  mov	 word ax, [Y_enemy]
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 4 ; Y coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
+
+	next_4:
+	cmp ax, 4	     ; right
 	jne next_end
 
-	     ;Гравитационная заплатка   лечит трабл - когда враг двигается слева на право то пролетает один пустой блок
-	      mov word bx, [X_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	      and ebx, 31    ; X в позиции напротив блока
-	      cmp bx, 0     ;
-	      jne n4_dalee   ;
+	     ;The gravity patch cures the problem -when the enemy moves from left to right, one empty block flies by
+	      mov word bx, [X_enemy] ; This condition allows you to run to a position opposite the block
+	      and ebx, 31    ; X in position opposite the block
+	      cmp bx, 0
+	      jne n4_dalee
 		mov    bx,[lab_enemy]
 		add    bx,16
 		mov    ax, [Dangeon + bx]
@@ -755,26 +756,26 @@ enemy_mov:
 
 	   n4_dalee:
 	;
-	  add	 word [X_enemy], 1		      ;
-	  mov	 word ax, [X_enemy]		      ;
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 2 ; X кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
-						      ;
+	  add	 word [X_enemy], 1
+	  mov	 word ax, [X_enemy]
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 2 ; X coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
+
 	next_end:
-	  ;END БЛОК ПРИРОСТА ДВИЖЕНИЯ ВРАГ
+	  ;END ENEMY MOVEMENT INCREMENT BLOCK
 
-	  ;
 
-     ;  Рандомный выбор на леснице
-	mov word bx, [X_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	and ebx, 31    ; X в позиции напротив блока
-	cmp bx, 0     ;
-	jne end_les   ;
-	   mov word bx, [Y_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	   and ebx, 31	  ; X в позиции напротив блока
-	   cmp bx, 0	 ;
-	   jne end_les	 ;
+
+     ;  Random selection on the stairs
+	mov word bx, [X_enemy] ; This condition allows you to run to a position opposite the block
+	and ebx, 31    ; X in position opposite the block
+	cmp bx, 0
+	jne end_les
+	   mov word bx, [Y_enemy] ; This condition allows you to run to a position opposite the block
+	   and ebx, 31	  ; Y in position opposite the block
+	   cmp bx, 0
+	   jne end_les
 
 		random 300, eax
 
@@ -786,19 +787,19 @@ enemy_mov:
 		mov eax, [Ypl]
 		cmp eax, [Y_enemy]
 		jna bolee
-		mov    word [mov_enemy],2		    ; вниз
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy],2		    ; Down
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 		jmp end_les
 
 		bolee:
-		mov    word [mov_enemy],3		    ; up
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy],3		    ; Up
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 		jmp end_les
 
 		end_up_or_down:
@@ -812,28 +813,28 @@ enemy_mov:
 		mov eax, [Xpl]
 		cmp eax, [X_enemy]
 		jna bolee2
-		mov    word [mov_enemy],4		    ; вниз
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy],4		    ; Down? (Is it Left/ Right?)
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 		jmp end_les
 
 		bolee2:
-		mov    word [mov_enemy],1		    ; up
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy],1		    ; Up? (Is it Left/ Right?)
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 
 	end_les:
-     ;  end Рандомный выбор на леснице
+     ;  end Random selection on the stairs
 
-     ;Гравитация
-	mov word bx, [X_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	and ebx, 31    ; X в позиции напротив блока
-	cmp bx, 0     ;
-	jne end_grava	;
+     ; Gravity
+	mov word bx, [X_enemy] ; This condition allows you to run to a position opposite the block
+	and ebx, 31    ; X in position opposite the block
+	cmp bx, 0
+	jne end_grava
 
 		mov    bx,[lab_enemy]
 		add    bx,16
@@ -846,50 +847,50 @@ enemy_mov:
 		 je grava
 		 jmp end_grava
 		grava:
-		mov    word [mov_enemy], 2		    ; padenie ВРАГА
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy], 2		    ; padenie ENEMY
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 
 	end_grava:
-     ;конец гравитации
+     ; The end of gravity
 
-	  ;блок расчета положения врага в лабиринте
-	    mov eax, 0				  ;
-	    mov eax, [Y_enemy]			      ;
-	    shr eax, 5				  ;
-	    shl eax, 4				  ;
-	    mov ebx, 0				  ;
-	    mov ebx, [X_enemy]			      ;
-	    shr ebx, 5				  ;
-	    add eax, ebx			  ;
-	    mov [lab_enemy], eax		   ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 6  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
-	  ;блок расчета положения врага в лабиринте
-
-
+	  ; Block for calculating the position of the enemy in the maze
+	    mov eax, 0
+	    mov eax, [Y_enemy]
+	    shr eax, 5
+	    shl eax, 4
+	    mov ebx, 0
+	    mov ebx, [X_enemy]
+	    shr ebx, 5
+	    add eax, ebx
+	    mov [lab_enemy], eax
+		mov    word bx, [Lab2]
+		add    word bx, 6  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
+	  ; Block for calculating the position of the enemy in the maze
 
 
 
 
-       ;БЛОК ЗПАПРЕТА ДВижения
-	mov word bx, [Y_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	and bx, 31    ; Y в позиции напротив блока
-	cmp bx, 0     ;
-	jne end_zapret	 ;
-	   mov word ax, [X_enemy] ; Это условие позволяет добежать до позиции напротив блока
-	   and ax, 31	 ; X в позиции напротив блока
-	   cmp ax, 0	 ;
-	   jne end_zapret   ;
 
-	      mov word ax, [mov_enemy] ; Это условие позволяет добежать до позиции напротив блока
+
+       ; MOTION CONTROL BLOCK
+	mov word bx, [Y_enemy] ; This condition allows you to run to a position opposite the block
+	and bx, 31    ; Y in position opposite the block
+	cmp bx, 0
+	jne end_zapret
+	   mov word ax, [X_enemy] ; This condition allows you to run to a position opposite the block
+	   and ax, 31	 ; X in position opposite the block
+	   cmp ax, 0
+	   jne end_zapret
+
+	      mov word ax, [mov_enemy] ; This condition allows you to run to a position opposite the block
 
 	      cmp ax, 0
 	      jne duma1
-		    ; Рандомный выбор движения
+		    ; Random movement selection
 		 mov eax, [timer1]
 		 and eax, 3
 		 cmp eax, 0
@@ -897,17 +898,17 @@ enemy_mov:
 		 add eax, 4
 		 dalee_duma1:
 
-		mov    word [mov_enemy], ax		     ;
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy], ax
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ; direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 
 
 
 	      duma1:
 	      cmp ax, 4
-	      jne duma2  ; прверка справа
+	      jne duma2  ; check on the right
 		mov    bx,[lab_enemy]
 		add    bx,1
 		mov    ax, [Dangeon + bx]
@@ -918,7 +919,7 @@ enemy_mov:
 
 	      duma2:
 	      cmp ax, 1
-	      jne duma3  ; слева
+	      jne duma3  ; Left
 		mov    bx,[lab_enemy]
 		sbb    bx,1
 		mov    ax, [Dangeon + bx]
@@ -929,7 +930,7 @@ enemy_mov:
 
 	      duma3:
 	      cmp ax, 2
-	      jne duma4  ; снизу
+	      jne duma4  ; From below
 		mov    bx,[lab_enemy]
 		add    bx,16
 		mov    ax, [Dangeon + bx]
@@ -940,16 +941,16 @@ enemy_mov:
 
 	      duma4:
 	      cmp ax, 3
-	      jne duma_stop  ; сверху
+	      jne duma_stop  ; Above
 
-		mov    bx,[lab_enemy]	  ; если кирпич над головой
+		mov    bx,[lab_enemy]	  ; if there is a brick above your head
 		sbb    bx,16
 		mov    ax, [Dangeon + bx]
 		and   eax,3
-		 cmp ax, 0		  ; если кирпич над головой
+		 cmp ax, 0		  ; if there is a brick above your head
 		 jne duma_stop
 
-		mov    bx,[lab_enemy]	  ; если враг не на леснице
+		mov    bx,[lab_enemy]	  ; if the enemy is not on the stairs
 		mov    ax, [Dangeon + bx]
 		and   eax,15
 		cmp ax, 8
@@ -959,11 +960,11 @@ enemy_mov:
 
 	      duma_stop:
 
-		mov    word [mov_enemy], 0		    ; ОСТАНОВКА ВРАГА
-		mov    word ax, [mov_enemy]		    ;
-		mov    word bx, [Lab2]			    ;
-		add    word bx, 8  ; направление движения данного врага
-		mov    word [Enemy + bx], ax		    ;
+		mov    word [mov_enemy], 0		    ; STOPING THE ENEMY
+		mov    word ax, [mov_enemy]
+		mov    word bx, [Lab2]
+		add    word bx, 8  ;direction of movement of this enemy
+		mov    word [Enemy + bx], ax
 
 	   duma_end:
 
@@ -980,7 +981,7 @@ enemy_mov:
 
     add     word [Lab2],12
 
-   jmp	   cycle5		     ;
+   jmp	   cycle5
 
    cycle5_end:
 
@@ -993,18 +994,18 @@ ret
 
  hiro:
 
-  mov ecx, [v_fire]   ;стрельба
+  mov ecx, [v_fire]   ; Shooting
   cmp ecx, 0
   je  next_anima
       cmp ecx, 1
 	je wprawo
-	 mov ebp,12 ; кадр
+	 mov ebp,12 ; Frame
 	 mov eax, dword [Xpl]
 	 mov dword [X_anime], eax
 	 mov eax, dword [Ypl]
 	 mov dword [Y_anime], eax
 	 call animashka
-	     mov ecx, [timer1]	 ;стрельба
+	     mov ecx, [timer1]	 ; Shooting
 	     and ecx, 15
 	     cmp ecx, 0
 	     jne  end_hiro
@@ -1012,33 +1013,33 @@ ret
 	  jmp end_hiro
 
 	 wprawo:
-	 mov ebp,11 ; кадр
+	 mov ebp,11 ; Frame
 	 mov eax, dword [Xpl]
 	 mov dword [X_anime], eax
 	 mov eax, dword [Ypl]
 	 mov dword [Y_anime], eax
 	 call animashka
-	     mov ecx, [timer1]	 ;стрельба
+	     mov ecx, [timer1]	 ; Shooting
 	     and ecx, 15
 	     cmp ecx, 0
 	     jne  end_hiro
 	      mov dword [v_fire], 0
 	  jmp end_hiro
 
-		      ;стрельба
+		      ; Shooting
    jmp end_hiro
 
  next_anima:
   mov eax, [v_mov]
   cmp eax, 1
   jne next_r
-  mov	  eax,0    ;
-  mov	  eax, [Xpl];
+  mov	  eax,0
+  mov	  eax, [Xpl]
   and  eax, 15
-  cmp  eax, 7	;
+  cmp  eax, 7
   ja next_l1
 
-   mov ebp,3 ; кадр
+   mov ebp,3 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1047,14 +1048,14 @@ ret
    jmp end_hiro
 
    next_l1:
-   mov ebp,5 ; кадр
+   mov ebp,5 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
    mov dword [Y_anime], eax
    call animashka
        pusha
-       mcall 55, eax, , , Music_mov   ; звук выстрела
+       mcall 55, eax, , , Music_mov   ; sound of a gunshot
        popa
 
    jmp end_hiro
@@ -1063,13 +1064,13 @@ ret
   cmp eax, 4
   jne next_d
 
-  mov	  eax,0    ;
-  mov	  eax, [Xpl];
+  mov	  eax,0
+  mov	  eax, [Xpl]
   and  eax, 15
-  cmp  eax, 7	;
+  cmp  eax, 7
   ja next_d1
 
-   mov ebp,4 ; кадр
+   mov ebp,4 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1077,12 +1078,12 @@ ret
    call animashka
 
        pusha
-       mcall 55, eax, , , Music_mov   ; звук выстрела
+       mcall 55, eax, , , Music_mov   ; sound of a gunshot
        popa
    jmp end_hiro
 
    next_d1:
-   mov ebp,6 ; кадр
+   mov ebp,6 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1094,16 +1095,16 @@ ret
   next_d:
   cmp eax, 2
   jne next_u
-   mov ebp,13 ; кадр
+   mov ebp,13 ; Frame
     mov eax, [temp2]
     cmp eax, 8
     jne padaem
-   mov ebp,10 ; кадр
+   mov ebp,10 ; Frame
     padaem:
     mov eax, [temp5]
     cmp eax, 8
     jne padaem2
-   mov ebp,10 ; кадр
+   mov ebp,10 ; Frame
     padaem2:
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
@@ -1121,7 +1122,7 @@ ret
   cmp  eax, 7	;
   ja next_u1
 
-   mov ebp,10 ; кадр
+   mov ebp,10 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1130,7 +1131,7 @@ ret
    jmp end_hiro
 
    next_u1:
-   mov ebp,9 ; кадр
+   mov ebp,9 ; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1142,7 +1143,7 @@ ret
   next_s:
   cmp eax, 0
   jne next_s
-   mov ebp,17; кадр
+   mov ebp,17; Frame
    mov eax, dword [Xpl]
    mov dword [X_anime], eax
    mov eax, dword [Ypl]
@@ -1163,107 +1164,107 @@ ret
 ;****************
 hiro_mov:
 
-     ;ПРЕГРАД
+     ; Barriers
 
-       ; вычисление соседних блоков
+       ; calculation of neighboring blocks
        mov    ebx, [hiro_lab]
        sbb    ebx,2
        mov    eax,[Dangeon + bx]    ;                 up
        mov    [temp1], ah	    ;               temp4
-				    ;
+
        add    ebx,1		    ;        left    hiro  right
        mov    eax,[Dangeon + bx]    ;       temp1   temp2  temp3
-       mov    [temp2], ah	    ;
+       mov    [temp2], ah
 
 ;-------------------------------------------------------------------------------
-;     Сбор алмазов
+;     Collecting diamonds
 ;-------------------------------------------------------------------------------
-	mov ecx, [Ypl] ; Это условие позволяет добежать до позиции напротив блока
-	and ecx, 31    ; Y в позиции напротив блока
+	mov ecx, [Ypl] ; This condition allows you to run to a position opposite the block
+	and ecx, 31    ; Y in position opposite the block
 
-	mov edx, [Xpl] ; Это условие позволяет добежать до позиции напротив блока
-	and edx, 31    ; Y в позиции напротив блока
-	or edx,ecx ; Мы четко спозиционированы по Х и У
+	mov edx, [Xpl] ; This condition allows you to run to a position opposite the block
+	and edx, 31    ; X in position opposite the block
+	or edx,ecx ; We are clearly positioned by X and Y
 	cmp edx, 0
 	jne no_almaz
 
 	  cmp ah, 12
 	  jne no_almaz
 	  xor cx, cx
-	  add ebx,1  ; ЗАПЛАТКА !!!  без нее почемуто обнуляет не алмазы а соседние блоки
+	  add ebx,1  ; A patch !!! Without it, neighboring blocks are reset - not diamonds !?
 	  mov  [Dangeon + bx], ch
-	  sbb ebx, 1  ; ЗАПЛАТКА !!!
+	  sbb ebx, 1  ; A patch !!!
 	  mov ecx, [gold]
 	  add ecx, 1
 	  mov [gold], ecx
        pusha
-       mcall 55, eax, , , Music_almaz	; звук Almaz
+       mcall 55, eax, , , Music_almaz	; Almaz sound
        popa
 	  no_almaz:
 ;-------------------------------------------------------------------------------
-;     Сбор алмазов
+;     Collecting diamonds
 ;-------------------------------------------------------------------------------
-				    ;                down
-       add    ebx,1		    ;               temp5
-       mov    eax,[Dangeon + bx]    ;
+				    ; down
+       add    ebx,1		    ; temp5
+       mov    eax,[Dangeon + bx]
        mov    [temp3], ah
 
        sbb    ebx,17		    ; !!!!!!!!!!!!
-       mov    eax,[Dangeon + bx]    ; при отсутствии библиотеки  MACROS.INC   ebx=17 , при ее присутствии ebx=16
+       mov    eax,[Dangeon + bx]    ; in the absence of the MACROS.INC library ebx=17 , in its presence ebx=16
        mov    [temp4], ah
 
-       add    ebx,32		    ;
-       mov    eax,[Dangeon + bx]    ;
+       add    ebx,32
+       mov    eax,[Dangeon + bx]
        mov    [temp5], ah
-       ; вычисление соседних блоков
+       ; calculation of neighboring blocks
 
 
 
 
 
-     ;разрешение на движение
-     mov     eax,0		;
-     mov     eax,[v_mov2]	;
+     ; permit movement
+     mov     eax,0
+     mov     eax,[v_mov2]
      and     eax,7
      and     eax,2
      cmp eax, 2
      je smena
 
-	mov ebx, [Ypl] ; Это условие позволяет добежать до позиции напротив блока
-	and ebx, 31    ; Y в позиции напротив блока
-	cmp ebx, 0     ;
-	jne end_tamgna	 ;
+	mov ebx, [Ypl] ; This condition allows you to run to a position opposite the block
+	and ebx, 31    ; Y in position opposite the block
+	cmp ebx, 0
+	jne end_tamgna
 	smena:
 
-	 mov	 eax,0		    ;
-	 mov	 eax,[v_mov2]	    ;
+	 mov	 eax,0
+	 mov	 eax,[v_mov2]
 	 and	 eax,7
 	 and	 eax,2
 	 cmp eax, 0
 	 je smena2
 
-	 mov ebx, [Xpl] ; Это условие позволяет добежать до позиции напротив блока
-	 and ebx, 31	; X в позиции напротив блока
-	 cmp ebx, 0	;
-	 jne end_tamgna   ;
+	 mov ebx, [Xpl] ; This condition allows you to run to a position opposite the block
+	 and ebx, 31	; X in position opposite the block
+	 cmp ebx, 0
+	 jne end_tamgna
 
 	  smena2:
 	  mov eax, [v_mov2]
 	  and eax, 7
 	  mov [v_mov], eax
      end_tamgna:
-     ;разрешение на движение
+     ; permit movement
 
 
-     ;УПИРАНИЕ В ПРЕГРАДУ
-	mov ebx, [Ypl] ;
-	and ebx, 31    ; Y в позиции напротив блока
-	cmp ebx, 0     ;
-	jne end_stop   ;
-	mov eax, [Xpl] ; без макроса этого блока не было он был внутри блока упираний
-	and eax, 31    ; X в позиции напротив блока
-	cmp eax, 0     ;
-	jne end_stop   ;
+    ; PUSHING INTO AN OBSTACLE
+	mov ebx, [Ypl]
+	and ebx, 31    ; Y in position opposite the block
+	cmp ebx, 0
+	jne end_stop
+	mov eax, [Xpl] ; without the macro this block did not exist, it was inside the abutment block
+	and eax, 31    ; X in position opposite the block
+	cmp eax, 0
+	jne end_stop
      mov eax, [v_mov]
 
      cmp  eax, 2
@@ -1272,7 +1273,7 @@ hiro_mov:
 
        stop_d:
 	mov ebx, [temp5]
-	  ;заплатка 2 равно 1 если бетон то это как кирпич, иначе герой проходит сквозь бетон
+	  ; Patch 2 equals 1 if concrete is like a brick, otherwise the hero passes through concrete
 
 	  cmp ebx, 2
 	  jne no_zaplat1
@@ -1297,10 +1298,10 @@ hiro_mov:
 	and ebx,3
 	and eax, ebx
 
-    ;    mov ebx, [Ypl] ; Это условие позволяет добежать до позиции напротив блока
-    ;    and ebx, 31    ; Y в позиции напротив блока
-    ;    cmp ebx, 0     ;
-    ;    jne end_stop   ;
+    ;    mov ebx, [Ypl] ; This condition allows you to run to a position opposite the block
+    ;    and ebx, 31    ; Y in position opposite the block
+    ;    cmp ebx, 0
+    ;    jne end_stop
 
 
 	 cmp eax, 0
@@ -1315,10 +1316,10 @@ hiro_mov:
 	mov ebx, [temp1]
 	and ebx,3
 
-    ;    mov eax, [Xpl] ; Это условие позволяет добежать до позиции напротив блока
-    ;    and eax, 31    ; Y в позиции напротив блока
-    ;    cmp eax, 0     ;
-    ;    jne end_stop   ;
+    ;    mov eax, [Xpl] ; This condition allows you to run to a position opposite the block
+    ;    and eax, 31    ; X in position opposite the block
+    ;    cmp eax, 0
+    ;    jne end_stop
 
 	 cmp ebx, 0
 	 je end_stop
@@ -1338,121 +1339,121 @@ hiro_mov:
 	  mov [v_mov], ebx
 
       end_stop:
-     ;ПРЕГРАДЫ
+     ; Obstacles
 
 
-     ;GRAVITACION
-	mov ebx, [Ypl] ; Это условие позволяет добежать до позиции напротив блока
-	and ebx, 31    ; Y в позиции напротив блока
+     ; Gravitation
+	mov ebx, [Ypl] ; This condition allows you to run to a position opposite the block
+	and ebx, 31    ; Y in position opposite the block
 
-	mov eax, [Xpl] ; Это условие позволяет добежать до позиции напротив блока
-	and eax, 31    ; Y в позиции напротив блока
-	or eax,ebx ; Мы четко спозиционированы по Х и У
+	mov eax, [Xpl] ;This condition allows you to run to a position opposite the block
+	and eax, 31    ; X in position opposite the block
+	or eax,ebx ; We are clearly positioned by X and Y
 	cmp eax, 0
 	jne end_grav
 
-	  mov ebx, [temp2]    ;
-	  cmp ebx, 0	      ; запрет на прыжки вверх
-	  jne end_grav	      ;
-	    mov ebx, [v_mov]  ;
-	    cmp ebx, 3	      ;
-	    jne dalee_gra     ;
-	       mov ebx, 0     ;
-	 mov [v_mov],ebx      ;
-	 mov ebx, 0	      ;
-	 mov [v_mov2],ebx     ;
+	  mov ebx, [temp2]
+	  cmp ebx, 0	      ; prevent jumping up
+	  jne end_grav
+	    mov ebx, [v_mov]
+	    cmp ebx, 3
+	    jne dalee_gra
+	       mov ebx, 0
+	 mov [v_mov],ebx
+	 mov ebx, 0
+	 mov [v_mov2],ebx
 
 	dalee_gra:
-	add eax, [temp5]       ;
-	cmp eax, 0	       ; падение в пустоту
-	 jne dalee_g	       ;
-	 mov eax, 2	       ;
-	 mov [v_mov],eax       ;
-	 mov eax, 0	       ;
-	 mov [v_mov2],eax      ;
+	add eax, [temp5]
+	cmp eax, 0	       ; falling into the void
+	 jne dalee_g
+	 mov eax, 2
+	 mov [v_mov],eax
+	 mov eax, 0
+	 mov [v_mov2],eax
 
 	 dalee_g:
-	cmp eax, 4	       ;
-	 jne dalee_g2	       ; падение в воду
-	 mov eax, 2	       ;
-	 mov [v_mov],eax       ;
-	 mov eax, 0	       ;
-	 mov [v_mov2],eax      ;
+	cmp eax, 4
+	 jne dalee_g2	       ; falling into water
+	 mov eax, 2
+	 mov [v_mov],eax
+	 mov eax, 0
+	 mov [v_mov2],eax
 
 	 dalee_g2:
-	cmp eax, 12		;
-	 jne end_grav	       ; падение на алмаз
-	 mov eax, 2	       ;
-	 mov [v_mov],eax       ;
-	 mov eax, 0	       ;
-	 mov [v_mov2],eax      ;
+	cmp eax, 12
+	 jne end_grav	       ; falling on a diamond
+	 mov eax, 2
+	 mov [v_mov],eax
+	 mov eax, 0
+	 mov [v_mov2],eax
 
        end_grav:
-     ;end GRAVITACION
+     ; End Gravitation
 
 
 
 
-     ; ПРИРОСТ КООРДИНАТ ГЕРОЯ
-     mov     eax,0		;
-     mov     eax,[v_mov]	;
-     cmp     eax, 2		;
-     je h_down			;
-   jmp proverka2		;
-    jmp hiro_mov_end		;
-	h_down: 		;
-	 mov ebx, [Ypl] 	;
-	 add ebx, 2		;                             3
-	 mov [Ypl], ebx 	;                           1   4
-    jmp hiro_mov_end		;
-				;
-   proverka2:			;
-     cmp     eax, 3   ;         ;
-     je h_up			;    PRIROST X Y
-   jmp proverka3		;
-    jmp hiro_mov_end		;
-	h_up:			;
-	 mov ebx, [Ypl] 	;
-	 sbb ebx, 2		;
-	 mov [Ypl], ebx 	;
-    jmp hiro_mov_end		;
-				;
-   proverka3:			;
-     cmp     eax, 1   ;         ;
-     je h_left			;
-   jmp proverka4		;
-    jmp hiro_mov_end		;
-	h_left: 		;
-	 mov ebx, [Xpl] 	;
-	 sbb ebx, 2		;
-	 mov [Xpl], ebx 	;
-    jmp hiro_mov_end		;
-				;
-   proverka4:			;
-     cmp     eax, 4		;
-     je h_right 		;
-   jmp hiro_mov_end		;
-    jmp hiro_mov_end		;
-	h_right:		;
-	 mov ebx, [Xpl] 	;
-	 add ebx, 2		;
-	 mov [Xpl], ebx 	;
-    jmp hiro_mov_end	       ;прирост
-     ; ПРИРОСТ КООРДИНАТ ГЕРОЯ
+     ; INCREASE IN HERO COORDINATES
+     mov     eax,0
+     mov     eax,[v_mov]
+     cmp     eax, 2
+     je h_down
+   jmp proverka2
+    jmp hiro_mov_end
+	h_down:
+	 mov ebx, [Ypl]
+	 add ebx, 2	        ;   3
+	 mov [Ypl], ebx     ;   1   4
+    jmp hiro_mov_end
+
+   proverka2:
+     cmp     eax, 3
+     je h_up            ;    Gain X Y
+   jmp proverka3
+    jmp hiro_mov_end
+	h_up:
+	 mov ebx, [Ypl]
+	 sbb ebx, 2
+	 mov [Ypl], ebx
+    jmp hiro_mov_end
+
+   proverka3:
+     cmp     eax, 1
+     je h_left
+   jmp proverka4
+    jmp hiro_mov_end
+	h_left:
+	 mov ebx, [Xpl]
+	 sbb ebx, 2
+	 mov [Xpl], ebx
+    jmp hiro_mov_end
+
+   proverka4:
+     cmp     eax, 4
+     je h_right
+   jmp hiro_mov_end
+    jmp hiro_mov_end
+	h_right:
+	 mov ebx, [Xpl]
+	 add ebx, 2
+	 mov [Xpl], ebx
+    jmp hiro_mov_end	       ; Gain
+     ; INCREASE IN HERO COORDINATES
 
     hiro_mov_end:
 
-    ; вычисляем положение героя в лабиринте
-    mov eax, 0				  ;
-    mov dword eax, [Ypl]			;
-    shr eax, 5				  ;
-    shl eax, 4				  ;
-    mov ebx, 0				  ;
-    mov dword ebx, [Xpl]			;
-    shr ebx, 5				  ;
-    add eax, ebx			  ;
-    mov [hiro_lab], eax 		  ;
-    ; вычисляем положение героя в лабиринте
+    ; calculate the hero's position in the maze
+    mov eax, 0
+    mov dword eax, [Ypl]
+    shr eax, 5
+    shl eax, 4
+    mov ebx, 0
+    mov dword ebx, [Xpl]
+    shr ebx, 5
+    add eax, ebx
+    mov [hiro_lab], eax
+    ; calculate the hero's position in the maze
 ret
 ;****************
 ;  end Hiro mov
@@ -1463,10 +1464,10 @@ ret
 ; BULLET
 ;*******************************************
  bullet_mas:
-  mov word [Lab3], 0 ; все делать в WORD один элемент в массиве +2 следующий враг соотвтетственно 6*2= + 12
+  mov word [Lab3], 0 ; do everything in WORD one element in the array +2 next enemy accordingly 6*2= + 12
  cycle7:
   mov	 word bx, [Lab3]
-  mov	 word ax, [Bullet+bx]	 ; берет байт из Enemy + смещение
+  mov	 word ax, [Bullet+bx]	 ; takes a byte from Enemy + offset
 
   cmp  ax, 1   ;   bullet ok
   je go_bullet
@@ -1474,11 +1475,11 @@ ret
   jmp end_bullet
   go_bullet:
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; X coordinate of this enemy
   mov	 word ax, [Bullet + bx]
   mov	 word [X_bul], ax
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; Y coordinate of this enemy
   mov	 word ax, [Bullet + bx]
   mov	 word [Y_bul], ax
 
@@ -1493,7 +1494,7 @@ ret
 
     add     word [Lab3],12
 
-   jmp	   cycle7		     ;
+   jmp	   cycle7
 
    cycle7_end:
  ret  ; end BULLET
@@ -1504,11 +1505,11 @@ ret
 ; BULLET MOV
 ;*******************************************
  bullet_mov:
-  mov word [Lab3], 0 ; все делать в WORD один элемент в массиве +2 следующий враг соотвтетственно 6*2= + 12
+  mov word [Lab3], 0 ; do everything in WORD one element in the array +2 next enemy accordingly 6*2= + 12
 
  cycle8:
   mov	 word bx, [Lab3]
-  mov	 word ax, [Bullet+bx]	 ; берет байт из Enemy + смещение
+  mov	 word ax, [Bullet+bx]	 ; takes a byte from Enemy + offset
 
   cmp  ax, 1   ;   bullet ok
   je go_bullet_mov
@@ -1516,11 +1517,11 @@ ret
   jmp end_bullet_mov
   go_bullet_mov:
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; X coordinate of this enemy
   mov	 word ax, [Bullet + bx]
   mov	 word [X_bul], ax
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; Y coordinate of this enemy
   mov	 word ax, [Bullet + bx]
   mov	 word [Y_bul], ax
 
@@ -1546,7 +1547,7 @@ ret
 
     end_bullet_mov:
 
-    ; вычисляем положение BULLET в лабиринте
+   ; calculate the position of BULLET in the maze
     mov eax, 0				  ;
     mov eax, [Y_bul]			  ;
     shr eax, 5				  ;
@@ -1556,7 +1557,7 @@ ret
     shr ebx, 5				  ;
     add eax, ebx			  ;
     mov [lab_bullet], ax		   ;
-    ; вычисляем положение BULLET в лабиринте
+    ; calculate the position of BULLET in the maze
 
 		mov    word bx,[lab_bullet]
 		mov    dx, [Dangeon + bx]
@@ -1566,10 +1567,10 @@ ret
 
 		 cmp dx, 2
 		 je beton
-		   mov	  byte [Dangeon + bx], 3    ; РАЗРУШЕНИЕ КИРПИЧЕЙ
+		   mov	  byte [Dangeon + bx], 3    ; BREAKING BRICKS
 		  beton:
 		   mov	  bx, [Lab3]
-		   mov	  byte [Bullet + ebx], 0    ; берет байт из Enemy + смещение
+		   mov	  byte [Bullet + ebx], 0    ; takes a byte from Enemy + offset
 
 
 
@@ -1584,7 +1585,7 @@ ret
 
     add     word [Lab3],12
 
-   jmp	   cycle8		     ;
+   jmp	   cycle8
 
    cycle8_end:
 
@@ -1631,17 +1632,17 @@ fire:
   cmp cx, 0
    jne end_fire
        pusha
-       mcall 55, eax, , , Music_bah   ; звук выстрела
+       mcall 55, eax, , , Music_bah   ; sound of a gunshot
        popa
 
   mov	 byte [Bullet + ebx], 1
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; X coordinate of this enemy
   mov	 ax, [Xpl]
   add	 ax, 8
   mov	 word [Bullet + ebx],ax
 
-  add	 word bx, 2 ; X кооридината данного врага
+  add	 word bx, 2 ; Y coordinate of this enemy
   mov	 ax, [Ypl]
   add	 ax, 16
   mov	 word [Bullet + ebx],ax
@@ -1655,7 +1656,7 @@ ret
 ;-------------------------------------------------------------------------------
 
 
-;------------------------Загрузка уровней---------------------------------------
+;--------------------------Loading levels---------------------------------------
 load_level:
     imgtoimg img_level,32,32,canvas
   setimg 0,0,canvas
@@ -1678,7 +1679,7 @@ load_level:
     mov [gold], eax
     mov dword [Xpl], 32
     mov dword [Ypl], 448
-    mov dword [hiro_lab],0 ; проекция героя в лабиринт
+    mov dword [hiro_lab],0 ; projection of the hero into the labyrinth
     mov dword [v_mov], 0
     mov dword [v_mov2], 0
     mov dword [v_fire], 0
@@ -1695,17 +1696,17 @@ load_level:
      xor ebx, ebx
      mov    ebx, [Lab]
      add ebx, [delta_level]
-     mov     ax,[Dangeon2 + ebx]    ; берет байт из дангеон + смещение
+     mov     ax,[Dangeon2 + ebx]    ; takes a byte from dungeon + offset
 
      sbb ebx, [delta_level]
-     mov      [Dangeon + ebx], ax    ; берет байт из дангеон + смещение
+     mov      [Dangeon + ebx], ax   ; takes a byte from dungeon + offset
      add word [Lab],1
      mov     eax, [Lab]
 
 
-   cmp	   eax, [delta_level_end]		    ;   if eax == 0
-   je	   cycleL_end		      ;   jump to cycle_end:
-   jmp	   cycleL		     ;
+   cmp	   eax, [delta_level_end]   ;   if eax == 0
+   je	   cycleL_end               ;   jump to cycle_end:
+   jmp	   cycleL
    cycleL_end:
 
    mov	  eax, 0
@@ -1717,19 +1718,19 @@ ret
 ;-------------------------------------------------------------------------------
 
 ;************************************
-;GOLD
+; GOLD
 proverka_gold:
 mov eax, [gold]
  cmp ax, 10
   jna net_deneg
-   mov eax, [temp2] ; добежать до двери
+   mov eax, [temp2] ; run to the door
    cmp ax, 16
     jne net_deneg
-       mov ax, [numer_level]  ; увеличение левела
+       mov ax, [numer_level]  ; increase in level
 
        add ax, 1
        mov [numer_level],  ax
-       mov [demon_kolvo], ax   ;
+       mov [demon_kolvo], ax
 
      call load_level
      delay 100
@@ -1738,12 +1739,12 @@ mov eax, [gold]
 ret
 
 ;-------------------------------------------------------------------------------
-; УТОП
+; Drowning
 potop:
-   mov eax, [temp2] ; добежать до двери
+   mov eax, [temp2] ; run to the door
    cmp ax, 4
     jne jiwoy
-       mov dword [gold], 0  ; увеличение левела
+       mov dword [gold], 0  ; increase in level
 
      call load_level
      delay 100
@@ -1751,9 +1752,9 @@ potop:
 ret
 
 ;************************************
-;положение врагов на новом уровне
+; position of enemies on a new level
 enemy_plaz:
-  mov word [Lab2], 0 ; все делать в WORD один элемент в массиве +2 следующий враг соотвтетственно 6*2= + 12
+  mov word [Lab2], 0 ; do everything in WORD one element in the array +2 next enemy accordingly 6*2= + 12
   mov ax, [demon_kolvo]
   mov [demon], ax
 
@@ -1766,8 +1767,8 @@ enemy_plaz:
 	  mov cx, [demon]
 	  cmp cx, 0
 	   je end_demon
-	  mov	 word bx, [Lab2]		      ;
-	  mov	 word [Enemy + bx], 1		     ;
+	  mov	 word bx, [Lab2]
+	  mov	 word [Enemy + bx], 1
 	  sbb cx, 1
 	  mov [demon], cx
 	  end_demon:
@@ -1775,22 +1776,22 @@ enemy_plaz:
 	  random 14, eax
 	  add eax, 1
 	  shl eax,5
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 2 ; X кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
-						      ;
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 2 ; X coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
+
 	  random 12, eax
 	  add eax, 1
 	  shl eax,5
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 4 ; Y кооридината данного врага
-	  mov	 word [Enemy + bx], ax		      ;
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 4 ; Y coordinate of this enemy
+	  mov	 word [Enemy + bx], ax
 
-	  mov	 word bx, [Lab2]		      ;
-	  add	 word bx, 8 ; направление движения
-	  mov	 word [Enemy + bx], 0		     ;
+	  mov	 word bx, [Lab2]
+	  add	 word bx, 8 ; direction of movement
+	  mov	 word [Enemy + bx], 0
 	  add	 word bx, 2 ; жизнь
-	  mov	 word [Enemy + bx], 500 	      ;
+	  mov	 word [Enemy + bx], 500
 
 
     mov     eax, 0
@@ -1801,21 +1802,21 @@ enemy_plaz:
 
     add     word [Lab2],12
 
-   jmp	   cycle55		      ;
+   jmp	   cycle55
 
    cycle55_end:
 
 ret
 
 
-I_END:	; конец программы
+I_END:	; end of program
 
 
 
 ;%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-  Xpl:	     dd 32  ; координаты героя
+  Xpl:	     dd 32  ; hero coordinates
   Ypl:	     dd 448
-  hiro_lab:  dd 0 ; проекция героя в лабиринт
+  hiro_lab:  dd 0 ; projection of the hero into the labyrinth
   numer_level: dd 0
   delta_level: dd 0
   delta_level_end: dd 256
@@ -1840,8 +1841,8 @@ I_END:	; конец программы
   lab_enemy:	dw 0
   life_enemy:	 dw 0
 
-  anime : dd 0 ; переменная для анимации героя и пр
-  anime2 : dd 0 ; переменная для анимации героя и пр
+  anime : dd 0  ; variable for hero animation, etc.
+  anime2 : dd 0 ; variable for hero animation, etc.
 
   temp1: dd 0
   temp2: dd 0
@@ -1850,19 +1851,19 @@ I_END:	; конец программы
   temp5: dd 0
 
 
-  v_mov:     dd 0  ; направления движения персонажа
-  v_mov2:     dd 0  ; направления движения персонажа
-  v_fire:     dd 0  ; направления движения персонажа
+  v_mov:     dd 0   ; character movement directions
+  v_mov2:    dd 0   ; character movement directions
+  v_fire:    dd 0   ; character movement directions
   Lab:	     dd 0
   Lab2:      dw 0
   Lab3:      dw 0
   perem1:    dd 0
   perem2:    dd 0
 
-  timer1 dd 0 ; таймер используемый для анимации воды, врагов   --- бегает от 0 до 10
+  timer1 dd 0 ;timer used for animation of water, enemies - runs from 0 to 10
 
 ;-------------------------------------------------------------------------------
-;1 обычная стена, 2 непробиваемая, 4 вода, 8 лесница, 12 алмаз, 0 пустота    16 - exit
+;1 regular wall, 2 impenetrable, 4 water, 8 staircase, 12 diamond, 0 void, 16 - exit
 ;-------------------------------------------------------------------------------
 Dangeon:
 	  db  2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2
@@ -2053,7 +2054,7 @@ Bullet: dw 0,0,0,0,0,0
 ;-------------------------------------------------------------------------------
 
 
-Enemy:	dw  1,448,128,0,0,500	;враги класс,Х,У,положение в лабиринте,направление движения,жизнь
+Enemy:	dw  1,448,128,0,0,500 ; enemies class, X, Y, position in the maze, direction of movement, life
 	dw  0,32,32,0,0,0
 	dw  0,64,32,0,0,0
 	dw  0,416,32,0,0,0
@@ -2069,7 +2070,7 @@ if lang eq ru_RU
 	title	cp866 "ПОДЗЕМЕЛЬЕ для KolibriOS RU095@YANDEX.RU z/x - стрелять", 0
 else if lang eq es_ES
 	title	cp850 "MAZMORRA para KolibriOS RU095@YANDEX.RU z/x - disparar", 0
-else
+else ; Default en_US
 	title    db "DUNGEON for KolibriOS RU095@YANDEX.RU z/x - shoot", 0
 end if
 
@@ -2165,14 +2166,14 @@ Music_almaz:
 
 entered    rd 1
 
-imgcount  rd 1	     ; кол-во всего кадров в анимации
-img_index  rd 1      ; номер текущего кадра
+imgcount  rd 1      ; number of total frames in animation
+img_index  rd 1     ; current frame number
 
-;hashtable rd 4096    ; рабочая область для РеадГИФ процедуры
+;hashtable rd 4096  ; workspace for ReadGIF procedure
 workarea:
 file 'aniall.gif'
 
-;temp rb 0x100000 ; место для ГИФ фаила
+;temp rb 0x100000   ; place for GIF file
 rb 10
 
 canvas:

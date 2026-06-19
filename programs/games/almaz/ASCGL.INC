@@ -1,12 +1,13 @@
-
+; SPDX-License-Identifier: NOASSERTION
 ;
+
 ;   Assembler
 ;     SMALL
 ;       CODE
 ;         Graphics
 ;           Libary
 ;
-;   Ver 0.18 By Pavlushin Evgeni (RUSSIA)
+;   Ver 0.18 By Pavlushin Evgeni
 ;   www.waptap@mail.ru
 
 ;InfoList
@@ -1381,4 +1382,3 @@ loop2:
 
 gifmacend:
 }
-
