@@ -151,34 +151,34 @@ fire:
 	mov esi,[count1]
         mov edx,[count2]
         mov     ecx, 10000h
-Flame: cmp     esi,0xFA00*3+my_img ; Pseudorandom point within the screen range
-       jae     NxtP             ; if NO - take the next one
+Flame: cmp     esi,0xFA00*3+my_img  ; Pseudorandom point within the screen range
+       jae     NxtP                 ; if NO - take the next one
        lodsd
-       dec esi                  ; Read its color.
+       dec esi                      ; Read its color.
 ;       and      eax,0x00ff0000
         test    eax, eax
-                                ; Is the point black? (nothing to burn?)
-       jz      NxtP             ; if YES, take the next one.
+                                    ; Is the point black? (nothing to burn?)
+       jz      NxtP                 ; if YES, take the next one.
        sub     eax,0x00040000
-                                ; Color one less
-       mov     [esi-2*3],eax    ;    put a dot on the left
-       mov     [esi],eax        ;    Right,
-       mov     [320*3+esi-1*3],eax ; From below
-       mov     [esi-0x141*3],eax ;    and over there.
+                                    ; Put a dot with one color value less
+       mov     [esi-2*3],eax        ; on the left
+       mov     [esi],eax            ; right,
+       mov     [320*3+esi-1*3],eax  ; from below
+       mov     [esi-0x141*3],eax    ; and over there.
 NxtP:
        add     esi,edx
        cmp esi,0xffff*3+my_img
        jbe loc_cont
        sub esi,0xfffe*3
 loc_cont:
-                                ; Let's take the next one
+; Take the next one
        add     edx,3
        cmp edx,0x10000*3
        jbe loc_cont2
        sub edx,0xfffe*3
 loc_cont2:
-                               ;    pseudorandom point.
-       ;jnz     Flame           ; And so 65536 times.
+                               ; Pseudorandom point.
+       ;jnz     Flame          ; And so 65536 times.
 	loop Flame
 	mov [count1],esi
         mov [count2],edx
