@@ -154,6 +154,10 @@ blocksFree_hi       dd  ?
 minExtraISize       dw  ?
 wantExtraISize      dw  ?
 Flags               dd  ?
+csum_seed_padding   rb  268
+checksumSeed        dd  ?
+checksum_padding    rb  392
+checksum            dd  ?
 ends
 
 ; ext4 extent tree
@@ -227,16 +231,17 @@ descriptorTable     dd  ?
 descriptorTableEnd  dd  ?
 align0  rb  200h-EXTFS.align0
 superblock          SUPERBLOCK
-align1  rb  400h-EXTFS.align1
+align1  rb  600h-EXTFS.align1
 rootInodeBuffer     INODE
-align2  rb  600h-EXTFS.align2
+align2  rb  800h-EXTFS.align2
 inodeBuffer         INODE
-align3  rb  800h-EXTFS.align3
-symlink_workspace   rb maxPathLength
+align3  rb  0A00h-EXTFS.align3
+symlink_workspace   rb  maxPathLength
 symlink_depth       dd  ?
 c_inode             dd  ?
 c_sz                dd  ?
 c_curino            dd  ?
+csumSeed            dd  ?
 ends
 
 ext_report_unsupported_features:
@@ -381,7 +386,23 @@ ext2_create_partition:
         mov     esi, ebx
         lea     edi, [ebp+EXTFS.superblock]
         mov     ecx, 512/4
-        rep movsd   ; copy superblock
+        rep movsd   ; copy first half of superblock
+
+        push    ebx
+        mov     ebx, edi            ; ebx = destination (ebp + EXTFS.superblock + 512)
+        xchg    ebp, [esp + 12]     ; Swap EBP (EXTFS) with stack (PARTITION pointer)
+        mov     eax, 3              ; Read sector 3
+        call    fs_read32_sys
+        xchg    ebp, [esp + 12]     ; Restore EBP (EXTFS pointer)
+        pop     ebx                 ; Restore scratch buffer pointer
+        test    eax, eax
+        jnz     .error
+
+        push    ebx
+        lea     ebx, [ebp+EXTFS.superblock]
+        call    mount_check_csum
+        pop     ebx
+        jc      .error
         mov     ecx, [ebx+SUPERBLOCK.sectorsPerBlockLog]
         inc     ecx
         mov     eax, 1
@@ -465,6 +486,42 @@ ext2_create_partition:
         xor     eax, eax
         ret
 
+mount_check_csum:
+; loads csum seed and checks csum at mount
+; in: ebx -> SUPERBLOCK
+; out: CF set on error
+        push    edx
+        test    [ebx+SUPERBLOCK.RO_compatibleFlags], 0x0400
+        jz      .success
+
+        ; Verify superblock checksum
+        mov     eax, -1
+        stdcall crc_32, 0x82F63B78, ebx, 1020
+        cmp     eax, [ebx+SUPERBLOCK.checksum]
+        jnz     .fail
+
+        ; Load or compute checksum seed
+        test    [ebx+SUPERBLOCK.incompatibleFlags], 0x2000
+        jz      .compute_seed
+
+        mov     eax, [ebx+SUPERBLOCK.checksumSeed]
+        mov     [ebp+EXTFS.csumSeed], eax
+        jmp     .success
+
+.compute_seed:
+        mov     eax, -1
+        lea     edx, [ebx+SUPERBLOCK.UUID]
+        stdcall crc_32, 0x82F63B78, edx, 16
+        mov     [ebp+EXTFS.csumSeed], eax
+
+.success:
+        clc
+.exit:
+        pop     edx
+        ret
+.fail:
+        stc
+        jmp     .exit
 ; unmount EXT partition
 ext_free:
 ; in: eax -> EXTFS structure
