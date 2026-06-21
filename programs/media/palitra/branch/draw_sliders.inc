@@ -75,7 +75,7 @@ draw_result:
     ; Функция 13 - нарисовать прямоугольник
 
      mov ebx, 18*65536+18
-     mov ecx, 55*65536+55
+     mov ecx, SLIDER_Y*65536+SLIDER_Y
 
      push dword 0xFC5663
      push dword 0xFA0919
@@ -115,22 +115,22 @@ draw_result:
     ; Отрисовка ползунков
     ;.................................................................................................
      mov ebx, 13*65536+13
-     mov ecx, (55-3)*65536+(55-3)
+     mov ecx, (SLIDER_Y-3)*65536+(SLIDER_Y-3)
      movzx   eax,[cred]
      call draw_slider
 
      mov ebx, (13+25*1)*65536+(13+25*1)
-     mov ecx, (55-3)*65536+(55-3)
+     mov ecx, (SLIDER_Y-3)*65536+(SLIDER_Y-3)
      movzx   eax,[cgreen]
      call draw_slider
 
      mov ebx, (13+25*2)*65536+(13+25*2)
-     mov ecx, (55-3)*65536+(55-3)
+     mov ecx, (SLIDER_Y-3)*65536+(SLIDER_Y-3)
      movzx   eax,[cblue]
      call draw_slider
 
      mov ebx, (13+25*3)*65536+(13+25*3)
-     mov ecx, (55-3)*65536+(55-3)
+     mov ecx, (SLIDER_Y-3)*65536+(SLIDER_Y-3)
      movzx   eax,[calpha]
      call draw_slider
 

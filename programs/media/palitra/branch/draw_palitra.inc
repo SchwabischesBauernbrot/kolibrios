@@ -1,9 +1,17 @@
+PIPET_CELLW        = 13
+PIPET_AREA_W       = PIPET_CELLW*PIPET_CELL_COUNT_X
+PIPET_AREA_H       = PIPET_CELLW*PIPET_CELL_COUNT_Y
+PIPET_CELL_COUNT_X = 15
+PIPET_CELL_COUNT_Y = 13
+PIPET_SELECTED_X   = PIPET_AREA_W/2+PALITRA_X
+PIPET_SELECTED_Y   = PIPET_AREA_H/2+DRAWY+2
+
 draw_palitra:
     ; Функция 13 - нарисовать прямоугольник
     ;mcall   SF_DRAW_RECT, PALITRA_XW, PALITRA_YW, [sc.work]
 
     cmp     [renmode],MODE_PIPET
-    je      cyrcle_draw
+    je      draw_pipet_preview
     ;cmp     [renmode],1
     ;je      picker_draw
     cmp     [renmode],MODE_PALITRA
@@ -13,40 +21,7 @@ draw_palitra:
     ;.................................................................................................
     ; Отрисовка круговой диаграммы
     ;.................................................................................................
-    cyrcle_draw:
-    ;mov     eax,13
-    ;mov     edx,0x666666
-    ;mov     ebx,108*65536+152
-    ;mov     ecx,125*65536+33
-    ;mcall
-    ;mov     edx,0xF3F3F3
-    ;mov     ebx,109*65536+150
-    ;mov     ecx,126*65536+31
-    ;mcall
-
-    ;mov     eax,4                         ; 4 - вывести строку текста в окно
-    ;mov     ebx,115 shl 16+131            ; [координата по оси x]*65536 + [координата по оси y]
-    ;mov     ecx,0x666666                  ; 0xX0RRGGBB (RR, GG, BB задают цвет текста)
-    ;mov     edx,hint                      ; указатель на начало строки
-    ;mov     esi,24                        ; выводить esi символов
-    ;mcall
-    ;mov     ebx,125 shl 16+144            ; [координата по оси x]*65536 + [координата по оси y]
-    ;mov     edx,hint2                     ; указатель на начало строки
-    ;mov     esi,21                        ; выводить esi символов
-    ;mcall
-
-    ;mov     edx,[color]
-    ;mov     ebx,109*65536+150
-    ;mov     ecx, 10*65536+150
-    ;mcall
-    
-PIPET_CELLW        = 13
-PIPET_AREA_W       = PIPET_CELLW*PIPET_CELL_COUNT_X
-PIPET_AREA_H       = PIPET_CELLW*PIPET_CELL_COUNT_Y
-PIPET_CELL_COUNT_X = 15
-PIPET_CELL_COUNT_Y = 13
-PIPET_SELECTED_X   = PIPET_AREA_W/2+PALITRA_X
-PIPET_SELECTED_Y   = PIPET_AREA_H/2+DRAWY+2
+    draw_pipet_preview:
 
     call    mouse_local                   ; получаем координаты мыши относительно окна
     mov     ecx, [mouse_x]                ; заносим в регистр
