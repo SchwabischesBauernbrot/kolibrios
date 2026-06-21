@@ -5,22 +5,26 @@
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
-int cmd_cd(char dir[])
+int cmd_cd(char directory[])
 {
-	char temp[256];
+	char temp[FILENAME_MAX] = "";
+	char *dir = directory;
 	unsigned result;
 
 	if (NULL == dir)
 	{
-		printf(CMD_CD_USAGE);
+		puts(CMD_CD_USAGE);
 		return true;
 	}
 
-	if (0 == strcmp(dir, ".") || 0 == strcmp(dir, "./"))
+	fix_path(dir);
+
+	if (0 == strcmp(dir, "./"))
 		return true;
 
-	if ((0 == strcmp(dir, "..") || 0 == strcmp(dir, "../")) && (0 != strcmp(cur_dir, "/")))
+	if (0 == strcmp(dir, "../") && (0 != strcmp(cur_dir, "/")))
 	{
 		cur_dir[strlen(cur_dir) - 1] = '\0';
 		dir_truncate(cur_dir);
@@ -28,31 +32,24 @@ int cmd_cd(char dir[])
 		return true;
 	}
 
-	if ('/' == dir[0])
+	if ('/' != dir[0])
 	{
-		if (dir_check(dir))
-		{
-			strcpy(cur_dir, dir);
-			setcwd(cur_dir);
-			return true;
-		}
-		return false;
+		strcpy(temp, directory);
+
+		// strcpy(dir, cur_dir);
+		fix_path(cur_dir);
+
+		snprintf(temp, sizeof(temp), "%s%s", cur_dir, dir);
+
+		dir = temp;
 	}
-	else
+
+	if (dir_check(dir))
 	{
-		strcpy(temp, cur_dir);
-		if (cur_dir[strlen(cur_dir) - 1] != '/')
-			strcat(temp, "/");
-		strcat(temp, dir);
-
-		if (dir_check(temp))
-		{
-
-			strcpy(cur_dir, temp);
-			setcwd(cur_dir);
-			return true;
-		}
-
-		return false;
+		strcpy(cur_dir, dir);
+		setcwd(cur_dir);
+		return true;
 	}
+
+	return false;
 }

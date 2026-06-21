@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
 int cmd_rm(char file[])
 {

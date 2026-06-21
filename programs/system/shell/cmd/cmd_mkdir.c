@@ -5,6 +5,7 @@
 #include <sys/dir.h>
 #include <sys/ksys.h>
 #include "../globals.h"
+#include "../funcs.h"
 
 int cmd_mkdir(char dir[])
 {
@@ -17,8 +18,7 @@ int cmd_mkdir(char dir[])
 
 	char *temp = malloc(dir_len + 3);
 	char *dir_path = strdup(dir);
-	ksys_bdfe_t *bdfe = malloc(sizeof(ksys_bdfe_t));
-	if (!dir_path || !temp || !bdfe)
+	if (!dir_path || !temp)
 	{
 		return false;
 	}
@@ -38,7 +38,7 @@ int cmd_mkdir(char dir[])
 	{
 		strcat(temp, "/");
 		strcat(temp, pch);
-		if (_ksys_file_get_info(temp, bdfe))
+		if (file_check(temp))
 		{
 			if (mkdir(temp))
 			{
@@ -56,9 +56,8 @@ int cmd_mkdir(char dir[])
 		pch = strtok(NULL, "\\/");
 	}
 
-	printf("\033[0m");
+	puts("\033[0m");
 
-	free(bdfe);
 	free(dir_path);
 	free(temp);
 

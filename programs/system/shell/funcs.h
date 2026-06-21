@@ -2,6 +2,7 @@
 #define SHELL_ADDITIONAL_FUNCS
 
 #include <ctype.h>
+#include <sys/ksys.h>
 
 //--------
 inline static int strnicmp(const char *s1, const char *s2, size_t n)
@@ -48,20 +49,87 @@ inline static void get_str_meminfo(char *str)
 inline static void get_str_kernel_version(char *str, const char *fmt, size_t str_len)
 {
     ksys_kernel_version_t kv;
+    char str_offset[256] = "";
+    char str_dbgtag[256] = "";
+    char str_cmtid[256] = "";
 
     _ksys_get_kernel_version(&kv);
-    char str_offset[256] = {'\0'};
+
     if (kv.commit_count)
-        sprintf(str_offset, "+%u", kv.commit_count);
-    char str_dbgtag[256] = {'\0'};
+        snprintf(str_offset, sizeof(str_offset), "+%u", kv.commit_count);
+
     if (kv.debug_label)
-        sprintf(str_dbgtag, "-%c", kv.debug_label);
-    char str_cmtid[256] = {'\0'};
+        snprintf(str_dbgtag, sizeof(str_dbgtag), "-%c", kv.debug_label);
+
     if (kv.commit_id)
-        sprintf(str_cmtid, " (%08x)", kv.commit_id);
+        snprintf(str_cmtid, sizeof(str_cmtid), " (%08x)", kv.commit_id);
 
     snprintf(str, str_len, fmt, kv.a, kv.b, kv.c, kv.d,
              str_offset, str_dbgtag, str_cmtid, kv.ABI_low, kv.ABI_high);
+}
+
+inline static int file_check(char file[])
+{
+    ksys_bdfe_t data;
+    return _ksys_file_info(file, &data) == 0;
+}
+
+inline static bool dir_is_disk(const char *str)
+{
+    size_t len = strlen(str);
+    bool has_slash = false;
+
+    if (str[0] != '/')
+    {
+        return false;
+    }
+    else
+    {
+        has_slash = true;
+    }
+
+    for (size_t i = 1; i < len - 1; i++)
+    {
+        if (str[i] == '/')
+        {
+            return false;
+        }
+    }
+
+    if (len > 1 && str[len - 1] == '/')
+    {
+        has_slash = true;
+    }
+
+    return has_slash;
+}
+
+/// just checks, if dir[] is really a directory
+inline static int dir_check(char dir[])
+{
+    if (strcmp(dir, "/") == 0 ) // skip if dir is root or disk
+    {
+        return true;
+    }
+
+    ksys_bdfe_t data;
+
+    int status = _ksys_file_info(dir, &data);
+
+    if(dir_is_disk(dir)) // if disk just check that it exist
+    {
+        return status == 0;
+    }
+
+    // 0b10000 - is dir
+    // 0b01000 - is volume label
+    return (status == 0 && (data.attributes & (0b10000 | 0b01000)));
+}
+
+inline static void fix_path(char* path)
+{
+    if(path[strlen(path)-1]!='/')
+        strcat(path, "/");
 }
 
 #endif // SHELL_ADDITIONAL_FUNCS

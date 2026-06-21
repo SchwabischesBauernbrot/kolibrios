@@ -1,147 +1,249 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/dirent.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../funcs.h"
 
-int cmd_ls(char dir[])
+#define TERMINAL_WIDTH 80
+
+#define COLOR_RESET "\x1b[0m"
+#define COLOR_DIR "\x1b[1;34m"
+#define COLOR_EXEC "\x1b[1;32m"
+#define COLOR_ARCH "\x1b[1;31m"
+
+#define ALLOC_FILES_COUNT 64
+
+enum LS_FLAGS
 {
+	ALL = 1 << 1,
+	LIST = 1 << 2,
+	COLOR = 1 << 3,
+	HUMAN = 1 << 4
+};
 
-	ksys70_t k70;
-	unsigned *n;
-	unsigned num_of_file; // number of files in directory
-	unsigned *t;
-	unsigned type_of_file; // check is this a file or a folder
-	int i, result;
-	char tmp[FILENAME_MAX];
+typedef struct
+{
+	char *name;
+	unsigned char type;
+	size_t size;
+} FileInfo;
 
-	bool single_column_mode = false;
-
-	k70.p00 = 1;
-	k70.p04 = 0;
-	// k70.p08 = 0;
-	k70.p12 = 2; // just for test exist & read number of entries
-	k70.p16 = (unsigned)malloc(32 + k70.p12 * 560);
-	k70.p20 = 0;
-
-	if (!strnicmp(dir, "-1", 1))
+static const char *get_color(const char *name, unsigned char type)
+{
+	if (type == IS_FOLDER)
 	{
-		single_column_mode = true;
-		dir += 3;
+		return COLOR_DIR;
 	}
 
-	if (!strlen(dir)) // if argument is empty, list current directory
-		k70.p21 = cur_dir;
+	int len = strlen(name);
+	if (len > 4 && (strcmp(name + len - 4, ".zip") == 0 ||
+					strcmp(name + len - 4, ".tar") == 0 ||
+					strcmp(name + len - 4, ".gz") == 0))
+	{
+		return COLOR_ARCH;
+	}
+
+	if (len > 3 && strcmp(name + len - 3, ".sh") == 0)
+	{
+		return COLOR_EXEC;
+	}
+
+	return COLOR_RESET;
+}
+
+static void format_size(char *buf, size_t len, long long bytes, bool human)
+{
+	if (!human)
+	{
+		sprintf(buf, "%lld", bytes);
+		return;
+	}
+
+	const char *units[] = {"B", "K", "M", "G", "T", "P", "E", "Z", "Y"};
+	int i = 0;
+	double d_bytes = bytes;
+
+	while (d_bytes >= 1024 && i < sizeof(units) / sizeof(*units))
+	{
+		d_bytes /= 1024;
+		i++;
+	}
+
+	if (i == 0)
+		sprintf(buf, "%lld%s", bytes, units[i]);
+	else
+		sprintf(buf, "%.1f%s", d_bytes, units[i]);
+}
+
+#define CMD_LS_EXIT                          \
+	{                                        \
+		for (int i = 0; i < file_count; i++) \
+		{                                    \
+			free(files[i].name);             \
+		}                                    \
+		free(files);                         \
+	}
+
+int cmd_ls(char args[])
+{
+	FileInfo *files = malloc(ALLOC_FILES_COUNT * sizeof(FileInfo));
+	int file_count = 0;
+	int max_len = 0;
+	unsigned flags = 0;
+	char path[FILENAME_MAX] = ".";
+
+	{
+		char *args_copy = strdup(args);
+		char *token = strtok(args_copy, " ");
+
+		while (token != NULL)
+		{
+			if (token[0] == '-')
+			{
+				for (int i = 1; token[i] != '\0'; i++)
+				{
+					switch (token[i])
+					{
+					case 'a':
+						flags |= ALL;
+						break;
+					case 'l':
+						flags |= LIST;
+						break;
+					case 'h':
+						flags |= HUMAN;
+						break;
+					default:
+						break;
+					}
+				}
+			}
+			else
+			{
+				strncpy(path, token, sizeof(path) - 1);
+			}
+			token = strtok(NULL, " ");
+		}
+		free(args_copy);
+	}
+
+	fix_path(path);
+
+	{
+		struct dirent *entry;
+		DIR *dir = opendir(path);
+		if (dir == NULL)
+		{
+			CMD_LS_EXIT;
+			return false;
+		}
+
+		while ((entry = readdir(dir)) != NULL)
+		{
+			if (!(flags & ALL) && entry->d_name[0] == '.')
+			{
+				continue;
+			}
+
+			if ((flags & ALL) && (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0))
+			{
+				continue;
+			}
+
+			files[file_count].name = strdup(entry->d_name);
+			files[file_count].type = entry->d_type;
+			files[file_count].size = 0;
+
+			if (flags & LIST)
+			{
+				char full_path[FILENAME_MAX];
+				ksys_bdfe_t data;
+
+				snprintf(full_path, sizeof(full_path), "%s%s", path, entry->d_name);
+
+				if (_ksys_file_info(full_path, &data) != KSYS_FS_ERR_SUCCESS)
+				{
+					CMD_LS_EXIT;
+					closedir(dir);
+					return false;
+				}
+				files[file_count].size = data.size;
+			}
+
+			int len = strlen(files[file_count].name);
+			if (len > max_len)
+				max_len = len;
+
+			file_count++;
+
+			if (file_count >= ALLOC_FILES_COUNT)
+			{
+				FileInfo *tmp = realloc(files, (file_count + ALLOC_FILES_COUNT) * sizeof(FileInfo));
+				if (tmp == NULL)
+				{
+					CMD_LS_EXIT;
+					closedir(dir);
+					return false;
+				}
+				files = tmp;
+			}
+		}
+		closedir(dir);
+
+		if (file_count == 0)
+		{
+			CMD_LS_EXIT;
+			return true;
+		}
+	}
+
+	int col_width = max_len + 2;
+	int cols = TERMINAL_WIDTH / col_width;
+	if (cols == 0)
+		cols = 1;
+
+	int rows = (file_count + cols - 1) / cols;
+
+	if (flags & LIST)
+	{
+		for (int i = 0; i < file_count; i++)
+		{
+			char size_buf[64];
+			format_size(size_buf, sizeof(size_buf), files[i].size, (flags & HUMAN));
+
+			printf("%7s ", size_buf);
+
+			printf("%s%s%s\n", get_color(files[i].name, files[i].type), files[i].name, COLOR_RESET);
+		}
+	}
 	else
 	{
-		if (dir[0] != '/') // if given directory is relative path, then append cur_dir on left side
+		int col_width = max_len + 2;
+		int cols = TERMINAL_WIDTH / col_width;
+		if (cols == 0)
+			cols = 1;
+
+		int rows = (file_count + cols - 1) / cols;
+
+		for (int r = 0; r < rows; r++)
 		{
-			strcpy(tmp, cur_dir);
-			if (tmp[sizeof(tmp) - 1] != '/')
+			for (int c = 0; c < cols; c++)
 			{
-				strcat(tmp, "/"); // add slash
+				int index = c * rows + r;
+				if (index < file_count)
+				{
+					printf("%s%s%s"
+						   "%*s",
+						   get_color(files[index].name, files[index].type), files[index].name, COLOR_RESET, col_width - strlen(files[index].name), "");
+				}
 			}
-			strcat(tmp, dir);
-			k70.p21 = tmp;
-		}
-		else // if given directory is an absolute path
-		{
-			k70.p21 = dir;
+			printf("\n");
 		}
 	}
 
-	result = _ksys70(&k70).status;
-	if (!((result == 0) || (result == 6))) // check does the directory exists
-	{
-		free((void *)k70.p16);
-		return false;
-	}
-
-	n = (unsigned *)(k70.p16 + 8);
-	num_of_file = *n;
-
-	// now read full directory
-	k70.p12 = num_of_file;
-	free((void *)k70.p16);
-	k70.p16 = (unsigned)malloc(32 + k70.p12 * 560);
-	if (!k70.p16)
-		return false;
-
-	result = _ksys70(&k70).status;
-	if (!((result == 0) || (result == 6)))
-	{
-		free((void *)k70.p16);
-		return false;
-	}
-
-	// if there was '-1' param, then show single column mode
-	// otherwise show files in several columns
-	if (single_column_mode == true)
-	{
-	_SINGLE_COLUMN_MODE:
-		for (i = 0; i < num_of_file; i++)
-		{
-			printf("  %s", k70.p16 + 32 + 40 + (264 + 40) * i);
-			t = (unsigned *)(k70.p16 + 32 + (264 + 40) * i);
-			type_of_file = *t;
-			if ((0x10 == (type_of_file & 0x10)) || (8 == (type_of_file & 8)))
-				printf("/");
-			printf("\n\r");
-		}
-	}
-	else
-	{
-		int longest_name_len = 0;
-		int console_window_width = 78; // need to get this value from console.obj if it's possible
-		for (i = 0; i < num_of_file; i++)
-		{
-			int current_name_len;
-			current_name_len = strlen((char *)k70.p16 + 32 + 40 + (264 + 40) * i);
-			if (current_name_len > longest_name_len)
-				longest_name_len = current_name_len;
-		}
-
-		longest_name_len += 2; // consider space separator and '/' symbol for folders
-		int columns_max = console_window_width / longest_name_len;
-
-		if (longest_name_len >= console_window_width)
-			goto _SINGLE_COLUMN_MODE; // there was too long filename
-
-		for (i = 0; i < num_of_file; i++)
-		{
-			char cur_file[2048];
-			strncpy(cur_file, (char *)k70.p16 + 32 + 40 + (304) * i, sizeof(cur_file) - 2);
-
-			t = (unsigned *)(k70.p16 + 32 + (304) * i);
-			type_of_file = *t;
-
-			int is_folder = 0;
-			if ((0x10 == (type_of_file & 0x10)) || (8 == (type_of_file & 8)))
-			{
-				is_folder = 1;
-				strcat(cur_file, "/");
-			}
-
-			if (is_folder)
-			{
-				printf("\033[0;36m");
-			} // set cyan for folder
-			printf("%*s", -longest_name_len, cur_file);
-			if (is_folder)
-			{
-				printf("\033[0m");
-			} // is had been set, reset
-
-			if ((i > 0) && ((i + 1) % columns_max == 0))
-				printf("\n\r");
-		}
-		if ((i) % columns_max != 0)
-			printf("\n\r");
-	}
-
-	free((void *)k70.p16);
-	free(tmp);
+	CMD_LS_EXIT;
 	return true;
 }

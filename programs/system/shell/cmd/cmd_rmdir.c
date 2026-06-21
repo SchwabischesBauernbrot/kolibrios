@@ -1,10 +1,12 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/dir.h>
 #include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
 int cmd_rmdir(char dir[])
 {
@@ -36,7 +38,7 @@ int cmd_rmdir(char dir[])
 	if (!dir_check(temp))
 		return false;
 
-	result = _ksys_file_delete(temp);
+	result = rmdir(temp);
 
 	if(temp != dir)
 		free(temp);

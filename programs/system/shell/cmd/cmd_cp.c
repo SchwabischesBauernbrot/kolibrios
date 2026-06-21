@@ -6,6 +6,7 @@
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
 int cmd_cp(char param[])
 {
@@ -88,8 +89,6 @@ int cmd_cp(char param[])
         }
     }
 
-    
-
 lbl_exit:
 
     if (in)
@@ -99,7 +98,7 @@ lbl_exit:
 
     parameters_free(argc, argv);
 
-    if(buffer)
+    if (buffer)
         free(buffer);
 
     return (result == 0);

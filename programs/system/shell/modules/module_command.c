@@ -80,7 +80,6 @@ int command_get_cmd(char cmd[])
     }
 }
 
-typedef int (*handler1_t)(char *arg);
 
 void command_execute()
 {
@@ -103,7 +102,7 @@ void command_execute()
     {
         if (!strcmp(cmd, COMMANDS[i].name))
         {
-            result = ((handler1_t)COMMANDS[i].handler)(args);
+            result = COMMANDS[i].handler(args);
             if (result == false)
             {
                 printf(UNKNOWN_CMD_ERROR);

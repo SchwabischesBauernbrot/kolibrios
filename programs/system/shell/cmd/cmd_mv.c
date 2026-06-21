@@ -5,6 +5,7 @@
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "../funcs.h"
 
 int cmd_mv(char param[])
 {

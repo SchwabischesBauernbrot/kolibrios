@@ -5,41 +5,20 @@
 #include <sys/ksys.h>
 #include "globals.h"
 #include "prototypes.h"
-
-int dir_check(char dir[])
-/// just checks, if dir[] is really a directory
-{
-    ksys70_t k70;
-    int result;
-
-    k70.p00 = 1;
-    k70.p04 = 0;
-    // k70.p08 = 0;
-    k70.p12 = 2; // enough to read . & ..
-    k70.p16 = (unsigned)malloc(32 + k70.p12 * 560);
-    k70.p20 = 0;
-    k70.p21 = dir;
-
-    result = _ksys70(&k70).status;
-
-    free((void *)k70.p16);
-
-    if ((0 == result) || (6 == result)) // 6 is possible ???
-        return true;
-    else
-        return false;
-}
+#include "funcs.h"
 
 void dir_truncate(char dir[])
 {
     int i;
     i = strlen(dir) - 1;
     for (;; i--)
+    {
         if ('/' == dir[i])
         {
             dir[i + 1] = 0;
             break;
         }
+    }
 }
 
 void get_file_dir_loc(char *filepath, char *dir_path)
@@ -47,7 +26,7 @@ void get_file_dir_loc(char *filepath, char *dir_path)
     char *res = strrchr(filepath, '/');
     if (res == 0)
     {
-        dir_path = '\0';
+        dir_path[0] = '\0';
         return;
     }
     size_t pos = res - filepath;
@@ -55,29 +34,9 @@ void get_file_dir_loc(char *filepath, char *dir_path)
     dir_path[pos] = '\0';
 }
 
-int file_check(char file[])
-{
-    ksys70_t k70;
-    int result;
-
-    k70.p00 = 0;
-    k70.p04 = 0;
-    // k70.p08 = 0;
-    k70.p12 = 0;
-    k70.p16 = 0;
-    k70.p20 = 0;
-    k70.p21 = file;
-
-    result = _ksys70(&k70).status;
-
-    if (0 == result)
-        return true;
-    else
-        return false;
-}
-
 void file_not_found(char file[])
 {
+    ksys_bdfe_t data;
     printf(FILE_NOT_FOUND_ERROR, file);
 }
 
@@ -133,7 +92,7 @@ int main(int argc, char **argv)
     getcwd(cur_dir, sizeof(cur_dir));
     // printf("curdir %s\n", cur_dir);
 
-    //con_set_cursor_height(con_get_font_height() - 1);
+    // con_set_cursor_height(con_get_font_height() - 1);
 
     ALIASES = malloc(128 * 1024);
 
