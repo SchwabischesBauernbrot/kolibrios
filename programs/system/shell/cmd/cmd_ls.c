@@ -7,15 +7,6 @@
 #include "../globals.h"
 #include "../funcs.h"
 
-#define TERMINAL_WIDTH 80
-
-#define COLOR_RESET "\x1b[0m"
-#define COLOR_DIR "\x1b[1;34m"
-#define COLOR_EXEC "\x1b[1;32m"
-#define COLOR_ARCH "\x1b[1;31m"
-
-#define ALLOC_FILES_COUNT 64
-
 enum LS_FLAGS
 {
 	ALL = 1 << 1,
@@ -31,24 +22,69 @@ typedef struct
 	size_t size;
 } FileInfo;
 
+struct colors_table
+{
+	const char *ext;
+	const char *color;
+};
+
+#define TERMINAL_WIDTH 80
+#define ALLOC_FILES_COUNT 64
+
+static const char COLOR_RESET[] = "\x1b[0m";
+static const char COLOR_BLACK[] = "\x1b[1;30m";
+static const char COLOR_RED[] = "\x1b[1;31m";
+static const char COLOR_GREEN[] = "\x1b[1;32m";
+static const char COLOR_YELLOW[] = "\x1b[33m";
+static const char COLOR_BLUE[] = "\x1b[1;34m";
+static const char COLOR_MAGENTA[] = "\x1b[35m";
+static const char COLOR_CYAN[] = "\x1b[36m";
+
+static const char COLOR_BRIGHT_BLACK[] = "\x1b[1;90m";
+static const char COLOR_BRIGHT_RED[] = "\x1b[1;91m";
+static const char COLOR_BRIGHT_GREEN[] = "\x1b[1;92m";
+static const char COLOR_BRIGHT_YELLOW[] = "\x1b[93m";
+
+const static struct colors_table colors_table[] = {
+	{.ext = ".mp3", .color = COLOR_CYAN},
+	{.ext = ".ogg", .color = COLOR_CYAN},
+	{.ext = ".flac", .color = COLOR_CYAN},
+	{.ext = ".wav", .color = COLOR_CYAN},
+	{.ext = ".mp4", .color = COLOR_MAGENTA},
+	{.ext = ".sh", .color = COLOR_GREEN},
+	{.ext = ".kex", .color = COLOR_GREEN},
+	{.ext = ".obj", .color = COLOR_GREEN},
+	{.ext = ".dll", .color = COLOR_GREEN},
+	{.ext = ".png", .color = COLOR_MAGENTA},
+	{.ext = ".jpg", .color = COLOR_MAGENTA},
+	{.ext = ".jpeg", .color = COLOR_MAGENTA},
+	{.ext = ".pcx", .color = COLOR_MAGENTA},
+	{.ext = ".zip", .color = COLOR_RED},
+	{.ext = ".7z", .color = COLOR_RED},
+	{.ext = ".rar", .color = COLOR_RED},
+	{.ext = ".gz", .color = COLOR_RED},
+	{.ext = ".part", .color = COLOR_BRIGHT_BLACK}};
+
 static const char *get_color(const char *name, unsigned char type)
 {
 	if (type == IS_FOLDER)
 	{
-		return COLOR_DIR;
+		return COLOR_BLUE;
 	}
 
-	int len = strlen(name);
-	if (len > 4 && (strcmp(name + len - 4, ".zip") == 0 ||
-					strcmp(name + len - 4, ".tar") == 0 ||
-					strcmp(name + len - 4, ".gz") == 0))
-	{
-		return COLOR_ARCH;
-	}
+	char *n = strchr(name, '.');
 
-	if (len > 3 && strcmp(name + len - 3, ".sh") == 0)
+	if (n != NULL)
 	{
-		return COLOR_EXEC;
+		for (int i = 0; i < sizeof(colors_table) / sizeof(*colors_table); i++)
+		{
+			size_t a = strlen(n);
+			size_t b = strlen(colors_table[i].ext);
+			if (strnicmp(colors_table[i].ext, n, a > b ? a : b) == 0)
+			{
+				return colors_table[i].color;
+			}
+		}
 	}
 
 	return COLOR_RESET;
@@ -92,7 +128,7 @@ int cmd_ls(char args[])
 	FileInfo *files = malloc(ALLOC_FILES_COUNT * sizeof(FileInfo));
 	int file_count = 0;
 	int max_len = 0;
-	unsigned flags = 0;
+	unsigned flags = 0 | COLOR;
 	char path[FILENAME_MAX] = ".";
 
 	{
@@ -214,9 +250,17 @@ int cmd_ls(char args[])
 			char size_buf[64];
 			format_size(size_buf, sizeof(size_buf), files[i].size, (flags & HUMAN));
 
-			printf("%7s ", size_buf);
+			const char *color;
+			if (flags & COLOR)
+			{
+				color = get_color(files[i].name, files[i].type);
+			}
+			else
+			{
+				color = "";
+			}
 
-			printf("%s%s%s\n", get_color(files[i].name, files[i].type), files[i].name, COLOR_RESET);
+			printf("%7s\t%s%s%s\n", size_buf, color, files[i].name, COLOR_RESET);
 		}
 	}
 	else
@@ -235,9 +279,19 @@ int cmd_ls(char args[])
 				int index = c * rows + r;
 				if (index < file_count)
 				{
+					const char *color;
+					if (flags & COLOR)
+					{
+						color = get_color(files[index].name, files[index].type);
+					}
+					else
+					{
+						color = "";
+					}
+
 					printf("%s%s%s"
 						   "%*s",
-						   get_color(files[index].name, files[index].type), files[index].name, COLOR_RESET, col_width - strlen(files[index].name), "");
+						   color, files[index].name, COLOR_RESET, col_width - strlen(files[index].name), "");
 				}
 			}
 			printf("\n");
