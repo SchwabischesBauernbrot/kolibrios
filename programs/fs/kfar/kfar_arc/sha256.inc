@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Implementation of SHA-256 hash algorithm.
 ; Written by diamond in 2007.
 

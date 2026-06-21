@@ -1,7 +1,13 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Loading of 7z archives was ported from 7z sources (file 7zip\Archive\7z\7zIn.cpp).
 ; The version 7-Zip 4.42 was used.
 ; 7-Zip is copyright (C) 1999-2006 Igor Pavlov.
 ; Assembler version as KFar plugin has been written by diamond, 2007.
+
+
+include '../../../encoding.inc' ; Cyrillic text encoded as CP866
 
 virtual at 0
 file_in_7z:
@@ -508,10 +514,10 @@ open_7z:
         mov     al, '_'
         jmp     .id
 .yo1:
-        mov     al, 'Ё'
+        mov     al, 0xF0        ; '╨Б' (CP866)
         jmp     .id
 .yo2:
-        mov     al, 'ё'
+        mov     al, 0xF1        ; '╤С' (CP866)
         jmp     .id
 .rus1:
 ; 0x410-0x43F -> 0x80-0xAF
@@ -1155,8 +1161,8 @@ _7z.UnswitchStream:
 @@:
         ret
 
-; 6 программистов пытались код понять,
-; Один из них сошёл с ума, и их осталось 5.
+; 6 programmers tried to understand the code,
+; One of them went crazy, and there are 5 of them left.
 
 _7z.ReadStreamsInfo:
         xor     eax, eax
@@ -1951,8 +1957,8 @@ _7z.decode:
         jmp     return.clear
 iglobal
 if lang eq ru_RU
-aUnknownMethod  db      'Неизвестный метод:'
-else
+aUnknownMethod  cp866   '╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨╝╨╡╤В╨╛╨┤:'
+else ;  Default en_US
 aUnknownMethod  db      'Unknown method:'
 end if
 .z:

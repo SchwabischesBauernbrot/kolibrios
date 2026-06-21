@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Loader of ZIP archives for KFar_Arc.
 ; Written by diamond in 2007.
 

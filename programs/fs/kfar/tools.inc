@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 CHECK_FOR_LEAKS = 0
 if CHECK_FOR_LEAKS
 uglobal

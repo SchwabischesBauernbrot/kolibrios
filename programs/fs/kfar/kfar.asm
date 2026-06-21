@@ -1,9 +1,6 @@
 ; SPDX-License-Identifier: NOASSERTION
 ;
 
-; Text encoded with Code Page 866 - Cyrillic
-
-
 use32
         db      'MENUET01'
         dd      1
@@ -23,7 +20,8 @@ max_height = 255
 
 include '../../KOSfuncs.inc'
 include '../../macros.inc'
-include 'lang.inc' ; Language support for locales: ru_RU (CP866), en_US.
+include 'lang.inc' ; Language support for locales: ru_RU, en_US.
+include '../../encoding.inc' ; Cyrillic text encoded as CP866
 include 'font.inc'
 include 'sort.inc'
 include 'kglobals.inc'
@@ -91,30 +89,30 @@ start:
         inc     eax
         loop    @b
         sub     al, 0x20
-        mov     cl, 'А'-'Z'-1
+        mov     cl, 80h-'Z'-1   ; '╨Р' 80h (CP866) - 'Z' - 1
 @@:
         stosb
         inc     eax
         loop    @b
         add     al, 0x20
-        mov     cl, 'Р'-'А'
+        mov     cl, 90h-80h     ; '╨а' 90h  - '╨Р' 80h (CP866)
 @@:
         stosb
         inc     eax
         loop    @b
         add     al, 0x30
-        mov     cl, 'Я'-'Р'+1
+        mov     cl, 9Fh-90h+1   ; '╨п' 9Fh - '╨а' 90h (CP866) + 1
 @@:
         stosb
         inc     eax
         loop    @b
         sub     al, 0x50
-        mov     cl, 256-'Я'-1
+        mov     cl, 256-9Fh-1   ; 256 - '╨п' 9Fh (CP866) - 1
 @@:
         stosb
         inc     eax
         loop    @b
-        mov     byte [edi-256+'Ё'], 'ё'
+        mov     byte [edi-256+0F0h], 0F1h ; '╨Б' F0h > '╤С' F1h (CP866)
         mov     cl, 'A'
         inc     eax
         rep     stosb
@@ -128,19 +126,19 @@ start:
         mov     cl, 'z'-'a'+1
         dec     eax
         rep     stosb
-        mov     cl, 'А'-'z'-1
+        mov     cl, 80h-'z'-1   ; '╨Р' 80h (CP866) - 'z' - 1
         inc     eax
         rep     stosb
-        mov     cl, 'п'-'А'+1
+        mov     cl, 0AFh-80h+1  ; '╨┐' AFh - '╨Р' 80h (CP866) + 1
         dec     eax
         rep     stosb
-        mov     cl, 'р'-'п'-1
+        mov     cl, 0E0h-0AFh-1 ; '╤А' E0h - '╨┐' AFh (CP866) - 1
         inc     eax
         rep     stosb
-        mov     cl, 'ё'-'р'+1
+        mov     cl, 0F1h-0E0h+1 ; '╤С' F1h - '╤А' E0h (CP866) + 1
         dec     eax
         rep     stosb
-        mov     cl, 256-'ё'-1
+        mov     cl, 256-0F1h-1  ; 256 - '╤С' F1h (CP866) - 1
         inc     eax
         rep     stosb
         mov     edi, SearchStringEditBuf
@@ -186,7 +184,7 @@ start:
         mov     [panel2.parents_alloc], eax
         mov     [panel1.sortmode], al   ; sort by name
         mov     [panel2.sortmode], al
-        mov     al, 2                   ; "средний" формат
+        mov     al, 2                   ; "medium" format
         mov     [panel1.colmode], eax
         mov     [panel2.colmode], eax
         mov     [num_screens], 1
@@ -380,8 +378,8 @@ start:
         jnc     @f
         sbb     ebx, ebx
 @@:
-; поскольку размер блока в редакторе ограничен, то и размер памяти, резервируемой для плагинов, ограничен
-; 512 - грубая верхняя оценка, гарантирующая работу редактора, реально плагины должны требовать меньше
+; Since the block size in the editor is limited, the amount of memory reserved for plugins is limited
+; 512 is a rough upper estimate that guarantees the editor will work; in reality, plugins should require less
         cmp     ebx, 512
         jb      @f
         or      ebx, -1
@@ -851,8 +849,8 @@ mouse:
         jg      event ;.on_edit
         cmp     edx, 2
         jl      .no_ch_pos
-        dec     edx ;верхняя рамка
-        dec     edx ;заголовки
+        dec     edx ; top frame
+        dec     edx ; headlines
         sub     ebx, 7-1
         cmp     edx, ebx
         jge     .no_ch_pos
@@ -870,7 +868,7 @@ end if
         div     cx
         bt      ax, 0
         jnc     @f
-        add     [esp+4], ebx ;если 2-й столбец
+        add     [esp+4], ebx ; if 2nd column
 @@:
         pop     eax ;edx in stack
         jmp @f
@@ -899,7 +897,7 @@ end if
         mov     ebp, [active_panel]
         pop     edx
         mov     eax, [ebp + PanelData.numfiles]
-        add     edx, [ebp + PanelData.start] ;число прокрученых файлов
+        add     edx, [ebp + PanelData.start] ; number of scrolled files
         dec     eax
         cmp     edx, eax
         jle     @f
@@ -945,7 +943,7 @@ align 4
         xor     edx, edx
         mov     ebx, 12
         div     ebx
-        lea     eax, [edx+0x3B] ;eax - код клавиши F1...F12
+        lea     eax, [edx+0x3B] ; eax - code of keys F1...F12
         pop     ebx
         call    ebx
         jmp     event
@@ -996,7 +994,7 @@ get_keybar_ind:
         jz      @f
         or      si, 4
 @@:
-        imul    esi, 12 ;число кнопок F1-F12
+        imul    esi, 12 ; number of buttons F1-F12
         xor     ecx, ecx
         inc     ecx
         mov     ebx, 6
@@ -1846,7 +1844,7 @@ panels_OnKey:
         push    execdata
         call    open
         test    eax, eax
-        jz      .noplugins      ; if can't open, just try to execute
+        jz      .noplugins      ; if cannot open, just try to execute
         mov     esi, eax        ; save handle
         push    filedata_buffer_size
         push    filedata_buffer
@@ -2570,17 +2568,17 @@ panels_OnKey:
         stosb
         jmp     @b
 @@:
-if lang eq ru_RU
-        mov     dword [edi], ' эле'
-        mov     dword [edi+4], 'мент'
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     dword [edi], 0xA5ABED20         ; ' ╤Н╨╗╨╡'
+        mov     dword [edi+4], 0xE2ADA5AC       ; '╨╝╨╡╨╜╤В'
         add     edi, 8
         cmp     ebx, 1
         jz      @f
-        mov     al, 'а'
+        mov     al, 0xA0                        ; '╨░'
         stosb
         cmp     ebx, 4
         jbe     @f
-        mov     word [edi-1], 'ов'
+        mov     word [edi-1], 0xA2AE            ; '╨╛╨▓'
         inc     edi
 @@:
 else ; Default to en_US
@@ -2658,7 +2656,7 @@ end if
         call    DialogBox
         cmp     eax, copy_dlgdata.copy
         jnz     .ret2
-; Копируем
+; Copy
         mov     esi, CopyDestEditBuf+12
         mov     edi, esi
         xor     eax, eax
@@ -2677,7 +2675,7 @@ end if
         dec     edi
         mov     [bEndSlash], 1
 @@:
-; Если путь не начинается со слэша, считаем его относительно текущей папки
+; If the path does not start with a slash, treat it as relative to the current folder
         cmp     byte [esi], '/'
         jz      .copy_absolute_path
         push    esi
@@ -2712,9 +2710,9 @@ end if
         mov     byte [edi-1], '/'
         pop     esi
 .copy_absolute_path:
-; Сначала создаём все вышележащие папки, которые ещё не существуют
-; Последний из элементов может быть как файлом, так и папкой;
-; форсируем папку в случае, если хотя бы один из источников является папкой
+; First, create all the overlying folders that do not yet exist
+; The last element can be either a file or a folder;
+; force the folder if at least one of the sources is a folder
         xor     edx, edx
         cmp     [ebp + PanelData.selected_num], 0
         jz      .f5_noselected2
@@ -2761,7 +2759,7 @@ end if
 @@:
         mov     [attrinfo.name], esi
         mov     ecx, eax
-; ищем последнюю папку, которая ещё существует
+; look for the last folder that still exists
 .createuploop1:
         cmp     eax, 2
         jbe     .createupdone1
@@ -2799,7 +2797,7 @@ end if
         jnz     @b
         jmp     .createuploop1
 .createupdone1:
-; создаём все папки, которые нам нужны
+; create all the folders we need
         cmp     eax, ecx
         jae     .createupdone
 @@:
@@ -2847,7 +2845,7 @@ end if
         jz      @f
         mov     dl, 0
 @@:
-; начинаем собственно копирование
+; let's start copying
         mov     [bDestIsFolder], dl
         mov     [copy_bSkipAll], 0
         mov     [copy_bSkipAll2], 0
@@ -2941,18 +2939,18 @@ end if
         mov     edi, saved_file_name+511
         mov     byte [edi], 0
         mov     eax, [ebp + PanelData.selected_num]
-if lang eq ru_RU
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
         cmp     eax, 1
         jz      @f
         dec     edi
-        mov     byte [edi], 'а'
+        mov     byte [edi], 0xA0                ; '╨░'
         cmp     eax, 4
         jbe     @f
         dec     edi
-        mov     word [edi], 'ов'
+        mov     word [edi], 0xA2AE              ; '╨╛╨▓'
 @@:
-        mov     dword [edi-4], 'мент'
-        mov     dword [edi-8], ' эле'
+        mov     dword [edi-4], 0xE2ADA5AC       ; '╨╝╨╡╨╜╤В'
+        mov     dword [edi-8], 0xA5ABED20       ; ' ╤Н╨╗╨╡'
         sub     edi, 8
 else ; Default to en_US
         cmp     eax, 1
@@ -3155,7 +3153,7 @@ end if
         inc     ecx
         cmp     byte [ecx-1], 0
         jnz     @b
-        sub     ecx, esi        ; ecx = длина имени файла+1 = длина заголовка+1
+        sub     ecx, esi        ; ecx = filename length+1 = header length+1
         cmp     ecx, 15
         jb      @f
         mov     cl, 15
@@ -3794,10 +3792,10 @@ quick_find_prev:
         jmp     @b
 
 panels_getname:
-if lang eq ru_RU
-        mov     eax, 'Пане'
+if lang eq ru_RU  ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     eax, 0xA5ADA08F         ; '╨Я╨░╨╜╨╡'
         stosd
-        mov     eax, 'ли  '
+        mov     eax, 0x2020A8AB         ; '╨╗╨╕  '
         stosd
         mov     eax, '    '
         stosd
@@ -4242,7 +4240,7 @@ draw_keybar:
         jz      @f
         or      al, 4
 @@:
-        imul    eax, 6*12 ;длина текста * число кнопок F1-F12
+        imul    eax, 6*12 ; text length * number of buttons F1-F12
         mov     esi, [active_screen_keybar]
         add     esi, eax
         xor     ecx, ecx
@@ -4262,7 +4260,7 @@ draw_keybar:
         div     ebx
         mov     ebx, eax
 @@:
-        xor     edx, edx ;для контроля выхода за пределы панели
+        xor     edx, edx ; to control exit beyond the panel
 .l:
         add     edx, 7
         cmp     cl, 10
@@ -4329,7 +4327,7 @@ draw_keybar:
         shr     ecx, 1
         mov     al, ' '
         mov     ah, [keybar_name_color]
-        rep     stosw ;закраска конца панели под цвет кнопки
+        rep     stosw ; painting the end of the panel to match the color of the button
 
         cmp     [bDisplayQuickSearch], 0
         jz      @f
@@ -4570,7 +4568,7 @@ draw_panel:
         mov     eax, [column_left]
         mov     edx, [column_top]
         call    get_console_ptr
-; заголовок столбца
+; Column header
         push    edi
         mov     edx, [esi]
         and     edx, 0xF
@@ -4607,7 +4605,7 @@ draw_panel:
         pop     edi
         add     edi, [cur_width]
         add     edi, [cur_width]
-; сам столбец
+; The column itself
         mov     eax, [esi]
         and     eax, 0xF
         push    ebx esi
@@ -4620,7 +4618,7 @@ draw_panel:
         pop     ecx
         dec     ecx
         jnz     .columns_loop
-; Заголовок панели (текущая папка)
+; Panel title (current folder)
         lea     esi, [ebp + PanelData.dir]
         mov     eax, [ebp + PanelData.hPlugin]
         test    eax, eax
@@ -4713,7 +4711,7 @@ draw_panel:
         mov     eax, [ebp + PanelData.selected_num]
         test    eax, eax
         jz      .skip_selected_info
-; Информация о выделенных файлах
+; Information about selected files
         push    dword [ebp + PanelData.selected_size+4]
         push    dword [ebp + PanelData.selected_size]
         call    fill_total_info
@@ -4742,7 +4740,7 @@ draw_panel:
         stosw
         loop    @b
 .skip_selected_info:
-; Информация об общем числе и размере файлов панели
+; Information about the total number and size of panel files
         mov     eax, [ebp + PanelData.total_num]
         push    dword [ebp + PanelData.total_size+4]
         push    dword [ebp + PanelData.total_size]
@@ -4771,7 +4769,7 @@ draw_panel:
         loop    @b
         cmp     [ebp + PanelData.numfiles], 0
         jz      .skip_curinfo
-; Информация о текущем файле
+; Information about the current file
         mov     ebx, [ebp + PanelData.index]
         mov     eax, [ebp + PanelData.files]
         mov     ebx, [eax+ebx*4]
@@ -4788,7 +4786,7 @@ draw_panel:
         dec     ecx
         cmp     [ebp + PanelData.colmode], 3
         jz      .show_curname
-; Время модификации
+; Modification time
         sub     edi, 5*2
         sub     ecx, 6
         mov     al, [ebx+24+2]
@@ -4812,7 +4810,7 @@ draw_panel:
         mov     [edi], al
         dec     edi
         mov     byte [edi], ' '
-; Дата модификации
+; Date of modifications
         sub     edi, 8*2
         sub     ecx, 9
         mov     al, [ebx+28+0]
@@ -4847,7 +4845,7 @@ draw_panel:
         mov     [edi], al
         dec     edi
         mov     [edi], byte ' '
-; Размер
+; Size
         std
         mov     ah, [panel_normal_color]
         dec     edi
@@ -4878,12 +4876,12 @@ draw_panel:
         jz      .size_less_4g
         cmp     edx, 10*256
         jae     .size_tera
-; в гигабайтах
+; in gigabytes
         mov     al, 'G'
         shl     edx, 2
         jmp     .size_letter
 .size_tera:
-; в терабайтах
+; in terabytes
         shr     edx, 8
         mov     al, 'T'
         jmp     .size_letter
@@ -4919,7 +4917,7 @@ draw_panel:
 .size_done:
         cld
 .show_curname:
-; Имя
+; Name
         sub     edi, ecx
         sub     edi, ecx
         lea     esi, [ebx+40]
@@ -4955,15 +4953,15 @@ draw_panel:
 fill_total_info:
         mov     edi, saved_file_name+511
         mov     byte [edi], ' '
-if lang eq ru_RU
-        mov     byte [edi-1], 'е'
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     byte [edi-1], 0xA5              ; '╨╡'
         dec     edi
         cmp     eax, 1
         jz      @f
-        mov     word [edi-1], 'ах'
+        mov     word [edi-1], 0xE5A0            ; '╨░╤Е'
         dec     edi
 @@:
-        mov     dword [edi-4], 'файл'
+        mov     dword [edi-4], 0xABA9A0E4       ; '╤Д╨░╨╣╨╗'
         mov     byte [edi-5], ' '
         sub     edi, 5
 else ; Default to en_US
@@ -4987,9 +4985,9 @@ end if
         xor     edx, edx
         test    eax, eax
         jnz     @b
-if lang eq ru_RU
-        mov     dword [edi-4], 'т в '
-        mov     dword [edi-8], ' бай'
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     dword [edi-4], 0x20A220E2       ; '╤В ╨▓ '
+        mov     dword [edi-8], 0xA9A0A120       ; ' ╨▒╨░╨╣'
         sub     edi, 8
 else ; Default to en_US
         mov     dword [edi-4], ' in '
@@ -5158,7 +5156,7 @@ draw_name_column:
         add     [ebp + PanelData.colst], eax
         cmp     ebp, panel1
         jnz     .ret2
-; Число экранов
+; Number of screens
 ; calculate number of viewer and editor screens
         xor     ebx, ebx
         xor     edx, edx
@@ -5249,16 +5247,16 @@ draw_size_column:
         jnz     .nodotdot
         cmp     byte [esi+42], 0
         jnz     .nodotdot
-if lang eq ru_RU
-        mov     al, 'х'
+if lang eq ru_RU ; Encode Cyrillic text as CP866
+        mov     al, 0xE5        ; '╤Е'
         stosw
-        mov     al, 'р'
+        mov     al, 0xE0        ; '╤А'
         stosw
-        mov     al, 'е'
+        mov     al, 0xA5        ; '╨╡'
         stosw
-        mov     al, 'в'
+        mov     al, 0xA2        ; '╨▓'
         stosw
-        mov     al, 'В'
+        mov     al, 0x82        ; '╨Т'
         stosw
         sub     ecx, 5
 else ; Default to en_US
@@ -5276,15 +5274,15 @@ end if
         test    byte [esi], 10h
         jz      .nofolder
 if lang eq ru_RU
-        mov     al, 'а'
+        mov     al, 0xA0        ; '╨░'
         stosw
-        mov     al, 'к'
+        mov     al, 0xAA        ; '╨║'
         stosw
-        mov     al, 'п'
+        mov     al, 0xAF        ; '╨┐'
         stosw
-        mov     al, 'а'
+        mov     al, 0xA0        ; '╨░'
         stosw
-        mov     al, 'П'
+        mov     al, 0x8F        ; '╨Я'
         stosw
         sub     ecx, 5
 else ; Default to en_US
@@ -5614,10 +5612,10 @@ read_folder:
         jz      .4
         cmp     edx, 1
         ja      .up
-; чтение с панели плагина обломалось по полной
-; при этом мы уже в корне
-; делаем вид, что функция чтения вернула 0 элементов
-; (если нужен вход "..", он будет добавлен автоматически)
+; Reading from the plugin panel is completely broken
+; at the same time we are already at the root
+; pretend that the read function returned 0 elements
+; (if the ".." input is needed, it will be added automatically)
         xor     ebx, ebx        ; 0 items read
         mov     eax, [dirinfo.dirdata]
         mov     [eax+8], ebx    ; 0 items total
@@ -5647,7 +5645,7 @@ read_folder:
         stosw
         jmp     read_folder
 .nosetrd:
-; Даже рамдиск не прочитался. Значит, не судьба...
+; The ramdisk couldn't even be read. So it's not fate...
         and     dword [ebp + PanelData.numfiles], 0
         and     dword [ebp + PanelData.index], 0
         and     dword [ebp + PanelData.start], 0
@@ -5687,7 +5685,7 @@ read_folder:
         mov     ecx, [eax-32+4]
         test    ecx, ecx
         jz      .loopdone
-; Игнорируем специальные входы, соответствующие папке '.' и метке тома
+; Ignore special entries corresponding to the '.' folder and volume label
 .ptrinit:
         cmp     word [eax+40], '.'
         jz      .loopcont
@@ -5725,7 +5723,7 @@ read_folder:
         mov     ebx, dword [eax+36]
         adc     dword [ebp + PanelData.total_size+4], ebx
 .dotdot:
-; подсветка
+; backlight
 ;        call    insert_last_dot
         call    highlight_init
 ;        call    delete_last_dot
@@ -5757,7 +5755,7 @@ read_folder:
         stosd
         call    highlight_init
 @@:
-; Сортировка
+;
 sort_files:
         movzx   eax, [ebp + PanelData.sortmode]
         mov     ebx, [compare_fns + eax*4]
@@ -6857,12 +6855,12 @@ bQuickSearchMode db     0
 bDisplayQuickSearch db  0
 
 if lang eq ru_RU
-aFolder         db      'Папка'
+aFolder         cp866   '╨Я╨░╨┐╨║╨░'
 .size = $-aFolder
-aUp             db      'Вверх'
+aUp             cp866   '╨Т╨▓╨╡╤А╤Е'
 .size = $-aUp
-aDrive          db      'Диск',0
-aScreens        db      'Экраны',0
+aDrive          cp866   '╨Ф╨╕╤Б╨║',0
+aScreens        cp866   '╨н╨║╤А╨░╨╜╤Л',0
 else ; Default to en_US
 aFolder         db      'Folder'
 .size = $-aFolder
@@ -6883,50 +6881,50 @@ fpu_cw  dw      000011100111111b
 
 keybar_panels:
 if lang eq ru_RU
-; без клавиш-модификаторов
-        db      'Помощь'
-        db      'ПользМ'
-        db      'Просм '
-        db      'Редакт'
-        db      'Копир '
-        db      'Перен '
-        db      'Папка '
-        db      'Удален'
-        db      'КонфМн'
-        db      'Выход '
-        db      'Модули'
-        db      'Экраны'
+; No modifier keys
+        cp866   '╨Я╨╛╨╝╨╛╤Й╤М'
+        cp866   '╨Я╨╛╨╗╤М╨╖╨Ь'
+        cp866   '╨Я╤А╨╛╤Б╨╝ '
+        cp866   '╨а╨╡╨┤╨░╨║╤В'
+        cp866   '╨Ъ╨╛╨┐╨╕╤А '
+        cp866   '╨Я╨╡╤А╨╡╨╜ '
+        cp866   '╨Я╨░╨┐╨║╨░ '
+        cp866   '╨г╨┤╨░╨╗╨╡╨╜'
+        cp866   '╨Ъ╨╛╨╜╤Д╨Ь╨╜'
+        cp866   '╨Т╤Л╤Е╨╛╨┤ '
+        cp866   '╨Ь╨╛╨┤╤Г╨╗╨╕'
+        cp866   '╨н╨║╤А╨░╨╜╤Л'
 ; Shift
-        db      'Добавл'
-        db      'Распак'
-        db      'АрхКом'
-        db      'Редак.'
-        db      'Копир '
-        db      'Переим'
+        cp866   '╨Ф╨╛╨▒╨░╨▓╨╗'
+        cp866   '╨а╨░╤Б╨┐╨░╨║'
+        cp866   '╨Р╤А╤Е╨Ъ╨╛╨╝'
+        cp866   '╨а╨╡╨┤╨░╨║.'
+        cp866   '╨Ъ╨╛╨┐╨╕╤А '
+        cp866   '╨Я╨╡╤А╨╡╨╕╨╝'
         db      '      '
-        db      'Удален'
-        db      'Сохран'
-        db      'Послдн'
-        db      'Группы'
-        db      'Выбран'
+        cp866   '╨г╨┤╨░╨╗╨╡╨╜'
+        cp866   '╨б╨╛╤Е╤А╨░╨╜'
+        cp866   '╨Я╨╛╤Б╨╗╨┤╨╜'
+        cp866   '╨У╤А╤Г╨┐╨┐╤Л'
+        cp866   '╨Т╤Л╨▒╤А╨░╨╜'
 ; Ctrl
-        db      'Левая '
-        db      'Правая'
-        db      'Имя   '
-        db      'Расшир'
-        db      'Модиф '
-        db      'Размер'
-        db      'Несорт'
-        db      'Создан'
-        db      'Доступ'
-        db      'Описан'
-        db      'Владел'
-        db      'Сорт  '
+        cp866   '╨Ы╨╡╨▓╨░╤П '
+        cp866   '╨Я╤А╨░╨▓╨░╤П'
+        cp866   '╨Ш╨╝╤П   '
+        cp866   '╨а╨░╤Б╤И╨╕╤А'
+        cp866   '╨Ь╨╛╨┤╨╕╤Д '
+        cp866   '╨а╨░╨╖╨╝╨╡╤А'
+        cp866   '╨Э╨╡╤Б╨╛╤А╤В'
+        cp866   '╨б╨╛╨╖╨┤╨░╨╜'
+        cp866   '╨Ф╨╛╤Б╤В╤Г╨┐'
+        cp866   '╨Ю╨┐╨╕╤Б╨░╨╜'
+        cp866   '╨Т╨╗╨░╨┤╨╡╨╗'
+        cp866   '╨б╨╛╤А╤В  '
 ; Ctrl+Shift
         db      '      '
         db      '      '
-        db      'Просм '
-        db      'Редакт'
+        cp866   '╨Я╤А╨╛╤Б╨╝ '
+        cp866   '╨а╨╡╨┤╨░╨║╤В'
         db      '      '
         db      '      '
         db      '      '
@@ -6936,18 +6934,18 @@ if lang eq ru_RU
         db      '      '
         db      '      '
 ; Alt
-        db      'Левая '
-        db      'Правая'
-        db      'Смотр.'
+        cp866   '╨Ы╨╡╨▓╨░╤П '
+        cp866   '╨Я╤А╨░╨▓╨░╤П'
+        cp866   '╨б╨╝╨╛╤В╤А.'
         db      '      '
-        db      'Печать'
-        db      'Связь '
-        db      'Искать'
-        db      'Истор '
-        db      'Видео '
-        db      'Дерево'
-        db      'ИстПр '
-        db      'ИстПап'
+        cp866   '╨Я╨╡╤З╨░╤В╤М'
+        cp866   '╨б╨▓╤П╨╖╤М '
+        cp866   '╨Ш╤Б╨║╨░╤В╤М'
+        cp866   '╨Ш╤Б╤В╨╛╤А '
+        cp866   '╨Т╨╕╨┤╨╡╨╛ '
+        cp866   '╨Ф╨╡╤А╨╡╨▓╨╛'
+        cp866   '╨Ш╤Б╤В╨Я╤А '
+        cp866   '╨Ш╤Б╤В╨Я╨░╨┐'
 ; Alt+Shift
         db      '      '
         db      '      '
@@ -6957,7 +6955,7 @@ if lang eq ru_RU
         db      '      '
         db      '      '
         db      '      '
-        db      'КонфПл'
+        cp866   '╨Ъ╨╛╨╜╤Д╨Я╨╗'
         db      '      '
         db      '      '
         db      '      '
@@ -6967,7 +6965,7 @@ times 12 db     '      '
 times 12 db     '      '
 
 else ; Default to en_US
-; No modificators
+; No modifier keys
         db      'Help  '
         db      'UserMn'
         db      'View  '
@@ -7053,29 +7051,29 @@ end if
 
 keybar_viewer:
 if lang eq ru_RU
-; без клавиш-модификаторов
-        db      'Помощь'
-        db      'Развер'
-        db      'Выход '
-        db      'Код   '
+; No modifier keys
+        cp866   '╨Я╨╛╨╝╨╛╤Й╤М'
+        cp866   '╨а╨░╨╖╨▓╨╡╤А'
+        cp866   '╨Т╤Л╤Е╨╛╨┤ '
+        cp866   '╨Ъ╨╛╨┤   '
         db      '      '
-        db      'Редакт'
-        db      'Поиск '
+        cp866   '╨а╨╡╨┤╨░╨║╤В'
+        cp866   '╨Я╨╛╨╕╤Б╨║ '
 keybar_cp:
         db      'cp1251'
         db      '      '
-        db      'Выход '
-        db      'Модули'
-        db      'Экраны'
+        cp866   '╨Т╤Л╤Е╨╛╨┤ '
+        cp866   '╨Ь╨╛╨┤╤Г╨╗╨╕'
+        cp866   '╨н╨║╤А╨░╨╜╤Л'
 ; Shift
         db      '      '
-        db      'Слова '
+        cp866   '╨б╨╗╨╛╨▓╨░ '
         db      '      '
         db      '      '
         db      '      '
         db      '      '
-        db      'Дальше'
-        db      'Таблиц'
+        cp866   '╨Ф╨░╨╗╤М╤И╨╡'
+        cp866   '╨в╨░╨▒╨╗╨╕╤Ж'
         db      '      '
         db      '      '
         db      '      '
@@ -7090,7 +7088,7 @@ keybar_cp:
         db      '      '
         db      '      '
         db      '      '
-        db      'Позиц '
+        cp866   '╨Я╨╛╨╖╨╕╤Ж '
         db      '      '
         db      '      '
 ; Ctrl+Shift
@@ -7111,13 +7109,13 @@ keybar_cp:
         db      '      '
         db      '      '
         db      '      '
-        db      'Печать'
+        cp866   '╨Я╨╡╤З╨░╤В╤М'
         db      '      '
-        db      'Назад '
-        db      'Перейт'
-        db      'Видео '
+        cp866   '╨Э╨░╨╖╨░╨┤ '
+        cp866   '╨Я╨╡╤А╨╡╨╣╤В'
+        cp866   '╨Т╨╕╨┤╨╡╨╛ '
         db      '      '
-        db      'ИстПр '
+        cp866   '╨Ш╤Б╤В╨Я╤А '
         db      '      '
 ; Alt+Shift
         db      '      '
@@ -7128,7 +7126,7 @@ keybar_cp:
         db      '      '
         db      '      '
         db      '      '
-        db      'Конфиг'
+        cp866   '╨Ъ╨╛╨╜╤Д╨╕╨│'
         db      '      '
         db      '      '
         db      '      '
@@ -7138,7 +7136,7 @@ times 12 db     '      '
 times 12 db     '      '
 
 else ; Default to en_US
-; No modificators
+; No modifier keys
         db      'Help  '
         db      'Unwrap'
         db      'Quit  '
@@ -7225,31 +7223,31 @@ end if
 
 keybar_editor:
 if lang eq ru_RU
-; без клавиш-модификаторов
-        db      'Помощь'
-        db      'Сохран'
+; No modifier keys
+        cp866   '╨Я╨╛╨╝╨╛╤Й╤М'
+        cp866   '╨б╨╛╤Е╤А╨░╨╜'
         db      '      '
         db      '      '
         db      '      '
-        db      'Просм '
-        db      'Поиск '
+        cp866   '╨Я╤А╨╛╤Б╨╝ '
+        cp866   '╨Я╨╛╨╕╤Б╨║ '
 keybar_cp2:
         db      'cp1251'
         db      '      '
-        db      'Выход '
-        db      'Модули'
-        db      'Экраны'
+        cp866   '╨Т╤Л╤Е╨╛╨┤ '
+        cp866   '╨Ь╨╛╨┤╤Г╨╗╨╕'
+        cp866   '╨н╨║╤А╨░╨╜╤Л'
 ; Shift
         db      '      '
-        db      'Сохр.в'
+        cp866   '╨б╨╛╤Е╤А.╨▓'
         db      '      '
-        db      'Редак.'
+        cp866   '╨а╨╡╨┤╨░╨║.'
         db      '      '
         db      '      '
-        db      'Дальше'
-        db      'Таблиц'
+        cp866   '╨Ф╨░╨╗╤М╤И╨╡'
+        cp866   '╨в╨░╨▒╨╗╨╕╤Ж'
         db      '      '
-        db      'СхрВых'
+        cp866   '╨б╤Е╤А╨Т╤Л╤Е'
         db      '      '
         db      '      '
 ; Ctrl
@@ -7259,10 +7257,10 @@ keybar_cp2:
         db      '      '
         db      '      '
         db      '      '
-        db      'Замена'
+        cp866   '╨Ч╨░╨╝╨╡╨╜╨░'
         db      '      '
         db      '      '
-        db      'Позиц '
+        cp866   '╨Я╨╛╨╖╨╕╤Ж '
         db      '      '
         db      '      '
 ; Ctrl+Shift
@@ -7283,13 +7281,13 @@ keybar_cp2:
         db      '      '
         db      '      '
         db      '      '
-        db      'Печать'
+        cp866   '╨Я╨╡╤З╨░╤В╤М'
         db      '      '
         db      '      '
-        db      'Строка'
-        db      'Видео '
+        cp866   '╨б╤В╤А╨╛╨║╨░'
+        cp866   '╨Т╨╕╨┤╨╡╨╛ '
         db      '      '
-        db      'ИстПр '
+        cp866   '╨Ш╤Б╤В╨Я╤А '
         db      '      '
 ; Alt+Shift
         db      '      '
@@ -7300,7 +7298,7 @@ keybar_cp2:
         db      '      '
         db      '      '
         db      '      '
-        db      'Конфиг'
+        cp866   '╨Ъ╨╛╨╜╤Д╨╕╨│'
         db      '      '
         db      '      '
         db      '      '
@@ -7310,7 +7308,7 @@ times 12 db     '      '
 times 12 db     '      '
 
 else ; Default to en_US
-; No modificators
+; No modifier keys
         db      'Help  '
         db      'Save  '
         db      '      '
@@ -7400,7 +7398,7 @@ cur_width       dd      80
 cur_height      dd      25
 saved_width     dd      -1
 saved_height    dd      -1
-fill_width      dd      0 ;остаток от деления ширины окна на ширину шрифта
+fill_width      dd      0 ; the remainder of the window width divided by the font width
 fill_height     dd      0
 max_width = 256
 max_height = 256
@@ -7556,7 +7554,7 @@ encodings:
         dd      .menu.2
         dd      0
 if lang eq ru_RU
-        db      '&DOS текст (CP866)',0
+        cp866   '&DOS ╤В╨╡╨║╤Б╤В (CP866)',0
 else ; Default to en_US
         db      '&DOS text (CP866)',0
 end if
@@ -7565,7 +7563,7 @@ end if
         dd      .menu.3
         dd      .menu.1
 if lang eq ru_RU
-        db      '&Windows текст (CP1251)',0
+        cp866   '&Windows ╤В╨╡╨║╤Б╤В (CP1251)',0
 else ; Default to en_US
         db      '&Windows text (CP1251)',0
 end if
@@ -7574,7 +7572,7 @@ end if
         dd      .menu.4
         dd      .menu.2
 if lang eq ru_RU
-        db      '&Linux текст (KOI8-R)',0
+        cp866   '&Linux ╤В╨╡╨║╤Б╤В (KOI8-R)',0
 else ; Default to en_US
         db      '&Linux text (KOI8-R)',0
 end if
@@ -7608,7 +7606,7 @@ scan2ascii:
         db      'dfghjkl;',27h,'`',0,'\zxcv'
         db      'bnm,./',0,0,0,' ',0,0,0,0,0,0
 
-;таблицы функций: mouse_panels, mouse_viewer и mouse_editor должны быть рядом друг с другом
+;cfunction tables: mouse_panels, mouse_viewer and mouse_editor must be next to each other
 align 4
 mouse_panels:
         dd 0 ;f1
@@ -7703,16 +7701,16 @@ mouse_editor:
 ; Alt+Ctrl+Shift
         rd 12
 
-; Клавишные сочетания
+; Keyboard shortcuts
 ; db scancode, reserved
 ; dw ctrlstate
 ; dd handler
-; ctrlstate: младшие 4 бита - для Shift, следующие - для Ctrl, следующие - для Alt
-; 0 = ни одна клавиша не нажата
-; 1 = ровно одна нажата
-; 2 = обе нажаты
-; 3 = левая нажата, правая нет
-; 4 = правая нажата, левая нет
+; ctrlstate: lower 4 bits for Shift, next for Ctrl, next for Alt
+; 0 = no key pressed
+; 1 = exactly one pressed
+; 2 = both pressed
+; 3 = left pressed, right not pressed
+; 4 = right pressed, left not pressed
 panels_ctrlkeys:
         dw      0x48, 0
         dd      panels_OnKey.up
@@ -7940,14 +7938,14 @@ mkdirinfo:
                 dd      CopyDestEditBuf+12
 
 if lang eq ru_RU
-compare_names   db      'иИрРмМаАнНсСдД'
+compare_names   cp866   '╨╕╨Ш╤А╨а╨╝╨Ь╨░╨Р╨╜╨Э╤Б╨б╨┤╨Ф'
 else ; Default to en_US
 compare_names   db      'nNxXmMsSuUcCaA'
 end if
 
-; Здесь начинаются конфигурационные данные - в текущей реализации они зашиты в бинарник
+; This is where the configuration data begins - in the current implementation it is hardcoded into a binary
 
-; Панель
+; Panel
 panel_normal_color      db      1Bh
 panel_selected_color    db      1Eh
 panel_border_color      db      1Bh
@@ -7959,7 +7957,7 @@ column_header_color     db      1Eh
 panel_number_color      db      1Bh
 panel_numselected_color db      3Eh
 panel_nscreens_color    db      0Bh
-; Диалоги
+; Dialogues
 dialog_colors:
 dialog_main_color       db      70h
 dialog_border_color     db      70h
@@ -7971,9 +7969,9 @@ dialog_selected_btn_color db    30h
 dialog_list_color       db      70h
 dialog_selected_list_color db   0Fh
 dialog_scroll_list_color db     70h
-; Предупреждения и ошибки
+; Warnings and Errors
 warning_colors:
-; !!! должны быть те же поля и в том же порядке, что и для обычных диалогов !!!
+; ! There must be the same fields and in the same order as for regular dialogs !
 warning_main_color      db      4Fh
 warning_border_color    db      4Fh
 warning_header_color    db      4Fh
@@ -7984,7 +7982,7 @@ warning_selected_btn_color db   70h
 warning_list_color      db      3Fh
 warning_selected_list_color db  70h
 warning_scroll_list_color db    3Fh
-; Меню
+; Menu
 menu_normal_color       db      3Fh
 menu_selected_color     db      0Fh
 menu_highlight_color    db      3Eh
@@ -7992,23 +7990,23 @@ menu_selected_highlight_color db 0Eh
 menu_border_color       db      3Fh
 menu_header_color       db      3Fh
 menu_scrollbar_color    db      3Fh
-; Линейка клавиш
+; Keybar
 keybar_number_color     db      7
 keybar_name_color       db      30h
 keybar_bgr_color        db      7
-; Командная строка
+; Command line
 cmdbar_normal_color     db      7
 cmdbar_prefix_color     db      7
-; Просмотрщик
+; Viewer
 view_normal_color       db      1Bh
 view_selected_color     db      30h
 view_status_color       db      30h
 view_arrows_color       db      1Eh
-; Редактор
+; Editor
 edit_normal_color       db      1Bh
 edit_status_color       db      30h
 
-; Подсветка файлов
+; File highlighting
 highlight_num_groups    dd      10
 highlight_groups        dd      highlight_group0
                 dd      highlight_group1
@@ -8021,7 +8019,7 @@ highlight_groups        dd      highlight_group0
                 dd      highlight_group8
                 dd      highlight_group9
 
-; Формат описания группы подсветки:
+; Backlight group description format:
 virtual at 0
 highlight:
         .IncludeAttributes      db ?
@@ -8082,7 +8080,7 @@ bConfirmDeleteIncomplete db 0
 
 FolderShortcuts dd      0,0,0,0,0,0,0,0,0,0
 
-; Здесь заканчиваются конфигурационные данные
+; This is where the configuration data ends
 
 bWasE0          db      0
 ctrlstate       db      0
@@ -8093,7 +8091,7 @@ restore_semicolon dd    0
 bForHex         db      0
 
 align   4
-; Сообщение о обломе при выделении памяти
+; Error message when allocating memory
 nomem_dlgdata:
         dd      2
         dd      -1
@@ -8107,12 +8105,12 @@ nomem_dlgdata:
         dd      0
         dd      0
         dd      2
-; строка "No memory"
+; Line "No memory"
         DlgLbl  ,1,0,10,0,aNoMemory,1
-; кнопка "Ok"
+; Button "Ok"
         DlgBtn  ,4,1,7,1,aOk,0xD
 
-; диалог копирования
+; Copy dialog
 copy_dlgdata:
         dd      1
 .x      dd      -1
@@ -8130,13 +8128,13 @@ copy_dlgdata:
         dd      0
         dd      0
         dd      4
-; строка 'Копировать "%s" в:'
+; string 'Copy "%s" to:'
 .lcopy  DlgLbl  ,1,0,,0,CopySourceTextBuf,0
-; поле редактирования с именем файла/папки назначения
+; edit field with destination file/folder name
 .ename  DlgEdit ,1,1,,1,CopyDestEditBuf,0
-; кнопка "копировать"
+; "copy" button
 .copy   DlgBtn  ,,3,,3,aCopy,18h
-; кнопка "отменить"
+; "cancel" button
 .cnl    DlgBtn  ,,3,,3,aCancelB,8
 
 struct MkDir_Dlgdata
@@ -8150,19 +8148,19 @@ height  dd      4
         dd      0
         dd      0
         dd      4
-; Строка "Создать папку"
+; "Create folder" line
         DlgLbl  ,1,0,aMkDirLen,0,aMkDir,0
-; поле редактирования с именем создаваемой папки
+; Edit field with the name of the folder to be created
 dnam    DlgEdit ,1,1,,1,CopyDestEditBuf,0xC
-; кнопка "Продолжить"
+; "Continue" button
 cont    DlgBtn  ,,3,,3,a_Continue,18h
-; кнопка "отменить"
+; "Cancel" button
 cnl     DlgBtn  ,,3,,3,aCancelB,8
 ends
 
 mkdir_dlgdata MkDir_Dlgdata
 
-; диалог выделения/снятия
+; Select/unselect dialog
 mark_dlgdata:
         dd      1
         dd      -1, -1
@@ -8172,10 +8170,10 @@ mark_dlgdata:
         dd      ?, ?
         dd      0, 0
         dd      1
-; поле редактирования
+; Edit field
 .edit   DlgEdit ,1, 0, 35, 0, enter_string_buf,
 
-; диалог быстрого поиска в панели (Alt+буквы)
+; quick search dialog in the panel (Alt+letters)
 QuickSearchDlg:
         dd      5
 .x      dd      ?
@@ -8186,10 +8184,10 @@ QuickSearchDlg:
         dd      ?, ?
         dd      0, 0
         dd      1
-; поле редактирования
+; edit field
         DlgEdit ,1, 0, 18, 0, quick_search_buf, 1Ch
 
-; диалог поиска в файле для просмотрщика и редактора
+; file search dialog for viewer and editor
 struct FindInFileDlgdata
         dd      1
 x       dd      -1
@@ -8201,27 +8199,27 @@ height  dd      7
         dd      ?, ?
         dd      0, 0
         dd      8
-; Строка "Искать"
+; "Search" string
         DlgLbl  ,1,0,aSearchForLen,0,aSearchFor,0
-; поле редактирования с текстом для поиска
+; Edit field with search text
 efind   DlgEdit ,1,1,,1,SearchStringEditBuf,0xC
-; горизонтальный разделитель
+; Horizontal separator
         DlgLine ,-1,2,-1,2
-; флажок "Учитывать регистр"
-case    DlgCheck,1,3,-1,3,aCaseSensitive,18h     ; default: search is case sensitive
-; флажок "Только целые слова"
-whole   DlgCheck,1,4,-1,4,aWholeWords,8       ; default: do NOT search whole words only
-; горизонтальный разделитель
+; "Match case" checkbox
+case    DlgCheck,1,3,-1,3,aCaseSensitive,18h    ; default: search is case sensitive
+; "Whole words only" checkbox
+whole   DlgCheck,1,4,-1,4,aWholeWords,8         ; default: do NOT search whole words only
+; Horizontal separator
         DlgLine ,-1,5,-1,5
-; кнопка "Искать"
+; "Search" button
 search  DlgBtn ,,6,,6,aSearchB,18h
-; кнопка "отменить"
+; "Cancel" button
 cnl     DlgBtn ,,6,,6,aCancelB,8
 ends
 
 find_in_file_dlgdata FindInFileDlgdata
 
-; первый диалог поиска в файлах (запрос)
+; First file search dialog (query)
 struct FileSearch_QueryTemplate
         dd      1
 x       dd      ?
@@ -8234,31 +8232,31 @@ height  dd      9
         dd      0
         dd      0, 0
         dd      10
-; строка-приглашение для ввода маски
+; Prompt line for entering a mask
         DlgLbl  ,1,0,aFileMasksLen,0,aFileMasks,0
-; поле ввода для маски
+; Input field for mask
 edit1   DlgEdit ,1,1,,1,,0xC
-; строка-приглашение для текста поиска
+; Prompt string for search text
         DlgLbl  ,1,2,aContainingTextLen,2,aContainingText,0
-; поле ввода для текста поиска
+; ╨┐╨╛╨╗╨╡ ╨▓╨▓╨╛╨┤╨░ ╨┤╨╗╤П ╤В╨╡╨║╤Б╤В╨░ ╨┐╨╛╨╕╤Б╨║╨░
 edit2   DlgEdit ,1,3,,3,,8
-; горизонтальный разделитель
+; Horizontal separator
         DlgLine ,-1,4,-1,4
-; флажок "Учитывать регистр"
+; "Match case" checkbox
 case    DlgCheck,1,5,-1,5,aCaseSensitive,       ; will be initialized from find_in_file_dlgdata
-; флажок "Только целые слова"
-whole   DlgCheck,1,6,-1,6,aWholeWords,       ; will be initialized from find_in_file_dlgdata
-; горизонтальный разделитель
+; "Whole words only" checkbox
+whole   DlgCheck,1,6,-1,6,aWholeWords,          ; will be initialized from find_in_file_dlgdata
+; Horizontal separator
         DlgLine ,-1,7,-1,7
-; кнопка "Искать"
+; "Search" button
 search  DlgBtn  ,,8,,8,aSearchB,18h
-; кнопка "отменить"
+; "Cancel" button
 cnl     DlgBtn  ,,8,,8,aCancelB,8
 ends
 
 filesearch_query_template FileSearch_QueryTemplate
 
-; второй диалог поиска в файлах (сканирование)
+; Second dialog for searching files (scanning)
 struct FileSearch_SearchTemplate
         dd      1
 x       dd      ?
@@ -8271,17 +8269,17 @@ caption dd      ?
         dd      0
         dd      0, 0
         dd      9
-; список найденных файлов
+; List of found files
 list1   DlgList ,0,0,,,,0
-; горизонтальный разделитель
+; Horizontal separator
 lin1    DlgLine ,-1,,-1,
-; строка "Поиск <string> в:" либо "Поиск закончен..."
+; The string "Search <string> in:" or "Search finished..."
 lbl1    DlgLbl  ,1
-; строка с текущей папкой
+; Line with current folder
 lbl2    DlgLbl
-; горизонтальный разделитель
+; Horizontal separator
 lin2    DlgLine ,-1,,-1,
-; кнопки
+; Buttons
 btn1    DlgBtn  ,,,,,aNewSearch,8
 btn2    DlgBtn  ,,,,,aGoto,1Ch
 btn3    DlgBtn  ,,,,,aView,8
@@ -8325,119 +8323,119 @@ EditConfigErr_ptr:
         dd      aEditConfigErr1
         dd      aEditConfigErr2
 if lang eq ru_RU
-aDeleteCaption          db      'Удаление',0
-aConfirmDeleteText      db      'Вы хотите удалить',0
-aDeleteFolder           db      ' папку',0
+aDeleteCaption          cp866   '╨г╨┤╨░╨╗╨╡╨╜╨╕╨╡',0
+aConfirmDeleteText      cp866   '╨Т╤Л ╤Е╨╛╤В╨╕╤В╨╡ ╤Г╨┤╨░╨╗╨╕╤В╤М',0
+aDeleteFolder           cp866   ' ╨┐╨░╨┐╨║╤Г',0
 aConfirmDeleteTextMax = $ - aConfirmDeleteText - 2
-aDeleteFile             db      ' файл',0
-aCancelB                db      '[ Отменить ]',0
+aDeleteFile             cp866   ' ╤Д╨░╨╣╨╗',0
+aCancelB                cp866   '[ ╨Ю╤В╨╝╨╡╨╜╨╕╤В╤М ]',0
 aCancelBLength = $ - aCancelB - 1
-aCancelB2               db      '[ Отмена ]',0
+aCancelB2               cp866   '[ ╨Ю╤В╨╝╨╡╨╜╨░ ]',0
 aCancelB2Length = $ - aCancelB2 - 1
-aCopyCaption            db      'Копирование',0
-aCopy                   db      '[ Копировать ]',0
+aCopyCaption            cp866   '╨Ъ╨╛╨┐╨╕╤А╨╛╨▓╨░╨╜╨╕╨╡',0
+aCopy                   cp866   '[ ╨Ъ╨╛╨┐╨╕╤А╨╛╨▓╨░╤В╤М ]',0
 aCopyLength = $ - aCopy - 1
-a_Continue              db      '[ Продолжить ]',0
+a_Continue              cp866   '[ ╨Я╤А╨╛╨┤╨╛╨╗╨╢╨╕╤В╤М ]',0
 a_ContinueLength = $ - a_Continue - 1
-aCopy1                  db      'Копировать ',0
-aCopy2                  db      ' в:',0
-aError                  db      'Ошибка',0
-aContinue               db      'Продолжить',0
-aRetry                  db      'Повторить',0
-a_Cancel                db      'Отменить',0
-a_Delete                db      'Удалить',0
-aSkip                   db      'Пропустить',0
-aSkipAll                db      'Пропустить все',0
-aYes                    db      'Да',0
-aNo                     db      'Нет',0
-error0msg               db      'Странно... Нет ошибки',0
-error1msg               db      'Странно... Не определена база и/или раздел жёсткого диска',0
-error2msg               db      'Функция не поддерживается для данной файловой системы',0
-error3msg               db      'Неизвестная файловая система',0
-error4msg               db      'Странно... Ошибка 4',0
-error5msg               db      'Файл не найден',0
-error6msg               db      'Файл закончился',0
-error7msg               db      'Странно... Указатель вне памяти приложения',0
-error8msg               db      'Диск заполнен',0
-error9msg               db      'Файловая структура разрушена',0
-error10msg              db      'Доступ запрещён',0
-error11msg              db      'Ошибка устройства',0
-error30msg              db      'Недостаточно памяти',0
-error31msg              db      'Файл не является исполняемым',0
-error32msg              db      'Слишком много процессов',0
-aUnknownError           db      'Неизвестный код ошибки: ',0
-aCannotReadFolder       db      'Не могу прочитать папку',0
-aRunError               db      'Ошибка при запуске программы:',0
-aFileNameTooBig         db      'Полное имя файла слишком длинное',0
-aFolderNameTooBig       db      'Полное имя папки слишком длинное',0
-aCmdLineTooBig          db      'Командная строка превышает границу OS в 256 символов',0
-aCannotCopyToSelf       db      'Файл не может быть скопирован в самого себя',0
-aCannotReadFile         db      'Не могу прочитать файл',0
-aIncompleteFile         db      'Был получен неполный файл. Удалить его?',0
-aKeep                   db      'Оставить',0
-aCannotWriteFile        db      'Не могу записать в файл',0
-aCannotDeleteFile       db      'Не могу удалить файл',0
-aCannotDeleteFolder     db      'Не могу удалить папку',0
-aNotFolder              db      'не является папкой',0
-aIgnore                 db      'Игнорировать',0
-aMkDirCaption           db      'Создание папки',0
-aMkDir                  db      'Создать папку',0
+aCopy1                  cp866   '╨Ъ╨╛╨┐╨╕╤А╨╛╨▓╨░╤В╤М ',0
+aCopy2                  cp866   ' ╨▓:',0
+aError                  cp866   '╨Ю╤И╨╕╨▒╨║╨░',0
+aContinue               cp866   '╨Я╤А╨╛╨┤╨╛╨╗╨╢╨╕╤В╤М',0
+aRetry                  cp866   '╨Я╨╛╨▓╤В╨╛╤А╨╕╤В╤М',0
+a_Cancel                cp866   '╨Ю╤В╨╝╨╡╨╜╨╕╤В╤М',0
+a_Delete                cp866   '╨г╨┤╨░╨╗╨╕╤В╤М',0
+aSkip                   cp866   '╨Я╤А╨╛╨┐╤Г╤Б╤В╨╕╤В╤М',0
+aSkipAll                cp866   '╨Я╤А╨╛╨┐╤Г╤Б╤В╨╕╤В╤М ╨▓╤Б╨╡',0
+aYes                    cp866   '╨Ф╨░',0
+aNo                     cp866   '╨Э╨╡╤В',0
+error0msg               cp866   '╨б╤В╤А╨░╨╜╨╜╨╛... ╨Э╨╡╤В ╨╛╤И╨╕╨▒╨║╨╕',0
+error1msg               cp866   '╨б╤В╤А╨░╨╜╨╜╨╛... ╨Э╨╡ ╨╛╨┐╤А╨╡╨┤╨╡╨╗╨╡╨╜╨░ ╨▒╨░╨╖╨░ ╨╕/╨╕╨╗╨╕ ╤А╨░╨╖╨┤╨╡╨╗ ╨╢╤С╤Б╤В╨║╨╛╨│╨╛ ╨┤╨╕╤Б╨║╨░',0
+error2msg               cp866   '╨д╤Г╨╜╨║╤Ж╨╕╤П ╨╜╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В╤Б╤П ╨┤╨╗╤П ╨┤╨░╨╜╨╜╨╛╨╣ ╤Д╨░╨╣╨╗╨╛╨▓╨╛╨╣ ╤Б╨╕╤Б╤В╨╡╨╝╤Л',0
+error3msg               cp866   '╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╨░╤П ╤Д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╨╕╤Б╤В╨╡╨╝╨░',0
+error4msg               cp866   '╨б╤В╤А╨░╨╜╨╜╨╛... ╨Ю╤И╨╕╨▒╨║╨░ 4',0
+error5msg               cp866   '╨д╨░╨╣╨╗ ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜',0
+error6msg               cp866   '╨д╨░╨╣╨╗ ╨╖╨░╨║╨╛╨╜╤З╨╕╨╗╤Б╤П',0
+error7msg               cp866   '╨б╤В╤А╨░╨╜╨╜╨╛... ╨г╨║╨░╨╖╨░╤В╨╡╨╗╤М ╨▓╨╜╨╡ ╨┐╨░╨╝╤П╤В╨╕ ╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╤П',0
+error8msg               cp866   '╨Ф╨╕╤Б╨║ ╨╖╨░╨┐╨╛╨╗╨╜╨╡╨╜',0
+error9msg               cp866   '╨д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╤В╤А╤Г╨║╤В╤Г╤А╨░ ╤А╨░╨╖╤А╤Г╤И╨╡╨╜╨░',0
+error10msg              cp866   '╨Ф╨╛╤Б╤В╤Г╨┐ ╨╖╨░╨┐╤А╨╡╤Й╤С╨╜',0
+error11msg              cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╤Г╤Б╤В╤А╨╛╨╣╤Б╤В╨▓╨░',0
+error30msg              cp866   '╨Э╨╡╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╨┐╨░╨╝╤П╤В╨╕',0
+error31msg              cp866   '╨д╨░╨╣╨╗ ╨╜╨╡ ╤П╨▓╨╗╤П╨╡╤В╤Б╤П ╨╕╤Б╨┐╨╛╨╗╨╜╤П╨╡╨╝╤Л╨╝',0
+error32msg              cp866   '╨б╨╗╨╕╤И╨║╨╛╨╝ ╨╝╨╜╨╛╨│╨╛ ╨┐╤А╨╛╤Ж╨╡╤Б╤Б╨╛╨▓',0
+aUnknownError           cp866   '╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨║╨╛╨┤ ╨╛╤И╨╕╨▒╨║╨╕: ',0
+aCannotReadFolder       cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨┐╤А╨╛╤З╨╕╤В╨░╤В╤М ╨┐╨░╨┐╨║╤Г',0
+aRunError               cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╨┐╤А╨╕ ╨╖╨░╨┐╤Г╤Б╨║╨╡ ╨┐╤А╨╛╨│╤А╨░╨╝╨╝╤Л:',0
+aFileNameTooBig         cp866   '╨Я╨╛╨╗╨╜╨╛╨╡ ╨╕╨╝╤П ╤Д╨░╨╣╨╗╨░ ╤Б╨╗╨╕╤И╨║╨╛╨╝ ╨┤╨╗╨╕╨╜╨╜╨╛╨╡',0
+aFolderNameTooBig       cp866   '╨Я╨╛╨╗╨╜╨╛╨╡ ╨╕╨╝╤П ╨┐╨░╨┐╨║╨╕ ╤Б╨╗╨╕╤И╨║╨╛╨╝ ╨┤╨╗╨╕╨╜╨╜╨╛╨╡',0
+aCmdLineTooBig          cp866   '╨Ъ╨╛╨╝╨░╨╜╨┤╨╜╨░╤П ╤Б╤В╤А╨╛╨║╨░ ╨┐╤А╨╡╨▓╤Л╤И╨░╨╡╤В ╨│╤А╨░╨╜╨╕╤Ж╤Г OS ╨▓ 256 ╤Б╨╕╨╝╨▓╨╛╨╗╨╛╨▓',0
+aCannotCopyToSelf       cp866   '╨д╨░╨╣╨╗ ╨╜╨╡ ╨╝╨╛╨╢╨╡╤В ╨▒╤Л╤В╤М ╤Б╨║╨╛╨┐╨╕╤А╨╛╨▓╨░╨╜ ╨▓ ╤Б╨░╨╝╨╛╨│╨╛ ╤Б╨╡╨▒╤П',0
+aCannotReadFile         cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨┐╤А╨╛╤З╨╕╤В╨░╤В╤М ╤Д╨░╨╣╨╗',0
+aIncompleteFile         cp866   '╨С╤Л╨╗ ╨┐╨╛╨╗╤Г╤З╨╡╨╜ ╨╜╨╡╨┐╨╛╨╗╨╜╤Л╨╣ ╤Д╨░╨╣╨╗. ╨г╨┤╨░╨╗╨╕╤В╤М ╨╡╨│╨╛?',0
+aKeep                   cp866   '╨Ю╤Б╤В╨░╨▓╨╕╤В╤М',0
+aCannotWriteFile        cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨╖╨░╨┐╨╕╤Б╨░╤В╤М ╨▓ ╤Д╨░╨╣╨╗',0
+aCannotDeleteFile       cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╤Г╨┤╨░╨╗╨╕╤В╤М ╤Д╨░╨╣╨╗',0
+aCannotDeleteFolder     cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╤Г╨┤╨░╨╗╨╕╤В╤М ╨┐╨░╨┐╨║╤Г',0
+aNotFolder              cp866   '╨╜╨╡ ╤П╨▓╨╗╤П╨╡╤В╤Б╤П ╨┐╨░╨┐╨║╨╛╨╣',0
+aIgnore                 cp866   '╨Ш╨│╨╜╨╛╤А╨╕╤А╨╛╨▓╨░╤В╤М',0
+aMkDirCaption           cp866   '╨б╨╛╨╖╨┤╨░╨╜╨╕╨╡ ╨┐╨░╨┐╨║╨╕',0
+aMkDir                  cp866   '╨б╨╛╨╖╨┤╨░╤В╤М ╨┐╨░╨┐╨║╤Г',0
 aMkDirLen = $ - aMkDir - 1
-aCannotMakeFolder       db      'Не могу создать папку',0
-aName                   db      3,'Имя'
-aSize                   db      6,'Размер'
-aDate                   db      4,'Дата'
-aTime                   db      5,'Время'
-aCannotLoadDLL          db      'Не могу загрузить DLL',0
-aCannotLoadPlugin       db      'Не могу загрузить плагин',0
-aInvalidDLL             db      'Файл не найден или имеет неверный формат',0
-aMissingExport          db      'Необходимая функция не найдена',0
-aInitFailed             db      'Ошибка при инициализации',0
-aIncompatibleVersion    db      'Несовместимая версия',0
-aTables                 db      'Таблицы',0
-aSelect                 db      'Пометить',0
-aDeselect               db      'Снять',0
-aCannotOpenFile         db      'Ошибка при открытии файла',0
-aCannotCreateThread     db      'Ошибка при создании потока',0
-aCannotSetFolder        db      'Не могу зайти в папку',0
-aSearch                 db      'Поиск',0
-aSearchB                db      '[ Искать ]',0
+aCannotMakeFolder       cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╤Б╨╛╨╖╨┤╨░╤В╤М ╨┐╨░╨┐╨║╤Г',0
+aName                   cp866   3,'╨Ш╨╝╤П'
+aSize                   cp866   6,'╨а╨░╨╖╨╝╨╡╤А'
+aDate                   cp866   4,'╨Ф╨░╤В╨░'
+aTime                   cp866   5,'╨Т╤А╨╡╨╝╤П'
+aCannotLoadDLL          cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨╖╨░╨│╤А╤Г╨╖╨╕╤В╤М DLL',0
+aCannotLoadPlugin       cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨╖╨░╨│╤А╤Г╨╖╨╕╤В╤М ╨┐╨╗╨░╨│╨╕╨╜',0
+aInvalidDLL             cp866   '╨д╨░╨╣╨╗ ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜ ╨╕╨╗╨╕ ╨╕╨╝╨╡╨╡╤В ╨╜╨╡╨▓╨╡╤А╨╜╤Л╨╣ ╤Д╨╛╤А╨╝╨░╤В',0
+aMissingExport          cp866   '╨Э╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨░╤П ╤Д╤Г╨╜╨║╤Ж╨╕╤П ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜╨░',0
+aInitFailed             cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╨┐╤А╨╕ ╨╕╨╜╨╕╤Ж╨╕╨░╨╗╨╕╨╖╨░╤Ж╨╕╨╕',0
+aIncompatibleVersion    cp866   '╨Э╨╡╤Б╨╛╨▓╨╝╨╡╤Б╤В╨╕╨╝╨░╤П ╨▓╨╡╤А╤Б╨╕╤П',0
+aTables                 cp866   '╨в╨░╨▒╨╗╨╕╤Ж╤Л',0
+aSelect                 cp866   '╨Я╨╛╨╝╨╡╤В╨╕╤В╤М',0
+aDeselect               cp866   '╨б╨╜╤П╤В╤М',0
+aCannotOpenFile         cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╨┐╤А╨╕ ╨╛╤В╨║╤А╤Л╤В╨╕╨╕ ╤Д╨░╨╣╨╗╨░',0
+aCannotCreateThread     cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╨┐╤А╨╕ ╤Б╨╛╨╖╨┤╨░╨╜╨╕╨╕ ╨┐╨╛╤В╨╛╨║╨░',0
+aCannotSetFolder        cp866   '╨Э╨╡ ╨╝╨╛╨│╤Г ╨╖╨░╨╣╤В╨╕ ╨▓ ╨┐╨░╨┐╨║╤Г',0
+aSearch                 cp866   '╨Я╨╛╨╕╤Б╨║',0
+aSearchB                cp866   '[ ╨Ш╤Б╨║╨░╤В╤М ]',0
 aSearchBLength = $ - aSearchB - 1
-aSearchFor              db      'Искать',0
+aSearchFor              cp866   '╨Ш╤Б╨║╨░╤В╤М',0
 aSearchForLen = $ - aSearchFor - 1
-aCaseSensitive          db      'Учитывать регистр',0
-aWholeWords             db      'Только целые слова',0
-aReverseSearch          db      'Обратный поиск',0
-aStringNotFound         db      'Строка не найдена',0
-aFileSearch             db      'Поиск файла',0
-aFileMasks              db      'Одна или несколько масок файлов:',0
+aCaseSensitive          cp866   '╨г╤З╨╕╤В╤Л╨▓╨░╤В╤М ╤А╨╡╨│╨╕╤Б╤В╤А',0
+aWholeWords             cp866   '╨в╨╛╨╗╤М╨║╨╛ ╤Ж╨╡╨╗╤Л╨╡ ╤Б╨╗╨╛╨▓╨░',0
+aReverseSearch          cp866   '╨Ю╨▒╤А╨░╤В╨╜╤Л╨╣ ╨┐╨╛╨╕╤Б╨║',0
+aStringNotFound         cp866   '╨б╤В╤А╨╛╨║╨░ ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜╨░',0
+aFileSearch             cp866   '╨Я╨╛╨╕╤Б╨║ ╤Д╨░╨╣╨╗╨░',0
+aFileMasks              cp866   '╨Ю╨┤╨╜╨░ ╨╕╨╗╨╕ ╨╜╨╡╤Б╨║╨╛╨╗╤М╨║╨╛ ╨╝╨░╤Б╨╛╨║ ╤Д╨░╨╣╨╗╨╛╨▓:',0
 aFileMasksLen = $ - aFileMasks - 1
-aContainingText         db      'Содержащих текст:',0
+aContainingText         cp866   '╨б╨╛╨┤╨╡╤А╨╢╨░╤Й╨╕╤Е ╤В╨╡╨║╤Б╤В:',0
 aContainingTextLen = $ - aContainingText - 1
-aSearchingIn            db      'Поиск "" в:',0
+aSearchingIn            cp866   '╨Я╨╛╨╕╤Б╨║ "" ╨▓:',0
 aSearchingInLen = $ - aSearchingIn - 1
-aSearchDone             db      'Поиск закончен. Найдено ? файл(ов)',0
+aSearchDone             cp866   '╨Я╨╛╨╕╤Б╨║ ╨╖╨░╨║╨╛╨╜╤З╨╡╨╜. ╨Э╨░╨╣╨┤╨╡╨╜╨╛ ? ╤Д╨░╨╣╨╗(╨╛╨▓)',0
 aSearchDoneLen = $ - aSearchDone - 1
-aNewSearch              db      '[ Новый поиск ]',0
+aNewSearch              cp866   '[ ╨Э╨╛╨▓╤Л╨╣ ╨┐╨╛╨╕╤Б╨║ ]',0
 aNewSearchLen = $ - aNewSearch - 1
-aGoto                   db      '[ Перейти ]',0
+aGoto                   cp866   '[ ╨Я╨╡╤А╨╡╨╣╤В╨╕ ]',0
 aGotoLen = $ - aGoto - 1
-aView                   db      '[ Смотреть ]',0
+aView                   cp866   '[ ╨б╨╝╨╛╤В╤А╨╡╤В╤М ]',0
 aViewLen = $ - aView - 1
-aEditConfigErr1         db      'Ошибка в конфигурации плагинов для редактора.',0
-aEditConfigErr2         db      'Попробуйте убрать лишние плагины.',0
-aEditNoMemory           db      'Файл слишком велик для загрузки в редактор.',0
-aLine                   db      '  Строка'
-aCol                    db      '   Кол '
-aEditorTitle            db      'Редактор',0
-aFileModified           db      'Файл был изменён',0
-aSave                   db      'Сохранить',0
-aDontSave               db      'Не сохранять',0
-aContinueEdit           db      'Продолжить редактирование',0
-aCannotSaveToPlugin     db      'Сохранение файлов на панелях плагинов не поддерживается',0
-aCannotSearchOnPlugin   db      'Поиск на панелях плагинов не поддерживается',0
-aCancelled              db      'Действие было прервано',0
-aConfirmCancel          db      'Вы действительно хотите отменить действие?',0
+aEditConfigErr1         cp866   '╨Ю╤И╨╕╨▒╨║╨░ ╨▓ ╨║╨╛╨╜╤Д╨╕╨│╤Г╤А╨░╤Ж╨╕╨╕ ╨┐╨╗╨░╨│╨╕╨╜╨╛╨▓ ╨┤╨╗╤П ╤А╨╡╨┤╨░╨║╤В╨╛╤А╨░.',0
+aEditConfigErr2         cp866   '╨Я╨╛╨┐╤А╨╛╨▒╤Г╨╣╤В╨╡ ╤Г╨▒╤А╨░╤В╤М ╨╗╨╕╤И╨╜╨╕╨╡ ╨┐╨╗╨░╨│╨╕╨╜╤Л.',0
+aEditNoMemory           cp866   '╨д╨░╨╣╨╗ ╤Б╨╗╨╕╤И╨║╨╛╨╝ ╨▓╨╡╨╗╨╕╨║ ╨┤╨╗╤П ╨╖╨░╨│╤А╤Г╨╖╨║╨╕ ╨▓ ╤А╨╡╨┤╨░╨║╤В╨╛╤А.',0
+aLine                   cp866   '  ╨б╤В╤А╨╛╨║╨░'
+aCol                    cp866   '   ╨Ъ╨╛╨╗ '
+aEditorTitle            cp866   '╨а╨╡╨┤╨░╨║╤В╨╛╤А',0
+aFileModified           cp866   '╨д╨░╨╣╨╗ ╨▒╤Л╨╗ ╨╕╨╖╨╝╨╡╨╜╤С╨╜',0
+aSave                   cp866   '╨б╨╛╤Е╤А╨░╨╜╨╕╤В╤М',0
+aDontSave               cp866   '╨Э╨╡ ╤Б╨╛╤Е╤А╨░╨╜╤П╤В╤М',0
+aContinueEdit           cp866   '╨Я╤А╨╛╨┤╨╛╨╗╨╢╨╕╤В╤М ╤А╨╡╨┤╨░╨║╤В╨╕╤А╨╛╨▓╨░╨╜╨╕╨╡',0
+aCannotSaveToPlugin     cp866   '╨б╨╛╤Е╤А╨░╨╜╨╡╨╜╨╕╨╡ ╤Д╨░╨╣╨╗╨╛╨▓ ╨╜╨░ ╨┐╨░╨╜╨╡╨╗╤П╤Е ╨┐╨╗╨░╨│╨╕╨╜╨╛╨▓ ╨╜╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В╤Б╤П',0
+aCannotSearchOnPlugin   cp866   '╨Я╨╛╨╕╤Б╨║ ╨╜╨░ ╨┐╨░╨╜╨╡╨╗╤П╤Е ╨┐╨╗╨░╨│╨╕╨╜╨╛╨▓ ╨╜╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В╤Б╤П',0
+aCancelled              cp866   '╨Ф╨╡╨╣╤Б╤В╨▓╨╕╨╡ ╨▒╤Л╨╗╨╛ ╨┐╤А╨╡╤А╨▓╨░╨╜╨╛',0
+aConfirmCancel          cp866   '╨Т╤Л ╨┤╨╡╨╣╤Б╤В╨▓╨╕╤В╨╡╨╗╤М╨╜╨╛ ╤Е╨╛╤В╨╕╤В╨╡ ╨╛╤В╨╝╨╡╨╜╨╕╤В╤М ╨┤╨╡╨╣╤Б╤В╨▓╨╕╨╡?',0
 
 else ; Default to en_US
 aDeleteCaption          db      'Delete',0
@@ -8753,7 +8751,7 @@ draw_column_proc:
         dd      draw_date_column
         dd      draw_time_column
 colmodes:
-; режим 0 : NM,SC,D
+; Mode 0 : NM,SC,D
         dd      3
         db      COLUMN_TYPE_NAME+COLUMN_NAME_MARK, COLUMN_TYPE_SIZE+COLUMN_SIZE_COMMA
                 db      COLUMN_TYPE_DATE, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -8761,21 +8759,21 @@ colmodes:
                 times 13 db 0
         db      0, 1
                 times 2 db 0
-; режим 1 : N,N,N
+; Mode 1 : N,N,N
         dd      3
         db      COLUMN_TYPE_NAME, COLUMN_TYPE_NAME, COLUMN_TYPE_NAME
                 times 13 db 0
         times 16 db 0
         db      0, 1
                 times 2 db 0
-; режим 2 : N,N
+; Mode 2 : N,N
         dd      2
         db      COLUMN_TYPE_NAME, COLUMN_TYPE_NAME
                 times 14 db 0
         times 16 db 0
         db      0, 0
                 times 2 db 0
-; режим 3 : N,S,D,T
+; Mode 3 : N,S,D,T
         dd      4
         db      COLUMN_TYPE_NAME, COLUMN_TYPE_SIZE, COLUMN_TYPE_DATE, COLUMN_TYPE_TIME
                 times 12 db 0
@@ -8783,7 +8781,7 @@ colmodes:
                 times 12 db 0
         db      0, 1
                 times 2 db 0
-; режим 4 : N,S
+; Mode 4 : N,S
         dd      2
         db      COLUMN_TYPE_NAME, COLUMN_TYPE_SIZE
                 times 14 db 0
@@ -8791,11 +8789,11 @@ colmodes:
                 times 14 db 0
         db      0, 0
                 times 2 db 0
-; режим 5 : N,S,P,DM,DC,DA,A
-; режим 6 : N,Z
-; режим 7 : N,S,Z
-; режим 8 : N,S,O
-; режим 9 : N,S,LN
+; Mode 5 : N,S,P,DM,DC,DA,A
+; Mode 6 : N,Z
+; Mode 7 : N,S,Z
+; Mode 8 : N,S,O
+; Mode 9 : N,S,LN
 
 execinfo:
         dd      7

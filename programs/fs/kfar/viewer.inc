@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 virtual at 0
 viewer_data:
         .hPlugin        dd      ?
@@ -414,10 +417,10 @@ uni2ansi_char:
 .ret:
         ret
 .yo1:
-        mov     al, ''
+        mov     al, 0xF0        ; '–Å' (CP866)
         ret
 .yo2:
-        mov     al, 'Ò'
+        mov     al, 0xF1        ; '—ë' (CP866)
         ret
 .rus1:
 ; 0x410-0x43F -> 0x80-0xAF
@@ -512,14 +515,14 @@ viewer_draw_text:
         mov     al, ' '
         mov     cl, 5
         rep     stosw
-if lang eq ru_RU
-        mov     al, 'ä'
+if lang eq ru_RU; Encode Cyrillic text as CP866
+        mov     al, 0x8A        ; '–ö'
         stosw
-        mov     al, 'Æ'
+        mov     al, 0xAE        ; '–æ'
         stosw
-        mov     al, '´'
+        mov     al, 0xAB        ; '–ª'
         stosw
-else
+else ; Default en_US
         mov     al, 'C'
         stosw
         mov     al, 'o'
@@ -1385,26 +1388,26 @@ viewer_prev_newline:
 
 viewer_set_keybar:
         mov     eax, keybar_viewer
-if lang eq ru_RU
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
         test    [ebp+viewer_data.flags], 1
         jnz     .hex
-        mov     dword [eax+(4-1)*6], 'äÆ§ '
+        mov     dword [eax+(4-1)*6], 0x20A4AE8A         ; '–ö–æ–¥ '
         mov     word [eax+(4-1)*6+4], '  '
         jmp     @f
 .hex:
-        mov     dword [eax+(4-1)*6], 'í•™·'
-        mov     word [eax+(4-1)*6+4], '‚ '
+        mov     dword [eax+(4-1)*6], 0xE1AAA592         ; '–¢–µ–∫—Å'
+        mov     word [eax+(4-1)*6+4], 0x20E2            ; '—Ç '
 @@:
         test    [ebp+viewer_data.flags], 2
         jnz     .unwrap
-        mov     dword [eax+6], 'ê†ß¢'
-        mov     word [eax+6+4], '•‡'
+        mov     dword [eax+6], 0xA2A7A090               ; '–†–∞–∑–≤'
+        mov     word [eax+6+4], 0xE0A5                  ; '–µ—Ä'
         jmp     @f
 .unwrap:
-        mov     dword [eax+6], 'ë¢•‡'
-        mov     word [eax+6+4], '≠ '
+        mov     dword [eax+6], 0xE0A5A291               ; '–°–≤–µ—Ä'
+        mov     word [eax+6+4], 0x20AD                  ; '–Ω '
 @@:
-else
+else ; Default en_US
         test    [ebp+viewer_data.flags], 1
         jnz     .hex
         mov     dword [eax+(4-1)*6], 'Hex '
@@ -1805,15 +1808,15 @@ search_failed:
 	ret
 
 viewer_getname:
-if lang eq ru_RU
-        mov     eax, 'è‡Æ·'
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     eax, 0xE1AEE08F         ; '–ü—Ä–æ—Å'
         stosd
-        mov     eax, '¨Æ‚‡'
+        mov     eax, 0xE0E2AEAC         ; '–º–æ—Ç—Ä'
         stosd
         mov     eax, '    '
         stosd
         stosb
-else
+else ; Default en_US
         mov     eax, 'View'
         stosd
         mov     eax, '    '
@@ -1823,15 +1826,15 @@ else
 end if
         jmp     viewedit_getname
 editor_getname:
-if lang eq ru_RU
-        mov     eax, 'ê•§†'
+if lang eq ru_RU ; Encode Cyrillic text as CP866, little-endian byte order
+        mov     eax, 0xA0A4A590         ; '–†–µ–¥–∞'
         stosd
-        mov     eax, '™‚Æ‡'
+        mov     eax, 0xE0AEE2AA         ; '–∫—Ç–æ—Ä'
         stosd
         mov     eax, '    '
         stosd
         stosb
-else
+else ; Default en_US
         mov     eax, 'Edit'
         stosd
         mov     eax, '    '

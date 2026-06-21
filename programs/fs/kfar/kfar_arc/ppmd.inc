@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; PPMD decoder, ported from C++ sources of 7-Zip (c) Igor Pavlov
 ; C++ code is based on Dmitry Shkarin's PPMdH code
 uglobal

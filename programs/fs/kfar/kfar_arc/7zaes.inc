@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Password handling in 7-Zip: "7zAES" filter (SHA256 + AES256).
 ; Ported from C++ sources of 7-Zip (c) Igor Pavlov.
 aes7z_decoder:

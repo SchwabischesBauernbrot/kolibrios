@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 delete_file_worker:
 ; in: ecx=flags: 1=deleting directory
 ; out: eax=0 - OK, eax=1 - retry, eax=2 - skip, eax=-1 - cancel,
@@ -162,7 +165,7 @@ delete_file:
 ; do recursive deleting
         jmp     .delete_dir
 .fullname_big:
-; we will just ignore such files and continue - in real life this situation can not happen
+; we will just ignore such files and continue - in real life this situation cannot happen
         inc     ebp
         mov     esi, execdataend-1
         jmp     .do_restore_name
@@ -283,7 +286,7 @@ copy_file_worker2:
         and     byte [esi], 0           ; ZF=1
         ret
 .noaddtoname:
-; Нельзя скопировать файл поверх самого себя!
+; You cannot copy a file over itself!
         mov     esi, execdata
         mov     edi, CopyDestEditBuf+12
         cmp     [source_hModule], 0
@@ -304,7 +307,7 @@ copy_file_worker2:
         pop     eax
         jmp     .ret_zf
 @@:
-; Собственно, копируем
+; Actually, we copy
 ; esi->source name, edi->destination name
         push    ebx
         mov     [writeinfo.code], 2
@@ -771,7 +774,7 @@ copy_file:
 ; do recursive copying
         jmp     .enter_recursion
 .fullname_big:
-; we will just ignore such files and continue - in real life this situation can not happen
+; we will just ignore such files and continue - in real life this situation cannot happen
         mov     esi, execdataend-1
         jmp     .do_restore_name2
 .fullname2_big:
@@ -1502,14 +1505,14 @@ filesearch_done:
         ret
 
 filesearch_getname:
-if lang eq ru_RU
-        mov     eax, 'Диал'
+if lang eq ru_RU ; Cyrillic text encoded as CP866, little-endian byte order
+        mov     eax, 0xABA0A884 ; '╨Ф╨╕╨░╨╗'
         stosd
-        mov     eax, 'ог п'
+        mov     eax, 0xAF20A3AE ; '╨╛╨│ ╨┐'
         stosd
-        mov     eax, 'оиск'
+        mov     eax, 0xAAE1A8AE ; '╨╛╨╕╤Б╨║'
         stosd
-        mov     al, 'а'
+        mov     al, 0xA0        ; '╨░'
         stosb
 else
         mov     eax, 'Find'
@@ -1740,7 +1743,6 @@ filesearch_thread:
 ; it is a file
 ; first check: does file name match the mask?
         push    eax edx
-; обрюнетить
         lea     esi, [eax+40]
         lea     edi, [ebp+filesearch_data.lowername]
         push    edi
@@ -1751,7 +1753,7 @@ filesearch_thread:
         stosb
         test    al, al
         jnz     @b
-; поехали
+; Let's go
         lea     edx, [edi-1]
         pop     esi
         lea     edi, [ebp+filesearch_data.mask]

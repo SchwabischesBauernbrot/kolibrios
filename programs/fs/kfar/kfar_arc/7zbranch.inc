@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Branch filters for 7-Zip archives: BCJ and BCJ2.
 ; Ported from C++ sources of 7-Zip (c) Igor Pavlov.
 virtual at 0

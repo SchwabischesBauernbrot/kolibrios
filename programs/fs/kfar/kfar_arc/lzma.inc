@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; LZMA decoder for *.7z archives.
 ; Based on C decoder in LZMA SDK (c) Igor Pavlov.
 ; Portions by Diamond, 2006, 2007.

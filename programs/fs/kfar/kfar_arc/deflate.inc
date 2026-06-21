@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Deflate and Deflate64 decoders for *.zip and *.7z archives.
 ; Written by diamond in 2007.
 

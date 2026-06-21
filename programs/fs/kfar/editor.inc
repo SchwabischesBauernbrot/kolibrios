@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 virtual at 0
 editor_data:
 	.hPlugin	dd	?
@@ -1352,7 +1355,7 @@ editor_reserve_symbol:
 	pop	ecx
 
 editor_reserve_space:
-; Вставляет пустое место внутрь цепочки блоков
+; Inserts an empty space inside a block chain
 ; in: ecx = number of symbols to add, esi = block, ebx = offset
 	mov	eax, [esi + edit_block_header.limit]
 	add	eax, ecx
@@ -1532,8 +1535,8 @@ editor_delete_symbol:
 	pop	ecx
 
 editor_delete_space:
-; Удаляет ecx байт из текста, начиная с esi:ebx
-; ecx, esi, ebx разрушаются
+; Removes the ecx byte from the text, starting with esi:ebx
+; ecx, esi, ebx Destroyed
 	mov	eax, [esi + edit_block_header.limit]
 	sub	eax, ebx
 	cmp	eax, ecx
@@ -1734,14 +1737,14 @@ editor_OnKey:
 	adc	ecx, 0
 	call	editor_reserve_space
 	jc	.ret
-; Просто так вставлять символ новой строки чревато - из-за существования двухбайтовых комбинаций перевода строки
-; старый символ может слиться с новым. В таком случае придётся заниматься корректировкой.
-; Проблема бывает в двух случаях:
-; если редактор настроен на Unix-стиль и новый перевод строки вставляется непосредственно после
-;	перевода строки в Mac-стиле;
-; если редактор настроен на Mac-стиль и новый перевод строки вставляется непосредственно перед
-;	переводом строки в Unix-стиле.
-; В этих случаях форсируем перевод строки в текущем стиле файла.
+; Simply inserting a newline character is fraught with danger -due to the existence of double-byte line feed combinations
+; the old symbol can merge with the new one. In this case, you will have to make adjustments.
+; The problem occurs in two cases:
+; if the editor is set to Unix style and a new line break is inserted immediately after
+;	Mac-style line feed;
+; if the editor is set to Mac-style and a new line feed is inserted immediately before
+;	Unix-style line feed.
+; In these cases, we force a line feed in the current style of the file.
 	mov	al, [ebp + editor_data.eol]
 	cmp	al, edit.eol_dos
 	jz	.insert_eol_dos
@@ -1792,7 +1795,7 @@ editor_OnKey:
 	jz	@f
 	dec	[ebp + editor_data.cur_delta]
 @@:
-; ну что же, в текст нужные символы вставили, теперь надо скорректировать информацию о начале строк на экране
+; We inserted the necessary symbols into the text, now correct the information about the beginning of lines on the screen
 	mov	edi, [ebp + editor_data.cursor_y]
 	mov	ecx, max_height-1
 	sub	ecx, edi
@@ -1827,13 +1830,13 @@ editor_OnKey:
 	mov	ecx, [EditPlugInfo]
 	xor	eax, eax
 	rep	stosb
-; на одну строку стало больше
+; one line more
 	inc	[ebp + editor_data.numlines]
-; курсор окажется в начале строки
+; the cursor will be at the beginning of the line
 	mov	[ebp + editor_data.cursor_x], eax
 	mov	[ebp + editor_data.curcol], eax
 	mov	[cursor_x], eax
-; и передвинется на строку ниже
+; and will move to the line below
 	mov	eax, [ebp + editor_data.cursor_y]
 	inc	eax
 	mov	edx, [cur_height]

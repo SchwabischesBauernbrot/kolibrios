@@ -1,10 +1,13 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; in: ebx -> pattern (not empty zero-terminated string), esi -> translation table,
 ;	dword [esp+4] = encoding, byte [esp+8] non-zero for whole words only
 ; out: edx and ecx -> preprocessed data
 ; when search will be done, edx must be pgfree()d
 search_string_pre:
 ; FSM is used, number of states is limited by 256, so pattern length must be <= 255
-; anyway, for big patterns FSM uses too many memory, so probably it is not best choice
+; For big patterns FSM uses too much memory, so probably it is not the best choice
 ; get pattern length, m
 	or	ecx, -1
 @@:

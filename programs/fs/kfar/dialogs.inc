@@ -1,14 +1,17 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; int __stdcall GenericBox(DLGTEMPLATE* dlg, void* DlgProc);
 ;       int __stdcall DlgProc(DLGTEMPLATE* dlg, int msg, int param1, int param2);
 
 virtual at 0
 dlgtemplate:
-; Флаги:
-; бит 0: использовать стандартные цвета диалога
-; бит 1: использовать стандартные цвета предупреждения/ошибки
-; (если любой из этих битов установлен, поля main_color,border_color,header_color
-;  игнорируются)
-; бит 2: не рисовать тень
+; Flags:
+; bit 0: use standard dialog colors
+; bit 1: use standard warning/error colors
+; (if any of these bits are set, the fields main_color,border_color,header_color
+;  are ignored)
+; bit 2: don't draw shadow
 .flags          dd      ?
 .x              dd      ?
 .y              dd      ?
@@ -183,15 +186,15 @@ align 4
         jge     .event
         cmp     dword[ebx+dlgtemplate.size], 0
         je      .m_menu_end
-        ;если диалоговое окно не стандартное (список значений)
+        ; if the dialog is not standard (list of values)
         cmp     edx, [ebx+44]
         jl      @f
         mov     edx, [ebx+44]
         dec     edx
 @@:
         mov     ecx, [ebx+48]
-        mov     ecx, [ecx]    ;берем указатель на listitem[1]
-        sub     ecx, [ebx+48] ;ecx - размер одного listitem
+        mov     ecx, [ecx]    ; take a pointer to listitem[1]
+        sub     ecx, [ebx+48] ; ecx - size of one listitem
         mov     [ebx+56], edx
         imul    edx, ecx
         add     edx, [ebx+48]
@@ -551,7 +554,7 @@ DrawGenericBox:
         mov     eax, esi
         pop     esi
         sub     eax, esi
-        inc     eax     ; eax = длина заголовка + 2
+        inc     eax     ; eax = header length + 2
         mov     ecx, [ebx+dlgtemplate.width]
         cmp     eax, ecx
         jbe     .fullhea
@@ -759,7 +762,7 @@ restore_console_data:
         ret     16
 
 ; int __stdcall menu(void* variants, const char* title, unsigned flags);
-; variants указывает на текущий элемент в двусвязном линейном списке
+; variants points to the current element in a doubly linked linear list
 align 16
 menu:
         pop     eax
@@ -775,11 +778,11 @@ menu_centered_in:
         pushad
         mov     ecx, 60
 ; 40 bytes for dlgtemplate + additional:
-; +40: dd cur_variant   - указатель на массив listitem[num_variants]
-; +44: dd num_variants  - сколько элементов в списке
-; +48: dd begin_variant - указатель на listitem[0]
-; +52: dd end_variant   - указатель на listitem[num_variants-1]
-; +56: dd cur_variant_idx - индекс выбранного элемента от 0 до num_variants-1
+; +40: dd cur_variant - pointer to listitem[num_variants] array
+; +44: dd num_variants - how many elements are in the list
+; +48: dd begin_variant - pointer to listitem[0]
+; +52: dd end_variant - pointer to listitem[num_variants-1]
+; +56: dd cur_variant_idx - index of the selected element from 0 to num_variants-1
         call    xpgalloc
         test    eax, eax
         jnz     @f
@@ -798,7 +801,7 @@ menu_centered_in:
         inc     eax
         shr     eax, 1
         mov     [ebx+dlgtemplate.border_size_y], eax
-; Находим ширину и высоту окна
+; Finding the width and height of the window
         xor     eax, eax
         xor     ecx, ecx
         mov     esi, [esp+20h+20] ;void* variants
@@ -1198,7 +1201,7 @@ MenuDlgProc:
         test    esi, esi
         jnz     .0
 @@:
-; Линейка прокрутки
+; Scroll bar
         mov     ecx, [ebx+dlgtemplate.height]
         cmp     ecx, [ebx+44]
         jz      .noscrollbar
@@ -1314,40 +1317,40 @@ ends
 
 virtual at 0
 dlgitemtemplate:
-; Элементы:
-;       1 = статический текст
-;       2 = кнопка
-;       3 = поле редактирования
-;       4 = горизонтальный разделитель
-;       5 = флажок
-;       6 = список
+; Elements:
+;       1 = static text
+;       2 = button
+;       3 = edit field
+;       4 = horizontal separator
+;       5 = checkbox
+;       6 = list
 .type           dd      ?
 .x1             dd      ?
 .y1             dd      ?
 .x2             dd      ?
 .y2             dd      ?
-; Данные:
-; для текста: const char* data - ASCIIZ-строка
-; для кнопки и флажка: const char* data - заголовок
-; для редактора: struct {unsigned maxlength; unsigned pos; unsigned start;
+; Data:
+; for text: const char* data - ASCIIZ string
+; for button and checkbox: const char* data - title
+; for the editor: struct {unsigned maxlength; unsigned pos; unsigned start;
 ;                        char data[maxlength+1];}* data;
-; для списка: struct {listitem* curitemptr; unsigned numitems;
+; for list: struct {listitem* curitemptr; unsigned numitems;
 ;               listitem *head; unsigned curitem;}* data;
-; head = указатель на первый отображаемый элемент,
-; curitemptr = указатель на выделенный элемент, curitem = его индекс в списке (от 0)
-; (где struct listitem {listitem* next; listitem* prev; char text[];};)
+; head = pointer to the first element to display,
+; curitemptr = pointer to the selected element, curitem = its index in the list (from 0)
+; (Where struct listitem {listitem* next; listitem* prev; char text[];};)
 .data           dd      ?
 .flags          dd      ?
-; Флаги:
-;       0 = выравнивание влево
-;       1 = выравнивание по центру
-;       2 = выравнивание вправо
-;       4 = элемент имеет фокус ввода
-;       8 = элемент может иметь фокус ввода
-;       10h: для кнопки = кнопка по умолчанию (Enter на не-кнопке)
-;            для поля ввода = данные были модифицированы
-;            для флажка = флажок установлен
-;       20h: для поля ввода = не отображать вводимые данные (показывать '*')
+; Flags:
+;       0 = align left
+;       1 = align center
+;       2 = align right
+;       4 = element has input focus
+;       8 = element can have input focus
+;       10h: for button = default button (Enter on non-button)
+;            for input field = data has been modified
+;            for checkbox = checkbox checked
+;       20h: for input field = do not display input data (show '*')
 .size = $
 end virtual
 ;       struct DLGDATA
@@ -1513,7 +1516,7 @@ ManagerDlgProc:
         jz      @b
         jmp     .btn_found
 .key_edit:
-; обработка клавиш в поле ввода
+; handling keys in the input field
         test    al, 0x80
         jnz     .ret0
         or      [ebx+dlgitemtemplate.flags], 0x10
@@ -1650,13 +1653,13 @@ endg
 
 align 4
 draw_static_text:
-; рисуем статический текст
+; draw static text
         mov     ah, [dialog_main_color]
         test    byte [ebp+dlgtemplate.flags], 2
         jz      draw_text
         mov     ah, [warning_main_color]
 draw_text:
-; определяем длину строки
+; determine the length of the line
         mov     esi, [ebx+dlgitemtemplate.data]
 draw_text_esi:
         test    esi, esi
@@ -1668,7 +1671,7 @@ draw_text_esi:
         inc     ecx
         cmp     byte [ecx+esi], 0
         jnz     @b
-; в ecx длина строки
+; in ecx string length
         xor     eax, eax
         mov     edx, [ebx+dlgitemtemplate.x2]
         sub     edx, [ebx+dlgitemtemplate.x1]
@@ -1680,7 +1683,7 @@ draw_text_esi:
         jz      .text_align_left
         cmp     al, 1
         jz      .text_align_center
-; текст выровнен вправо
+; text aligned to the right
         mov     eax, edx
         sub     eax, ecx
         jmp     .text_draw
@@ -1804,7 +1807,7 @@ dlgitem_get_console_ptr:
 
 align 4
 draw_h_separator:
-; рисуем горизонтальный разделитель
+; draw a horizontal divider
         call    dlgitem_get_console_ptr
 .scan:
         mov     al, 0xC7
@@ -1826,7 +1829,7 @@ draw_h_separator:
 
 align 4
 draw_checkbox:
-; рисуем флажок
+; draw a checkbox
         call    dlgitem_get_console_ptr
         test    byte [ebx+dlgitemtemplate.flags], 4
         jz      @f
@@ -1871,7 +1874,7 @@ draw_checkbox:
 
 align 4
 draw_listbox:
-; рисуем список
+; draw a list
         call    dlgitem_get_console_ptr
         mov     edx, [ebx+dlgitemtemplate.data]
         mov     esi, [edx+8]
@@ -1901,7 +1904,7 @@ draw_listbox:
         jz      .text_align_left
         cmp     al, 1
         jz      .text_align_center
-; текст выровнен вправо
+; text aligned to the right
         mov     eax, edx
         sub     eax, ecx
         jmp     .text_draw
@@ -1939,7 +1942,7 @@ draw_listbox:
         jns     .0
 .listdone:
         pop     eax
-; Линейка прокрутки
+; Scroll bar
         pop     ecx
         inc     ecx
         mov     esi, [edx+4]

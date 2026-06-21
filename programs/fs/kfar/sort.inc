@@ -1,5 +1,8 @@
-; Сортировка dword'ов в количестве ecx по адресу edx, функция сравнения в ebx
-; Разрушает eax, ecx, esi, edi
+; SPDX-License-Identifier: NOASSERTION
+;
+
+; Sorting dwords in quantity ecx by address edx, comparison function in ebx
+; Destroys eax, ecx, esi, edi
 sort:
         jecxz   .done
         mov     eax, ecx

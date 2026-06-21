@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ; Implementation of AES crypto algorithm.
 ; Buffer size is 0x10 bytes (128 bits), key size is not fixed.
 ; Written by diamond in 2007.

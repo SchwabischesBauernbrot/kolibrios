@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 init_crc_table:
         xor     edx, edx
         mov     edi, crc_table

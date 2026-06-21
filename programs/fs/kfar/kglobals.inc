@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ;------------------------------------------------------------------
 ; use "iglobal" for inserting initialized global data definitions.
 ;------------------------------------------------------------------
@@ -42,7 +45,7 @@ macro IncludeAllGlobals {
   IncludeIGlobals
   IncludeUGlobals
 }
- 
+
 iglobal
 endg
 
