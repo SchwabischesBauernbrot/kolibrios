@@ -48,7 +48,7 @@ open:
     mov  ebx,fileinfo
     mcall
     mov  eax,[file_load_area+2]
-    shr  eax,9 ; поделим на 512 и прибавим 1 - получим число блоков
+    shr  eax,9 ; divide by 512 and add 1 - to get the number of blocks
     inc  eax
     mov  dword [fileinfo+8],eax
     mov  eax,58

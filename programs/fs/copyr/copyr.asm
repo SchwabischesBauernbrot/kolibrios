@@ -1,9 +1,6 @@
 ; SPDX-License-Identifier: NOASSERTION
 ;
 
-; Text encoded with Code Page 866 - Cyrillic
-
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;                                           ;
 ; FILE COPY - system module for copy        ;
@@ -17,7 +14,7 @@
 ;                                           ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-;Данная прога еще сырая и глючная но уже кое как работает
+; This program is still crude and buggy but it still works
     use32
     org     0x0
 
@@ -29,17 +26,18 @@
     dd      0x10000        ; esp
     dd      param_area , 0x0      ; I_Param , I_Icon
 
-include 'lang.inc'              ; Language support for locales: ru_RU (CP866), en_US.
-include '..\..\macros.inc'   ; very useful stuff for MeOS
+include 'lang.inc'              ; Language support for locales: ru_RU, en_US.
+include '../../encoding.inc'    ; Cyrillic text encoded as CP866
+include '../../macros.inc'
 include 'ascl.inc'
 
-START:                          ; start of execution
+START:
 
-; Параметры:
-; db n1 = длина пути к источнику
-; times n1 db ? = путь к источнику
-; db n2 = длина пути к приёмнику
-; times n2 db ? = путь к приёмнику
+; Parameters:
+; db n1 = path length to source
+; times n1 db ? = path to source
+; db n2 = path length to receiver
+; times n2 db ? = path to receiver
 ; db 0
 
 ;get param
@@ -228,7 +226,7 @@ draw_window:
     cmp  [edx],byte 'x'
     jnz  newline
 
-    mov  eax,12                    ; function 12:tell os about windowdraw
+    mov  eax,12                    ; function 12: tell os about windowdraw
     mov  ebx,2                     ; 2, end of draw
     mcall
 
@@ -244,65 +242,61 @@ draw_window:
 
 if lang eq ru_RU
 text:
-      db '   ОТКУДА:    |Россия, Селятино, МПК Москва  , 1 Курс         '
-      db '    КУДА:     |        Павлюшин Евгений, waptap@mail.ru       '
-      db '                                                              '
-      db 'x' ; <- END MARKER, DONT DELETE
-
+        cp866   '   ╨Ю╨в╨Ъ╨г╨Ф╨Р:    |╨а╨╛╤Б╤Б╨╕╤П, ╨б╨╡╨╗╤П╤В╨╕╨╜╨╛, ╨Ь╨Я╨Ъ ╨Ь╨╛╤Б╨║╨▓╨░  , 1 ╨Ъ╤Г╤А╤Б         '
+        cp866   '    ╨Ъ╨г╨Ф╨Р:     |        ╨Я╨░╨▓╨╗╤О╤И╨╕╨╜ ╨Х╨▓╨│╨╡╨╜╨╕╨╣, waptap@mail.ru       '
+        db      '                                                              '
+        db      'x' ; <- END MARKER, DO NOT DELETE
 labelt:
-      db   'КОПИРОВАНИЕ ФАЙЛА',0
-
+        cp866   '╨Ъ╨Ю╨Я╨Ш╨а╨Ю╨Т╨Р╨Э╨Ш╨Х ╨д╨Р╨Щ╨Ы╨Р',0
 errors:
-  db     "файл скопирован успешно                    "
-  db     "(чтение) не задана база жд                 "
-  db     "(чтение) файловая система не поддерживается"
-  db     "(чтение) неизвестная файловая система      "
-  db     "(чтение) не задан раздел жд                "
-  db     "недостаточно памяти                        "
-  db     "(чтение) конец файла                       "
-  db     "(чтение) неизвестная ошибка                "
-  db     "(запись) не задан раздел жд                "
-  db     "(запись) файловая система не поддерживается"
-  db     "(запись) неизвестная файловая система      "
-  db     "(запись) не задан раздел жд                "
-  db     "oh shit!                                   "
-  db     "(запись) файл не найден                    "
-  db     "(запись) неизвестная ошибка                "
-  db     "Путь к источнику и приемнику не указаны!!! "
-  db     "Путь к приемнику не указан!!!              "
+        cp866   "╤Д╨░╨╣╨╗ ╤Б╨║╨╛╨┐╨╕╤А╨╛╨▓╨░╨╜ ╤Г╤Б╨┐╨╡╤И╨╜╨╛                    "
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╨╜╨╡ ╨╖╨░╨┤╨░╨╜╨░ ╨▒╨░╨╖╨░ ╨╢╨┤                 "
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╤Д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╨╕╤Б╤В╨╡╨╝╨░ ╨╜╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В╤Б╤П"
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╨╜╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╨░╤П ╤Д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╨╕╤Б╤В╨╡╨╝╨░      "
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╨╜╨╡ ╨╖╨░╨┤╨░╨╜ ╤А╨░╨╖╨┤╨╡╨╗ ╨╢╨┤                "
+        cp866   "╨╜╨╡╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╨┐╨░╨╝╤П╤В╨╕                        "
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╨║╨╛╨╜╨╡╤Ж ╤Д╨░╨╣╨╗╨░                       "
+        cp866   "(╤З╤В╨╡╨╜╨╕╨╡) ╨╜╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╨░╤П ╨╛╤И╨╕╨▒╨║╨░                "
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╨╜╨╡ ╨╖╨░╨┤╨░╨╜ ╤А╨░╨╖╨┤╨╡╨╗ ╨╢╨┤                "
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╤Д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╨╕╤Б╤В╨╡╨╝╨░ ╨╜╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В╤Б╤П"
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╨╜╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╨░╤П ╤Д╨░╨╣╨╗╨╛╨▓╨░╤П ╤Б╨╕╤Б╤В╨╡╨╝╨░      "
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╨╜╨╡ ╨╖╨░╨┤╨░╨╜ ╤А╨░╨╖╨┤╨╡╨╗ ╨╢╨┤                "
+        cp866   "╨б╨╡╤А╤М╨╡╨╖╨╜╨░╤П ╨┐╤А╨╛╨▒╨╗╨╡╨╝╨░!                        "
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╤Д╨░╨╣╨╗ ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜                    "
+        cp866   "(╨╖╨░╨┐╨╕╤Б╤М) ╨╜╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╨░╤П ╨╛╤И╨╕╨▒╨║╨░                "
+        cp866   "╨Я╤Г╤В╤М ╨║ ╨╕╤Б╤В╨╛╤З╨╜╨╕╨║╤Г ╨╕ ╨┐╤А╨╕╨╡╨╝╨╜╨╕╨║╤Г ╨╜╨╡ ╤Г╨║╨░╨╖╨░╨╜╤Л!!! "
+        cp866   "╨Я╤Г╤В╤М ╨║ ╨┐╤А╨╕╨╡╨╝╨╜╨╕╨║╤Г ╨╜╨╡ ╤Г╨║╨░╨╖╨░╨╜!!!              "
 
 else ; Default to en_US
 text:
-      db 'SOURCE:       |                                               '
-      db 'DESTINATION:  |                                               '
-      db '                                                              '
-      db 'x' ; <- END MARKER, DO NOT DELETE
+        db      'SOURCE:       |                                               '
+        db      'DESTINATION:  |                                               '
+        db      '                                                              '
+        db      'x' ; <- END MARKER, DO NOT DELETE
 labelt:
-      db   'SYSTREE FILE COPIER'
-labellen:
-
+        db      'SYSTREE FILE COPIER',0
 errors:
-  db     "Success!                                   "
-  db     "(read) no hd base or partition defined     "
-  db     "(read) unsupported file system             "
-  db     "(read) unknown file system                 "
-  db     "(read) hd partition not defined            "
-  db     "out of memory                              "
-  db     "(read) end of file                         "
-  db     "(read) unknown error                       "
-  db     "(write) no hd base or partition defined    "
-  db     "(write) unsupported file system            "
-  db     "(write) unknown file system                "
-  db     "(write) hd partition not defined           "
-  db     "oh shit!                                   "
-  db     "(write) file not found                     "
-  db     "(write) unknown error                      "
-  db     "Path to source is not given!!!             "
-  db     "Path to destination is not given!!!        "
+        db      "Success!                                   "
+        db      "(read) no hd base or partition defined     "
+        db      "(read) unsupported file system             "
+        db      "(read) unknown file system                 "
+        db      "(read) hd partition not defined            "
+        db      "out of memory                              "
+        db      "(read) end of file                         "
+        db      "(read) unknown error                       "
+        db      "(write) no hd base or partition defined    "
+        db      "(write) unsupported file system            "
+        db      "(write) unknown file system                "
+        db      "(write) hd partition not defined           "
+        db      "serious problem!                           "
+        db      "(write) file not found                     "
+        db      "(write) unknown error                      "
+        db      "Path to source is not given!!!             "
+        db      "Path to destination is not given!!!        "
 
 end if
 
-         ;0123456789012345678901234567890123456789012
+                ;0123456789012345678901234567890123456789012
 
 source_attr_info:
         dd      5
