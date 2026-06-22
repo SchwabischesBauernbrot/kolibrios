@@ -75,6 +75,7 @@ inline struct mem_node* __mem_MERGE_MEM_NODES(struct mem_node* base, struct mem_
 
 void *malloc_r(size_t);
 void free_r(void*);
+void* realloc_r(void*, size_t);
 
 // Static pointer to the first memory node in the linked list.
 // This acts as the head of the memory pool.

@@ -124,7 +124,8 @@ void* malloc_r(size_t size)
     if (__last_biggest_mem_node == NULL || new_node->free > __last_biggest_mem_node->free) {
         __last_biggest_mem_node = new_node;
     }
-
+    
+    // Return a pointer to the user data area of the new node.
     return GET_MEM_NODE_PTR(new_node);
 }
 
@@ -136,7 +137,6 @@ void* malloc(size_t size)
 
     __libc_mutex_unlock(&__mem_alloc_mutex);
 
-    // Return a pointer to the user data area of the new node.
     return ptr;
 }
 

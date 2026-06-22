@@ -194,6 +194,8 @@ extra_files = {
  {"kolibrios/develop/tcc/include/SDL/", "../contrib/sdk/sources/SDL-1.2.2_newlib/include/*"},
  {"kolibrios/develop/tcc/samples/", SRC_PROGS ..  "/develop/ktcc/libc.obj/samples/*.c"},
  {"kolibrios/develop/tcc/samples/", SRC_PROGS ..  "/develop/ktcc/libc.obj/samples/*.sh"},
+ {"kolibrios/develop/tcc/source/stdlib/_mem.h", SRC_PROGS ..  "/develop/ktcc/libc.obj/source/stdlib/_mem.h"},
+ {"kolibrios/develop/tcc/source/sys/mutex.h", SRC_PROGS ..  "/develop/ktcc/libc.obj/source/sys/mutex.h"},
  {"kolibrios/develop/tcc/samples/clayer/", SRC_PROGS ..  "/develop/ktcc/libc.obj/samples/clayer/*"},
  {"kolibrios/develop/utils/SPEDump", SRC_PROGS .. "/develop/SPEDump/SPEDump.kex"},
  {"kolibrios/emul/", "common/emul/*"},
