@@ -1,4 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
 ;
+
 ; application : Caritas - flat shading, Gouraud shading,
 ;               enviornament mapping, bump mapping
 ; compiler    : FASM
@@ -1606,7 +1608,7 @@ draw_window:
 	mov  ebx,4
 	int  0x40
 	mov  esi, eax
-	
+
 	; DRAW WINDOW
     mov  eax,0                     ; function 0 : define and draw window
     mov  ebx,100*65536+SIZE_X+9+80         ; [x start] *65536 + [x size]
@@ -1615,13 +1617,13 @@ draw_window:
 	mov  edx,0x74000000 	  	   ; color of work area RRGGBB,8->color gl
     mov  edi,labelt
 	int  0x40
-	
+
 	; BLACK BAR
 	mov	eax,13		; function 8 : define and draw button
 	mov	ebx,SIZE_X*65536+80     ; [x start] *65536 + [x size]
 	mov	ecx,0*65536+SIZE_Y  ; [y start] *65536 + [y size]
 	mov	edx,0		; color RRGGBB
-	int	0x40	
+	int	0x40
 
 	; ROTARY BUTTON
 	mov	eax,8		; function 8 : define and draw button

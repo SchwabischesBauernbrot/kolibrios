@@ -582,4 +582,3 @@ textured_line_z:
  .tl_quit:
 	mov	esp,ebp
 ret 30
-
