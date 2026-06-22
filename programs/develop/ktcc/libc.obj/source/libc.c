@@ -133,7 +133,6 @@
 
 void __libc_init_all_mutexes(void)
 {
-    _ksys_debug_puts("init mutexs\n");
     size_t count = __mutex_init_end - __mutex_init_start;
 
     for (size_t i = 0; i < count; i++) {
@@ -141,12 +140,10 @@ void __libc_init_all_mutexes(void)
 
         __libc_mutex_init(mutex);
     }
-    _ksys_debug_puts("done\n");
 }
 
 int lib_init()
 {
-    _ksys_debug_puts("start lib_init\n");
     __libc_init_all_mutexes();
     return 0;
 }

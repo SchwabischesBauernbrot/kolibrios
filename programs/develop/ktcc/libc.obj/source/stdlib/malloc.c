@@ -41,10 +41,8 @@ static struct mem_node* __new_mem_node_from_exist(struct mem_node* current_node,
     return new_node;
 }
 
-void* malloc(size_t size)
+void* malloc_r(size_t size)
 {
-    __libc_mutex_lock(&__mem_alloc_mutex);
-
     // Handle zero-size allocation.
     if (size == 0) {
         return NULL;
@@ -127,11 +125,19 @@ void* malloc(size_t size)
         __last_biggest_mem_node = new_node;
     }
 
+    return GET_MEM_NODE_PTR(new_node);
+}
+
+void* malloc(size_t size)
+{
+    __libc_mutex_lock(&__mem_alloc_mutex);
+
+    void* ptr = malloc_r(size);
 
     __libc_mutex_unlock(&__mem_alloc_mutex);
 
     // Return a pointer to the user data area of the new node.
-    return GET_MEM_NODE_PTR(new_node);
+    return ptr;
 }
 
 #undef __mem_align
