@@ -240,9 +240,9 @@ typedef struct
 
 typedef struct
 {
-    unsigned version;
-    unsigned blocks;
-    unsigned num_of_files;
+    uint32_t version;
+    uint32_t blocks;
+    uint32_t num_of_files;
     char reserver[20];
     ksys_bdfe_t files[];
 } ksys_readdir_buff_t;

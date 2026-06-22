@@ -10,7 +10,7 @@
 
 #define CHECK_DIR_ERR(path, n, data)                                              \
     data = malloc(sizeof(ksys_readdir_buff_t) + (sizeof(ksys_bdfe_t) + 264) * n); \
-    if (_ksys_read_dir(path, n, 1, data).status) {                                \
+    if (_ksys_read_dir(path, n, 3, data).status) {                                \
         free(data);                                                               \
         errno = ENOTDIR;                                                          \
         return NULL;                                                              \
