@@ -16,7 +16,7 @@
 	0};
 #else
 	?define DELETE_DISK_TEXT "Trying to delete /tmp%i"
-	?define NEW_DISK_TEXT "Trying to add virtual disk /tmp%i, the size of %i MB"
+	?define NEW_DISK_TEXT "Trying to add RAM disk /tmp%i, the size of %i MB"
 	char *rezult_text[]={
 	"TmpDisk operation completed successfully",
 	"unknown IOCTL code, wrong input/output size...",
@@ -31,7 +31,7 @@
 char Console_Work()
 {
 	unsigned int disk_size, driver_rezult;
-	char size_t[256];
+	char t_size[256];
 
 	strlwr(#param);
 	
@@ -45,8 +45,8 @@ char Console_Work()
 			ioctl.inp_size = sizeof(del_disk);
 			ioctl.output   = 0;
 			ioctl.out_size = 0;
-			sprintf(#size_t, DELETE_DISK_TEXT, add_disk.DiskId);
-			debugln(#size_t);
+			miniprintf(#t_size, DELETE_DISK_TEXT, add_disk.DiskId);
+			debugln(#t_size);
 			break;
 		case 'a': //Add disk
 			disk_size= strchr(#param, 's');
@@ -62,8 +62,9 @@ char Console_Work()
 			ioctl.inp_size = sizeof(add_disk);
 			ioctl.output   = 0;
 			ioctl.out_size = 0;
-			sprintf(#size_t, NEW_DISK_TEXT, add_disk.DiskId, add_disk.DiskSize/2048);
-			debugln(#size_t);
+			miniprintf(#t_size, NEW_DISK_TEXT, add_disk.DiskId);
+			miniprintf(#param, #t_size, add_disk.DiskSize/2048);
+			debugln(#param);
 			break;
 		default:
 			debugln("\ntmpdisk: unknown command line parameters!");
