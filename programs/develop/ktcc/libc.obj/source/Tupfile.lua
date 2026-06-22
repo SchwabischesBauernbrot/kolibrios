@@ -45,7 +45,7 @@ tup.append_table(OBJS, tup.foreach_rule(GAS_SRC, "as --32 %f -o %o", "%B.o"))
 
     tup.rule(
         { "libc.o", extra_inputs = { "libc.lds" } },
-        "kos32-ld -Tlibc.lds %f -o %o" .. tup.getconfig("KPACK_CMD"),
+        "kos32-ld -r -Tlibc.lds %f -o %o" .. tup.getconfig("KPACK_CMD"),
         "%B.obj"
     )
 
