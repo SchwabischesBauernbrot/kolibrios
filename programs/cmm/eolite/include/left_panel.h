@@ -81,6 +81,7 @@ void GetDiskIconAndName(dword dev_name, icon, disc_name)
 	strcpy(disc_name, T_UNC);
 }
 
+#define DISK_COUNT 8
 void _SystemDiscs::Draw()
 {    
 	char dev_name[15], disc_name[100], i, dev_icon;
@@ -117,7 +118,8 @@ void _SystemDiscs::Draw()
 				if (is_active) WriteText(draw_x+30,draw_y+5,0x80,0x555555,#dev_name);
 				WriteText(draw_x+29,draw_y+5,0x80,0,#dev_name);
 			}
-			PutImage(draw_x+6,draw_y, 18,17, is_active*7+dev_icon*17*18*3+#devices);
+			PutImage(draw_x+6,draw_y, 18,17, is_active*DISK_COUNT+dev_icon*17*18*3+#devices);
+			DrawBar(draw_x+6, draw_y+DEV_H-1, 18, 1, 0xFFffFF);
 			draw_y += DEV_H;			
 		}
 		DrawBar(draw_x+6, draw_y, 18, 1, 0xFFFfff);
