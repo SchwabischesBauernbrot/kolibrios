@@ -1842,7 +1842,7 @@ KOSAPI ksys70_status_t _ksys_file_read(const char* name, uint64_t offset, uint32
     return _ksys70(&k);
 }
 
-
+/*====== Function 70, subfunction 1 -  read dir ======*/
 
 KOSAPI ksys70_status_t _ksys_read_dir(const char* path, unsigned n, unsigned encoding, ksys_readdir_buff_t* buf)
 {
