@@ -15,7 +15,7 @@
 ?define T_WIN_TITLE "TmpDisk 0.80: Управление дисками в ОЗУ"
 ?define T_ADD_DISK " Добавить диск [Ins]"	
 ?define T_DELETE_DISK " Удалить диск [Del]"
-?define INTRO_TEXT_1 "Ни одно диска пока не добавлено."
+?define INTRO_TEXT_1 "Ни одного диска пока не добавлено."
 ?define INTRO_TEXT_2 "Пожалуйста, добавьте tmp0, он необходим."
 ?define NEW_DISK_SIZE "Размер нового диска"
 ?define NEW_DISK_SIZE_W 19*8
@@ -30,7 +30,7 @@
 ?define T_ADD_DISK " Add disk [Ins]"
 ?define T_DELETE_DISK " Delete disk [Del]"
 ?define INTRO_TEXT_1 "No disks added yet."
-?define INTRO_TEXT_2 "Please add tmp0, it is crucial."
+?define INTRO_TEXT_2 "Please add tmp0 as it is crucial."
 ?define NEW_DISK_SIZE "New Disk size"
 ?define NEW_DISK_SIZE_W 13*8
 ?define NOTIFY_TEXT_NO_DISK    "'You need to have at least one disk' -W"
