@@ -7,7 +7,6 @@
 
 #include "sys/closedir.c"
 #include "sys/dir.c"
-#include "sys/ksys.h"
 #include "sys/opendir.c"
 #include "sys/readdir.c"
 #include "sys/rewinddir.c"
