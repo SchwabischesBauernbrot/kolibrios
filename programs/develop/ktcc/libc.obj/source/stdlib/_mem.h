@@ -79,6 +79,6 @@ static struct mem_node* __mem_node = NULL;
 
 static struct mem_node* __last_biggest_mem_node = NULL;
 
-static __libc_mutex_t __mem_alloc_mutex;
+AUTO_INIT_MUTEX(__mem_alloc_mutex);
 
 #endif // _LIBC_STDLIB_MEM_

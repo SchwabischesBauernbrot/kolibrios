@@ -7,6 +7,7 @@
 
 #include "sys/closedir.c"
 #include "sys/dir.c"
+#include "sys/ksys.h"
 #include "sys/opendir.c"
 #include "sys/readdir.c"
 #include "sys/rewinddir.c"
@@ -128,7 +129,30 @@
 #include "misc/basename.c"
 #include "misc/dirname.c"
 
+#include "sys/mutex.h"
+
+void __libc_init_all_mutexes(void)
+{
+    _ksys_debug_puts("init mutexs\n");
+    size_t count = __mutex_init_end - __mutex_init_start;
+
+    for (size_t i = 0; i < count; i++) {
+        __libc_mutex_t* mutex = (__libc_mutex_t*)__mutex_init_start[i];
+
+        __libc_mutex_init(mutex);
+    }
+    _ksys_debug_puts("done\n");
+}
+
+int lib_init()
+{
+    _ksys_debug_puts("start lib_init\n");
+    __libc_init_all_mutexes();
+    return 0;
+}
+
 ksys_dll_t EXPORTS[] = {
+    { "lib_init", &lib_init },
     { "clearerr", &clearerr },
     { "debug_printf", &debug_printf },
     { "fclose", &fclose },
@@ -181,7 +205,7 @@ ksys_dll_t EXPORTS[] = {
     { "exit", &exit },
     { "_exit", &_exit },
     { "atexit", &atexit },
-    { "abort", &abort},
+    { "abort", &abort },
     { "free", &free },
     { "itoa", &itoa },
     { "labs", &labs },
@@ -196,7 +220,7 @@ ksys_dll_t EXPORTS[] = {
     { "strtof", &strtof },
     { "strtold", &strtold },
     { "__assert_fail", &__assert_fail },
-    { "memccpy", &memccpy},
+    { "memccpy", &memccpy },
     { "memchr", &memchr },
     { "memcmp", &memcmp },
     { "memcpy", &memcpy },
