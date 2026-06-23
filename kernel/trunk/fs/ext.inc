@@ -931,17 +931,30 @@ getInodeLocation:
         add     eax, ebx
         ret
 
+writeInode_no_cTime:
+        push    edx
+        xor     edx, edx
+        dec     edx
+        jmp     @f
+
 writeInode:
 ; in: eax = inode number, ebx -> inode data
-        push    edx edi esi ecx ebx eax
+        push    edx
+        xor     edx, edx
+@@:
+        push    edi esi ecx ebx eax
         mov     edi, ebx
+        cmp     edx, -1
+        je      .ignoreCTime
         lea     eax, [edi+INODE.cTime]
-        mov     edx, -1
+        xor     edx, edx
+        dec     edx
         cmp     [edi+INODE.extraISize], 8 ; cTime extra exists
         jb      .noCTimeExtra
         lea     edx, [edi+INODE.cTimeExtra]
 .noCTimeExtra:
         stdcall ext_write_time, eax, edx
+.ignoreCTime:
         pop     eax
         cmp     eax, ROOT_INODE
         jnz     .not_root
@@ -2191,7 +2204,7 @@ proc update_aTime uses esi ebx
 .commit_to_disk:
         mov     ebx, esi
         mov     eax, [esp]
-        call    writeInode
+        call    writeInode_no_cTime
 
 .skip:
         pop     eax
@@ -2800,6 +2813,48 @@ ext_Delete:
         pop     eax
         ret
 
+initializeTimeFields:
+; in: ebp -> EXTFS, ebx -> INODE buffer
+        push    ebx
+        call    fsGetTime
+        pop     ebx
+        xor     edx, edx
+        add     eax, UNIXTIME_TO_KOS_OFFSET
+        adc     edx, 0
+        test    eax, eax
+        jns     @f
+        inc     edx
+@@:
+        and     edx, 3
+        mov     [ebx+INODE.aTime], eax
+        mov     [ebx+INODE.mTime], eax
+
+        ; calculate extended fields size (cap at 32)
+        movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
+        sub     ecx, 128
+        jbe     .done
+        cmp     ecx, 32
+        jbe     @f
+        mov     ecx, 32
+@@:
+        mov     [ebx+INODE.extraISize], cx
+
+        ; populate extra fields
+        cmp     cx, 12
+        jb      .done
+        mov     [ebx+INODE.mTimeExtra], edx
+        cmp     cx, 16
+        jb      .done
+        mov     [ebx+INODE.aTimeExtra], edx
+        cmp     cx, 20
+        jb      .done
+        mov     [ebx+INODE.crTime], eax
+        cmp     cx, 24
+        jb      .done
+        mov     [ebx+INODE.crTimeExtra], edx
+.done:
+        ret
+
 ;----------------------------------------------------------------
 ext_CreateFolder:
         call    extfsWritingInit
@@ -2815,11 +2870,8 @@ ext_CreateFolder:
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
         xor     eax, eax
         rep stosb
-        call    fsGetTime
-        add     eax, UNIXTIME_TO_KOS_OFFSET
         lea     ebx, [ebp+EXTFS.inodeBuffer]
-        mov     [ebx+INODE.aTime], eax
-        mov     [ebx+INODE.mTime], eax
+        call    initializeTimeFields
         pop     edi esi edx
 ; edx = allocated inode number, edi -> filename, esi = parent inode number
         mov     [ebx+INODE.accessMode], DIRECTORY or 511
@@ -2899,11 +2951,8 @@ ext_CreateFile:
         movzx   ecx, [ebp+EXTFS.superblock.inodeSize]
         xor     eax, eax
         rep stosb
-        call    fsGetTime
-        add     eax, UNIXTIME_TO_KOS_OFFSET
         lea     ebx, [ebp+EXTFS.inodeBuffer]
-        mov     [ebx+INODE.aTime], eax
-        mov     [ebx+INODE.mTime], eax
+        call    initializeTimeFields
         pop     edi esi edx
 ; edx = allocated inode number, edi -> filename, esi = parent inode number
         mov     [ebx+INODE.accessMode], FLAG_FILE or 110110110b
