@@ -15,10 +15,10 @@ int cmd_help(char cmd[])
 		{
 			printf("    %-12s", COMMANDS[i].name);
 			if ((i) && ((i + 1) % columns_max == 0))
-				puts(ENDL);
+				puts("");
 		}
 		if ((i) % columns_max != 0)
-			puts(ENDL);
+			puts("");
 
 		return true;
 	}
