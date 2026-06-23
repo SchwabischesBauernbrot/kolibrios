@@ -44,9 +44,9 @@ int cmd_ver(char param[])
 
     if (!strcmp(param, "cpu"))
     {
-        char str[13];
+        char str[13] = "idk";
         get_str_cpu_info(str);
-        printf("%s\n\r", str);
+        puts(str);
         return true;
     }
 

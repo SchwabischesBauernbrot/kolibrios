@@ -73,8 +73,47 @@ int main(int argc, char **argv)
 {
     init_locale();
 
-    int i;
-    for (i = 1; i < argc; i++)
+    int i = 1;
+
+    bool interactive = (argc == 1);
+
+#define CHECK_ARG(arg) strcmp(argv[i], arg) == 0
+    while (i < argc && argv[i][0] == '-')
+    {
+        if (CHECK_ARG("-v"))
+        {
+            i++;
+        }
+        else if (CHECK_ARG("-c"))
+        {
+            i++;
+            break;
+        }
+        else if (CHECK_ARG("-i"))
+        {
+            i++;
+            interactive = true;
+        }
+        else if (CHECK_ARG("--version"))
+        {
+            cmd_ver("");
+            return 0;
+        }
+        else if(CHECK_ARG("--help"))
+        {
+            cmd_help("");
+            
+            return 0;
+        }
+        else
+        {
+            fprintf(stderr, "unknow flag: %s\n", argv[i]);
+            return 1;
+        }
+    }
+#undef CHECK_ARG
+
+    for (; i < argc; i++)
     {
         strcat(cmdline, argv[i]);
         if (i != argc - 1)
@@ -116,12 +155,17 @@ int main(int argc, char **argv)
 
     command_execute();
 
-    for (;;)
+    if (interactive)
     {
-        // printf("\033[32;1m");
-        printf("# ");
-        // printf("\033[0m");
-        command_get();
-        command_execute();
+        for (;;)
+        {
+            // printf("\033[32;1m");
+            printf("# ");
+            // printf("\033[0m");
+            command_get();
+            command_execute();
+        }
     }
+
+    return 0;
 }

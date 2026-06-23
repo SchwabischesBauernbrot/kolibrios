@@ -7,14 +7,7 @@
 
 #include "locale/locale.h"
 #include "cmd/cmd.h"
-
-/// ===========================================================
-
-#define SHELL_VERSION "0.9.0"
-
-#define script_sign "#SHS"
-
-#define CMD_HISTORY_NUM 11
+#include "config.h"
 
 /// ===========================================================
 

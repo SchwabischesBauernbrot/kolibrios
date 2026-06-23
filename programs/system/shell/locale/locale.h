@@ -11,6 +11,8 @@ typedef struct cmd_help
 
 extern const char *CMD_ABOUT_MSG;
 
+extern char *CMD_HELP;
+
 extern char *CMD_CD_USAGE;
 extern char *CMD_CP_USAGE;
 extern char *CMD_DATE_DATE_FMT;

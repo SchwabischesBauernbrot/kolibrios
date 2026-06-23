@@ -10,6 +10,7 @@ int cmd_help(char cmd[])
 
 	if (!strlen(cmd)) {
 		int columns_max = 3;
+		puts(CMD_HELP);
 		printf(CMD_HELP_AVAIL, NUM_OF_CMD);
 		for (i = 0; i < NUM_OF_CMD; i++)
 		{

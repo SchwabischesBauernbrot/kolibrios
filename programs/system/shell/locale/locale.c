@@ -2,9 +2,11 @@
 #include "eng/globals.h"
 #include "rus/globals.h"
 #include "locale.h"
+#include "../config.h"
 
-const char *CMD_ABOUT_MSG = "Shell %s";
+const char *CMD_ABOUT_MSG = "Shell" SHELL_VERSION;
 
+char *CMD_HELP;
 char *CMD_CD_USAGE;
 char *CMD_CP_USAGE;
 char *CMD_DATE_DATE_FMT;
