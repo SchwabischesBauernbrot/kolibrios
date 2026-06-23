@@ -6,14 +6,18 @@
 #include "../program_console.h"
 #include "../locale/locale.h"
 
+#define MAX_ATTEMPTS_TO_OPEN_BUFFER 30
 
-int program_console(int pid) {
+// delay in 1/100 sec
+#define MAX_DELAY_TO_OPEN_BUFFER 60
+
+int program_console(int pid)
+{
     char name[32];
     char *buffer;
-    ksys_thread_t buf1k;
+    ksys_thread_t thread_info;
     int result;
     int i;
-    char command;
     int size;
     int is_end;
 
@@ -22,12 +26,13 @@ int program_console(int pid) {
 
     buffer = NULL;
 
-    for (i = 0; i < 30;  i++) {
+    for (i = 0; i < MAX_ATTEMPTS_TO_OPEN_BUFFER; i++)
+    {
         result = _ksys_shm_open(name, KSYS_SHM_OPEN | KSYS_SHM_WRITE, 0, &buffer);
         if (buffer != NULL)
             break;
 
-        _ksys_delay(2);
+        _ksys_delay(MAX_DELAY_TO_OPEN_BUFFER / MAX_ATTEMPTS_TO_OPEN_BUFFER);
     }
 
     if (buffer == NULL)
@@ -36,63 +41,65 @@ int program_console(int pid) {
         size = result;
 
     is_end = 0;
-    for (;;) {
-        command = *(buffer);
-    
-        switch (command) {
-            case SC_EXIT:
-                *buffer = SC_OK;
-                is_end = 1;
-                break;
-            
-            case SC_OK:
-                _ksys_delay(5);
-                break;
+    for (;;)
+    {
+        char command = *(buffer);
 
-            case SC_CLS:
-                puts("\x1B[H\x1B[2J");
-                *buffer = SC_OK;
-                break;
-                
-            case SC_PUTC:
-                printf("%c", *(buffer+1));
-                *buffer = SC_OK;
-                break;
+        switch (command)
+        {
+        case SC_EXIT:
+            *buffer = SC_OK;
+            is_end = 1;
+            break;
 
-            case SC_PUTS:
-                printf("%s", buffer+1 );
-                *buffer = SC_OK;
-                break;
-                    
-            case SC_GETC:
-                *(buffer+1) = (char) fgetc(stdin) ;
-                *buffer = SC_OK;
-                break;	
+        case SC_OK:
+            _ksys_thread_yield();
+            break;
 
-            case SC_GETS:
-                fgets(buffer+1, size-2, stdin);
-                *buffer = SC_OK;
-                break;	
-        
-            case SC_PID:
-                _ksys_thread_info(&buf1k, -1);
-                memcpy(buffer+1, &buf1k.pid, sizeof(unsigned));
-                *buffer = SC_OK;
-                break;
-                
-            case SC_PING:
-                *buffer = SC_OK;
-                break;
-                
-            default:
-                printf (CON_APP_ERROR);
-                return 0;
+        case SC_CLS:
+            printf("\x1B[H\x1B[2J");
+            *buffer = SC_OK;
+            break;
+
+        case SC_PUTC:
+            putc(*(buffer + 1));
+            *buffer = SC_OK;
+            break;
+
+        case SC_PUTS:
+            printf("%s", buffer + 1);
+            *buffer = SC_OK;
+            break;
+
+        case SC_GETC:
+            *(buffer + 1) = (char)fgetc(stdin);
+            *buffer = SC_OK;
+            break;
+
+        case SC_GETS:
+            fgets(buffer + 1, size - 2, stdin);
+            *buffer = SC_OK;
+            break;
+
+        case SC_PID:
+            _ksys_thread_info(&thread_info, -1);
+            memcpy(buffer + 1, &thread_info.pid, sizeof(thread_info.pid));
+            *buffer = SC_OK;
+            break;
+
+        case SC_PING:
+            *buffer = SC_OK;
+            break;
+
+        default:
+            puts(CON_APP_ERROR);
+            return 0;
         };
-        if (is_end) {
-            printf("\n\r");
+        if (is_end)
+        {
+            puts("");
             return 1;
         }
     } // for end
     return 9;
 }
-
