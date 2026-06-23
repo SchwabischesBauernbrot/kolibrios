@@ -266,7 +266,7 @@ void DrawTmpDisks()
 			else 
 				selection_color = SELECTION_ACTIVE;
 			DrawWideRectangle(disk_pos_x[i], disk_pos_y[i], 80, 40, 2, selection_color);
-			PutPixel(disk_pos_x[i], disk_pos_y[i], 0xFFFfff);
+			PutPixel(disk_pos_x[i], disk_pos_y[i], sc.light);
 		}
 	}
 }
