@@ -51,9 +51,9 @@ char *kfm_func = {
 #define T_DEVICES "Устройства"
 #define T_ACTIONS "Действия"
 char *actions[] = {
-	59, "Новый файл", "F9",
-	57, "Новая папка", "F7",
-	60, "Настройки", "F10",
+	59, "Новый файл",  " F9",
+	57, "Новая папка", " F7",
+	60, "Настройки",   "F10",
 	0,0,0
 };
 #define T_SYS  "Система "
@@ -151,9 +151,9 @@ char *kfm_func = {
 #define T_DEVICES "Devices"
 #define T_ACTIONS "Actions"
 char *actions[] = {
-	59, "New file", "F9",
-	57, "New folder", "F7",
-	60, "Settings", "F10",
+	59, "New file",   " F9",
+	57, "New folder", " F7",
+	60, "Settings",   "F10",
 	0,0,0
 };
 #define T_SYS  "System "
