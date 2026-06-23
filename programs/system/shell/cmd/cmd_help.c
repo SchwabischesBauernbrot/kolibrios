@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "../globals.h"
+#include "../locale/locale.h"
+#include "cmd.h"
 
 int cmd_help(char cmd[])
 {
@@ -14,18 +15,18 @@ int cmd_help(char cmd[])
 		{
 			printf("    %-12s", COMMANDS[i].name);
 			if ((i) && ((i + 1) % columns_max == 0))
-				printf("\n\r");
+				puts(ENDL);
 		}
 		if ((i) % columns_max != 0)
-			printf("\n\r");
+			puts(ENDL);
 
 		return true;
 	}
 	else {
 		for (i = 0; i < NUM_OF_CMD; i++)
-			if (!strcmp(cmd, COMMANDS[i].name))
+			if (!strcmp(cmd, HELPS[i].cmd))
 			{
-				printf(HELPS[i]);
+				puts(HELPS[i].str);
 				return true;
 			}
 

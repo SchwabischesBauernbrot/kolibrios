@@ -12,7 +12,7 @@ int cmd_pkill(char param[])
     unsigned PID=0;
     
     if(!strlen(param)) {
-        printf(CMD_PKILL_HELP);
+        puts(CMD_PKILL_HELP);
         return true;
 	}
     
@@ -32,7 +32,7 @@ int cmd_pkill(char param[])
     }
 
     if(!process_count) {
-        printf(CMD_PKILL_NOT_FOUND);
+        puts(CMD_PKILL_NOT_FOUND);
     }
 
     return true;

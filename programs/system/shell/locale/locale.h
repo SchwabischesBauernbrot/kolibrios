@@ -1,6 +1,12 @@
 #ifndef SHELL_LOCALE_H
 #define SHELL_LOCALE_H
 
+typedef struct cmd_help
+{
+    const char* cmd;
+    const char *str;
+} cmd_help_t;
+
 #define ENDL "\n\r"
 
 extern const char *CMD_ABOUT_MSG;
@@ -35,7 +41,7 @@ extern char *UNKNOWN_CMD_ERROR;
 extern char *CON_APP_ERROR;
 extern char *FILE_NOT_FOUND_ERROR;
 
-extern char **HELPS;
+extern const cmd_help_t* HELPS;
 
 void init_locale();
 

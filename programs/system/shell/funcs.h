@@ -2,6 +2,8 @@
 #define SHELL_ADDITIONAL_FUNCS
 
 #include <ctype.h>
+#include <string.h>
+#include <stdio.h>
 #include <sys/ksys.h>
 
 //--------

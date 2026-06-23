@@ -35,7 +35,7 @@ char *UNKNOWN_CMD_ERROR;
 char *CON_APP_ERROR;
 char *FILE_NOT_FOUND_ERROR;
 
-char **HELPS;
+const cmd_help_t* HELPS;
 
 void init_locale()
 {
