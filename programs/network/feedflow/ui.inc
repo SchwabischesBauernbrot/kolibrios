@@ -46,28 +46,28 @@ draw_window:
         mov     [draw_enabled], 0
 
         mov     eax, [win_cols.work_button]
-        mov     [hscroll.bg_color], eax
+        mov     [vscroll.bg_color], eax
         mov     eax, [win_cols.work_button_text]
-        mov     [hscroll.front_color], eax
+        mov     [vscroll.front_color], eax
         mov     eax, [win_cols.work_graph]
-        mov     [hscroll.line_color], eax
+        mov     [vscroll.line_color], eax
         mov     eax, [WIN.width]
-        movzx   ecx, word [hscroll.x_size]
+        movzx   ecx, word [vscroll.x_size]
         sub     eax, ecx
-        mov     [hscroll.x_pos], ax
+        mov     [vscroll.x_pos], ax
         mov     eax, [WIN.height]
-        mov     [hscroll.y_size], ax
-        mov     [hscroll.cur_area], eax
-        mov     [hscroll.type], 2
-        ; hscroll.position = min(position, max_area - cur_area)
-        mov     eax, [hscroll.max_area]
-        sub     eax, [hscroll.cur_area]
+        mov     [vscroll.y_size], ax
+        mov     [vscroll.cur_area], eax
+        mov     [vscroll.type], 2
+        ; vscroll.position = min(position, max_area - cur_area)
+        mov     eax, [vscroll.max_area]
+        sub     eax, [vscroll.cur_area]
         jge     .min
         xor     eax, eax ; if max_area < cur_area
   .min:
-        cmp     [hscroll.position], eax
+        cmp     [vscroll.position], eax
         jl      .position_ok
-        mov     [hscroll.position], eax
+        mov     [vscroll.position], eax
   .position_ok:
 
   .draw_enabled:
@@ -75,23 +75,23 @@ draw_window:
         jz      .math_pass
         add     bx, [line_height]
         add     bx, word [text_y]
-        mov     word [hscroll.max_area], bx
-        mov     dword [hscroll.all_redraw], 1
-        stdcall [scrollbar_v_draw], hscroll
+        mov     word [vscroll.max_area], bx
+        mov     dword [vscroll.all_redraw], 1
+        stdcall [scrollbar_v_draw], vscroll
   .math_pass:
         mov     ebx, [text_x]
         shl     ebx, 16
         add     ebx, [text_y]
         cmp     [draw_enabled], 0
         jz     .compute_max_chars
-        sub     bx, word [hscroll.position]
+        sub     bx, word [vscroll.position]
 
   .compute_max_chars:
         mov     eax, [WIN.width]
         mov     ecx, [text_x]
         shl     ecx, 1
         sub     eax, ecx
-        movzx   ecx, word [hscroll.x_size]
+        movzx   ecx, word [vscroll.x_size]
         sub     eax, ecx
         xor     edx, edx
         mov     ecx, FONT_WIDTH

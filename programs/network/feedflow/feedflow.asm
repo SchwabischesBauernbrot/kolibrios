@@ -96,19 +96,19 @@ ev_redraw:
 ;---------------------------------------------------------------------
 
 ev_key:
-       push     [hscroll.position]
+       push     [vscroll.position]
 
        mcall    SF_GET_KEY
        cmp      ah, 184    ; PgUp
        jnz      .up
-       mov      eax, [hscroll.position]
-       sub      eax, [hscroll.cur_area]
+       mov      eax, [vscroll.position]
+       sub      eax, [vscroll.cur_area]
        jmp      .check_up
   .up:
        cmp      ah, 178    ; Up
        jnz      .pg_down
-       mov      eax, [hscroll.position]
-       sub      eax, [hscroll.ar_offset]
+       mov      eax, [vscroll.position]
+       sub      eax, [vscroll.ar_offset]
 
   .check_up:
        cmp      eax, 0
@@ -119,28 +119,28 @@ ev_key:
   .pg_down:
        cmp     ah, 183     ; PgDown
        jnz     .down
-       mov     eax, [hscroll.position]
-       add     eax, [hscroll.cur_area]
+       mov     eax, [vscroll.position]
+       add     eax, [vscroll.cur_area]
        jmp     .check_down
 
   .down:
        cmp     ah, 177     ; Down
        jnz     .cmp_position
-       mov     eax, [hscroll.position]
-       add     eax, [hscroll.ar_offset]
+       mov     eax, [vscroll.position]
+       add     eax, [vscroll.ar_offset]
 
   .check_down:
-       mov     ebx, [hscroll.max_area]
-       sub     ebx, [hscroll.cur_area]
+       mov     ebx, [vscroll.max_area]
+       sub     ebx, [vscroll.cur_area]
        cmp     eax, ebx
        jl      .position_assignment
        mov     eax, ebx
   .position_assignment:
-        mov     [hscroll.position], eax
+        mov     [vscroll.position], eax
 
   .cmp_position:
         pop     eax
-        cmp     eax, [hscroll.position]
+        cmp     eax, [vscroll.position]
         jne     ev_redraw
         jmp     event_loop
 
@@ -167,9 +167,9 @@ ev_button:
 ;---------------------------------------------------------------------
 
 ev_mouse:
-        push    [hscroll.position]
+        push    [vscroll.position]
 
-        stdcall [scrollbar_v_mouse], hscroll
+        stdcall [scrollbar_v_mouse], vscroll
 
         mcall   SF_MOUSE_GET, SSF_BUTTON_EXT
         test    eax, eax
@@ -187,10 +187,10 @@ ev_mouse:
         jnz     .cmp_position
 
         ; position = max(min(position + force * wheel, max_area - cur_area), 0)
-        imul    ecx, [hscroll.ar_offset]
-        add     ecx, [hscroll.position]
-        mov     eax, [hscroll.max_area]
-        sub     eax, [hscroll.cur_area]
+        imul    ecx, [vscroll.ar_offset]
+        add     ecx, [vscroll.position]
+        mov     eax, [vscroll.max_area]
+        sub     eax, [vscroll.cur_area]
         cmp     ecx, eax
         jl      .max
         mov     ecx, eax
@@ -199,18 +199,18 @@ ev_mouse:
         jg      .position_assignment
         xor     ecx, ecx
   .position_assignment:
-        mov     [hscroll.position], ecx
+        mov     [vscroll.position], ecx
 
   .cmp_position:
         pop     eax
-        cmp     eax, [hscroll.position]
+        cmp     eax, [vscroll.position]
         jne     ev_redraw
         jmp     event_loop
 
 ;=====================================================================
 
 parsed_ok       db 0
-hscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
+vscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
 
         align   4
 @IMPORT:

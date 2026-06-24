@@ -31,13 +31,13 @@ load_prefs:
         mov     [WIN.height], eax
 
         invoke  ini.get_int, path, str_sb, str_sb_sz, 20
-        mov     [hscroll.x_size], ax
+        mov     [vscroll.x_size], ax
 
         invoke  ini.get_int, path, str_sb, str_sb_btn_h, 20
-        mov     [hscroll.btn_height], eax
+        mov     [vscroll.btn_height], eax
 
         invoke  ini.get_int, path, str_sb, str_sb_offset, 50
-        mov     [hscroll.ar_offset], eax
+        mov     [vscroll.ar_offset], eax
 
         invoke  ini.get_int, path, str_txt, str_txt_pad_l, 20
         mov     [text_x], eax
