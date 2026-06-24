@@ -4,11 +4,9 @@
 
 FEEDS_ARRAY_BUF = 4096
 FEEDS_STR_BUF = 32768
-TITLEMAXLEN = 1024
 
 struct FEED
         title_ptr     dd ?
-        title_len     dd ?
         url_ptr       dd ?
 ends
 
@@ -92,27 +90,25 @@ endl
         mov     eax, [feed_array_capacity]
         sub     eax, [feed_array_offset]
         cmp     eax, sizeof.FEED
-        jge     .title_length
+        jge     .title
         shl     [feed_array_capacity], 1
         mcall   SF_SYS_MISC, SSF_MEM_REALLOC, [feed_array_capacity], [feed_array]
         test    eax, eax
         jz      .mem_err
         mov     [feed_array], eax
 
-  .title_length:
+  .title:
         mov     esi, [sec_name]
-        mov     ecx, TITLEMAXLEN
+        mov     ecx, [title_max_len]
         call    str_len
         cmp     eax, -1
         jne     @f
-        mov     eax, TITLEMAXLEN
+        mov     eax, [title_max_len]
   @@:
         mov     edx, [feed_array]
         add     edx, [feed_array_offset]
         mov     [feed_ptr], edx
-        mov     [edx + FEED.title_len], eax
 
-        ; title
         inc     eax
         mov     [title_len], eax
         mov     ebx, FEEDS_STR_BUF
@@ -229,7 +225,8 @@ feed_array_offset       dd 0
 feed_array_capacity     dd ?
 str_pool_ptrs_offset    dd 0
 str_pool_offset         dd 0
-null_term           db 0
+null_term               db 0
+title_max_len           dd ?
 endg
 
 uglobal
