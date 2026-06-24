@@ -67,11 +67,6 @@ network_err:
         ret
 
 
-wrong_params:
-        mov     [status_text], msg_wrong_params
-        ret
-
-
 feed_alloc_err:
         mov     eax, msg_feed_alloc_err
         call    notify

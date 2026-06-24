@@ -7,7 +7,7 @@ dd      START
 dd      I_END
 dd      MEM
 dd      STACKTOP
-dd      cmd_line_params
+dd      0
 dd      path
 
 include "../../proc32.inc"
@@ -276,8 +276,6 @@ IncludeIGlobals
 
 I_END:
         align   4
-cmd_line_params:
-        rb      CLIMAXLEN
 
 path    rb      PATHMAXLEN
 
