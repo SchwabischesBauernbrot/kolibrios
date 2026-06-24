@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ;-------------------------
 ;
 ; ASM JJ's 2 C macros ;-)
@@ -109,7 +112,3 @@ local .end_if
     .end_if:
 }
   ;---------------------------------------
-
-
-
-

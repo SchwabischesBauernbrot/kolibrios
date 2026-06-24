@@ -1,15 +1,17 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 lang equ ru_RU ; ru_RU en_US fr_FR de_DE fi_FI
 
-;
 ;   Assembler
 ;     SMALL
 ;       CODE
 ;         Libary
 ;
-;  Ver 0.14 By Pavlushin Evgeni (RUSSIA)
+;  Ver 0.14 By Pavlushin Evgeni
 ;  www.waptap@mail.ru
 
-;Please compile aplications on FASM ver1.54 or higer!!!
+;Please compile aplications on FASM ver1.54 or higher!!!
 
 ;InfoList
 ;0.01 scank,putpix,puttxt

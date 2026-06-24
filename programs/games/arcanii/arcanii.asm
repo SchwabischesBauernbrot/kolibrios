@@ -1,3 +1,6 @@
+; SPDX-License-Identifier: NOASSERTION
+;
+
 ;               by jj
 ;        (jacek jerzy malinowski)
 ;
