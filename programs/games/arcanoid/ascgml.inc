@@ -1,12 +1,13 @@
-
+; SPDX-License-Identifier: NOASSERTION
 ;
+
 ;   Assembler
 ;     SMALL
 ;       CODE
 ;         GaMe
 ;           Libary
 ;
-;   Ver 0.03 By Pavlushin Evgeni (RUSSIA)
+;   Ver 0.03 By Pavlushin Evgeni
 ;   www.waptap@mail.ru
 
 ;InfoList
@@ -22,13 +23,13 @@ local plus,minus,equal
     mov eax,arg2
     cmp arg1,eax
     je  equal
-    mov eax,arg3   
+    mov eax,arg3
     ja  minus
 plus:
-    add arg1,eax   
+    add arg1,eax
     jmp equal
 minus:
-    sub arg1,eax  
+    sub arg1,eax
 equal:
 }
 

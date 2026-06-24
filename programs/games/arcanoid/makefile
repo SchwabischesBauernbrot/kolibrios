@@ -1,4 +1,4 @@
-#Makefile per la compilazione
+#Makefile for compilation
 
 #Macro
 FASM=/opt/bin/fasm
