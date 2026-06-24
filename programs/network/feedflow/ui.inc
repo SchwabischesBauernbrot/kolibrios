@@ -4,11 +4,14 @@
 
 RSS_ATTR_COUNT equ 4
 FONT_WIDTH = 8
+LEFT_PANE_W = 200
+BUTTON_BASE_ID = 100
 
-; Renders the main application window, scrollbar, and parsed RSS text.
-; Uses a two-pass rendering mechanism controlled by [draw_enabled]:
-;   Pass 0 (Math pass) - Computes scrollbar bounds and text wrapping limits.
-;   Pass 1 (Draw pass) - Renders the UI elements and text to the screen.
+; Renders the main application window, left pane buttons, and dynamically sized right pane.
+; Drives the right pane using a state machine to show welcome, loading, or feed content/error.
+; For feeds, it uses a two-pass rendering mechanism controlled by [draw_enabled]:
+;   Pass 0 (Math pass) - Computes scrollbar bounds and dynamic text wrapping limits.
+;   Pass 1 (Draw pass) - Renders the scrollbar and parsed RSS text to the screen.
 draw_window:
         mcall   SF_REDRAW, SSF_BEGIN_DRAW
         mcall   SF_STYLE_SETTINGS, SSF_GET_COLORS, win_cols, sizeof.system_colors
@@ -27,24 +30,58 @@ draw_window:
         mov     edx, [win_cols.work]
         add     edx, 0x33000000
         mcall   SF_CREATE_WINDOW, , , , , window_title
-        cmp     [parsed_ok], 1
-        jz      .get_window_size
-        mov     ecx, [text_x]
-        mov     edx, [text_y]
-        shl     edx, 1
-        mcall   SF_DRAW_TEXT, <ecx, edx>, 0xB0000000, [status_text]
-        jmp    .end_draw
-
-  .get_window_size:
+        ; automatic window resizing
         mcall   SF_THREAD_INFO, p_info, -1
         mov     esi, p_info.client_box.left
         mov     edi, WIN
         mov     ecx, 4
         cld
         rep     movsd
+        ; right pane
+        mov     ebx, LEFT_PANE_W
+        shl     ebx, 16
+        mov     eax, [WIN.width]
+        sub     eax, LEFT_PANE_W
+        add     ebx, eax
+        mov     ecx, [WIN.height]
+        mov     edx, 0xFFFFFF
+        mcall   SF_DRAW_RECT, , ,
+        ; divider line
+        mov     ebx, LEFT_PANE_W
+        shl     ebx, 16
+        add     ebx, LEFT_PANE_W
+        mov     ecx, [WIN.height]
+        mov     edx, 0x00000000
+        mcall   SF_DRAW_LINE, , ,
+        call    draw_buttons
 
+        cmp     [pane_state], 2
+        je      .display_feed
+
+        mov     ecx, LEFT_PANE_W
+        add     ecx, [text_x]
+        mov     edx, [text_y]
+        shl     edx, 1
+        cmp     [pane_state], 1
+        je      .loading
+        mcall   SF_DRAW_TEXT, <ecx, edx>, 0xB0000000, initial_text
+        jmp     .end
+
+  .loading:
+        mcall   SF_DRAW_TEXT, <ecx, edx>, 0xB0000000, loading_text
+        jmp     .end
+
+  .display_feed:
+        cmp     [err_flag], 0
+        jz      .scrollbar
+        mov     ecx, LEFT_PANE_W
+        add     ecx, [text_x]
+        mov     edx, [text_y]
+        shl     edx, 1
+        mcall   SF_DRAW_TEXT, <ecx, edx>, 0xB0000000, [status_text]
+        jmp    .end
+  .scrollbar:
         mov     [draw_enabled], 0
-
         mov     eax, [win_cols.work_button]
         mov     [vscroll.bg_color], eax
         mov     eax, [win_cols.work_button_text]
@@ -79,7 +116,8 @@ draw_window:
         mov     dword [vscroll.all_redraw], 1
         stdcall [scrollbar_v_draw], vscroll
   .math_pass:
-        mov     ebx, [text_x]
+        mov     ebx, LEFT_PANE_W
+        add     ebx, [text_x]
         shl     ebx, 16
         add     ebx, [text_y]
         cmp     [draw_enabled], 0
@@ -90,6 +128,7 @@ draw_window:
         mov     eax, [WIN.width]
         mov     ecx, [text_x]
         shl     ecx, 1
+        add     ecx, LEFT_PANE_W
         sub     eax, ecx
         movzx   ecx, word [vscroll.x_size]
         sub     eax, ecx
@@ -145,17 +184,17 @@ draw_window:
         add     bx, ax
         mcall   SF_DRAW_TEXT, , 0xB0000000, msg_empty_err
   .end_draw:
-        cmp     [parsed_ok], 0
-        jz      .end
         cmp     [draw_enabled], 1
         jz      .end
         mov     byte [draw_enabled], 1
         jmp     .draw_enabled
   .end:
+        mov     [err_flag], 0
         mcall   SF_REDRAW, SSF_END_DRAW
         ret
 
 ;---------------------------------------------------------------------
+
 ; Extracts the memory pointer and length of a specific text
 ; attribute from a parsed XML node.
 ; parameters:
@@ -172,6 +211,7 @@ extract_text:
         ret
 
 ;---------------------------------------------------------------------
+
 ; Draws text to the screen with horizontal text-wrapping
 ; and vertical bounds checking.
 ; parameters:
@@ -227,6 +267,7 @@ draw_bounded_text:
         ret
 
 ;---------------------------------------------------------------------
+
 ; Extracts and draws up to RSS_ATTR_COUNT attributes for a given node.
 ; parameters:
 ; * eax = XML node pointer
@@ -281,6 +322,70 @@ endl
 
 endp
 
+;---------------------------------------------------------------------
+
+; Draws the clickable UI button in the left pane for
+; each feed loaded.
+draw_buttons:
+        mov     eax, [feed_array_offset]
+        xor     edx, edx
+        mov     ecx, sizeof.FEED
+        div     ecx
+        cmp     eax, 0
+        je      .end
+        mov     ecx, eax        ;loop counter
+
+        mov     ebp, BUTTON_BASE_ID
+        mov     edi, [BUTTON.top]
+
+        mov     ebx, [BUTTON.left]
+        shl     ebx, 16
+        add     ebx, [BUTTON.width]
+        mov     esi, [win_cols.work_button]
+  .loop:
+        push    ecx
+        mov     ecx, edi
+        shl     ecx, 16
+        add     ecx, [BUTTON.height]
+        mov     edx, 0
+        add     edx, ebp
+        mcall   SF_DEFINE_BUTTON, , , ,
+        pushad
+        call    draw_feed_titles
+        popad
+        add     edi, [BUTTON.top]
+        add     edi, [BUTTON.height]
+        add     ebp, sizeof.FEED
+        pop     ecx
+        loop    .loop
+  .end:
+        ret
+
+;---------------------------------------------------------------------
+
+; Draws the feed's title string inside its corresponding UI button.
+; parameters:
+; * edi = Y coordinate of the current button
+; * ebp = button ID (feed_array byte offset + BUTTON_BASE_ID)
+draw_feed_titles:
+        mov     ebx, [BUTTON.left]
+        add     ebx, [text_x]
+        shl     ebx, 16
+        add     ebx, edi
+        mov     eax, [BUTTON.height]
+        sub     ax, [line_height]
+        shr     eax, 1
+        add     ebx, eax
+        mov     ecx, [win_cols.work_button_text]
+        sub     ebp, BUTTON_BASE_ID
+        mov     eax, [feed_array]
+        add     eax, ebp
+        mov     edx, [eax + FEED.title_ptr]
+        mov     ecx, 0xB0000000
+        add     ecx, [win_cols.work_button_text]
+        mcall   SF_DRAW_TEXT, , ,
+        ret
+
 ;=====================================================================
 
 iglobal
@@ -294,6 +399,9 @@ WIN             BOX
 text_x          dd ?
 text_y          dd ?
 line_margin     dd ?
+BUTTON          BOX 10, 10, 180, 60
+initial_text    db 'Choose a feed from the sidebar to view its content.', 0
+loading_text    db 'Loading...', 0
 endg
 
 uglobal

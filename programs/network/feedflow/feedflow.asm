@@ -37,41 +37,22 @@ START:
         jnz     .lib_err
 
         call    load_prefs
+
+        mov     eax, [BUTTON.width]
+        mov     ebx, [text_x]
+        shl     ebx, 1
+        sub     eax, ebx
+        xor     edx, edx
+        mov     ecx, FONT_WIDTH
+        div     ecx
+        mov     [title_max_len], eax
         call    load_feeds
-
-        mov     eax, [edx + FEED.url_ptr]
-
-        call    download
-        test    eax, eax
-        jz      .network_err
-
-  .parse:
-        call    rss_parse
-        cmp     eax, 0
-        jz      .draw
-        cmp     eax, 1
-        jz      .parse_err
-
-  .draw:
-        mov     [parsed_ok], 1
         jmp     event_loop
 
 
   .lib_err:
         call    lib_err
         mcall   SF_TERMINATE_PROCESS
-
-  .network_err:
-        call    network_err
-        jmp     event_loop
-
-  .parse_err:
-        call    parse_err
-        jmp     event_loop
-
-  .wrong_params:
-        call    wrong_params
-        jmp     event_loop
 
 ;---------------------------------------------------------------------
 
@@ -148,8 +129,53 @@ ev_key:
 
 ev_button:
         mcall   SF_GET_BUTTON
-        cmp     ah, 1
-        jne     event_loop
+        shr     eax, 8
+        cmp     eax, 1
+        je      .free_and_terminate
+
+        cmp     eax, BUTTON_BASE_ID
+        jl      event_loop
+        push    eax
+        mov     [pane_state], 1
+        call    draw_window
+        pop     eax
+        mov     [pane_state], 2
+        sub     eax, BUTTON_BASE_ID
+        mov     ebx, [feed_array]
+        add     ebx, eax
+        mov     eax, [ebx + FEED.url_ptr]
+        test    eax, eax
+
+        call    download
+        test    eax, eax
+        jz      .network_err
+
+        call    rss_parse
+        cmp     eax, 0
+        jz      .draw
+        cmp     eax, 1
+        jz      .parse_err
+
+  .draw:
+        mov     [vscroll.position], 0
+        call    draw_window
+        jmp     event_loop
+
+
+  .network_err:
+        mov     [err_flag], 1
+        call    network_err
+        call    draw_window
+        jmp     event_loop
+
+  .parse_err:
+        mov     [err_flag], 1
+        call    parse_err
+        call    draw_window
+        jmp     event_loop
+
+
+  .free_and_terminate:
         cinvoke releaseParser, parseContext
         cinvoke releaseClassParser, classContext
         mov     ecx, [rss_ptr]
@@ -209,7 +235,8 @@ ev_mouse:
 
 ;=====================================================================
 
-parsed_ok       db 0
+pane_state      db 00
+err_flag        db 0
 vscroll scrollbar 20, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 50
 
         align   4

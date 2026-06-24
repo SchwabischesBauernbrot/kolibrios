@@ -53,8 +53,6 @@ load_prefs:
 
 ; Allocates initial memory for the FEED struct array and string pool
 ; and parses 'feeds.ini' to populate the structs via libini.
-; returned values:
-; * edx = pointer to the FEED array, 0 = error
 load_feeds:
         mov     [feed_array_capacity], FEEDS_ARRAY_BUF
         mcall   SF_SYS_MISC, SSF_MEM_ALLOC, FEEDS_ARRAY_BUF
@@ -69,14 +67,12 @@ load_feeds:
         mov     esi, str_feeds
         call    construct_path
         invoke  ini.enum_sections, path, build_feed_struct
-        mov     edx, [feed_array]
         cmp     [feed_alloc_failed], 1
         je      .feed_alloc_err
         ret
 
   .mem_err:
         call    mem_err
-        xor     eax, eax
         ret
 
   .feed_alloc_err:
@@ -131,6 +127,7 @@ endl
         mov     [str_pool_ptrs + ebx], eax
         mov     [str_pool_offset], 0
   @@:
+        mov     esi, [sec_name]
         mov     ecx, [title_len]
         mov     edi, [str_pool_ptrs_offset]
         mov     edi, [str_pool_ptrs + edi]

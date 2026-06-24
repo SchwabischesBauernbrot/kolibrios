@@ -95,7 +95,7 @@ msg_mem_err             db 'Error: Memory Allocation Failed', 0
 msg_parse_err           db 'Error: XML Parsing Failed', 0
 msg_empty_err           db 'No Content Found In The RSS Feed', 0
 msg_lib_err             db '"FeedFlow: Library Import Failed" -E', 0
-msg_net_err             db 'Error: Network unreachable or DNS failed.', 0
+msg_net_err             db 'Error: Network unreachable or invalid URL.', 0
 msg_err_inv_hdr         db 'Error: The server returned an invalid HTTP header.', 0
 msg_err_no_ram          db 'Error: Insufficient system memory for download.', 0
 msg_err_socket          db 'Error: The network socket connection failed.', 0
