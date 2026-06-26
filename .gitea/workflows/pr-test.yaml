@@ -137,7 +137,7 @@ jobs:
           DIRTY=$(mktemp)
           BASE=$(cat .tup/build-commit 2>/dev/null || true)
           if [ -n "$BASE" ] && (git cat-file -e "${BASE}^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BASE" 2>/dev/null); then
-            git diff --name-only "$BASE" HEAD > "$DIRTY"
+            git -c core.quotePath=false diff --name-only "$BASE" HEAD > "$DIRTY"
             echo "Cache built at $BASE; $(wc -l < "$DIRTY") changed files kept dirty"
             python3 .gitea/utils/sync-tup-ctime.py .tup/db "$DIRTY"
           else

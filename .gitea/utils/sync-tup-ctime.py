@@ -22,7 +22,7 @@ if not os.path.isfile(db_path):
 dirty = set()
 if len(sys.argv) > 2 and sys.argv[2]:
     if os.path.isfile(sys.argv[2]):
-        with open(sys.argv[2]) as f:
+        with open(sys.argv[2], encoding="utf-8") as f:
             dirty = {line.strip() for line in f if line.strip()}
     else:
         print(f"Warning: changed-files list not found: {sys.argv[2]}")
@@ -38,6 +38,7 @@ nodes = {
     )
 }
 paths, updated, forced, skipped = {}, 0, 0, []
+matched = set()  # dirty paths that actually resolved to a tup node
 
 for node_id, dir_id, name, ntype, old_sec, old_ns in db.execute(
     "select id, dir, name, type, mtime, mtime_ns from node where type in (0, 2, 4)"
@@ -49,10 +50,17 @@ for node_id, dir_id, name, ntype, old_sec, old_ns in db.execute(
             cur, part = nodes[cur]
             parts.append(part)
         paths[dir_id] = "/".join(reversed(parts))
-    path = os.path.join(paths[dir_id], name) if paths[dir_id] else name
+    # Build the path with forward slashes (tup stores them that way and git
+    # emits them that way), independent of the host os.sep. tup's root dir
+    # node is named ".", so paths come out as "./foo/bar"; strip that prefix
+    # so they match git's plain "foo/bar" entries in the dirty set.
+    path = paths[dir_id] + "/" + name if paths[dir_id] else name
+    if path.startswith("./"):
+        path = path[2:]
 
     # Changed since the cache base: force a rebuild instead of aligning.
     if path in dirty:
+        matched.add(path)
         if old_sec != 0 or old_ns != 0:
             db.execute(
                 "update node set mtime=0, mtime_ns=0 where id=?", (node_id,))
@@ -74,7 +82,17 @@ for node_id, dir_id, name, ntype, old_sec, old_ns in db.execute(
 db.commit()
 db.close()
 
-print(f"Aligned {updated} nodes, forced {forced} changed nodes dirty, " f"skipped {len(skipped)} missing files")
+print(f"Aligned {updated} nodes, forced {forced} changed nodes dirty "
+      f"({len(matched)}/{len(dirty)} changed paths matched a tup node), "
+      f"skipped {len(skipped)} missing files")
+
+# A changed path that matches no tup node is normal (docs, CI files, etc.),
+# but if NONE of them match while the list is non-empty, the path format from
+# git almost certainly disagrees with tup's node paths -- which means changed
+# files would silently NOT be rebuilt. Make that loud instead of silent.
+if dirty and not matched:
+    print("WARNING: no changed path matched a tup node -- path format "
+          "mismatch likely; changed files may NOT be rebuilt.")
 
 if skipped:
     from collections import Counter
