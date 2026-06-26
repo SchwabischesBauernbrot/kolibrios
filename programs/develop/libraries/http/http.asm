@@ -1,6 +1,6 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                                                                 ;;
-;; Copyright (C) KolibriOS team 2004-2025. All rights reserved.    ;;
+;; Copyright (C) KolibriOS team 2004-2026. All rights reserved.    ;;
 ;; Distributed under terms of the GNU General Public License       ;;
 ;;                                                                 ;;
 ;;  HTTP library for KolibriOS                                     ;;
@@ -808,6 +808,143 @@ endl
 
 endp
 
+
+;;================================================================================================;;
+proc HTTP_delete URL, identifier, flags, add_header ;/////////////////////////////////////////////;;
+;;------------------------------------------------------------------------------------------------;;
+;? Initiates a HTTP connection, using 'DELETE' method.                                            ;;
+;;------------------------------------------------------------------------------------------------;;
+;> URL                  = pointer to ASCIIZ URL                                                   ;;
+;> identifier           = Identifier of an already open connection, or NULL to create a new one.  ;;
+;> flags                = Flags indicating how to threat the connection.                          ;;
+;> add_header           = pointer to additional header parameters (ASCIIZ), or NULL for none.     ;;
+;;------------------------------------------------------------------------------------------------;;
+;< eax = 0 (error) / buffer ptr                                                                   ;;
+;;================================================================================================;;
+locals
+        hostname        dd ?
+        pageaddr        dd ?
+        socketnum       dd ?
+        buffer          dd ?
+        port            dd ?
+endl
+
+        and     [flags], 0xff00       ; filter out invalid flags
+
+        pusha
+
+; split the URL into hostname and pageaddr
+        stdcall parse_url, [URL]
+        test    eax, eax
+        jz      .error
+        mov     [hostname], eax
+        mov     [pageaddr], ebx
+        mov     [port], ecx
+
+        mov     eax, [identifier]
+        test    eax, eax
+        jz      .open_new
+        test    [eax + http_msg.flags], FLAG_CONNECTED
+        jz      .error
+        mov     eax, [eax + http_msg.socket]
+        mov     [socketnum], eax
+        jmp     .send_request
+
+; Connect to the other side.
+  .open_new:
+        stdcall open_connection, [hostname], [port]
+        test    eax, eax
+        jz      .error
+        mov     [socketnum], eax
+
+; Create the HTTP request.
+  .send_request:
+        invoke  mem.alloc, [buffersize]
+        test    eax, eax
+        jz      .error
+        mov     [buffer], eax
+        mov     edi, eax
+        DEBUGF  1, "Buffer allocated: 0x%x\n", eax
+
+        mov     esi, str_delete
+        copy_till_zero
+
+; If we are using a proxy, send complete URL, otherwise send only page address.
+        cmp     [proxyAddr], 0
+        je      .no_proxy
+        mov     esi, str_http           ; prepend 'http://'
+        copy_till_zero
+        mov     esi, [hostname]
+        copy_till_zero
+  .no_proxy:
+        mov     esi, [pageaddr]
+        copy_till_zero
+
+        mov     esi, str_http11
+        mov     ecx, str_http11.length
+        rep     movsb
+
+        mov     esi, [hostname]
+        copy_till_zero
+
+        cmp     byte[proxyUser], 0
+        je      @f
+        call    append_proxy_auth_header
+  @@:
+
+        mov     ax, 0x0a0d
+        stosw
+
+        mov     esi, [add_header]
+        test    esi, esi
+        jz      @f
+        copy_till_zero
+  @@:
+
+        mov     esi, str_close
+        mov     ecx, str_close.length
+        test    [flags], FLAG_KEEPALIVE
+        jz      @f
+        mov     esi, str_keep
+        mov     ecx, str_keep.length
+  @@:
+        rep     movsb
+
+        mov     byte[edi], 0
+        DEBUGF  1, "Request:\n%s", [buffer]
+
+; Free unused memory
+        push    edi
+        invoke  mem.free, [pageaddr]
+        invoke  mem.free, [hostname]
+        pop     esi
+
+; Send the request
+        sub     esi, [buffer]   ; length
+        xor     edi, edi        ; flags
+        mcall   send, [socketnum], [buffer]
+        test    eax, eax
+        jz      .error
+        DEBUGF  1, "Request has been sent to server.\n"
+
+        cmp     [identifier], 0
+        je      .new_connection
+        invoke  mem.free, [buffer]
+        mov     eax, [identifier]
+        mov     [buffer], eax
+  .new_connection:
+        HTTP_init_buffer [buffer], [socketnum], [flags]
+        popa
+        mov     eax, [buffer]   ; return buffer ptr
+        ret
+
+  .error:
+        DEBUGF  2, "HTTP DELETE error!\n"
+        popa
+        xor     eax, eax        ; return 0 = error
+        ret
+
+endp
 
 
 ;;================================================================================================;;
@@ -2142,8 +2279,8 @@ export  \
         HTTP_stop               , 'stop'                , \    ; To be removed
         HTTP_escape             , 'escape'              , \
         HTTP_unescape           , 'unescape'            , \
-        HTTP_put                , 'put'
-;        HTTP_delete             , 'delete'              , \
+        HTTP_put                , 'put'                 , \
+        HTTP_delete             , 'delete'
 ;        HTTP_trace              , 'trace'               , \
 ;        HTTP_connect            , 'connect'             , \
 
@@ -2184,6 +2321,7 @@ str_get         db 'GET ', 0
 str_head        db 'HEAD ', 0
 str_post        db 'POST ', 0
 str_put         db 'PUT ', 0
+str_delete      db 'DELETE ', 0
 
 bits_must_escape:
 ;       bit 31 <========   ========> bit 0      ; bit 0 ===> bit 31
