@@ -65,7 +65,7 @@ main:
         cmp     dword[save_ptr], 0
         jz      still
 
-        mcall   51, 1, thread_auto_save, thread_auto_save.stack
+        mcall   SF_CREATE_THREAD, 1, thread_auto_save, thread_auto_save.stack
         cmp     eax, -1
         jz      still
 
@@ -102,7 +102,7 @@ button:
 
         cmp     dword[log_ptr], 0
         jnz     @f
-        mcall   68, SSF_MEM_ALLOC, 19 ; начальные данные для Graph
+        mcall   SF_SYS_MISC, SSF_MEM_ALLOC, 19 ; heared for Graph file
         test    eax, eax
         jz      .err_alloc_mem
 
@@ -121,16 +121,16 @@ button:
         movsw
         movsb
 @@:
-        mcall   51, 1, thread_timer, thread_timer.stack
+        mcall   SF_CREATE_THREAD, 1, thread_timer, thread_timer.stack
         mov     dword[text_log_butt], _stop_log
         jmp     still
 .log_stop:
-        ; пробуждаем поток через фьютекс
+        ; waking up the flow through the futex
         mov     byte[futex_cmd], 1  ; stop thread
         mcall   SF_FUTEX, SSF_WAKE, [futex_handle], 1
-        mcall   68, 1 ; переключаем потоки, для того, чтобы сообщение пришло потоку с таймером
+        mcall   SF_SYS_MISC, SSF_SWITCH_TASK ; для того, чтобы сообщение пришло потоку с таймером
 
-        ; меняем текст в кнопке
+        ; switch text for button
         mov     dword[text_log_butt], _start_log
         jmp     still
 .err_alloc_mem:
@@ -151,7 +151,7 @@ button:
         send_notify Error_text.save_log_1
         jmp     still
 @@:
-        ; тут вызов функции openDialog
+        ; start openDialog window
         invoke  OpenDialog_Start, OpenDialog_data
 
         cmp     [OpenDialog_data.status], 1
@@ -159,20 +159,20 @@ button:
 
         ;mov      dword[log_path], openfile_path
 
-        ; пробуждаем поток через фьютекс
+        ; waking up the flow through the futex
         mov     byte[futex_cmd], 2  ; save_log
         mcall   SF_FUTEX, SSF_WAKE, [futex_handle], 1
         test    eax, eax
         jnz     still
 
-        mcall   51, 1, thread_timer, thread_timer.stack
-        mcall   68, 1 ; переключаем потоки, для того, чтобы сообщение пришло потоку с таймером
+        mcall   SF_CREATE_THREAD, 1, thread_timer, thread_timer.stack
+        mcall   SF_SYS_MISC, SSF_SWITCH_TASK ; для того, чтобы сообщение пришло потоку с таймером
 @@:
         mov     byte[futex_cmd], 3  ; save_log  & exit
         mcall   SF_FUTEX, SSF_WAKE, [futex_handle], 1
         test    eax, eax
         jz      @b
-        mcall   68, 1 ; переключаем потоки, для того, чтобы сообщение пришло потоку с таймером
+        mcall   SF_SYS_MISC, SSF_SWITCH_TASK ; для того, чтобы сообщение пришло потоку с таймером
         jmp     still
 
 align 4
@@ -216,7 +216,7 @@ draw:
         mov     edx, BTN_ID_SW_MODE
         mov     esi, [sc.work_button]
         mcall
-;;вывод знака на кнопку
+        ; print char on button
 ;;так как функция writeText не должна изменять регистры
 ;;присвоения в регистры eax и ecx происходят только 1 раз
 ;; Далее, так как текст выводится почти всегда с одинаковым
@@ -229,7 +229,7 @@ draw:
         mov     edx, _up
         mcall
 
-       ;create button for run/stop log
+       ; create button for run/stop log
         mov     eax, SF_DEFINE_BUTTON
         mov     ebx, 0x00a00070
         mov     ecx, 0x004a0015
@@ -244,7 +244,7 @@ draw:
         mov     edx, [text_log_butt]
         mcall
 
-        ;create button for save log in file
+        ; create button for save log in file
         mov     eax, SF_DEFINE_BUTTON
         mov     ebx, 0x00a00070
         mov     ecx, 0x00630015
@@ -430,7 +430,7 @@ draw:
 ;; procedure write_data(eax, ebx);
 ;; IN: eax=x*65536+y
 ;;     ebx = pointer on value
-;;     [.defaunt_color] = 1 - set color, 0 - set defaunt color
+;;     [.defaunt_color] = 1 - set color, 0 - set default color
 ;; WARNING:  ecx register don`t save
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 align 4
@@ -555,10 +555,10 @@ error_drv:
 exit:
         mov     byte[futex_cmd], 2
         mcall   SF_FUTEX, SSF_WAKE, [futex_handle], 1
-        mcall   68, 1 ; переключаем потоки, для того, чтобы сообщение пришло потоку с таймером
+        mcall   SF_SYS_MISC, SSF_SWITCH_TASK ; для того, чтобы сообщение пришло потоку с таймером
         ; destroy futex
         mcall   SF_FUTEX, SSF_DESTROY, [futex_handle]
-        mcall   68, 13, [log_ptr] ; free page
+        mcall   SF_SYS_MISC, SSF_MEM_FREE, [log_ptr]
 
         mcall   18, 18, dword[PID_AUTO_SAVE]
         mcall   SF_TERMINATE_PROCESS
@@ -628,8 +628,7 @@ thread_timer:
         mov     ecx, [log_size]
         mov     edx, [log_ptr]
         add     ecx, 20 ; size item data
-        mov     ebx, SSF_MEM_REALLOC ; 20
-        mcall   68
+        mcall   SF_SYS_MISC, SSF_MEM_REALLOC
         test    eax, eax
         jz      .err_alloc_2
         mov     [log_ptr], eax
@@ -665,7 +664,7 @@ thread_timer:
         push    dword[log_path]
         mov     eax, [save_ptr]
         mov     [log_path], eax
-        mcall   70, file_log
+        mcall   SF_FILE, file_log
         pop     dword[log_path]
 .no_save_mode:
         jmp     @b
@@ -675,7 +674,7 @@ thread_timer:
 .check_cmd:
         test    byte[futex_cmd], 0x02 ; 1- stop 2 - save in file
         jz      .exit
-        mcall   70, file_log
+        mcall   SF_FILE, file_log
         test    byte[futex_cmd], 1
         jz      @b
 .exit:
@@ -683,19 +682,19 @@ thread_timer:
         mcall   -1
 
 thread_auto_save:
-        mcall   40, 0  ;clear event mask
+        mcall   SF_SET_EVENTS_MASK, 0  ;clear event mask
         ;calculate first data in file(4 value border graphic)
         mov     eax,[drv_data.Tmax]
         mov     ebx, graph_start_1.new_data
         call    int_to_str
         ;create file
-        mcall   70, .file
-        mov     dword[.file], 3
+        mcall   SF_FILE, .file
+        mov     dword[.file], SSF_WRITE_FILE
         mov     dword[.log_size], 20
         mov     dword[.log_offset], 19
         mov     dword[.log_ptr], graph_start_1.new_data
 @@:
-        mcall   5, 100*60
+        mcall   SF_SLEEP, 100*60
         ; add new item in file
         push    dword[.log_offset]
         mov     dword[.log_size], 4
@@ -718,7 +717,7 @@ thread_auto_save:
         mcall   -1
 .index_item:    dd 1
 .file:
-                dd 2
+                dd SSF_CREATE_FILE
 .log_offset:    dd 0
                 dd 0
 .log_size:      dd 19
@@ -764,7 +763,7 @@ text_log_butt:  dd _start_log
 
 align 4
 file_log:
-                dd 2
+                dd SSF_CREATE_FILE
                 dd 0
                 dd 0
 log_size:       dd 0
@@ -796,22 +795,21 @@ import  box_lib,\
         frame_draw      , 'frame_draw'
 
 frame_struct:
-                        dd      0;FR_STYLE     в коде либы не используется
+                        dd      0;FR_STYLE     not using
 .FR_WIDTH               dw      0x8a;FR_WIDTH
                         dw      0x0f;FR_LEFT start x
 .FR_HEIGHT              dw      0x75;FR_HEIGHT
                         dw      0x28;FR_TOP  start y
-.FR_OUTER_COLOR         dd      0xff;FR_OUTER_COLOR   внешний окрас линии  при флаге x000z
-.FR_INNER_COLOR         dd      0xff00;FR_INNER_COLOR внутрений окрас линии при флаге  x000z
+.FR_OUTER_COLOR         dd      0xff;FR_OUTER_COLOR
+.FR_INNER_COLOR         dd      0xff00;FR_INNER_COLOR
                         dd      00001b;FR_FLAGS
-                        ;FR_CAPTION equ 00001b показывать заголовок или нет
-                        ;FR_FILLED  equ 10000b закрашивает внутрению область цветом фона текста
-.FR_TEXT                dd      0;FR_TEXT   тут и так понятно
-                        dd      0;FR_TEXT_POSITION   0 - сверху текст 1 - снизу текст
-                        dd      3;FR_FONT
-                        dd      0x0c;FR_FONT_HEIGHT     смещение координаты y выводимого текста
-.FR_FORE_COLOR          dd      0xff;FR_FORE_COLOR     цвет текста
-.FR_BACK_COLOR          dd      0xffffff;FR_BACK_COLOR     фон символов текста
+                        ;FR_CAPTION equ 00001b draw caption for this frame
+.FR_TEXT                dd      0;FR_TEXT   pointer to text
+                        dd      0;FR_TEXT_POSITION   0 - top text 1 - bottom text
+                        dd      3;FR_FONT   text encoding
+                        dd      0x0c;FR_FONT_HEIGHT
+.FR_FORE_COLOR          dd      0xff;FR_FORE_COLOR     text color
+.FR_BACK_COLOR          dd      0xffffff;FR_BACK_COLOR     text bg color
 
 ;;flag mode input data
 flag_micro_info db 1
@@ -842,7 +840,7 @@ drv_struct:
                 dd drv_data.sizeof;52 ; 13*4
 align 4
 run_notify:
-                dd 7
+                dd SSF_START_APP
                 dd 0
 .message:       dd Error_text
                 dd 0
@@ -863,15 +861,15 @@ OpenDialog_data:
 .type                   dd 1 ;0 - open, 1 - save, 2 - select a directory
 .procinfo               dd procinfo ;+4  for getting thread data
 .com_area_name          dd communication_area_name ;+8
-.com_area               dd 0 ;+12     как я понял, сюда будет записан указатель на расшареную память
-.opendir_path           dd 0 ;+16  путь к папке, которая будет при открытии компонента
+.com_area               dd 0 ;+12
+.opendir_path           dd 0 ;+16
 .dir_default_path       dd default_dir ;+20 path to directiry, for opendir_path=0 mode
 .start_path             dd opendialog_path ;+24 path to opendialog
-.draw_window            dd draw ;+28 функция перерисовки окна, вызвавшего opendialog
+.draw_window            dd draw ;+28 ptr to redraw window function
 .status                 dd 0 ;+32  0, 2 - exit or error 1 - user pressed "OK"
-.openfile_path          dd openfile_path ;+36 указатель на буфер для путь к открываемому файлу
-.filename_area          dd filename_area ;+40 указатель на буфер для названия файла
-.filter_area            dd 0;Filter  указатель на массив фильторов поиска
+.openfile_path          dd openfile_path ;+36 ptr to buffer for file path
+.filename_area          dd filename_area ;+40 ptr to buffer for file name
+.filter_area            dd 0;Filter
 .x:
 .x_size                 dw 420 ;+48 ; Window X size
 .x_start                dw 10 ;+50 ; Window X position
@@ -891,7 +889,7 @@ filename_area:
 
 align 4
 PATH:
-   rb 512 ; buffer for command line. string for save log.
+        rb 256 ; buffer for command line. string for save log.
 sc      system_colors
 I_END:
    rd 256
