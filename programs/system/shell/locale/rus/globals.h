@@ -78,6 +78,7 @@ inline void set_rus()
     UNKNOWN_CMD_ERROR = "Ошибка!" ENDL;
     CON_APP_ERROR = "Ошибка в консольном приложении." ENDL;
     FILE_NOT_FOUND_ERROR = "Файл '%s' не найден." ENDL;
+    ARG_C_REQUIRE_VALUE = "Аргумент -c требует значение";
 }
 
 #endif // GLOBALS_RUS_H

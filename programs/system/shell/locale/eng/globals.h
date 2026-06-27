@@ -77,6 +77,7 @@ inline void set_eng()
 	UNKNOWN_CMD_ERROR = "Error!" ENDL;
 	CON_APP_ERROR = "Error in console application." ENDL;
 	FILE_NOT_FOUND_ERROR = "File '%s' not found." ENDL;
+	ARG_C_REQUIRE_VALUE = "Arg -c require a value";
 }
 
 #endif // GLOBALS_ENG_H

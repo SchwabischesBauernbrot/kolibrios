@@ -36,6 +36,7 @@ char *EXEC_SCRIPT_ERROR_FMT;
 char *UNKNOWN_CMD_ERROR;
 char *CON_APP_ERROR;
 char *FILE_NOT_FOUND_ERROR;
+char *ARG_C_REQUIRE_VALUE;
 
 const cmd_help_t* HELPS;
 

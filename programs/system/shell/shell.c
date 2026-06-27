@@ -86,7 +86,18 @@ int main(int argc, char **argv)
         else if (CHECK_ARG("-c"))
         {
             i++;
-            break;
+
+            if (i < argc)
+            {
+                strcpy(CMD, argv[i]);
+
+                i++;
+            }
+            else
+            {
+                puts(ARG_C_REQUIRE_VALUE);
+                return 1;
+            }
         }
         else if (CHECK_ARG("-i"))
         {
@@ -112,45 +123,11 @@ int main(int argc, char **argv)
     }
 #undef CHECK_ARG
 
-    for (; i < argc; i++)
-    {
-        strcat(cmdline, argv[i]);
-        if (i != argc - 1)
-        {
-            strcat(cmdline, " ");
-        }
-    }
-
     printf("\033]0;%s\007", "SHELL " SHELL_VERSION);
 
-    // printf("argc = %d\ncmdline = '%s'\n", argc, cmdline);
-
-    // strcpy(cur_dir, PATH);
-    // dir_truncate(cur_dir);
     getcwd(cur_dir, sizeof(cur_dir));
-    // printf("curdir %s\n", cur_dir);
-
-    // con_set_cursor_height(con_get_font_height() - 1);
 
     ALIASES = malloc(128 * 1024);
-
-    if (!cmdline || cmdline[0] == 0)
-    {
-        strcpy(CMD, argv[0]);
-        dir_truncate(CMD);
-        strcat(CMD, ".shell");
-        if (!file_check(CMD))
-            strcpy(CMD, "/sys/settings/.shell");
-    }
-    else
-    {
-        if (cmdline[0] == '/')
-        {
-            strcpy(cur_dir, cmdline);
-            *(strrchr(cur_dir, '/') + 1) = 0;
-        }
-        strcpy(CMD, cmdline);
-    }
 
     do
     {

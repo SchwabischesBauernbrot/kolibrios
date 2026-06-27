@@ -4,6 +4,6 @@
 
 int cmd_echo(char text[])
 { 
-	printf("%s" ENDL, text);
+	puts(text);
 	return 0;
 }

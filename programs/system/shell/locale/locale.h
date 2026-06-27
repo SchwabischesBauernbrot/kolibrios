@@ -42,6 +42,7 @@ extern char *EXEC_SCRIPT_ERROR_FMT;
 extern char *UNKNOWN_CMD_ERROR;
 extern char *CON_APP_ERROR;
 extern char *FILE_NOT_FOUND_ERROR;
+extern char *ARG_C_REQUIRE_VALUE;
 
 extern const cmd_help_t* HELPS;
 
