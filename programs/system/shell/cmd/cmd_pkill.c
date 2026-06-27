@@ -7,23 +7,29 @@
 
 int cmd_pkill(char param[])
 {
-    int i = 1, n = 0; int process_count = 0;
+    int i = 1, n = 0;
+    int process_count = 0;
     ksys_thread_t buf1k;
-    unsigned PID=0;
-    
-    if(!strlen(param)) {
-        puts(CMD_PKILL_HELP);
-        return true;
-	}
-    
+    unsigned PID = 0;
 
-	while (i != n) {
-	    n = _ksys_thread_info(&buf1k, i);
-        if(!strnicmp(buf1k.name, param, 10)) {
+    if (!strlen(param))
+    {
+        puts(CMD_PKILL_HELP);
+        return 0;
+    }
+
+    while (i != n)
+    {
+        n = _ksys_thread_info(&buf1k, i);
+        if (!strnicmp(buf1k.name, param, 10))
+        {
             PID = buf1k.pid;
-            if(_ksys_kill_by_pid(PID)) {
+            if (_ksys_kill_by_pid(PID))
+            {
                 printf(CMD_PKILL_NOT_KILL, PID);
-            } else {
+            }
+            else
+            {
                 printf(CMD_PKILL_KILL, PID);
             }
             process_count++;
@@ -31,9 +37,10 @@ int cmd_pkill(char param[])
         i++;
     }
 
-    if(!process_count) {
+    if (!process_count)
+    {
         puts(CMD_PKILL_NOT_FOUND);
     }
 
-    return true;
+    return 0;
 }

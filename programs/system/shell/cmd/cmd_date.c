@@ -24,5 +24,5 @@ int cmd_date(char param[])
 		   (time.sec >> 4), (time.sec & 0x0F)	 // seconds
 	);
 
-	return true;
+	return 0;
 }

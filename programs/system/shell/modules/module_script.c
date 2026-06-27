@@ -23,13 +23,13 @@ int script_run(char exec[], char args[])
 
     result = _ksys_file_info(exec, &bdvk); // get file info
     if (0 != result)
-        return false;
+        return 1;
 
     filesize = bdvk.size; // get file size
 
     buf = malloc(filesize + 256); // may fail for over 4Gb file, but impossible case
     if (NULL == buf)
-        return false;
+        return 1;
 
     buf[filesize] = 0;
 
@@ -37,7 +37,7 @@ int script_run(char exec[], char args[])
     if (0 != result)
     {
         free(buf);
-        return false;
+        return 1;
     }
 
     pos = 0;
@@ -69,5 +69,5 @@ int script_run(char exec[], char args[])
     }
 
     free(buf);
-    return true;
+    return 0;
 }

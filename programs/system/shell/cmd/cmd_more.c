@@ -14,14 +14,14 @@ int cmd_more(char file[])
 	if (file == NULL || strlen(file) < 1)
 	{
 		printf(CMD_MORE_USAGE);
-		return true;
+		return 0;
 	}
 
 	char *temp = (char *)malloc(FILENAME_MAX);
 	if (!temp) 
 	{
 		printf("Fail alloc mem\n\r");
-		return false;
+		return 1;
 	}
 
 	if ('/' == file[0])
@@ -41,7 +41,7 @@ int cmd_more(char file[])
 	{
 		file_not_found(file);
 		free(temp);
-		return false;
+		return 1;
 	}
 
 	free(temp);
@@ -67,5 +67,5 @@ int cmd_more(char file[])
 	fclose(f);
 	printf("\n\r");
 
-	return true;
+	return 0;
 }

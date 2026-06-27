@@ -16,7 +16,7 @@ int cmd_touch(char file[])
 	if (NULL == file || strlen(file) == 0)
 	{
 		printf(CMD_TOUCH_USAGE);
-		return true;
+		return 0;
 	}
 
 	if ((0 == strcmp(file, ".")) || (0 == strcmp(file, "..")) || (0 == strcmp(cur_dir, "/")))
@@ -45,8 +45,5 @@ int cmd_touch(char file[])
 
 	free(temp);
 
-	if (0 == result)
-		return true;
-	else
-		return false;
+	return result;
 }

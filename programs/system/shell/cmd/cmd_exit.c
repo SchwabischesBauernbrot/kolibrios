@@ -6,6 +6,6 @@ int cmd_exit(char param[])
 {
     free(ALIASES);
     exit(0);
-    return true;
+    return 0;
 }
 

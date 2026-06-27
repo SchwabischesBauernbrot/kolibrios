@@ -39,7 +39,7 @@ int cmd_ver(char param[])
         char tmpstr[256];
         get_str_kernel_version(tmpstr, CMD_VER_FMT1, sizeof(tmpstr));
         printf(tmpstr);
-        return true;
+        return 0;
     }
 
     if (!strcmp(param, "cpu"))
@@ -47,9 +47,9 @@ int cmd_ver(char param[])
         char str[13] = "idk";
         get_str_cpu_info(str);
         puts(str);
-        return true;
+        return 0;
     }
 
     printf("  Shell v%s\n\r", SHELL_VERSION);
-    return true;
+    return 0;
 }

@@ -22,5 +22,5 @@ int cmd_uptime(char param[])
 	char tmpstr[256];
 	get_str_uptime(tmpstr, CMD_UPTIME_FMT, sizeof(tmpstr));
 	printf(tmpstr);
-	return true;
+	return 0;
 }

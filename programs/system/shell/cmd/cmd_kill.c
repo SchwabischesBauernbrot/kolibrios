@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
 #include <sys/ksys.h>
@@ -14,7 +13,7 @@ int cmd_kill(char param[])
 	if (strlen(param) == 0)
 	{
 		printf(CMD_KILL_USAGE);
-		return true;
+		return 0;
 	}
 
 	if (!strcmp(param, "all"))
@@ -23,7 +22,7 @@ int cmd_kill(char param[])
 		{
 			_ksys_kill_by_slot(i);
 		}
-		return true;
+		return 0;
 	}
 	else
 	{
@@ -31,10 +30,7 @@ int cmd_kill(char param[])
 		if (0 != process)
 		{
 			result = _ksys_kill_by_pid(process);
-			if (result < 0)
-				return false;
-			else
-				return true;
+			return result < 0;
 		}
 	}
 }

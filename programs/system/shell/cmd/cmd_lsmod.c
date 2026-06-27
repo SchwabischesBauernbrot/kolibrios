@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 
@@ -35,5 +34,5 @@ int cmd_lsmod(char param[])
 		fd = srv_str.fd;
 	};
 
-	return true;
+	return 0;
 }

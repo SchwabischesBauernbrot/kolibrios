@@ -5,5 +5,5 @@
 int cmd_echo(char text[])
 { 
 	printf("%s" ENDL, text);
-	return true;
+	return 0;
 }

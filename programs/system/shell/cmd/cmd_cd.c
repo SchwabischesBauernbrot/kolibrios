@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-#include <stdbool.h>
 #include <sys/dir.h>
 #include <sys/ksys.h>
 #include "../globals.h"
@@ -16,20 +15,20 @@ int cmd_cd(char directory[])
 	if (NULL == dir)
 	{
 		puts(CMD_CD_USAGE);
-		return true;
+		return 0;
 	}
 
 	fix_path(dir);
 
 	if (0 == strcmp(dir, "./"))
-		return true;
+		return 0;
 
 	if (0 == strcmp(dir, "../") && (0 != strcmp(cur_dir, "/")))
 	{
 		cur_dir[strlen(cur_dir) - 1] = '\0';
 		dir_truncate(cur_dir);
 		setcwd(cur_dir);
-		return true;
+		return 0;
 	}
 
 	if ('/' != dir[0])
@@ -48,8 +47,8 @@ int cmd_cd(char directory[])
 	{
 		strcpy(cur_dir, dir);
 		setcwd(cur_dir);
-		return true;
+		return 0;
 	}
 
-	return false;
+	return 1;
 }

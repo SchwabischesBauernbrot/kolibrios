@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <string.h>
 #include <sys/ksys.h>
 #include "../globals.h"
@@ -19,7 +18,7 @@ int cmd_waitfor(char param[])
 		sel_pid = atoi(param);
 	}
 	if (0 == sel_pid)
-		return false;
+		return 1;
 
 	printf(CMD_WAITFOR_FMT, sel_pid);
 
@@ -41,5 +40,5 @@ int cmd_waitfor(char param[])
 	}
 
 exit_normal:
-	return true;
+	return 0;
 }

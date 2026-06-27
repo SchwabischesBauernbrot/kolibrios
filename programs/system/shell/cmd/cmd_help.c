@@ -21,14 +21,14 @@ int cmd_help(char cmd[])
 		if ((i) % columns_max != 0)
 			puts("");
 
-		return true;
+		return 0;
 	}
 	else {
 		for (i = 0; i < NUM_OF_CMD; i++)
 			if (!strcmp(cmd, HELPS[i].cmd))
 			{
 				puts(HELPS[i].str);
-				return true;
+				return 0;
 			}
 
 		printf(CMD_HELP_CMD_NOT_FOUND, cmd);
@@ -37,5 +37,5 @@ int cmd_help(char cmd[])
 			printf("    %s\n\r", COMMANDS[i].name);
 	}
 
-	return false;
+	return 1;
 }

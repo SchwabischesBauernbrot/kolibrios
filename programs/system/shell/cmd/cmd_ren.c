@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
@@ -19,13 +18,13 @@ int cmd_ren(char param[])
     if (argc != 2) {
         printf(CMD_REN_USAGE);
         parameters_free(argc, argv);
-        return true;
+        return 0;
     }
     // char *x;
     //  argv[1] must be file name, not path
     if (strrchr(argv[1], '/') != NULL) {
         // printf("%d %s", x, argv[1]);
-        return false;
+        return 1;
     }
 
     char *new_filename = (char *)malloc(FILENAME_MAX);

@@ -18,7 +18,7 @@ int executable_run(char cmd[], char args[])
         if (!file_check(exec)) // check file existense
         {
             file_not_found(cmd);
-            return false;
+            return 1;
         }
     }
     else
@@ -35,7 +35,7 @@ int executable_run(char cmd[], char args[])
             if (!file_check(exec)) // check file existense
             {
                 file_not_found(cmd);
-                return false;
+                return 1;
             }
         }
     }
@@ -51,7 +51,7 @@ int executable_run(char cmd[], char args[])
             LAST_PID = result;
             printf(EXEC_STARTED_FMT, cmd, result);
         }
-        return true;
+        return 0;
     }
     else
     {
@@ -62,7 +62,7 @@ int executable_run(char cmd[], char args[])
         else
         {
             printf(EXEC_SCRIPT_ERROR_FMT, cmd);
-            return false;
+            return 1;
         }
     }
 }

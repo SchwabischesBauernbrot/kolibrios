@@ -15,11 +15,11 @@ int cmd_rmdir(char dir[])
 
 	if (NULL == dir || strlen(dir) == 0) {
 		printf(CMD_RMDIR_USAGE);
-		return true;
+		return 0;
 	}
 
 	if ((0 == strcmp(dir, ".")) || (0 == strcmp(dir, "..")) || (0 == strcmp(cur_dir, "/"))) {
-		return false;
+		return 1;
 	}
 
 	if ('/' == dir[0])
@@ -36,12 +36,12 @@ int cmd_rmdir(char dir[])
 	}
 
 	if (!dir_check(temp))
-		return false;
+		return 2;
 
 	result = rmdir(temp);
 
 	if(temp != dir)
 		free(temp);
 
-	return 0 == result;
+	return result;
 }

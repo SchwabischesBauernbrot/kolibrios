@@ -14,7 +14,7 @@ int cmd_rm(char file[])
 	if (NULL == file || strlen(file) == 0)
 	{
 		printf(CMD_RM_USAGE);
-		return true;
+		return 0;
 	}
 
 	if ('/' == file[0])
@@ -23,7 +23,7 @@ int cmd_rm(char file[])
 
 		if (!file_check(temp))
 		{
-			return false;
+			return 1;
 		}
 	}
 	else
@@ -38,7 +38,7 @@ int cmd_rm(char file[])
 
 		if (!file_check(temp))
 		{
-			return false;
+			return 1;
 		}
 	}
 
@@ -47,5 +47,5 @@ int cmd_rm(char file[])
 	if(temp != file)
 		free(temp);
 
-	return 0 == result;
+	return result;
 }

@@ -11,7 +11,7 @@ void execute();
 
 int executable_run(char cmd[], char args[]);
 
-void command_execute();
+int command_execute();
 void command_get();
 int command_get_cmd(char cmd[]);
 

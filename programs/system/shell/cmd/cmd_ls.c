@@ -174,7 +174,7 @@ int cmd_ls(char args[])
 		if (dir == NULL)
 		{
 			CMD_LS_EXIT;
-			return false;
+			return 1;
 		}
 
 		while ((entry = readdir(dir)) != NULL)
@@ -204,7 +204,7 @@ int cmd_ls(char args[])
 				{
 					CMD_LS_EXIT;
 					closedir(dir);
-					return false;
+					return 2;
 				}
 				files[file_count].size = data.size;
 			}
@@ -222,7 +222,7 @@ int cmd_ls(char args[])
 				{
 					CMD_LS_EXIT;
 					closedir(dir);
-					return false;
+					return 3;
 				}
 				files = tmp;
 			}
@@ -232,7 +232,7 @@ int cmd_ls(char args[])
 		if (file_count == 0)
 		{
 			CMD_LS_EXIT;
-			return true;
+			return 0;
 		}
 	}
 
@@ -299,5 +299,5 @@ int cmd_ls(char args[])
 	}
 
 	CMD_LS_EXIT;
-	return true;
+	return 0;
 }

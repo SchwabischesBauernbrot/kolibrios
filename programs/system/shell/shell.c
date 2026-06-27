@@ -36,7 +36,6 @@ void get_file_dir_loc(char *filepath, char *dir_path)
 
 void file_not_found(char file[])
 {
-    ksys_bdfe_t data;
     printf(FILE_NOT_FOUND_ERROR, file);
 }
 
@@ -99,10 +98,10 @@ int main(int argc, char **argv)
             cmd_ver("");
             return 0;
         }
-        else if(CHECK_ARG("--help"))
+        else if (CHECK_ARG("--help"))
         {
             cmd_help("");
-            
+
             return 0;
         }
         else
@@ -153,19 +152,22 @@ int main(int argc, char **argv)
         strcpy(CMD, cmdline);
     }
 
-    command_execute();
-
-    if (interactive)
+    do
     {
-        for (;;)
+        int err = command_execute();
+        if (err)
+        {
+            printf("Exit code %d\n", err);
+        }
+
+        if (interactive)
         {
             // printf("\033[32;1m");
             printf("# ");
             // printf("\033[0m");
             command_get();
-            command_execute();
         }
-    }
+    } while (interactive);
 
     return 0;
 }

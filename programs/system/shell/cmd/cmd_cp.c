@@ -25,7 +25,7 @@ int cmd_cp(char param[])
     {
         printf(CMD_CP_USAGE);
         parameters_free(argc, argv);
-        return true;
+        return 0;
     }
 
     if (argv[0][0] != '/')
@@ -101,5 +101,5 @@ lbl_exit:
     if (buffer)
         free(buffer);
 
-    return (result == 0);
+    return result;
 }

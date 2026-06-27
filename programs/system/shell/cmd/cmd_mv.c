@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
@@ -32,7 +31,7 @@ int cmd_mv(char param[])
     {
         printf(CMD_MV_USAGE);
         parameters_free(argc, argv);
-        return true;
+        return 0;
     }
 
     if (argv[0][0] != '/')
@@ -112,5 +111,5 @@ lbl_exit:
 
     parameters_free(argc, argv);
 
-    return (result == 0);
+    return result;
 }

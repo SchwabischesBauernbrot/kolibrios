@@ -4,6 +4,7 @@
 #include <sys/ksys.h>
 #include "../globals.h"
 #include "../prototypes.h"
+#include "parser.h"
 
 void command_history_add()
 {
@@ -34,89 +35,88 @@ void command_get()
     command_history_add();
 }
 
-int command_get_cmd(char cmd[])
+int command_single_execute(char *cmd)
 {
-    unsigned i, len;
-    int quote = 0;
+    trim(cmd);
+    size_t space_idx = strcspn(cmd, " ");
 
-    if (CMD[0] == '"')
-        quote = 1;
-
-    if (quote == 0)
+    char *args = NULL;
+    if (space_idx < strlen(cmd))
     {
-        for (i = 0;; i++)
-        {
-            cmd[i] = CMD[i];
-            if (0 == cmd[i])
-                return i;
-            if (iswhite(cmd[i]))
-            {
-                cmd[i] = '\0';
-                break;
-            }
-        }
-        return i + 1;
+        cmd[space_idx] = '\0';
+        args = cmd + space_idx + 1;
     }
-    else
+
+    if (args == NULL)
     {
-        len = 0;
-        for (i = 1;; i++)
-        {
-            cmd[len] = CMD[i];
-            if (0 == cmd[len])
-            {
-                i--;
-                break;
-            }
-            if (cmd[len] == '"')
-            {
-                cmd[len] = '\0';
-                break;
-            }
-            len++;
-        }
-        trim(cmd);
-        return i + 1;
+        args = "";
     }
-}
 
-
-void command_execute()
-{
-    char cmd[256];
-    char args[256];
-    unsigned arg;
-    int i;
-    int result;
-
-    trim(CMD);
-    arg = command_get_cmd(cmd);
-
-    if (!strlen(cmd))
-        return;
-
-    strcpy(args, CMD + arg);
-    trim(args);
-
-    for (i = 0; i < NUM_OF_CMD; i++)
+    for (int i = 0; i < NUM_OF_CMD; i++)
     {
         if (!strcmp(cmd, COMMANDS[i].name))
         {
-            result = COMMANDS[i].handler(args);
-            if (result == false)
-            {
-                printf(UNKNOWN_CMD_ERROR);
-            }
-            return;
+            return COMMANDS[i].handler(args);
         }
     }
 
     if (-1 != alias_search(CMD))
     {
         strcpy(CMD, ALIASES + 64 * 1024 + 256 * alias_search(CMD));
-        command_execute();
-        return;
+        return command_execute();
     }
 
-    executable_run(cmd, args);
+    return executable_run(cmd, args);
+}
+
+int command_execute()
+{
+    int count = 0;
+    CommandNode *chain = parse_logical_chain(CMD, &count);
+
+    if (!chain)
+        return 1; // Защита памяти
+
+    int last_status = 0;
+
+    int skip_next = 0;
+
+    for (int i = 0; i < count; i++)
+    {
+        // 1. Если на предыдущем шаге мы решили пропустить команду — пропускаем
+        if (skip_next)
+        {
+            // Но нам нужно обновить логику пропуска для СЛЕДУЮЩЕЙ команды!
+            // Если мы пропускаем команду внутри цепочки &&, то продолжаем пропускать,
+            // пока не встретим оператор ||, который может прервать пропуск.
+            if (chain[i].next_op == OP_OR)
+            {
+                skip_next = 0; // || дает шанс следующей команде выполниться
+            }
+            continue;
+        }
+
+        // 2. Выполняем команду, если её не нужно пропускать
+        last_status = command_single_execute(chain[i].cmd_str);
+
+        // 3. На основе результата текущей команды решаем, что делать со СЛЕДУЮЩЕЙ
+        if (last_status != 0 && chain[i].next_op == OP_AND)
+        {
+            // Текущая упала (не 0), а следующая требует успеха (&&) -> пропускаем её
+            skip_next = 1;
+        }
+        else if (last_status == 0 && chain[i].next_op == OP_OR)
+        {
+            // Текущая успешна (0), а следующая выполнится только при ошибке (||) -> пропускаем её
+            skip_next = 1;
+        }
+        else
+        {
+            // В остальных случаях (успех + &&) или (ошибка + ||) следующую команду выполнять НАДО
+            skip_next = 0;
+        }
+    }
+
+    free_commands(chain, count);
+    return last_status;
 }

@@ -43,6 +43,7 @@ link_tcc({
     "cmd/cmd_uptime.c",
     "cmd/cmd_ver.c",
     "cmd/cmd_waitfor.c",
+    "modules/parser.c",
     "modules/module_alias.c",
     "modules/module_command.c",
     "modules/module_executable.c",
@@ -50,5 +51,5 @@ link_tcc({
     "modules/module_program_console.c",
     "modules/module_program.c",
     "modules/module_script.c",
-    extra_inputs = { "types.h", "funcs.h", "prototypes.h", "globals.h", "program_console.h" },
+    extra_inputs = { "types.h", "funcs.h", "prototypes.h", "globals.h", "program_console.h", "modules/parser.h" },
 }, "shell")

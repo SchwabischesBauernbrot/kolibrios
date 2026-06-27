@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include <sys/dir.h>
 #include <sys/ksys.h>
 #include "../globals.h"
@@ -13,14 +12,14 @@ int cmd_mkdir(char dir[])
 	if (!dir_len)
 	{
 		printf(CMD_MKDIR_USAGE);
-		return true;
+		return 0;
 	}
 
 	char *temp = malloc(dir_len + 3);
 	char *dir_path = strdup(dir);
 	if (!dir_path || !temp)
 	{
-		return false;
+		return 0;
 	}
 
 	if (dir[0] == '/' || dir[0] == '\\')
@@ -61,5 +60,5 @@ int cmd_mkdir(char dir[])
 	free(dir_path);
 	free(temp);
 
-	return true;
+	return 0;
 }

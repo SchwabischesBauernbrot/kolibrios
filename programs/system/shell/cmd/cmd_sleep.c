@@ -8,11 +8,12 @@
 int cmd_sleep(char param[])
 {
 	int delay;
-	if (!strlen(param))	{
+	if (!strlen(param))
+	{
 		printf(CMD_SLEEP_USAGE);
 		return true;
 	}
 	delay = atoi(param);
 	_ksys_delay((unsigned)delay);
-	return true;
+	return 0;
 }
