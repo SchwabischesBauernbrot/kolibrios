@@ -50,9 +50,6 @@ void* realloc_r(void* ptr, size_t newsize)
         if (ptr != NULL && new_ptr != NULL) {
             // Copy the data from the old block to the new block.
             memcpy(new_ptr, ptr, min(newsize, GET_MEM_NODE_USED_MEM(GET_MEM_NODE_HEADER(ptr))));
-        }
-
-        if (ptr) {
             free_r(ptr); // Free the old block.
         }
     }

@@ -77,7 +77,7 @@ bool test_malloc_data_integrity()
     char* C = (char*)malloc(10);
 
     if (!A || !B || !C) {
-        printf("can't alloc\n");
+        _ksys_debug_puts("can't alloc\n");
         free(A);
         free(B);
         free(C);
@@ -273,6 +273,55 @@ bool test_realloc_to_zero_size()
     return true;
 }
 
+bool multithread_ok = true;
+int multithread_done = 1;
+#define THREADS_NUM 16
+
+void multithread_runner()
+{
+#define MUTLITHREAD_EXIT         \
+    __asm__ volatile(            \
+        "lock incl %0"           \
+        : "+m"(multithread_done) \
+        :                        \
+        : "cc");                 \
+    _ksys_exit();
+
+#define MULTITHREAD_TEST(f) \
+    multithread_ok = f();   \
+    if (!multithread_ok) {  \
+        MUTLITHREAD_EXIT    \
+    }
+
+    MULTITHREAD_TEST(test_malloc_basic_allocation);
+    MULTITHREAD_TEST(test_malloc_zero_bytes);
+    MULTITHREAD_TEST(test_malloc_multiple_allocations);
+    MULTITHREAD_TEST(test_malloc_data_integrity);
+    MULTITHREAD_TEST(test_malloc_large_allocation);
+    MULTITHREAD_TEST(test_malloc_basic_allocation);
+    MULTITHREAD_TEST(test_malloc_allocation_and_free);
+    MULTITHREAD_TEST(test_realloc_basic_grow);
+    MULTITHREAD_TEST(test_realloc_basic_shrink);
+    MULTITHREAD_TEST(test_realloc_same_size);
+    MULTITHREAD_TEST(test_realloc_null_ptr);
+    MULTITHREAD_TEST(test_realloc_to_zero_size);
+
+    MUTLITHREAD_EXIT;
+}
+bool test_multithread()
+{
+    for (int i = 0; i < THREADS_NUM; i++) {
+        _ksys_create_thread(multithread_runner, _ksys_alloc(1024 * 64) + (1024 * 64));
+        _ksys_thread_yield();
+    }
+
+    while (multithread_done < THREADS_NUM) {
+        _ksys_thread_yield();
+    }
+
+    return multithread_ok;
+}
+
 int main()
 {
     RUN_TEST(test_malloc_basic_allocation);
@@ -287,6 +336,8 @@ int main()
     RUN_TEST(test_realloc_same_size);
     RUN_TEST(test_realloc_null_ptr);
     RUN_TEST(test_realloc_to_zero_size);
+
+    RUN_TEST(test_multithread);
 
     return 0;
 }
