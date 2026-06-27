@@ -9,7 +9,7 @@
 #include <sys/ksys.h>
 #include "_mem.h"
 
-void free_r(void *ptr)
+void free_r(void* ptr)
 {
     // Handle NULL pointer.
     if (ptr == NULL)

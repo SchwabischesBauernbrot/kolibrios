@@ -69,6 +69,10 @@ void* malloc_r(size_t size)
             current_node = current_node->next; // Move to the next node in the list.
         }
     }
+    else    // new_node from __last_biggest_mem_node
+    {
+        current_node = __last_biggest_mem_node;
+    }
 
     // If no suitable node was found in the existing list:
     if (new_node == NULL) {

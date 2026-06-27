@@ -312,7 +312,6 @@ bool test_multithread()
 {
     for (int i = 0; i < THREADS_NUM; i++) {
         _ksys_create_thread(multithread_runner, _ksys_alloc(1024 * 64) + (1024 * 64));
-        _ksys_thread_yield();
     }
 
     while (multithread_done < THREADS_NUM) {
